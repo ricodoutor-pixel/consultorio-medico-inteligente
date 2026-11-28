@@ -9,6 +9,7 @@ import draGeovanaTorresImg from "@/assets/dra-geovana-torres.jpg";
 import cfmDraGeovanaTorres from "@/assets/cfm_prints/cfm-dra-geovana-torres.png";
 import drCaioBonfaImg from "@/assets/dr-caio-bonfa.jpg";
 import draAlessandraAdamiImg from "@/assets/dra-alessandra-adami.jpg";
+import drGeraldoAbreuImg from "@/assets/dr-geraldo-abreu.jpg";
 import draGeisellTorresImg from "@/assets/dra-geisell-torres.jpg";
 import cfmDraGeisellTorres from "@/assets/cfm_prints/cfm-dra-geisell-torres.png";
 import draGraceConceicaoImg from "@/assets/dra-grace-conceicao.jpg";
@@ -573,6 +574,30 @@ export const professionals: Professional[] = [
     services: STANDARD_DOCTOR_SERVICES,
     slots: [],
     crm: "184252/SP (RQE: 119789)",
+    reviews: [],
+  },
+  {
+    id: "med-geraldo-abreu",
+    name: "Dr. Geraldo Natividade de Abreu Júnior",
+    category: "Médicos Prescritores",
+    bio: "Médico graduado pela Universidad Privada María Serrana (2023), com diploma revalidado pela Universidade Federal de Ouro Preto (UFOP). Inscrito no CRM 119072/MG (inscrição principal desde 20/10/2026), com situação regular no Conselho Federal de Medicina (CFM). Atua em Clínica Geral.",
+    bioLocked: true,
+    flags: ["🇧🇷"],
+    experience: "3 anos",
+    tags: ["Clínica Geral", "Prescritor"],
+    price: "R$ 100,00",
+    priceValue: 100,
+    whatsapp: "5511991363154",
+    rating: null,
+    consults: 0,
+    avatar: "GA",
+    imageUrl: drGeraldoAbreuImg,
+    online: false,
+    cfmPrintUrl: "/cfm_prints/cfm-dr-geraldo-abreu.jpg",
+    paymentLink: "https://link.mercadopago.com.br/plantayraiz",
+    services: STANDARD_DOCTOR_SERVICES,
+    slots: [],
+    crm: "119072/MG",
     reviews: [],
   },
   {

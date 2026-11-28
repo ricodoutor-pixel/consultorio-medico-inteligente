@@ -24,6 +24,7 @@ import DoctorContractViewerModal, { DoctorContractDetails } from "@/components/a
 import { OnlineStatusIndicator } from "@/components/OnlineStatusIndicator";
 import { KYC_LABELS, KYC_REQUIRED, GEISELL_KYC_PATHS, syncGeisellKycToDatabase, type KycKind } from "@/lib/kyc-docs";
 import { getDoctorCfmPrint } from "@/data/doctor-cfm-prints";
+import { resolveDoctorAvatar } from "@/hooks/useRealProfessionals";
 import { compareDoctorsByCompleteness, doctorTierFromDocs, DOCTOR_TIER_LABEL } from "@/lib/doctor-ranking";
 
 export const AdminAprovacoes = () => {
@@ -90,12 +91,27 @@ export const AdminAprovacoes = () => {
       };
     }
     if (kind === "cfm_print") {
-      const cfmPath = getDoctorCfmPrint(doc?.crm || doc?.profile?.full_name || doc?.full_name);
+      const cfmPath = getDoctorCfmPrint(`${doc?.crm || ""} ${doc?.profile?.full_name || doc?.full_name || ""}`);
       if (cfmPath) {
         return {
           id: "kyc-cfm-print-" + (doc.id || "doc"),
           document_kind: "cfm_print",
           storage_path: cfmPath,
+          verification_status: "approved",
+        };
+      }
+    }
+    if (kind === "selfie") {
+      const resolvedPortrait = resolveDoctorAvatar(
+        doc?.profile?.full_name || doc?.full_name || "",
+        doc?.crm || "",
+        doc?.profile?.avatar_url || doc?.avatar_url || null,
+      );
+      if (resolvedPortrait && resolvedPortrait.startsWith("/avatars/")) {
+        return {
+          id: "kyc-portrait-" + (doc.id || "doc"),
+          document_kind: "selfie",
+          storage_path: resolvedPortrait,
           verification_status: "approved",
         };
       }
@@ -585,7 +601,7 @@ export const AdminAprovacoes = () => {
                     const phone = docUser.phone || doc.personal_phone || doc.whatsapp || 'Não informado';
                     const crm = doc.crm ? `CRM-${doc.crm_state || 'BR'} ${doc.crm}` : 'CRM em Análise';
                     const cep = docUser.cep || null;
-                    const finalImage = docUser.avatar_url || doc.avatar_url;
+                    const finalImage = resolveDoctorAvatar(name, doc.crm || "", docUser.avatar_url || doc.avatar_url) || docUser.avatar_url || doc.avatar_url;
 
                     const isCardActive = Boolean(doc.is_approved_by_admin);
 
@@ -777,7 +793,15 @@ export const AdminAprovacoes = () => {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2 shrink-0">
                   <img 
-                    src={selectedDoctor.profile?.avatar_url || "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150&auto=format&fit=crop&q=80"} 
+                    src={
+                      resolveDoctorAvatar(
+                        selectedDoctor.profile?.full_name || selectedDoctor.full_name || "",
+                        selectedDoctor.crm || "",
+                        selectedDoctor.profile?.avatar_url || selectedDoctor.avatar_url || null,
+                      ) ||
+                      selectedDoctor.profile?.avatar_url ||
+                      "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150&auto=format&fit=crop&q=80"
+                    } 
                     className="w-16 h-16 rounded-full object-cover border-2 border-emerald-500"
                     alt="Foto Tratada Vitrine"
                     title="Foto Tratada Padrão Planta y Raíz (Vitrine)"

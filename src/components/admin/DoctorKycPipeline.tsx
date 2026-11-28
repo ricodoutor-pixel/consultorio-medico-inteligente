@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { useDoctors } from "@/hooks/useDoctors";
 import { getDoctorCfmPrint } from "@/data/doctor-cfm-prints";
+import { resolveDoctorAvatar } from "@/hooks/useRealProfessionals";
 import { compareDoctorsByCompleteness } from "@/lib/doctor-ranking";
 import DoctorContractViewerModal, { DoctorContractDetails } from "./DoctorContractViewerModal";
 import DoctorPlanViewerModal, { DoctorPlanDetails } from "./DoctorPlanViewerModal";
@@ -332,21 +333,35 @@ export const DoctorKycPipeline = ({ doctors, onRefresh }: DoctorKycPipelineProps
                     </TableCell>
                     <TableCell className="py-2.5 text-right space-x-1.5">
                       {(() => {
-                        const cfmUrl = getDoctorCfmPrint(d.crm || d.name);
-                        if (cfmUrl) {
-                          return (
-                            <a
-                              href={cfmUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center h-7 text-[10px] rounded-lg px-2 border border-sky-500/30 text-sky-400 hover:bg-sky-500/10 font-bold transition-colors"
-                              title="Visualizar print oficial do CFM / Conselho"
-                            >
-                              <ShieldCheck size={11} className="mr-1" /> CONF CRM
-                            </a>
-                          );
-                        }
-                        return null;
+                        const cfmUrl = getDoctorCfmPrint(`${d.crm || ""} ${d.name || ""}`);
+                        const portraitUrl = resolveDoctorAvatar(d.name, d.crm);
+                        const hasStaticPortrait = Boolean(portraitUrl && portraitUrl.startsWith("/avatars/"));
+                        return (
+                          <>
+                            {cfmUrl && (
+                              <a
+                                href={cfmUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center h-7 text-[10px] rounded-lg px-2 border border-sky-500/30 text-sky-400 hover:bg-sky-500/10 font-bold transition-colors"
+                                title="Visualizar print oficial do CFM / Conselho em 1 clique"
+                              >
+                                <ShieldCheck size={11} className="mr-1" /> CONF CRM
+                              </a>
+                            )}
+                            {hasStaticPortrait && (
+                              <a
+                                href={portraitUrl!}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center h-7 text-[10px] rounded-lg px-2 border border-teal-500/30 text-teal-300 hover:bg-teal-500/10 font-bold transition-colors"
+                                title="Visualizar foto oficial do card em 1 clique"
+                              >
+                                <Eye size={11} className="mr-1" /> Foto Card
+                              </a>
+                            )}
+                          </>
+                        );
                       })()}
                       <Button
                         size="sm"

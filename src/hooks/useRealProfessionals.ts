@@ -6,6 +6,7 @@ import type { Professional } from "@/types/professional";
 import { professionals as baseProfessionals } from "@/data/professionals";
 import drCaioBonfaImg from "@/assets/dr-caio-bonfa.jpg";
 import draAlessandraAdamiImg from "@/assets/dra-alessandra-adami.jpg";
+import drGeraldoAbreuImg from "@/assets/dr-geraldo-abreu.jpg";
 import { getDoctorCfmPrint } from "@/data/doctor-cfm-prints";
 import { compareDirectoryDoctors, directoryBadge, type DirectoryFacts } from "@/lib/doctor-directory-badges";
 import { ensureDoctorTitle } from "@/lib/doctor-title";
@@ -53,6 +54,7 @@ interface DoctorRow {
 const TREATED_AVATAR_FALLBACKS: Array<[string, string]> = [
   ["222711", drCaioBonfaImg],
   ["184252", draAlessandraAdamiImg],
+  ["119072", drGeraldoAbreuImg],
 ];
 
 export function resolveDoctorAvatar(name: string, crm: string, currentAvatar?: string | null): string {
@@ -63,7 +65,8 @@ export function resolveDoctorAvatar(name: string, crm: string, currentAvatar?: s
   if (n.includes("edilson") || c.includes("10963")) return "/avatars/dr-edilson-bezerra.jpg";
   if (n.includes("suelen") || c.includes("49354")) return "/avatars/dra-suelen-naves.jpg";
   if (n.includes("olivia") || c.includes("4466260") || c.includes("494444") || c.includes("z-")) return "/avatars/dra-olivia-zimeri-pro.jpg";
-  if (n.includes("geraldo") || c.includes("32584")) return "/avatars/dr-jose-geraldo.jpg";
+  if (n.includes("natividade") || (n.includes("geraldo") && n.includes("abreu")) || c.includes("119072")) return "/avatars/dr-geraldo-abreu.jpg";
+  if (n.includes("jose geraldo") || n.includes("josé geraldo") || n.includes("abbade") || c.includes("32584")) return "/avatars/dr-jose-geraldo.jpg";
   if (n.includes("detoni") || n.includes("girardello") || c.includes("42912")) return "/avatars/dr-joao-pedro-detoni.jpg";
   if (n.includes("gustavo") && (n.includes("damiani") || n.includes("nobre") || c.includes("35632"))) return "/avatars/dr-gustavo-nobre.jpg";
   if (n.includes("gustavo") && (n.includes("simoes") || n.includes("llivi") || c.includes("7684"))) return "/avatars/dr-gustavo-simoes.jpg";

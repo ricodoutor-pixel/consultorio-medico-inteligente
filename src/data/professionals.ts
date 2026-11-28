@@ -10,6 +10,7 @@ import cfmDraGeovanaTorres from "@/assets/cfm_prints/cfm-dra-geovana-torres.png"
 import drCaioBonfaImg from "@/assets/dr-caio-bonfa.jpg";
 import draAlessandraAdamiImg from "@/assets/dra-alessandra-adami.jpg";
 import drGeraldoAbreuImg from "@/assets/dr-geraldo-abreu.jpg";
+import drAlexandreCastroImg from "@/assets/dr-alexandre-castro.jpg";
 import draGeisellTorresImg from "@/assets/dra-geisell-torres.jpg";
 import cfmDraGeisellTorres from "@/assets/cfm_prints/cfm-dra-geisell-torres.png";
 import draGraceConceicaoImg from "@/assets/dra-grace-conceicao.jpg";
@@ -598,6 +599,30 @@ export const professionals: Professional[] = [
     services: STANDARD_DOCTOR_SERVICES,
     slots: [],
     crm: "119072/MG",
+    reviews: [],
+  },
+  {
+    id: "med-alexandre-castro",
+    name: "Dr. Alexandre Ribeiro de Castro",
+    category: "Médicos Prescritores",
+    bio: "Médico graduado pela Faculdade de Ciências Médicas da Paraíba (2023), inscrito no CRM 17099/PB (inscrição principal desde 11/01/2024), com situação regular no Conselho Federal de Medicina (CFM). Especialista em Medicina de Família e Comunidade (RQE 10752), com atuação voltada à saúde mental e ao cuidado integrativo individualizado.",
+    bioLocked: true,
+    flags: ["🇧🇷"],
+    experience: "3 anos",
+    tags: ["Medicina de Família e Comunidade", "Saúde Mental Integrativa", "Prescritor"],
+    price: "R$ 150,00",
+    priceValue: 150,
+    whatsapp: "5511991363154",
+    rating: null,
+    consults: 0,
+    avatar: "AC",
+    imageUrl: drAlexandreCastroImg,
+    online: false,
+    cfmPrintUrl: "/cfm_prints/cfm-dr-alexandre-castro.jpg",
+    paymentLink: "https://link.mercadopago.com.br/plantayraiz",
+    services: STANDARD_DOCTOR_SERVICES,
+    slots: [],
+    crm: "17099/PB (RQE: 10752)",
     reviews: [],
   },
   {

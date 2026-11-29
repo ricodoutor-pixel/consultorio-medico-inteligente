@@ -43,6 +43,12 @@ export const COUNCIL_CONFIG: Record<string, {
     specialtyPlaceholder: "Ex: Dor Crônica, Traumato-Ortopédica, Neurofuncional, Pilates Clínico",
     areas: ["Fisioterapia na Dor Crônica", "Traumato-Ortopédica", "Fisioterapia Neurofuncional", "Fisioterapia Respiratória", "Pilates Clínico", "Reabilitação Postural (RPG)", "Gerontologia e Mobilidade", "Fisioterapia Esportiva", "Saúde da Mulher e Pélvica", "Eletroterapia e Laserterapia"],
   },
+  "Biomédicos": {
+    councilLabel: "CRBM", councilFull: "Conselho Regional de Biomedicina", councilPlaceholder: "CRBM-3 12345",
+    docFrentLabel: "CRBM — frente", specialtyLabel: "Habilitação / Área de Atuação",
+    specialtyPlaceholder: "Ex: Análises Clínicas, Terapia Celular, Práticas Integrativas",
+    areas: ["Análises Clínicas", "Terapia Celular e Integrativa", "Biomedicina Estética", "Acupuntura Biomédica", "Ozonioterapia", "Patologia Clínica", "Toxicologia", "Genética & Biologia Molecular", "Práticas Integrativas (PICS)", "Diagnóstico por Imagem"],
+  },
   "Farmácia Clínica": {
     councilLabel: "CRF", councilFull: "Conselho Regional de Farmácia", councilPlaceholder: "SP-12345",
     docFrentLabel: "CRF — frente", specialtyLabel: "Área de Atuação", specialtyPlaceholder: "Ex: Farmácia Magistral, Oncologia, Cannabis",

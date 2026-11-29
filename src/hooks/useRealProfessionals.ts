@@ -411,6 +411,12 @@ export function useRealProfessionals(): { professionals: Professional[]; realCou
       } else if (doc.council_type === "CREFITO" || /^crefito/i.test(crmStr) || /fisio/i.test(doc.specialty || "")) {
         category = "Fisioterapeutas";
         councilLabel = "CREFITO";
+      } else if (doc.council_type === "CRBM" || /^crbm/i.test(crmStr) || /biom[eé]d/i.test(doc.bio || doc.specialty || "")) {
+        category = "Biomédicos";
+        councilLabel = "CRBM";
+      } else if (doc.council_type === "CRP" || /^crp/i.test(crmStr) || /psicolog/i.test(doc.bio || doc.specialty || "")) {
+        category = "Psicologia & Terapias";
+        councilLabel = "CRP";
       } else if (doc.council_type === "CRM" || (!doc.council_type && /^\d+/.test(crmStr))) {
         category = MEDICOS_CATEGORY;
         councilLabel = "CRM";

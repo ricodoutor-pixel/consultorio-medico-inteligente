@@ -1,7 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { doctorKitAccess, recordDoctorAiUsage } from "../_shared/doctor-kit-access.ts";
-import { generateChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway@0.1.11";
-import type {} from "../_shared/generated/ai-gateway/models.d.ts";
+import { generateChatCompletion, GatewayError } from "../_shared/ai-gateway.ts";
 import { buildScientificContextBlock } from "../_shared/scientific-context.ts";
 import { verifyCopilotResponse } from "../_shared/copilot-citations.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";

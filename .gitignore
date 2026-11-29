@@ -112,3 +112,8 @@ scripts/*.cjs
 scripts/*.sh
 scripts/*.flag
 scripts/*.pid.lock
+
+# Migration toolkit (track scripts, NEVER track generated bundles or exports)
+!scripts/migration/**
+scripts/migration/.generated/
+scripts/migration/.exports/

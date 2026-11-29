@@ -5,10 +5,12 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const SUPABASE_BASE_URL = (Deno.env.get("SUPABASE_URL") || "https://shmbwdjuddvquszwkvuq.supabase.co").replace(/\/+$/, "");
+
 const ENDPOINTS = [
   { name: "frontend", url: "https://plantayraiz.com.br" },
   { name: "api_health_redirect", url: "https://plantayraiz.com.br/api/health" },
-  { name: "edge_health", url: "https://shmbwdjuddvquszwkvuq.supabase.co/functions/v1/health" },
+  { name: "edge_health", url: `${SUPABASE_BASE_URL}/functions/v1/health` },
   { name: "api_subdomain", url: "https://api.plantayraiz.com.br" },
   { name: "n8n_subdomain", url: "https://n8n.plantayraiz.com.br" },
 ];

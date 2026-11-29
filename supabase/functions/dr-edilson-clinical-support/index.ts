@@ -1,4 +1,5 @@
 import { GEMINI_PRIMARY_MODEL } from "../_shared/gemini.ts";
+import { streamChatCompletion, GatewayError } from "../_shared/ai-gateway.ts";
 // 🩺 Enfª Brisa — Agente de Apoio Clínico (Médicos). A IA não usa nome de médico (decisão 25/11/2026).
 // Streaming via Lovable AI Gateway (gemini-2.5-pro) — raciocínio clínico em tempo real
 // Foco: evidência, ANVISA/CFM/RDC 660, CYP450, interações, exames, monitoramento.
@@ -119,51 +120,41 @@ serve(async (req) => {
       });
     }
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
-
     const sanitizedMessages = messages.slice(-12).map((m: any) => ({
       role: m.role === "user" ? "user" : "assistant",
       content: sanitizePromptInput(m.content, 4000),
     }));
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
+    try {
+      const handle = await streamChatCompletion({
         model: `google/${GEMINI_PRIMARY_MODEL}`,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           ...sanitizedMessages,
         ],
-        stream: true,
-      }),
-    });
-
-    if (response.status === 429) {
-      return new Response(JSON.stringify({ error: "Limite de uso excedido. Tente novamente em instantes." }), {
-        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
-    }
-    if (response.status === 402) {
-      return new Response(JSON.stringify({ error: "Créditos de IA esgotados. Adicione saldo no workspace." }), {
-        status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      const response = handle.toResponse();
+      return new Response(response.body, {
+        headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
       });
-    }
-    if (!response.ok) {
-      const t = await response.text();
-      console.error("[dr-edilson] gateway error", response.status, t);
+    } catch (err) {
+      if (err instanceof GatewayError) {
+        if (err.httpStatus === 429) {
+          return new Response(JSON.stringify({ error: "Limite de uso excedido. Tente novamente em instantes." }), {
+            status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        if (err.httpStatus === 402) {
+          return new Response(JSON.stringify({ error: "Créditos de IA esgotados. Verifique sua chave Gemini." }), {
+            status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        console.error("[dr-edilson] gateway error", err.code, err.httpStatus, err.detail);
+      }
       return new Response(JSON.stringify({ error: "AI gateway error" }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-
-    return new Response(response.body, {
-      headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
-    });
   } catch (e) {
     console.error("[dr-edilson] error", e);
     return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "unknown" }), {

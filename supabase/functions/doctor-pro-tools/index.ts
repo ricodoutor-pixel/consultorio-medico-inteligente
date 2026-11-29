@@ -5,8 +5,7 @@
  * O plano é conferido aqui no servidor; o uso conta em doctor_ai_usage como "pro" e registra só o nome da
  * ferramenta (nunca o texto clínico enviado).
  */
-import { generateChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway@0.1.11";
-import type {} from "../_shared/generated/ai-gateway/models.d.ts";
+import { generateChatCompletion, GatewayError } from "../_shared/ai-gateway.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { doctorKitAccess, recordDoctorAiUsage } from "../_shared/doctor-kit-access.ts";
 import {

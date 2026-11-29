@@ -16,8 +16,7 @@ import { notifyPaymentConfirmedOnce, notifyOrientationEvent } from "../_shared/p
 import { shouldAutoClose, FAREWELL_MESSAGE } from "../_shared/orientation-farewell.ts";
 import { orientationCode, enforceAttendanceCode, reportAttendanceCode } from "../_shared/orientation-code.ts";
 import { normalizeReportAddress } from "../_shared/orientation-report-language.ts";
-import { generateChatCompletion, streamChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway@0.1.11";
-import type {} from "../_shared/generated/ai-gateway/models.d.ts";
+import { generateChatCompletion, streamChatCompletion, GatewayError } from "../_shared/ai-gateway.ts";
 import { triageUserMessage } from "../_shared/triage-message.ts";
 
 type SessionRow = {

@@ -3,8 +3,7 @@
  * LGPD e prescrição de cannabis. Médicos com plano pago: 10 perguntas por dia (dia de Brasília).
  * Orientação informativa; casos concretos são encaminhados a advogado com OAB.
  */
-import { generateChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway@0.1.11";
-import type {} from "../_shared/generated/ai-gateway/models.d.ts";
+import { generateChatCompletion, GatewayError } from "../_shared/ai-gateway.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { doctorKitAccess, recordDoctorAiUsage } from "../_shared/doctor-kit-access.ts";
 import { LEGAL_ASSISTANT_DISCLAIMER } from "../_shared/doctor-kit.ts";

@@ -1,13 +1,13 @@
 import { GEMINI_PRIMARY_MODEL } from "../_shared/gemini.ts";
+import { generateChatCompletion, GatewayError } from "../_shared/ai-gateway.ts";
 // 🩺 telemed-exam-report — relatório clínico fiel a partir dos exames digitais
 // Cruza todos os exames do paciente (diagnostic_exams) com o banco de patologias
-// e devolve um relatório estruturado gerado pela IA (Gemini via Lovable AI Gateway).
+// e devolve um relatório estruturado gerado pela IA (Gemini direto, sem dependência de Lovable).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { hasPaidPatientRelationship } from "../_shared/patient-authorization.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY") || "";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -86,8 +86,6 @@ Deno.serve(async (req: Request) => {
       return json({ ok: false, error: "Nenhum exame digital registrado para este paciente ainda." }, 404);
     }
 
-    if (!LOVABLE_API_KEY) return json({ ok: false, error: "AI não configurada" }, 500);
-
     const pathologyContext = (pathologies || [])
       .map((p: any) => `[${p.category}] ${p.name_pt} (${p.icd10_code || "N/A"}): ${p.fundoscopy_findings}. Cannabis: ${p.cannabis_connection || "sem evidência direta"}`)
       .join("\n");
@@ -102,29 +100,26 @@ ${pathologyContext || "(indisponível)"}
 
 Gere o relatório clínico no formato definido.`;
 
-
-    const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Lovable-API-Key": LOVABLE_API_KEY },
-      body: JSON.stringify({
+    let aiData;
+    try {
+      aiData = await generateChatCompletion({
         model: `google/${GEMINI_PRIMARY_MODEL}`,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: userPrompt },
         ],
         temperature: 0.2,
-      }),
-    });
-
-    if (!aiRes.ok) {
-      const body = await aiRes.text();
-      console.error(`[telemed-exam-report] AI error ${aiRes.status}: ${body}`);
-      if (aiRes.status === 429) return json({ ok: false, error: "Limite de uso da IA atingido. Tente novamente em instantes." }, 429);
-      if (aiRes.status === 402) return json({ ok: false, error: "Créditos de IA esgotados. Adicione créditos no workspace." }, 402);
-      return json({ ok: false, error: "Falha na análise de IA", details: body }, aiRes.status);
+      });
+    } catch (err) {
+      if (err instanceof GatewayError) {
+        console.error(`[telemed-exam-report] AI error ${err.code} ${err.httpStatus}: ${err.detail || err.message}`);
+        if (err.httpStatus === 429) return json({ ok: false, error: "Limite de uso da IA atingido. Tente novamente em instantes." }, 429);
+        if (err.httpStatus === 402) return json({ ok: false, error: "Créditos de IA esgotados. Verifique sua chave Gemini." }, 402);
+        return json({ ok: false, error: "Falha na análise de IA" }, err.httpStatus || 502);
+      }
+      throw err;
     }
 
-    const aiData = await aiRes.json();
     const report = aiData?.choices?.[0]?.message?.content || "";
 
     await admin.from("brisa_interaction_logs").insert({
@@ -132,8 +127,8 @@ Gere o relatório clínico no formato definido.`;
       user_ref: requester.id,
       message_in: `exames=${exams.length} paciente=${targetUserId}`,
       message_out: report.slice(0, 2000),
-      provider: "lovable",
-      model: `google/${GEMINI_PRIMARY_MODEL}`,
+      provider: aiData.provider || "gemini",
+      model: aiData.model || GEMINI_PRIMARY_MODEL,
       status: "ok",
       http_status: 200,
       latency_ms: 0,

@@ -183,8 +183,9 @@ export async function processar_triagem_brisa(
   if (options?.response_format) body.response_format = options.response_format;
 
   const order: Array<"lovable" | "gemini"> = [];
-  if (LOVABLE_API_KEY) order.push("lovable");
+  // Prefer direct Google Gemini (zero Lovable lock-in / zero credit burn); fallback to Lovable only if present.
   if (GEMINI_API_KEY) order.push("gemini");
+  if (LOVABLE_API_KEY) order.push("lovable");
 
   let lastErr = "no_provider";
   let lastStatus = 0;

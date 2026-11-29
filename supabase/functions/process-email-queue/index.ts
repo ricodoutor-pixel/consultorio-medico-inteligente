@@ -1,5 +1,105 @@
-import { sendLovableEmail } from 'npm:@lovable.dev/email-js'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
+
+class EmailSendError extends Error {
+  status?: number
+  retryAfterSeconds?: number | null
+  constructor(message: string, status?: number, retryAfterSeconds?: number | null) {
+    super(message)
+    this.status = status
+    this.retryAfterSeconds = retryAfterSeconds ?? null
+  }
+}
+
+function parseFromHeader(rawFrom: unknown): { name: string; email: string } {
+  const fallback = {
+    name: Deno.env.get('BREVO_SENDER_NAME') || 'Planta y Raíz',
+    email: Deno.env.get('BREVO_SENDER_EMAIL') || 'contato@plantayraiz.com.br',
+  }
+  if (typeof rawFrom !== 'string' || !rawFrom.trim()) return fallback
+  const m = rawFrom.match(/^\s*([^<]+?)\s*<([^>]+)>\s*$/)
+  if (m) {
+    const email = m[2].trim()
+    // notify.plantayraiz.com.br is Lovable's delegated subdomain; map to verified root sender on Brevo.
+    return {
+      name: m[1].trim().replace(/^"|"$/g, '') || fallback.name,
+      email: email.endsWith('@notify.plantayraiz.com.br') ? fallback.email : email,
+    }
+  }
+  const email = rawFrom.trim()
+  if (email.includes('@')) {
+    return {
+      name: fallback.name,
+      email: email.endsWith('@notify.plantayraiz.com.br') ? fallback.email : email,
+    }
+  }
+  return fallback
+}
+
+async function dispatchEmail(
+  payload: Record<string, unknown>,
+  opts: { brevoApiKey?: string; lovableApiKey?: string; lovableSendUrl?: string }
+): Promise<void> {
+  if (opts.brevoApiKey) {
+    const sender = parseFromHeader(payload.from)
+    const toEmail = String(payload.to || '').trim()
+    if (!toEmail) throw new EmailSendError('Missing recipient email', 400)
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': opts.brevoApiKey,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender,
+        to: [{ email: toEmail }],
+        subject: String(payload.subject || 'Planta y Raíz'),
+        htmlContent: typeof payload.html === 'string' && payload.html ? payload.html : undefined,
+        textContent: typeof payload.text === 'string' && payload.text ? payload.text : undefined,
+        tags: payload.label ? [String(payload.label)] : undefined,
+      }),
+    })
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '')
+      const retryAfter = Number(res.headers.get('retry-after')) || null
+      throw new EmailSendError(`Brevo HTTP ${res.status}: ${detail.slice(0, 300)}`, res.status, retryAfter)
+    }
+    return
+  }
+
+  if (opts.lovableApiKey) {
+    const baseUrl = (opts.lovableSendUrl || 'https://api.lovable.dev').replace(/\/+$/, '')
+    const res = await fetch(`${baseUrl}/v1/emails/send`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${opts.lovableApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        run_id: payload.run_id,
+        to: payload.to,
+        from: payload.from,
+        sender_domain: payload.sender_domain,
+        subject: payload.subject,
+        html: payload.html,
+        text: payload.text,
+        purpose: payload.purpose,
+        label: payload.label,
+        idempotency_key: payload.idempotency_key,
+        unsubscribe_token: payload.unsubscribe_token,
+        message_id: payload.message_id,
+      }),
+    })
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '')
+      const retryAfter = Number(res.headers.get('retry-after')) || null
+      throw new EmailSendError(`Lovable Email HTTP ${res.status}: ${detail.slice(0, 300)}`, res.status, retryAfter)
+    }
+    return
+  }
+
+  throw new EmailSendError('Neither BREVO_API_KEY nor LOVABLE_API_KEY configured', 500)
+}
 
 const MAX_RETRIES = 5
 const DEFAULT_BATCH_SIZE = 10
@@ -79,11 +179,12 @@ async function moveToDlq(
 }
 
 Deno.serve(async (req) => {
-  const apiKey = Deno.env.get('LOVABLE_API_KEY')
+  const brevoApiKey = Deno.env.get('BREVO_API_KEY') || ''
+  const lovableApiKey = Deno.env.get('LOVABLE_API_KEY') || ''
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
 
-  if (!apiKey || !supabaseUrl || !supabaseServiceKey) {
+  if ((!brevoApiKey && !lovableApiKey) || !supabaseUrl || !supabaseServiceKey) {
     console.error('Missing required environment variables')
     return new Response(
       JSON.stringify({ error: 'Server configuration error' }),
@@ -249,26 +350,11 @@ Deno.serve(async (req) => {
       }
 
       try {
-        await sendLovableEmail(
-          {
-            run_id: payload.run_id,
-            to: payload.to,
-            from: payload.from,
-            sender_domain: payload.sender_domain,
-            subject: payload.subject,
-            html: payload.html,
-            text: payload.text,
-            purpose: payload.purpose,
-            label: payload.label,
-            idempotency_key: payload.idempotency_key,
-            unsubscribe_token: payload.unsubscribe_token,
-            message_id: payload.message_id,
-          },
-          // sendUrl is optional — when LOVABLE_SEND_URL is not set, the library
-          // falls back to the default Lovable API endpoint (https://api.lovable.dev).
-          // Set LOVABLE_SEND_URL as a Supabase secret to override (e.g. for local dev).
-          { apiKey, sendUrl: Deno.env.get('LOVABLE_SEND_URL') }
-        )
+        await dispatchEmail(payload, {
+          brevoApiKey,
+          lovableApiKey,
+          lovableSendUrl: Deno.env.get('LOVABLE_SEND_URL'),
+        })
 
         // Log success
         await supabase.from('email_send_log').insert({

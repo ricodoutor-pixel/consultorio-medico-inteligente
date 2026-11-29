@@ -8,8 +8,7 @@
  * - action=status: limite e uso do dia.
  * Só médicos (ou admin). Cada trecho transcrito e cada SOAP contam no limite diário ("escriba").
  */
-import { generateChatCompletion, GatewayError, transcribeAudio } from "npm:@lovable.dev/ai-gateway@0.1.11";
-import type {} from "../_shared/generated/ai-gateway/models.d.ts";
+import { generateChatCompletion, GatewayError, transcribeAudio } from "../_shared/ai-gateway.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { doctorKitAccess, recordDoctorAiUsage, serviceClient } from "../_shared/doctor-kit-access.ts";
 import { parseScribeOutput, SCRIBE_PROMPT } from "../_shared/scribe-output.ts";

@@ -1,10 +1,10 @@
 import React from "react";
-import { AlertTriangle, ArrowRight } from "lucide-react";
+import { Star, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export const HolidayPlantaoBanner: React.FC = () => {
-  const warningText =
-    "⭐ AJUDE-NOS A LEVAR ESTA SOLUÇÃO TECNOLÓGICA A MAIS PESSOAS! SEJA ASSINANTE VIP POR APENAS R$ 99/MÊS E ATENDA MAIS · 🚭 PARE DE FUMAR: O CIGARRO É EXTREMAMENTE PREJUDICIAL À SAÚDE! · CUIDE DA SUA SAÚDE PULMONAR E CARDIOVASCULAR · PLANTA Y RAÍZ MEDICINA INTEGRATIVA · AINDA ESTAMOS EM FASE DE TESTES E IMPLEMENTAÇÕES DE TODAS AS NOVAS NORMAS, REGRAS E RESOLUÇÕES GOVERNAMENTAIS, SEMPRE ESTUDANDO E APRIMORANDO PARA SERVIR NOSSOS MÉDICOS E PACIENTES COM EXCELÊNCIA · CONHEÇA MELHOR, VENHA, PARTICIPE, CADASTRE-SE ANTES DE JULGAR E FAÇA PARTE DO NOSSO PROJETO!";
+  const bannerText =
+    "AJUDE-NOS A LEVAR ESTA SOLUÇÃO TECNOLÓGICA A MAIS PESSOAS! SEJA ASSINANTE VIP POR APENAS R$ 99/MÊS E ATENDA MAIS.";
 
   return (
     <div className="w-full bg-gradient-to-r from-red-950 via-neutral-900 to-amber-950 border-y border-red-500/50 py-2 relative z-30 shadow-lg overflow-hidden">
@@ -16,7 +16,7 @@ export const HolidayPlantaoBanner: React.FC = () => {
         .animate-pyr-marquee {
           display: inline-flex;
           white-space: nowrap;
-          animation: pyrMarquee 96s linear infinite;
+          animation: pyrMarquee 36s linear infinite;
         }
         .animate-pyr-marquee:hover {
           animation-play-state: paused;
@@ -25,16 +25,15 @@ export const HolidayPlantaoBanner: React.FC = () => {
       <div className="container mx-auto flex items-center justify-between gap-3 px-3">
         <div className="flex-1 overflow-hidden relative">
           <div className="animate-pyr-marquee text-xs md:text-sm font-black tracking-wide text-amber-200">
-            <span className="inline-flex items-center gap-2 mx-6">
-              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 animate-pulse" />
-              {warningText}
-            </span>
-            <span className="text-amber-400/60 font-bold mx-2">★★★</span>
-            <span className="inline-flex items-center gap-2 mx-6">
-              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 animate-pulse" />
-              {warningText}
-            </span>
-            <span className="text-amber-400/60 font-bold mx-2">★★★</span>
+            {[0, 1, 2, 3].map((idx) => (
+              <React.Fragment key={idx}>
+                <span className="inline-flex items-center gap-2 mx-6">
+                  <Star className="w-4 h-4 text-amber-400 fill-amber-400 shrink-0" />
+                  {bannerText}
+                </span>
+                <span className="text-amber-400/60 font-bold mx-2">★★★</span>
+              </React.Fragment>
+            ))}
           </div>
         </div>
 

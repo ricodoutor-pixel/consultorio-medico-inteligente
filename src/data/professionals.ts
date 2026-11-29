@@ -11,6 +11,7 @@ import drCaioBonfaImg from "@/assets/dr-caio-bonfa.jpg";
 import draAlessandraAdamiImg from "@/assets/dra-alessandra-adami.jpg";
 import drGeraldoAbreuImg from "@/assets/dr-geraldo-abreu.jpg";
 import drAlexandreCastroImg from "@/assets/dr-alexandre-castro.jpg";
+import psicPetersonTavaresImg from "@/assets/psic-peterson-tavares.jpg";
 import draGeisellTorresImg from "@/assets/dra-geisell-torres.jpg";
 import cfmDraGeisellTorres from "@/assets/cfm_prints/cfm-dra-geisell-torres.png";
 import draGraceConceicaoImg from "@/assets/dra-grace-conceicao.jpg";
@@ -1421,6 +1422,35 @@ export const professionals: Professional[] = [
     reviews: [
       { name: "Paciente Verificado", rating: 5, text: "Atendimento humanizado, acolhedor e plano alimentar muito prático de seguir." },
     ],
+  },
+  {
+    id: "psi-peterson-tavares",
+    name: "Psic. Peterson Merlugo Tavares",
+    category: "Psicologia & Terapias",
+    councilLabel: "CRP",
+    bio: "Psicólogo clínico inscrito no CRP 06/142840 (06ª Região — SP, ativo desde 05/03/2018 no Conselho Federal de Psicologia), com mais de 10 anos de atuação em saúde mental. Especialista em Terapia Cognitivo-Comportamental (TCC) e pós-graduado em Psicologia e Sexualidade. Atuação prática, acolhedora e orientada a resultados para compreensão e transformação de padrões de pensamento, emoção e comportamento.",
+    bioLocked: true,
+    flags: ["🇧🇷"],
+    experience: "10 anos",
+    tags: ["Terapia Cognitivo-Comportamental (TCC)", "Terapia Sexual", "Saúde Mental"],
+    price: "R$ 150,00",
+    priceValue: 150,
+    whatsapp: "5511991363154",
+    rating: null,
+    consults: 0,
+    avatar: "PT",
+    imageUrl: psicPetersonTavaresImg,
+    online: false,
+    cfmPrintUrl: "/cfm_prints/crp-peterson-tavares.png",
+    paymentLink: "https://link.mercadopago.com.br/plantayraiz",
+    services: [
+      { name: "Sessão de Psicoterapia Online (TCC)", price: "R$ 150,00", desc: "Atendimento psicológico individualizado em Terapia Cognitivo-Comportamental" },
+      { name: "Terapia Sexual & Saúde Emocional", price: "R$ 180,00", desc: "Acompanhamento especializado em Psicologia e Sexualidade" },
+      { name: "Sessão de Acompanhamento", price: "R$ 90,00", desc: "Evolução terapêutica e continuidade do cuidado" },
+    ],
+    slots: [],
+    crm: "06/142840/SP",
+    reviews: [],
   },
   {
     id: "fisio-lucas-ferreira",

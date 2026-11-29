@@ -258,6 +258,7 @@ export const DOCTOR_SEO_MAP: Record<string, { name: string; crm: string; categor
   "med-jose-geraldo": { name: "Dr. José Geraldo Barbugli Abbade Filho", crm: "CRM 32584/MG", category: "Médico Prescritor" },
   "med-geraldo-abreu": { name: "Dr. Geraldo Natividade de Abreu Júnior", crm: "CRM 119072/MG", category: "Médico Prescritor" },
   "med-alexandre-castro": { name: "Dr. Alexandre Ribeiro de Castro", crm: "CRM 17099/PB • RQE 10752", category: "Médico Prescritor" },
+  "psi-peterson-tavares": { name: "Psic. Peterson Merlugo Tavares", crm: "CRP 06/142840/SP", category: "Psicologia & Terapias" },
   "med-ana-karoliny": { name: "Dra. Ana Karoliny Martins", crm: "CRM 13942/RN", category: "Médico Prescritor" },
   "med-albert-machado": { name: "Dr. Albert Machado Tenorio", crm: "CRM 34660/PE", category: "Médico Prescritor" },
   "med-sadi-menta": { name: "Dr. Sadi Roberto Menta", crm: "CRM 16301/SC", category: "Médico Prescritor" },

@@ -535,7 +535,7 @@ const Profissionais = () => {
                                 <img
                                   src={p.imageUrl}
                                   alt={`${p.name}`}
-                                  className={`w-16 h-16 md:w-18 md:h-18 rounded-2xl object-cover ${(p.name || '').includes('Geraldo') ? 'object-[center_15%]' : 'object-top'} border-2 border-background shadow-md group-hover:scale-105 transition-transform duration-300`}
+                                  className={`w-16 h-16 md:w-18 md:h-18 rounded-2xl object-cover ${(p.name || '').includes('Geraldo') ? 'object-[center_15%]' : (p.name || '').includes('Peterson') ? 'object-center' : 'object-top'} border-2 border-background shadow-md group-hover:scale-105 transition-transform duration-300`}
                                   loading="lazy"
                                   decoding="async"
                                   width={64}
@@ -594,7 +594,7 @@ const Profissionais = () => {
                         <div className="flex items-center gap-3 mt-4 bg-primary/10 rounded-xl border border-primary/20 p-4 sm:p-5 shadow-sm w-full">
                           <ShieldCheck size={30} className="text-primary shrink-0" />
                           <span className="text-[11px] sm:text-xs leading-snug text-primary font-bold tracking-tight">
-                            Perfil 100% Verificado Por IA independente banco de dados do {p.councilLabel?.startsWith("Col Med") || (p.flags && p.flags.includes("🇧🇴") && !p.flags.includes("🇧🇷")) ? "Colegio Médico da Bolívia" : p.councilLabel === "CRO" ? "CFO (Conselho Federal de Odontologia)" : p.councilLabel === "CRMV" ? "CFMV (Conselho Federal de Medicina Veterinária)" : "CFM (Conselho Federal de Medicina)"} proteção 360-24 x 7 contra fraudes e falsificação de identidade
+                            Perfil 100% Verificado Por IA independente banco de dados do {p.councilLabel?.startsWith("Col Med") || (p.flags && p.flags.includes("🇧🇴") && !p.flags.includes("🇧🇷")) ? "Colegio Médico da Bolívia" : p.councilLabel === "CRO" || p.category === "Dentista Prescritor" ? "CFO (Conselho Federal de Odontologia)" : p.councilLabel === "CRMV" || p.category === "Médico Veterinário Prescritor" ? "CFMV (Conselho Federal de Medicina Veterinária)" : p.councilLabel === "CRP" || p.category === "Psicologia & Terapias" ? "CFP (Conselho Federal de Psicologia)" : p.councilLabel === "CRN" || p.category === "Nutricionistas" ? "CFN (Conselho Federal de Nutricionistas)" : p.councilLabel === "CREFITO" || p.category === "Fisioterapeutas" ? "COFFITO (Conselho Federal de Fisioterapia e Terapia Ocupacional)" : "CFM (Conselho Federal de Medicina)"} proteção 360-24 x 7 contra fraudes e falsificação de identidade
                           </span>
                         </div>
                       </div>
@@ -652,7 +652,7 @@ const Profissionais = () => {
           </div>
 
           <p className="text-xs text-muted-foreground text-center mt-6 md:mt-8 max-w-2xl mx-auto leading-relaxed">
-            Profissionais devidamente habilitados e inscritos em seus respectivos conselhos de classe (CFM, CRO, CRMV). A prescrição médica e a conduta clínica dependem exclusivamente de avaliação individualizada em consulta.
+            Profissionais devidamente habilitados e inscritos em seus respectivos conselhos de classe (CFM, CRO, CRMV, CFP, CFN e COFFITO). A prescrição médica e a conduta clínica dependem exclusivamente de avaliação individualizada em consulta.
           </p>
         </div>
       </section>

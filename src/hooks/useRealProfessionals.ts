@@ -8,6 +8,7 @@ import drCaioBonfaImg from "@/assets/dr-caio-bonfa.jpg";
 import draAlessandraAdamiImg from "@/assets/dra-alessandra-adami.jpg";
 import drGeraldoAbreuImg from "@/assets/dr-geraldo-abreu.jpg";
 import drAlexandreCastroImg from "@/assets/dr-alexandre-castro.jpg";
+import psicPetersonTavaresImg from "@/assets/psic-peterson-tavares.jpg";
 import { getDoctorCfmPrint } from "@/data/doctor-cfm-prints";
 import { compareDirectoryDoctors, directoryBadge, type DirectoryFacts } from "@/lib/doctor-directory-badges";
 import { ensureDoctorTitle } from "@/lib/doctor-title";
@@ -57,6 +58,7 @@ const TREATED_AVATAR_FALLBACKS: Array<[string, string]> = [
   ["184252", draAlessandraAdamiImg],
   ["119072", drGeraldoAbreuImg],
   ["17099", drAlexandreCastroImg],
+  ["142840", psicPetersonTavaresImg],
 ];
 
 export function resolveDoctorAvatar(name: string, crm: string, currentAvatar?: string | null): string {
@@ -76,6 +78,7 @@ export function resolveDoctorAvatar(name: string, crm: string, currentAvatar?: s
   if (n.includes("ana paula") || c.includes("36942")) return "/avatars/dra-ana-paula-ferreira.jpg";
   if (n.includes("adeonis") || c.includes("9060")) return "/avatars/dr-adeonis-oliveira.jpg";
   if (n.includes("albert") || c.includes("34660") || c.includes("16118")) return "/avatars/dr-albert-machado.jpg";
+  if (n.includes("peterson") || n.includes("merlugo") || c.includes("142840")) return "/avatars/psic-peterson-tavares.jpg";
   if ((n.includes("alexandre") && (n.includes("ribeiro") || n.includes("castro"))) || c.includes("17099")) return "/avatars/dr-alexandre-castro.jpg";
   if ((n.includes("alexandre") && (n.includes("stramandinoli") || n.includes("corrêa") || n.includes("correa"))) || c.includes("17266")) return "/avatars/dr-alexandre-stramandinoli.jpg";
   if (n.includes("daniel") && (n.includes("kobayashi") || c.includes("5460") || c.includes("10346"))) return "/avatars/dr-daniel-kobayashi.jpg";
@@ -125,22 +128,25 @@ export function resolveDoctorAvatar(name: string, crm: string, currentAvatar?: s
  * Normalizador de nome para conferência e deduplicação
  */
 function normalizeDoctorKey(name: string, crm?: string | null): string {
-  // Remove TODOS os títulos iniciais (Dra., Dr., Profa., Prof., etc.),
+  // Remove TODOS os títulos iniciais (Dra., Dr., Profa., Prof., Psic., etc.),
   // ordenados com tokens mais longos primeiro, com ponto opcional e espaços.
   const n = (name || "").toLowerCase()
-    .replace(/^((dra|dr|profa|prof|enfa|enf|téc|tec|aux)\.?\s*)+/i, "")
+    .replace(/^((dra|dr|profa|prof|psic|enfa|enf|téc|tec|aux)\.?\s*)+/i, "")
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]/g, "");
   return n;
 }
 
 /**
- * Extrai apenas o número do CRM principal, ignorando sufixos como RQE, UFs ou múltiplos CRMs.
+ * Extrai apenas o número do registro principal, ignorando sufixos como RQE, UFs ou múltiplos CRMs.
  * Ex: "34660/PE (Regular) RQE: 19896" -> "34660"
  * Ex: "98083/MG • 247790/SP" -> "98083"
+ * Ex: "06/142840/SP" (CRP) -> "06142840"
  */
 function extractPrimaryCrm(crmRaw?: string | null): string {
   if (!crmRaw) return "";
+  const crpMatch = crmRaw.match(/\b(\d{2})\/(\d{4,7})\b/);
+  if (crpMatch) return `${crpMatch[1]}${crpMatch[2]}`;
   const firstChunk = crmRaw.split(/rqe|•|\/|\s-\s/i)[0] || "";
   return firstChunk.replace(/\D/g, "");
 }

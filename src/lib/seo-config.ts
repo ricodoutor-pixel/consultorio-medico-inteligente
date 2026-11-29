@@ -261,6 +261,7 @@ export const DOCTOR_SEO_MAP: Record<string, { name: string; crm: string; categor
   "psi-peterson-tavares": { name: "Psic. Peterson Merlugo Tavares", crm: "CRP 06/142840/SP", category: "Psicologia & Terapias" },
   "dent-franceane-castanheira": { name: "Dra. Franceane Britto Castanheira", crm: "CRO-RS 25238", category: "Dentista Prescritor" },
   "dent-isabella-araujo": { name: "Dra. Isabella Araújo Soares da Silva", crm: "CRO-MT 11370", category: "Dentista Prescritor" },
+  "med-leonardo-magalhaes": { name: "Dr. Leonardo Alves de Magalhães", crm: "CRMV-BA 02281", category: "Médico Veterinário Prescritor" },
   "med-ana-karoliny": { name: "Dra. Ana Karoliny Martins", crm: "CRM 13942/RN", category: "Médico Prescritor" },
   "med-albert-machado": { name: "Dr. Albert Machado Tenorio", crm: "CRM 34660/PE", category: "Médico Prescritor" },
   "med-sadi-menta": { name: "Dr. Sadi Roberto Menta", crm: "CRM 16301/SC", category: "Médico Prescritor" },

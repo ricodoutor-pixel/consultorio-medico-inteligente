@@ -13,6 +13,7 @@ import drGeraldoAbreuImg from "@/assets/dr-geraldo-abreu.jpg";
 import drAlexandreCastroImg from "@/assets/dr-alexandre-castro.jpg";
 import psicPetersonTavaresImg from "@/assets/psic-peterson-tavares.jpg";
 import dentFranceaneCastanheiraImg from "@/assets/dent-franceane-castanheira.jpg";
+import vetLeonardoMagalhaesImg from "@/assets/vet-leonardo-magalhaes.jpg";
 import draGeisellTorresImg from "@/assets/dra-geisell-torres.jpg";
 import cfmDraGeisellTorres from "@/assets/cfm_prints/cfm-dra-geisell-torres.png";
 import draGraceConceicaoImg from "@/assets/dra-grace-conceicao.jpg";
@@ -1446,6 +1447,32 @@ export const professionals: Professional[] = [
     hospitalUrl: "",
     services: STANDARD_DOCTOR_SERVICES,
     slots: ["08:00", "09:00", "10:00", "11:00", "14:00", "15:00", "16:00", "17:00"],
+    reviews: [],
+  },
+  {
+    id: "med-leonardo-magalhaes",
+    dbId: "aa8ced18-219d-424f-beb5-66111c1dbaa2",
+    name: "Dr. Leonardo Alves de Magalhães",
+    category: "Médico Veterinário Prescritor",
+    councilLabel: "CRMV",
+    bio: "Médico Veterinário graduado pela Universidade Estadual do Ceará (UECE) em 1999, regularmente inscrito no CRMV-BA 02281 (situação Ativo no CFMV/CRMV-BA). Especialista em Acupuntura Veterinária (2000), Diagnóstico e Cirurgia de Equinos (2008), Ozonioterapia e Medicina Canabinoide Veterinária (2019), com atuação em pequenos animais e medicina veterinária integrativa.",
+    bioLocked: true,
+    flags: ["🇧🇷"],
+    experience: "26 anos",
+    tags: ["Medicina Veterinária Integrativa", "Pequenos Animais", "Acupuntura & Ozonioterapia", "Canabinoides Veterinários"],
+    price: "R$ 150,00",
+    priceValue: 150,
+    whatsapp: "5511991363154",
+    rating: null,
+    consults: 0,
+    avatar: "LM",
+    imageUrl: vetLeonardoMagalhaesImg,
+    online: false,
+    cfmPrintUrl: "/cfm_prints/cfmv-dr-leonardo-magalhaes.png",
+    paymentLink: "https://link.mercadopago.com.br/plantayraiz",
+    services: STANDARD_DOCTOR_SERVICES,
+    slots: [],
+    crm: "2281/BA",
     reviews: [],
   },
   {

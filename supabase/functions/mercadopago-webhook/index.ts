@@ -895,9 +895,11 @@ Deno.serve(async (req) => {
             }).eq("id", doc.id);
             if (tierErr) console.error("[plan] doctors.plan_tier update error:", tierErr);
 
-            // Busca perfil para obter nome e telefone do médico
-            const { data: docProfile } = await supabase
-              .from("profiles").select("full_name, phone, email").eq("id", planUserId).maybeSingle();
+            // Nome e telefone vêm do perfil; o e-mail canônico vem da conta autenticada.
+            const [{ data: docProfile }, { data: docAccount }] = await Promise.all([
+              supabase.from("profiles").select("full_name, phone").eq("id", planUserId).maybeSingle(),
+              supabase.auth.admin.getUserById(planUserId),
+            ]);
 
             // Dispara aviso de boas-vindas VIP automático + aviso no celular do Dr. Edilson
             try {
@@ -905,7 +907,7 @@ Deno.serve(async (req) => {
                 body: {
                   phone: docProfile?.phone,
                   fullName: docProfile?.full_name || "Médico Prescritor",
-                  email: docProfile?.email,
+                  email: docAccount?.user?.email,
                   crm: doc.crm,
                   planTier: tier,
                   actionType: "welcome_vip"

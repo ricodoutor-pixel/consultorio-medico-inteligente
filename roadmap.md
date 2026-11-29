@@ -1,5 +1,11 @@
 # Roadmap
 
+## Correções do monitoramento de receitas e perfis — 29/11/2026
+- [x] Remover leituras da coluna inexistente `profiles.email`, usando o e-mail autenticado no servidor quando necessário
+- [x] Corrigir as duas consultas do médico no envio à ClickSign, sem a coluna inexistente `doctors.name`
+- [x] Restaurar a imagem de assinatura do cadastro quando não houver imagem KYC utilizável
+- [x] Executar regressões (449 aprovadas, 1 externa omitida), implantar as quatro funções afetadas e resolver somente os quatro achados verificados; nenhum envio, pagamento ou assinatura real disparado
+
 ## Orientação operacional da VPS — 27/11/2026
 - [x] Registrar o acesso pelo GitHub com atualização automática da VPS e os três caminhos de operação
 - [x] Alinhar as instruções permanentes sem religar robôs legados nem alterar a plataforma

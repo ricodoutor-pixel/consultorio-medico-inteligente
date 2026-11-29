@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
 
         // Authorization: caller MUST be an admin or a registered doctor.
         const { data: doctorRow } = await adminClient
-          .from("doctors").select("id, user_id, name").eq("user_id", user.id).eq("is_verified", true).maybeSingle();
+          .from("doctors").select("id, user_id").eq("user_id", user.id).eq("is_verified", true).maybeSingle();
         if (!isAdmin && !doctorRow) {
           return new Response(JSON.stringify({ success: false, error: "Apenas médicos cadastrados podem enviar receitas para assinatura" }), {
             status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
           }
           patientId = rx.patient_id;
           const { data: prescriber } = await adminClient.from("doctors")
-            .select("id, user_id, name").eq("id", rx.doctor_id).eq("is_verified", true).maybeSingle();
+            .select("id, user_id").eq("id", rx.doctor_id).eq("is_verified", true).maybeSingle();
           signingDoctor = prescriber;
         }
         if (!signingDoctor?.user_id) {
@@ -98,7 +98,9 @@ Deno.serve(async (req) => {
         }
         const { data: signerAccount, error: signerError } = await adminClient.auth.admin.getUserById(signingDoctor.user_id);
         const doctorEmail = signerAccount?.user?.email;
-        const doctorName = signingDoctor.name || "Médico prescritor";
+        const { data: signingProfile } = await adminClient
+          .from("profiles").select("full_name").eq("id", signingDoctor.user_id).maybeSingle();
+        const doctorName = signingProfile?.full_name || "Médico prescritor";
         if (signerError || !doctorEmail || !signerAccount?.user?.email_confirmed_at) {
           return new Response(JSON.stringify({ success: false, error: "E-mail do prescritor não confirmado" }), {
             status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },

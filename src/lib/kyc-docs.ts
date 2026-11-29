@@ -190,6 +190,7 @@ export async function loadDoctorSignatureImageUrl(userId: string): Promise<strin
     if (url) return url;
   }
   const publicUrl = (doctor as { signature_url?: string | null } | null)?.signature_url ?? null;
+  return isSignatureImagePath(publicUrl) || publicUrl?.startsWith("data:image/") ? publicUrl : null;
 }
 
 export const DB_VALID_KYC_KINDS: KycKind[] = [

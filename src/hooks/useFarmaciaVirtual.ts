@@ -24,7 +24,6 @@ export interface PharmacyPrescription {
   id: string;
   patient_id: string;
   patient_name: string;
-  patient_email: string;
   doctor_name: string;
   medications: Array<{
     name: string;
@@ -148,7 +147,7 @@ export function useFarmaciaVirtual() {
           .from('prescriptions') as any)
           .select(`
             *,
-            profiles!prescriptions_patient_id_fkey(full_name, email),
+            profiles!prescriptions_patient_id_fkey(full_name),
             doctors!prescriptions_doctor_id_fkey(
               profiles!doctors_user_id_fkey(full_name)
             )
@@ -170,7 +169,6 @@ export function useFarmaciaVirtual() {
         id: p.id,
         patient_id: p.patient_id,
         patient_name: p.patient_name || p.profiles?.full_name || 'Paciente',
-        patient_email: p.profiles?.email || '',
         doctor_name: p.doctors?.profiles?.full_name || 'Dr. Médico Prescritor',
         medications: Array.isArray(p.medications) ? p.medications : (typeof p.medications === 'string' ? JSON.parse(p.medications || '[]') : []),
         diagnosis_cid: p.diagnosis_cid || 'N/A',

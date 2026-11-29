@@ -146,7 +146,7 @@ serve(async (req: Request): Promise<Response> => {
   const supabase = createClient(SB_URL, SB_KEY);
   const { data: doctorsData, error } = await supabase
     .from('doctors')
-    .select('user_id, personal_phone, crm, crm_state, council_type, specialty, profiles:user_id(full_name, email)')
+    .select('user_id, personal_phone, crm, crm_state, council_type, specialty, profiles:user_id(full_name)')
     .not('personal_phone', 'is', null);
 
   if (error) {
@@ -164,9 +164,10 @@ serve(async (req: Request): Promise<Response> => {
     if (!isBusinessHoursBRT()) break;
     if (!doc.personal_phone) continue;
 
-    const prof = (doc as { profiles?: { full_name?: string; email?: string } | null }).profiles;
+    const prof = (doc as { profiles?: { full_name?: string } | null }).profiles;
     const fullName = String(prof?.full_name || '').trim();
-    const email = String(prof?.email || '').trim();
+    const { data: doctorAccount } = await supabase.auth.admin.getUserById(doc.user_id);
+    const email = String(doctorAccount?.user?.email || '').trim();
 
     // Bloqueia PJ/empresas/não-médicos e exige CRM confirmado
     if (

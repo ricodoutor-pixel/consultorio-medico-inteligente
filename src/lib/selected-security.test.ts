@@ -8,6 +8,7 @@ import { triageUserMessage } from "../../supabase/functions/_shared/triage-messa
 type Row = Record<string, unknown>;
 function database(rows: Record<string, Row[]> = {}, caller = "doctor-account") {
   const writes: { table: string; value: Row }[] = [];
+  const selections: { table: string; columns?: string }[] = [];
   const client = {
     auth: {
       getUser: async () => ({ data: { user: { id: caller, email: "owner@example.test" } }, error: null }),
@@ -20,7 +21,7 @@ function database(rows: Record<string, Row[]> = {}, caller = "doctor-account") {
       const filters: ((row: Row) => boolean)[] = [];
       const result = () => ({ data: (rows[table] || []).filter(r => filters.every(f => f(r))), error: null });
       const query = {
-        select: () => query,
+        select: (columns?: string) => { selections.push({ table, columns }); return query; },
         eq: (key: string, value: unknown) => { filters.push(r => r[key] === value); return query; },
         in: (key: string, values: unknown[]) => { filters.push(r => values.includes(r[key])); return query; },
         limit: () => query,
@@ -35,7 +36,7 @@ function database(rows: Record<string, Row[]> = {}, caller = "doctor-account") {
       return query;
     },
   };
-  return { client, writes };
+  return { client, writes, selections };
 }
 
 // Execute the actual server handler with isolated database/provider adapters.
@@ -123,10 +124,17 @@ describe("selected security findings", () => {
     expect(await response.json()).not.toHaveProperty("funnel_id");
     expect(fetcher).not.toHaveBeenCalled();
   });
-  it("uses the verified doctor's email, not the submitted signing recipient", async () => {
+  it("uses existing doctor columns and the verified account email for ClickSign", async () => {
     const fetcher = vi.fn(async (url: string, _init?: RequestInit) => new Response(JSON.stringify(url.endsWith("/documents") ? { document: { key: "document-1" } } : url.endsWith("/signers") ? { signer: { key: "signer-1" } } : { list: {} })));
-    const { handle } = handler("clicksign-prescription", database({ doctors: [doctor] }), fetcher);
-    expect((await handle(request({ action: "upload_and_sign", documentPath: "rx.pdf", contentBase64: "data", doctorEmail: "attacker@example.test" }))).status).toBe(200);
+    const db = database({
+      doctors: [doctor],
+      prescriptions: [{ id: "rx-1", doctor_id: "doctor-1", patient_id: "patient-1" }],
+    });
+    const { handle } = handler("clicksign-prescription", db, fetcher);
+    expect((await handle(request({ action: "upload_and_sign", prescriptionId: "rx-1", documentPath: "rx.pdf", contentBase64: "data", doctorEmail: "attacker@example.test" }))).status).toBe(200);
+    const doctorSelections = db.selections.filter((selection) => selection.table === "doctors");
+    expect(doctorSelections).toHaveLength(2);
+    expect(doctorSelections.every((selection) => selection.columns === "id, user_id")).toBe(true);
     const signerCall = fetcher.mock.calls.find(([url]) => url.endsWith("/signers"));
     const body = JSON.parse(String((signerCall as unknown as [string, RequestInit])[1].body));
     expect(body.signer.email).toBe("verified@example.test");

@@ -113,10 +113,10 @@ const QuizTriagem = () => {
         const intensidade = answers.urgency === "alta" ? 9 : answers.urgency === "media" ? 6 : 3;
         const diasSintoma = answers.duration === "muito_cronico" ? 730 : answers.duration === "cronico" ? 180 : answers.duration === "moderado" ? 60 : 15;
         const clinical_score = computeClinicalScore({ intensidade, diasSintoma, sintomaAlvo: !!answers.condition });
-        const profile = (await supabase.from("profiles").select("full_name, whatsapp, email").eq("id", session.user.id).maybeSingle()).data as any;
+        const profile = (await supabase.from("profiles").select("full_name, whatsapp").eq("id", session.user.id).maybeSingle()).data as any;
         await captureTriageLead({
           nome: profile?.full_name || session.user.email?.split("@")[0] || "Paciente",
-          email: profile?.email || session.user.email || undefined,
+          email: session.user.email || undefined,
           whatsapp: (profile?.whatsapp || "5511000000000").replace(/\D/g, ""),
           sintoma: answers.condition,
           intensidade,

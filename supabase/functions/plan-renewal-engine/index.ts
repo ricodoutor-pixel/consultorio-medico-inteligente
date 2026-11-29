@@ -60,18 +60,14 @@ Deno.serve(async (req) => {
 
     for (const sub of dueSubs ?? []) {
       try {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("email")
-          .eq("id", sub.user_id)
-          .maybeSingle();
+        const { data: account } = await supabase.auth.admin.getUserById(sub.user_id);
 
         // external_reference no formato esperado pelo webhook: `<sku>:<user_id>:<ts>`
         const externalRef = `${sub.plan_type}:${sub.user_id}:${Date.now()}`;
         const charge = await createPixCharge(
           Number(sub.amount ?? 99),
           externalRef,
-          (profile as { email?: string } | null)?.email ?? "noreply@plantayraiz.com.br",
+          account?.user?.email ?? "noreply@plantayraiz.com.br",
           sub.plan_name ?? "Plano Planta y Raiz",
         );
 
@@ -150,7 +146,7 @@ Deno.serve(async (req) => {
         if (doc?.user_id) {
           const { data: profile } = await supabase
             .from("profiles")
-            .select("full_name, phone, email")
+            .select("full_name, phone")
             .eq("id", doc.user_id)
             .maybeSingle();
 

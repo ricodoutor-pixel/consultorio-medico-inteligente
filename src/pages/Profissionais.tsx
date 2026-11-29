@@ -535,7 +535,7 @@ const Profissionais = () => {
                                 <img
                                   src={p.imageUrl}
                                   alt={`${p.name}`}
-                                  className={`w-16 h-16 md:w-18 md:h-18 rounded-2xl object-cover ${(p.name || '').includes('Geraldo') ? 'object-[center_15%]' : (p.name || '').includes('Peterson') ? 'object-center' : 'object-top'} border-2 border-background shadow-md group-hover:scale-105 transition-transform duration-300`}
+                                  className={`w-16 h-16 md:w-18 md:h-18 rounded-2xl object-cover ${(p.name || '').includes('Geraldo') ? 'object-[center_15%]' : ((p.name || '').includes('Peterson') || (p.name || '').includes('Franceane')) ? 'object-center' : 'object-top'} border-2 border-background shadow-md group-hover:scale-105 transition-transform duration-300`}
                                   loading="lazy"
                                   decoding="async"
                                   width={64}

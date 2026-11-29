@@ -9,6 +9,7 @@ import draAlessandraAdamiImg from "@/assets/dra-alessandra-adami.jpg";
 import drGeraldoAbreuImg from "@/assets/dr-geraldo-abreu.jpg";
 import drAlexandreCastroImg from "@/assets/dr-alexandre-castro.jpg";
 import psicPetersonTavaresImg from "@/assets/psic-peterson-tavares.jpg";
+import dentFranceaneCastanheiraImg from "@/assets/dent-franceane-castanheira.jpg";
 import { getDoctorCfmPrint } from "@/data/doctor-cfm-prints";
 import { compareDirectoryDoctors, directoryBadge, type DirectoryFacts } from "@/lib/doctor-directory-badges";
 import { ensureDoctorTitle } from "@/lib/doctor-title";
@@ -59,6 +60,7 @@ const TREATED_AVATAR_FALLBACKS: Array<[string, string]> = [
   ["119072", drGeraldoAbreuImg],
   ["17099", drAlexandreCastroImg],
   ["142840", psicPetersonTavaresImg],
+  ["25238", dentFranceaneCastanheiraImg],
 ];
 
 export function resolveDoctorAvatar(name: string, crm: string, currentAvatar?: string | null): string {
@@ -78,6 +80,7 @@ export function resolveDoctorAvatar(name: string, crm: string, currentAvatar?: s
   if (n.includes("ana paula") || c.includes("36942")) return "/avatars/dra-ana-paula-ferreira.jpg";
   if (n.includes("adeonis") || c.includes("9060")) return "/avatars/dr-adeonis-oliveira.jpg";
   if (n.includes("albert") || c.includes("34660") || c.includes("16118")) return "/avatars/dr-albert-machado.jpg";
+  if (n.includes("franceane") || n.includes("castanheira") || c.includes("25238")) return "/avatars/dent-franceane-castanheira.jpg";
   if (n.includes("peterson") || n.includes("merlugo") || c.includes("142840")) return "/avatars/psic-peterson-tavares.jpg";
   if ((n.includes("alexandre") && (n.includes("ribeiro") || n.includes("castro"))) || c.includes("17099")) return "/avatars/dr-alexandre-castro.jpg";
   if ((n.includes("alexandre") && (n.includes("stramandinoli") || n.includes("corrêa") || n.includes("correa"))) || c.includes("17266")) return "/avatars/dr-alexandre-stramandinoli.jpg";

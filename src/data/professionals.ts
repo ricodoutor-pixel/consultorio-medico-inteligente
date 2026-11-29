@@ -12,6 +12,7 @@ import draAlessandraAdamiImg from "@/assets/dra-alessandra-adami.jpg";
 import drGeraldoAbreuImg from "@/assets/dr-geraldo-abreu.jpg";
 import drAlexandreCastroImg from "@/assets/dr-alexandre-castro.jpg";
 import psicPetersonTavaresImg from "@/assets/psic-peterson-tavares.jpg";
+import dentFranceaneCastanheiraImg from "@/assets/dent-franceane-castanheira.jpg";
 import draGeisellTorresImg from "@/assets/dra-geisell-torres.jpg";
 import cfmDraGeisellTorres from "@/assets/cfm_prints/cfm-dra-geisell-torres.png";
 import draGraceConceicaoImg from "@/assets/dra-grace-conceicao.jpg";
@@ -287,6 +288,58 @@ export const professionals: Professional[] = [
     reviews: [
       { name: "Paciente Verificado", rating: 5, text: "Excelente profissional! Muito atencioso e seguro no tratamento da DTM e bruxismo com cannabis medicinal." }
     ],
+  },
+  {
+    id: "dent-franceane-castanheira",
+    dbId: "19a6ae40-e85b-4852-8c2c-3122ec951e2a",
+    name: "Dra. Franceane Britto Castanheira",
+    category: "Dentista Prescritor",
+    councilLabel: "CRO",
+    bio: "Cirurgiã-Dentista graduada pela ULBRA (2007), com graduação sanduíche pela James Cook University (Austrália) e inscrição principal ativa no CRO-RS 25238 (desde 27/07/2017 no CFO/CRO-RS). Especialista em Ortodontia, pós-graduada em Saúde Pública e Saúde da Família, mestranda em Ensino na Saúde (UFRGS) e capacitada em Odontologia do Sono e Práticas Integrativas. Prescritora de cannabis medicinal desde 2022, com foco em dor orofacial, DTM e odontologia do sono.",
+    bioLocked: true,
+    flags: ["🇧🇷"],
+    experience: "18 anos",
+    tags: ["Odontologia do Sono", "Dor Orofacial & DTM", "Ortodontia", "Prescritora"],
+    price: "R$ 150,00",
+    priceValue: 150,
+    whatsapp: "5511991363154",
+    rating: null,
+    consults: 0,
+    avatar: "FC",
+    imageUrl: dentFranceaneCastanheiraImg,
+    online: false,
+    cfmPrintUrl: "/cfm_prints/cro-dra-franceane-castanheira.jpg",
+    paymentLink: "https://link.mercadopago.com.br/plantayraiz",
+    services: STANDARD_DOCTOR_SERVICES,
+    slots: [],
+    crm: "25238/RS",
+    reviews: [],
+  },
+  {
+    id: "dent-isabella-araujo",
+    dbId: "be34678f-0d76-4800-b6d1-ea25e1e876e9",
+    name: "Dra. Isabella Araújo Soares da Silva",
+    category: "Dentista Prescritor",
+    councilLabel: "CRO",
+    bio: "Cirurgiã-Dentista regularmente inscrita no CRO-MT 11370 (situação Ativa no CFO/CRO-MT desde 18/06/2024). Atua em Odontologia Hospitalar, Saúde Integrativa e prescrição responsável em Odontologia Canabinoide.",
+    bioLocked: true,
+    flags: ["🇧🇷"],
+    experience: "3 anos",
+    tags: ["Odontologia Hospitalar", "Saúde Integrativa", "Prescritora"],
+    price: "R$ 150,00",
+    priceValue: 150,
+    whatsapp: "5511991363154",
+    rating: null,
+    consults: 0,
+    avatar: "IA",
+    imageUrl: "",
+    online: false,
+    cfmPrintUrl: "/cfm_prints/cro-dra-isabella-araujo.jpg",
+    paymentLink: "https://link.mercadopago.com.br/plantayraiz",
+    services: STANDARD_DOCTOR_SERVICES,
+    slots: [],
+    crm: "11370/MT",
+    reviews: [],
   },
   {
     id: "med-anderson-mikalauskas",

@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 export const HolidayPlantaoBanner: React.FC = () => {
   const bannerText =
-    "AJUDE-NOS A LEVAR ESTA SOLUÇÃO TECNOLÓGICA A MAIS PESSOAS! SEJA ASSINANTE VIP POR APENAS R$ 99/MÊS E ATENDA MAIS.";
+    "BLACK FRIDAY ⭐ AJUDE-NOS A LEVAR ESTA SOLUÇÃO TECNOLÓGICA A MAIS PESSOAS! SEJA ASSINANTE VIP POR APENAS R$ 99/MÊS E ATENDA MAIS, COM UM PACOTE DE FERRAMENTAS EXCLUSIVAS PARA VOCÊ!";
 
   return (
     <div className="w-full bg-gradient-to-r from-red-950 via-neutral-900 to-amber-950 border-y border-red-500/50 py-2 relative z-30 shadow-lg overflow-hidden">
@@ -16,7 +16,7 @@ export const HolidayPlantaoBanner: React.FC = () => {
         .animate-pyr-marquee {
           display: inline-flex;
           white-space: nowrap;
-          animation: pyrMarquee 36s linear infinite;
+          animation: pyrMarquee 44s linear infinite;
         }
         .animate-pyr-marquee:hover {
           animation-play-state: paused;

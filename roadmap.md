@@ -1,5 +1,18 @@
 # Roadmap
 
+## Conclusão da migração independente — 30/11/2026
+- [x] Conferir inventário atual: 100 funções no destino, 219 no repositório; os três endereços testados usam o destino oficial
+- [x] Sincronizar 17 segredos operacionais adicionais e confirmar seus nomes no destino; nenhum segredo Lovable copiado
+- [x] Habilitar Google com credenciais próprias e confirmar início OAuth (302); Google bloqueia com redirect_uri_mismatch, falta autorização do retorno pelo proprietário
+- [ ] Implantar/atualizar funções — provedor recusa com HTTP 402 por limite de 100, inclusive atualizações; proprietário escolheu manter o plano atual em 30/11
+- [x] Auditar automações: 15 tarefas, 291 falhas SQL/24h e retornos HTTP 401/404; nenhuma referência ao Cloud nas funções SQL verificadas
+- [ ] Corrigir automações e Brisa — funções ausentes/desatualizadas bloqueadas pela capacidade e acesso SSH existente não carregável
+- [x] Validar checkout vazio (400 e mensagem), proteções anônimas (401), layout móvel e 30 regressões; registrar relatório completo
+- [ ] Validar cadastro/login completo, WhatsApp Brisa, documentos autenticados e confirmação real de Pix — exige funções operantes, titulares consentidos e pagamento real; manter Cloud até cópia final e aceite
+- [ ] Reconciliar dados posteriores à exportação — exige exportação oficial atualizada antes de desligar o Cloud
+- [ ] Recuperação de e-mail — SMTP Hostinger configurado, mas autenticação recusada pelo provedor; não ativar confirmação obrigatória sem envio funcional
+- [x] Atualizar orientações operacionais com evidência atual e decisão de manter plano; não pausar, remover ou contratar serviços
+
 ## Correções do monitoramento de receitas e perfis — 29/11/2026
 - [x] Remover leituras da coluna inexistente `profiles.email`, usando o e-mail autenticado no servidor quando necessário
 - [x] Corrigir as duas consultas do médico no envio à ClickSign, sem a coluna inexistente `doctors.name`

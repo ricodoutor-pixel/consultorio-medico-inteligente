@@ -13,7 +13,7 @@ O agente que recebe uma falha operacional deve conduzi-la até a solução pelos
 - Processos autorizados: `brisa-live-responder`, `doctor-kyc-listener`, `sysadmin-watchdog`, `partner-meeting-scheduler`, `organic-analytics-reporter`, `email-bounce-guardian`, `brevo-multi-pipeline` e `brevo-whatsapp-inviter`.
 - WhatsApp: Evolution API em `whatsapp.plantayraiz.com.br`, instância `plantayraiz`; automação n8n em contêiner Docker.
 - Código: GitHub `ricodoutor-pixel/consultorio-medico-inteligente`, branch `main`.
-- Banco e funções do site: somente o Lovable Cloud oficial vinculado ao projeto.
+- Banco e funções de produção: destino independente oficial definido pelo proprietário; em 30/11/2026, os endereços público, Lovable publicado e localhost testados usam esse destino. O Cloud ainda preserva dados não reconciliados e não deve ser removido; consultar `docs/MIGRACAO_STATUS_2026-11-30.md` antes de qualquer desligamento.
 
 A lista acima não revoga as travas de `ecosystem.config.cjs`: processos legados em `DESLIGADOS` continuam desligados e o watchdog não pode religá-los.
 

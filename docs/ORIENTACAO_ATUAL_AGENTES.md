@@ -1,6 +1,10 @@
 # Orientação atual para todos os agentes — Planta y Raiz
 
-Atualizado em 27/11/2026. Leia este documento e o `AGENTS.md` antes de executar tarefas.
+Atualizado em 30/11/2026. Leia este documento e o `AGENTS.md` antes de executar tarefas.
+
+## Estado de migração verificado em 30/11/2026
+
+Consultar `docs/MIGRACAO_STATUS_2026-11-30.md` antes de qualquer operação de migração ou desligamento. Os três endereços testados (domínio oficial, Lovable publicado e localhost) usam o destino independente oficial, mas os dados do Cloud não foram reconciliados integralmente. O destino está no limite de 100 funções (219 no repositório) e o provedor recusa também atualizações com HTTP 402; o proprietário escolheu manter o plano atual. SMTP recusa autenticação, Google habilitado precisa corrigir o retorno autorizado e Brisa não passou no teste direto. Não pausar nem remover Cloud. Os incidentes de outubro abaixo são históricos e não representam a configuração atual.
 
 ## 0. Operação da VPS e atualização pelo GitHub
 

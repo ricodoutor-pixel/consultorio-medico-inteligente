@@ -1252,12 +1252,16 @@ export async function runOneInviteCycle({
     saveState(state);
     return { action: 'sleep', ms: 5000, reason: sendRes.reason };
   } catch (sendErr) {
-    const isConnErr = /Connection Closed|500|502|503|ECONNREFUSED|ETIMEDOUT/i.test(sendErr.message || '');
+    const msgStr = String(sendErr.message || '');
+    const isNotOnWhatsApp = /exists["']?\s*:\s*false|Bad Request|Erro Evolution \(400\)/i.test(msgStr);
+    const isConnErr = !isNotOnWhatsApp && /(?:Connection Closed|ECONNREFUSED|ETIMEDOUT|\b(?:500|502|503|504)\b)/i.test(
+      msgStr.replace(/\d{10,14}/g, '') // remove phone numbers so digits like 502 in phone don't match HTTP codes!
+    );
     if (isConnErr) {
       log(`⚠️ [EVOLUTION INSTABILIDADE] Erro transitório: ${sendErr.message}. Contato preservado; aguardando 60s...`);
       return { action: 'sleep', ms: 60000, reason: 'evolution_transient_error' };
     }
-    log(`❌ Falha permanente no envio: ${sendErr.message}`);
+    log(`❌ Falha permanente no envio (${isNotOnWhatsApp ? 'número sem WhatsApp' : 'erro irrecuperável'}): ${sendErr.message}`);
     state.invitedPhones[candidateFound.phone] = {
       name: candidateFound.name,
       email: candidateFound.email,

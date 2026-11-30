@@ -25,13 +25,13 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
-  // FONTE ÚNICA DA VERDADE (Diretiva 2026): garante que qualquer build (Hostinger, CI, VPS ou local)
-  // aponte exclusivamente para o banco oficial shmbwdjuddvquszwkvuq, impedindo regressão para o banco legado.
+  // FONTE ÚNICA DA VERDADE: garante que qualquer build (Hostinger, CI, VPS ou local)
+  // aponte exclusivamente para o banco independente wodtrijccrliolbsvtyk (São Paulo / sa-east-1).
   define: {
-    "import.meta.env.VITE_SUPABASE_PROJECT_ID": JSON.stringify("shmbwdjuddvquszwkvuq"),
-    "import.meta.env.VITE_SUPABASE_URL": JSON.stringify("https://shmbwdjuddvquszwkvuq.supabase.co"),
+    "import.meta.env.VITE_SUPABASE_PROJECT_ID": JSON.stringify("wodtrijccrliolbsvtyk"),
+    "import.meta.env.VITE_SUPABASE_URL": JSON.stringify("https://wodtrijccrliolbsvtyk.supabase.co"),
     "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobWJ3ZGp1ZGR2cXVzendrdnVxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyOTE4MDksImV4cCI6MjA4Nzg2NzgwOX0.wGL0NQi2gKWyiC4L1ca1xxzSvEbvq2Uc8jvM7XOH9xQ"
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvZHRyaWpjY3JsaW9sYnN2dHlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzE1NzksImV4cCI6MjExMTU0NzU3OX0.-sl7y6YvWGjMfjd1W3zgGSCfIKTLwnUMJT68zA7Y4UY"
     ),
   },
   // CRÍTICO: keepNames preserva nomes de funções/classes durante minify.

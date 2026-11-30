@@ -12,7 +12,7 @@ Atualizado em 27/11/2026. Leia este documento e o `AGENTS.md` antes de executar 
 
 ## 1. Fonte oficial e limites
 
-- O backend oficial é o Lovable Cloud vinculado a este projeto, identificado internamente em `supabase/config.toml` por `shmbwdjuddvquszwkvuq`.
+- O backend oficial é o Supabase Independente (São Paulo / sa-east-1), identificado internamente em `supabase/config.toml` por `wodtrijccrliolbsvtyk`.
 - O ambiente `tkxxoghzhvhjzdoomgss` é legado e não é destino autorizado de cadastros, pagamentos, documentos, migrações ou consultas operacionais.
 - A VPS Hostinger é o ambiente principal das automações Brisa/n8n. Isso **não** significa que o banco de cadastros deva ser migrado para outro projeto.
 - O frontend oficial é publicado na Hostinger a partir do repositório. A publicação do frontend e a disponibilização das funções do Lovable Cloud são operações distintas.

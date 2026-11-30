@@ -5,10 +5,10 @@ import { brokeredPreviewStorage } from './previewAuthStorage';
 
 const SUPABASE_URL =
   import.meta.env.VITE_SUPABASE_URL ||
-  "https://shmbwdjuddvquszwkvuq.supabase.co";
+  "https://wodtrijccrliolbsvtyk.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNobWJ3ZGp1ZGR2cXVzendrdnVxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyOTE4MDksImV4cCI6MjA4Nzg2NzgwOX0.wGL0NQi2gKWyiC4L1ca1xxzSvEbvq2Uc8jvM7XOH9xQ";
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndvZHRyaWpjY3JsaW9sYnN2dHlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzE1NzksImV4cCI6MjExMTU0NzU3OX0.-sl7y6YvWGjMfjd1W3zgGSCfIKTLwnUMJT68zA7Y4UY";
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";

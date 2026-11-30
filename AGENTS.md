@@ -28,7 +28,7 @@
 - WhatsApp webhook responses require an atomic server-only inbound ID insert before processing; storage failures stop sends rather than bypass deduplication. Hostinger startup uses an exclusive PID lock to reject overlapping workers.
 
 - Agents must read `docs/ORIENTACAO_ATUAL_AGENTES.md` before operational work and treat historical audits as dated evidence, not current configuration; this prevents conflicting backend and deployment instructions.
-- The managed Lovable Cloud project is the sole operational data source; outages never authorize switching to a legacy backend or editing generated connection files, because that splits clinical and payment records.
+- The independent Supabase project wodtrijccrliolbsvtyk (sa-east-1) is the sole operational data source; outages never authorize switching to a legacy backend, because that splits clinical and payment records.
 
 - The Orientation flow creates a payment-first order in the existing orientation ledger, persists post-payment question progress there, and unlocks sessions only after webhook approval and valid non-emergency triage; this preserves administrative history without duplicate order stores.
 - Public medical listings maintain base professional profiles from src/data/professionals.ts as the baseline and enrich with real-time status from approved backend records, ensuring vitrine doctors never disappear during network or backend desyncs.

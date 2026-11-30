@@ -35,6 +35,8 @@ dist/
 dist-ssr/
 *.zip
 *.log
+*.backup
+*.dump
 scratch/
 supabase/.temp/
 

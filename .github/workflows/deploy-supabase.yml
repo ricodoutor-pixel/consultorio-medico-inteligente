@@ -1,6 +1,6 @@
 # 🌿 Planta y Raiz — Deploy Automático Supabase Edge Functions
 #
-# FONTE ÚNICA DA VERDADE: o projeto de PRODUÇÃO é `shmbwdjuddvquszwkvuq`.
+# FONTE ÚNICA DA VERDADE: o projeto de PRODUÇÃO é `wodtrijccrliolbsvtyk` (São Paulo / sa-east-1).
 # O projeto `tkxxoghzhvhjzdoomgss` é LEGADO e NÃO recebe deploys/migrações.
 #
 # SECRETS necessários (Settings → Secrets → Actions):
@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PROD_PROJECT_REF: shmbwdjuddvquszwkvuq
+  PROD_PROJECT_REF: wodtrijccrliolbsvtyk
   LEGACY_PROJECT_REF: tkxxoghzhvhjzdoomgss
 
 jobs:

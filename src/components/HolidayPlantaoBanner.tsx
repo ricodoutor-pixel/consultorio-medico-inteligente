@@ -3,8 +3,11 @@ import { Star, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export const HolidayPlantaoBanner: React.FC = () => {
-  const bannerText =
-    "BLACK FRIDAY ⭐ AJUDE-NOS A LEVAR ESTA SOLUÇÃO TECNOLÓGICA A MAIS PESSOAS! SEJA ASSINANTE VIP POR APENAS R$ 99/MÊS E ATENDA MAIS, COM UM PACOTE DE FERRAMENTAS EXCLUSIVAS PARA VOCÊ!";
+  // Frases alternadas nas repetições da faixa (1, 2, 1, 2 mantém a emenda da animação).
+  const bannerTexts = [
+    "PLANO DE EXPANSÃO NACIONAL ⭐ APROVEITE O CADASTRO GRATUITO PARA MÉDICOS E PROFISSIONAIS DE SAÚDE! CONHEÇA NOSSA PLATAFORMA COMPARTILHANDO SEU LINK COM OS PACIENTES DAS SUAS REDES SOCIAIS E TESTE NOSSA PRESTAÇÃO DE SERVIÇOS.",
+    "BLACK FRIDAY ⭐ AJUDE-NOS A LEVAR ESTA SOLUÇÃO TECNOLÓGICA A MAIS PESSOAS! QUER IR ALÉM DO CADASTRO GRATUITO? SEJA ASSINANTE VIP POR APENAS R$ 99/MÊS E ATENDA MAIS E MELHOR, COM UM PACOTE DE FERRAMENTAS E PRIVILÉGIOS EXCLUSIVOS PARA VOCÊ!",
+  ];
 
   return (
     <div className="w-full bg-gradient-to-r from-red-950 via-neutral-900 to-amber-950 border-y border-red-500/50 py-2 relative z-30 shadow-lg overflow-hidden">
@@ -29,7 +32,7 @@ export const HolidayPlantaoBanner: React.FC = () => {
               <React.Fragment key={idx}>
                 <span className="inline-flex items-center gap-2 mx-6">
                   <Star className="w-4 h-4 text-amber-400 fill-amber-400 shrink-0" />
-                  {bannerText}
+                  {bannerTexts[idx % bannerTexts.length]}
                 </span>
                 <span className="text-amber-400/60 font-bold mx-2">★★★</span>
               </React.Fragment>

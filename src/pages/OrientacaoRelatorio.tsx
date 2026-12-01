@@ -9,6 +9,9 @@ import { toast } from "sonner";
 import { canDownloadOtReport } from "../../supabase/functions/_shared/ot-stream";
 import { reportAttendanceCode } from "../../supabase/functions/_shared/orientation-code";
 import { TECH_SUPERVISOR } from "@/lib/edilson-on";
+import { SERVICES } from "@/lib/pricing";
+import { OrientationRating, type OrientationRatingValue } from "@/components/OrientationRating";
+import BrisaPhoto from "@/assets/brisa-enfermeira.webp";
 
 /** Data da troca da identidade pública (supervisão técnica da Dra. Suelen). */
 const IDENTITY_CHANGE_AT = new Date("2026-11-25T00:00:00-03:00");
@@ -26,6 +29,30 @@ interface ReportData {
   content_hash?: string | null;
 }
 
+/** Carrega a foto da Enfª Brisa como JPEG (data URL) para o PDF; null se falhar. */
+function loadBrisaForPdf(): Promise<string | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 120;
+        canvas.height = 160;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return resolve(null);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, 120, 160);
+        ctx.drawImage(img, 0, 0, 120, 160);
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = BrisaPhoto;
+  });
+}
+
 export default function OrientacaoRelatorio() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -33,6 +60,11 @@ export default function OrientacaoRelatorio() {
   const [report, setReport] = useState<ReportData | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [patientName, setPatientName] = useState<string>("");
+  const [needsRating, setNeedsRating] = useState(false);
+  const [rating, setRating] = useState<OrientationRatingValue | null>(null);
+  const [ratingComment, setRatingComment] = useState("");
+  const [ratingBusy, setRatingBusy] = useState(false);
+  const [ratingError, setRatingError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -63,6 +95,15 @@ export default function OrientacaoRelatorio() {
           .eq("id", data.user_id)
           .maybeSingle();
         if (prof?.full_name) setPatientName(prof.full_name);
+
+        // Avaliação antes do PDF: só quando a sessão está encerrada e ainda sem nota.
+        // Qualquer falha aqui não pede avaliação (nunca bloqueia o download).
+        try {
+          const { data: st, error: stError } = await supabase.functions.invoke("ot-edilson-web", {
+            body: { action: "status", sessionId: data.session_id },
+          });
+          if (!stError && st?.state === "completed" && st?.rating === null) setNeedsRating(true);
+        } catch { /* sem avaliação */ }
       } catch (e: any) {
         console.error("Erro ao buscar relatório", e);
         toast.error("Não foi possível carregar o relatório.");
@@ -71,6 +112,25 @@ export default function OrientacaoRelatorio() {
       }
     })();
   }, [id]);
+
+  const submitRating = async (value: OrientationRatingValue | null) => {
+    if (!report) return;
+    setRatingBusy(true);
+    setRatingError(null);
+    try {
+      const body = value
+        ? { action: "submit_rating", sessionId: report.session_id, rating: value, comment: ratingComment.trim() || undefined }
+        : { action: "skip_rating", sessionId: report.session_id };
+      const { data, error } = await supabase.functions.invoke("ot-edilson-web", { body });
+      if (error || data?.error) throw error || new Error(String(data.error));
+      setNeedsRating(false);
+      if (value) toast.success("Obrigado pela avaliação!");
+    } catch {
+      setRatingError("Não foi possível registrar agora. Você pode tentar de novo ou pular.");
+    } finally {
+      setRatingBusy(false);
+    }
+  };
 
   const handlePrint = () => {
     window.print();
@@ -88,22 +148,32 @@ export default function OrientacaoRelatorio() {
     try {
       const { jsPDF } = await import("jspdf");
       const pdf = new jsPDF();
-      pdf.setFont("helvetica");
+      const approved = report.status === "approved";
+      const foto = await loadBrisaForPdf();
+      if (foto) pdf.addImage(foto, "JPEG", 18, 12, 15, 20);
+      const headerX = foto ? 37 : 18;
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(13);
+      pdf.text("Planta y Raiz — Relatório de Orientação Técnica", headerX, 18);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(10);
+      pdf.text("Enfª Brisa · assistente virtual · orientação educativa", headerX, 24);
+      pdf.text(approved ? "Status: revisado e aprovado" : "Status: em revisão médica", headerX, 30);
       pdf.setFontSize(11);
       const emitidoEm = new Date(report.created_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
       const text = [
-        "Planta y Raiz — Relatório de Orientação Técnica",
         `Código do atendimento: ${attendanceCode}`,
         patientName ? `Paciente: ${patientName}` : null,
         `Emitido em: ${emitidoEm}`,
-        report.status === "approved" ? `Revisado pelo Dr. Edilson em: ${report.approved_at || ""}` : "Orientação educativa gerada por assistente de IA. Revisão médica pendente. Não há aprovação ou assinatura médica nesta versão.",
+        approved ? `Revisado pelo Dr. Edilson em: ${report.approved_at || ""}` : null,
         report.content_md.replace(/[#*_`]/g, ""),
+        approved ? null : "Nota: orientação educativa gerada por assistente de IA. Revisão médica pendente. Não há aprovação ou assinatura médica nesta versão.",
         `Identificador: ${report.id}`,
         `Hash SHA-256 de integridade (não é assinatura digital): ${report.content_hash || "não disponível nesta versão"}`,
         "Conteúdo educativo. Não é receita nem substitui consulta médica.",
       ].filter(Boolean).join("\n\n");
       const lines: string[] = pdf.splitTextToSize(text, 174);
-      let y = 20;
+      let y = 42;
       for (const line of lines) {
         if (y > 275) { pdf.addPage(); y = 20; }
         pdf.text(line, 18, y);
@@ -147,13 +217,13 @@ export default function OrientacaoRelatorio() {
   const canDownload = canDownloadOtReport(report.status, !!report.educational_released_at);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-50 text-slate-900 py-4 sm:py-8 px-3 sm:px-6 lg:px-8">
       {/* Botões de Ação na Tela (Ocultos na impressão) */}
       <div className="max-w-3xl mx-auto mb-6 flex flex-wrap gap-2 items-center justify-between print:hidden">
         <Button variant="ghost" onClick={() => navigate("/orientacao-tecnica")} className="gap-2">
           <ArrowLeft size={16} /> Voltar à Sala
         </Button>
-        {canDownload && (
+        {canDownload && !needsRating && (
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => void downloadPdf()} disabled={downloading} className="gap-2"><FileText size={16} />{downloading ? "Preparando PDF…" : "Baixar PDF"}</Button>
             <Button variant="outline" onClick={handlePrint} className="gap-2"><Printer size={16} /> Imprimir</Button>
@@ -161,8 +231,26 @@ export default function OrientacaoRelatorio() {
         )}
       </div>
 
+      {/* Avaliação antes do PDF (com opção Pular; nunca bloqueia) */}
+      {canDownload && needsRating && (
+        <Card className="max-w-3xl mx-auto mb-4 print:hidden">
+          <CardContent className="p-4 sm:p-6">
+            <p className="text-sm font-semibold text-slate-700 text-center">Antes de baixar seu PDF:</p>
+            <OrientationRating
+              value={rating}
+              comment={ratingComment}
+              busy={ratingBusy}
+              error={ratingError}
+              onChange={setRating}
+              onComment={setRatingComment}
+              onSubmit={(v) => void submitRating(v)}
+            />
+          </CardContent>
+        </Card>
+      )}
+
       {/* Folha do Relatório */}
-      <div className="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl shadow-sm p-8 md:p-12 print:border-none print:shadow-none print:p-0">
+      <div className="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-8 md:p-12 print:border-none print:shadow-none print:p-0">
         {/* Cabeçalho Oficial */}
         <div className="border-b border-slate-200 pb-6 mb-6">
           <div className="flex items-start justify-between gap-4">
@@ -170,7 +258,10 @@ export default function OrientacaoRelatorio() {
               <span className="text-xs font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
                 Planta y Raíz · Telemedicina Integrativa
               </span>
-              <h1 className="text-2xl font-black text-slate-900 mt-2">Enfª Brisa</h1>
+              <div className="flex items-center gap-3 mt-2">
+                <img src={BrisaPhoto} alt="Enfª Brisa, assistente virtual" className="w-12 h-12 rounded-full object-cover object-top border border-emerald-200 shrink-0" />
+                <h1 className="text-xl sm:text-2xl font-black text-slate-900">Enfª Brisa</h1>
+              </div>
               {/* Relatórios emitidos antes de 25/11/2026 mantêm o cabeçalho com que foram emitidos. */}
               {new Date(report.created_at) < IDENTITY_CHANGE_AT ? (
                 <>
@@ -201,39 +292,44 @@ export default function OrientacaoRelatorio() {
           </div>
         </div>
 
-        {/* Status de Rascunho / Alerta */}
-        {!isApproved && (
-          <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm mb-6 flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-            <div>
-              <strong>Relatório educativo gerado por IA:</strong> disponível para download, com revisão médica pendente. Esta versão não representa aprovação, prescrição ou assinatura médica. Supervisão: Dr. Edilson Bezerra, registro médico nº 10963 (Bolívia), Santa Cruz de la Sierra. Esta orientação é apenas o início do cuidado; o tratamento começa na consulta com médico habilitado.
-            </div>
-          </div>
-        )}
-
         {/* Conteúdo do Relatório em Markdown */}
         <div className="prose prose-slate max-w-none prose-headings:font-bold prose-h1:text-xl prose-h2:text-lg prose-p:text-sm prose-p:leading-relaxed prose-li:text-sm">
           <ReactMarkdown>{report.content_md}</ReactMarkdown>
         </div>
 
         {/* Encaminhamento Clínico para Médicos Prescritores */}
-        <div className="mt-8 p-6 rounded-2xl bg-gradient-to-r from-emerald-900 to-teal-950 text-white flex flex-col sm:flex-row items-center justify-between gap-4 print:hidden shadow-lg">
+        <div className="mt-8 p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-emerald-900 to-teal-950 text-white flex flex-col sm:flex-row items-center justify-between gap-4 print:hidden shadow-lg">
           <div className="space-y-1 text-center sm:text-left">
-            <h3 className="font-bold text-base text-emerald-300">Próximo Passo: Consulta com Médico Prescritor</h3>
+            <h3 className="font-bold text-base text-emerald-300">Próximo passo</h3>
             <p className="text-xs text-slate-200">
-              Com seu relatório individual em mãos, agende sua teleconsulta com um dos médicos prescritores habilitados em nossa vitrine.
+              Leve este relatório para sua consulta médica presencial ou telemedicina.
             </p>
           </div>
           <Button
             onClick={() => navigate("/profissionais")}
-            className="w-full sm:w-auto shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black shadow-md"
+            className="w-full sm:w-auto h-auto py-3 shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black shadow-md"
           >
-            Ver Médicos Prescritores <ArrowRight size={16} className="ml-1.5" />
+            <span className="whitespace-normal">
+              Consultar Médico Prescritor (Chat R$ {SERVICES.consulta_chat.price} · Vídeo R$ {SERVICES.consulta_video.price})
+            </span>
+            <ArrowRight size={16} className="ml-1.5 shrink-0" />
           </Button>
         </div>
 
         {/* Rodapé e Aviso Legal Obrigatório */}
         <div className="mt-12 pt-6 border-t border-slate-200 text-xs text-slate-500 space-y-3">
+          {!isApproved && (
+            <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px] leading-relaxed flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <strong>Relatório educativo gerado por IA:</strong> revisão médica pendente. Esta versão não representa aprovação, prescrição ou assinatura médica.{" "}
+                {new Date(report.created_at) < IDENTITY_CHANGE_AT
+                  ? "Supervisão: Dr. Edilson Bezerra, registro médico nº 10963 (Bolívia), Santa Cruz de la Sierra."
+                  : `Supervisão técnica: ${TECH_SUPERVISOR}.`}{" "}
+                Esta orientação é apenas o início do cuidado; o tratamento começa na consulta com médico habilitado.
+              </div>
+            </div>
+          )}
           <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-[11px] leading-relaxed text-slate-600">
             ⚖️ <strong>Aviso Legal & Regulatório:</strong> Este relatório é fruto de orientação técnica educativa e acolhimento em saúde individualizado. <strong>Não é receita médica, não prescreve substâncias nem medicamentos, não estabelece dosagens e não substitui consulta médica formal.</strong> Para prescrição ou indicação de medicamentos, consulte um dos médicos prescritores habilitados em nossa vitrine: <span className="font-semibold text-emerald-700">plantayraiz.com.br/profissionais</span>.
           </div>

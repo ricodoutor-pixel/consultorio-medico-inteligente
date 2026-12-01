@@ -63,6 +63,18 @@ A chave SSH existente não pôde ser carregada por um cliente seguro. Não houve
 
 O destino tem **zero registros em `payment_webhooks`**. Essa tabela vazia não prova sozinha ausência de todo evento de pagamento, mas **não há homologação nesta rodada de Pix real, aviso do Mercado Pago, confirmação e liberação do atendimento**. Não foram criadas cobranças, receitas, consultas ou aprovações artificiais.
 
+## Atualização de 01/12/2026 — pagamento e rotinas (projeto oficial)
+
+- **Webhook do Mercado Pago:** o painel passou a apontar para o projeto oficial e o segredo foi atualizado às 17:43 UTC. A simulação assinada foi registrada em `webhook_events`. Prova pendente: o próximo Pix real precisa aparecer em `payment_webhooks`.
+- **Segurança:** `private_get_brisa_cron_secret` e `sync_brisa_vault_secret` estavam executáveis por anon/authenticated. Agora só o servidor (service_role) as executa (migration `20261201180000`).
+- **Fila de consultas:** `BRISA_CEO_SECRET_KEY` foi gerado na VPS e gravado nos segredos das funções e no Vault, sem exibição. `consultation_queue_sweep` passou de 401 para 200 a cada minuto desde 17:55 UTC.
+- **Rotinas pausadas, não apagadas:**
+  - `meta_capi_scheduler` gravava "cron_log" no livro financeiro e falhava na regra de tipos.
+  - Outras dez chamam funções inexistentes no projeto oficial: `alert-monitor-5min`, `auto_renewal_daily`, `brisa-ig-auto-post-hourly`, `brisa-image-pool-refresh-weekly`, `dou-anvisa-daily`, `hostinger-sync-daily`, `prescriptions-expiry-check`, `pubmed-autonomous-learning`, `pubmed-weekly-import` e `revenue_tracker_daily`.
+  - Cópia anterior das rotinas: `/root/pyr-migration-export/backups/cron-before-20261201.txt` na VPS.
+- **`prescription_expiry_notify`:** agora usa o endereço completo e o segredo do Vault. Ainda não foi executada depois da troca (roda às 09:00 UTC).
+- **Não agendadas no projeto oficial:** `consultation-reminders`, `consultation-guardian` e `doctor-free-alerts`. Elas enviam WhatsApp e só devem ser ligadas com aprovação do proprietário.
+
 ## Condições para desligamento seguro
 
 1. Resolver a capacidade para todas as funções necessárias sem apagar funcionalidades reais.

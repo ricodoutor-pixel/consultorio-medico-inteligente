@@ -41,7 +41,7 @@ interface Counts {
 
 
 const SUPABASE_STORAGE_BASE = `${(
-  import.meta.env.VITE_SUPABASE_URL || "https://shmbwdjuddvquszwkvuq.supabase.co"
+  import.meta.env.VITE_SUPABASE_URL || "https://wodtrijccrliolbsvtyk.supabase.co"
 ).replace(/\/+$/, "")}/storage/v1/object/public/avatars`;
 
 const ORIGINAL_PHOTO_BY_USER: Record<string, string> = {

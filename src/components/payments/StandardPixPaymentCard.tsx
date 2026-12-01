@@ -13,11 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
-import {
-  formatPaymentName,
-  normalizeReceiverName,
-  OFFICIAL_RECEIVER_NAME,
-} from "../../../supabase/functions/_shared/payment-catalog";
+import { formatPaymentName } from "../../../supabase/functions/_shared/payment-catalog";
 import { formatBRL } from "@/lib/pricing";
 import type { ConsultationPix } from "@/lib/telemedicine-checkout";
 
@@ -39,8 +35,11 @@ export interface StandardPixPaymentCardProps {
  * Componente padronizado de pagamento na tela (mesmo código e experiência da Orientação Técnica).
  * - Pix como opção principal na tela (QR Code + Copia e Cola + aguardo automático, sem sair do site).
  * - Cartão de crédito como opção secundária, com aviso explícito antes de sair do site.
- * - Nome do serviço vindo da tabela única (payment_services) e Recebedor: Planta y Raiz Ltda.
+ * - Nome do serviço vindo da tabela única (payment_services). O recebedor não é fixado no código:
+ *   o banco do pagador mostra o titular da conta Mercado Pago (AGENTS.md).
  */
+const RECEIVER_NOTICE =
+  "No app do seu banco, o recebedor aparece como o titular da conta Mercado Pago que recebe pela Planta y Raiz. Confira o serviço e o valor antes de pagar.";
 export function StandardPixPaymentCard({
   serviceTitle,
   serviceSubtitle,
@@ -64,7 +63,6 @@ export function StandardPixPaymentCard({
     : normalizedDesc;
   const displayAmount = Number(pix?.amount ?? amount);
   const formattedAmount = displayAmount.toFixed(2).replace(".", ",");
-  const receiverName = normalizeReceiverName(pix?.receiver_name || OFFICIAL_RECEIVER_NAME);
 
   const copyPixCode = async () => {
     if (!pix?.qr_code) return;
@@ -105,8 +103,9 @@ export function StandardPixPaymentCard({
             </div>
 
             <p className="text-xs text-muted-foreground mb-5">
-              Pagamento: <strong className="text-foreground">{fullPaymentLabel}</strong> · R$ {formattedAmount} · Recebedor:{" "}
-              <strong className="text-foreground">{receiverName}</strong>
+              Pagamento: <strong className="text-foreground">{fullPaymentLabel}</strong> · R$ {formattedAmount}
+              <br />
+              {RECEIVER_NOTICE}
             </p>
 
             {error && (
@@ -216,8 +215,9 @@ export function StandardPixPaymentCard({
             </div>
 
             <p className="text-xs text-muted-foreground max-w-md mx-auto">
-              Pagamento: <strong>{fullPaymentLabel}</strong> · R$ {formattedAmount} · Recebedor:{" "}
-              <strong>{receiverName}</strong>
+              Pagamento: <strong>{fullPaymentLabel}</strong> · R$ {formattedAmount}
+              <br />
+              {RECEIVER_NOTICE}
             </p>
 
             <p className="text-xs text-muted-foreground max-w-md mx-auto">

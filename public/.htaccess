@@ -65,7 +65,7 @@
   RewriteRule ^tratamento/?$ /tratamentos [R=301,L]
 
   # Real /api/health → Supabase Edge Function
-  RewriteRule ^api/health/?$ https://shmbwdjuddvquszwkvuq.supabase.co/functions/v1/health [R=302,L]
+  RewriteRule ^api/health/?$ https://wodtrijccrliolbsvtyk.supabase.co/functions/v1/health [R=302,L]
 
   # NUNCA reescrever arquivos estáticos (.xml, .txt, .json, .ico, sitemap*, robots)
   RewriteRule \.(xml|txt|json|ico|webmanifest)$ - [L]

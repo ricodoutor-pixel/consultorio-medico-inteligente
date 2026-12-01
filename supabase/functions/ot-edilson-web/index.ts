@@ -449,7 +449,9 @@ Deno.serve(async (req) => {
       // Busca contexto científico (biblioteca interna + PubMed em tempo real).
       // Auditoria: registra apenas os termos clínicos genéricos enviados ao PubMed,
       // a hora e o total — nunca texto livre do paciente.
+      const retrievedPmids = new Set<string>();
       const evidence = await buildScientificContextBlock(userText, 3, {
+        onRetrievedPmids: (ids) => ids.forEach((id) => retrievedPmids.add(String(Number(id)))),
         onPubMedResult: (result) => {
           if (!result.query) return;
           const auditInsert = sb.from("pubmed_query_audit").insert({
@@ -552,7 +554,9 @@ Deno.serve(async (req) => {
         const urls = citedPmids.map((id) => `https://pubmed.ncbi.nlm.nih.gov/${id}/`);
         const { data: libRows } = await sb.from("scientific_articles").select("url").in("url", [...urls, ...urls.map((u) => u.slice(0, -1))]);
         const libraryPmids = new Set((libRows || []).map((r: any) => String(r.url).match(/(\d+)\/?$/)?.[1]).filter(Boolean) as string[]);
-        finalText = applyCitationVerification(finalText, lookup, libraryPmids, userText);
+        // Só PMIDs da busca desta pergunta ou pedidos pelo paciente; nunca de memória do modelo.
+        const allowedPmids = new Set([...retrievedPmids, ...askedPmids]);
+        finalText = applyCitationVerification(finalText, lookup, libraryPmids, userText, allowedPmids);
       }
       if (finalText) {
         const { error: replyError } = await sb.from("ot_messages").insert({ session_id: sess.id, role: "agent", content: finalText });

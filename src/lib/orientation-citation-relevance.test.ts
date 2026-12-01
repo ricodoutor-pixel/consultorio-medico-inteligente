@@ -3,7 +3,6 @@ import { matchesCitationTopic, matchesRequestedEvidence } from "../../supabase/f
 import { normalizeReportAddress } from "../../supabase/functions/_shared/orientation-report-language";
 import { formatCheckedAtPtBR, type PubMedArticle } from "../../supabase/functions/_shared/pubmed-live";
 import {
-  extractStudyPopulationAndOutcome,
   applyCitationVerification,
   type PmidLookup,
 } from "../../supabase/functions/_shared/pmid-verify";
@@ -52,25 +51,7 @@ describe("orientation test 6", () => {
     expect(formatted).not.toContain("Z");
   });
 
-  it("Item 2: extractStudyPopulationAndOutcome extracts clinical population and outcome faithfully", () => {
-    const sampleArticle: PubMedArticle = {
-      pmid: "21307846",
-      title: "Neural basis of anxiolytic effects of cannabidiol (CBD) in generalized Social Anxiety Disorder",
-      authors: "Crippa JA, Derenusson GN, Ferrari TB, et al.",
-      firstAuthor: "Crippa JA",
-      journal: "J Psychopharmacol",
-      year: 2011,
-      url: "https://pubmed.ncbi.nlm.nih.gov/21307846/",
-      doi: null,
-      abstract: "Patients with social anxiety disorder underwent SPECT neuroimaging to evaluate regional cerebral blood flow and visual analogue mood scale (VAMS) anxiety scores.",
-      publicationTypes: ["Randomized Controlled Trial"],
-    };
-    const popOutcome = extractStudyPopulationAndOutcome(sampleArticle);
-    expect(popOutcome).toContain("transtorno de ansiedade social");
-    expect(popOutcome).toContain("fluxo sanguíneo cerebral regional");
-  });
-
-  it("Item 2: applyCitationVerification cleans dangling intro, adds population, outcome and TAG notice", () => {
+  it("Item 2: applyCitationVerification cleans dangling intro, never invents population/outcome, adds TAG notice", () => {
     const sampleArticle: PubMedArticle = {
       pmid: "21307846",
       title: "Cannabidiol in Social Anxiety Disorder",
@@ -95,8 +76,47 @@ describe("orientation test 6", () => {
     expect(result).not.toContain("destaco os seguintes ensaios:");
     // Contains PubMed citation with title, author, year and URL
     expect(result).toContain("PMID 21307846");
-    expect(result).toContain("População e desfecho:");
+    expect(result).not.toMatch(/População e desfecho|população:|desfecho primário/i);
     // Contains Generalized Anxiety Disorder (TAG) clinical notice
     expect(result).toContain("nenhum destes ensaios clínicos é específico de Transtorno de Ansiedade Generalizada (TAG)");
+  });
+});
+
+const article = (pmid: string, title: string, abstract = ""): PubMedArticle => ({
+  pmid, title, abstract, authors: "Autor A, Autor B", firstAuthor: "Autor A", journal: "J Test", year: 2020,
+  url: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`, doi: null, publicationTypes: [],
+});
+
+describe("insônia e cannabis: referências só da busca real e do tema", () => {
+  const insomnia = "insônia e cannabis";
+  const methanol = article("1", "Formate assay in body fluids: application in methanol poisoning.");
+  const offTopic = article("37976834", "Outcomes of hip fracture surgery in older adults.");
+  const sleepCbd = article("38166542", "Cannabinoids for insomnia: a randomized trial", "Sleep quality improved with cannabidiol.");
+  const lookup: PmidLookup = {
+    status: "ok",
+    found: new Map([["1", methanol], ["37976834", offTopic], ["38166542", sleepCbd]]),
+    missing: [],
+  };
+  const model = "Cannabis pode ajudar no sono.\n\nVeja PMID 1, PMID 37976834 e PMID 38166542.";
+
+  it("requires both sleep and cannabinoid content", () => {
+    expect(matchesCitationTopic(methanol, insomnia)).toBe(false);
+    expect(matchesCitationTopic(offTopic, insomnia)).toBe(false);
+    expect(matchesCitationTopic(article("9", "Sleep hygiene in adults"), insomnia)).toBe(false);
+    expect(matchesCitationTopic(article("8", "Cannabis use in adolescents"), insomnia)).toBe(false);
+    expect(matchesCitationTopic(sleepCbd, insomnia)).toBe(true);
+  });
+
+  it("lists only the on-topic study that the search retrieved", () => {
+    const out = applyCitationVerification(model, lookup, new Set(), insomnia, new Set(["38166542"]));
+    expect(out).toContain("PMID 38166542");
+    expect(out).not.toMatch(/PMID 1\b|methanol|37976834|hip fracture/);
+    expect(out).not.toMatch(/População e desfecho/i);
+  });
+
+  it("shows no block when the cited PMIDs did not come from this search", () => {
+    const out = applyCitationVerification(model, lookup, new Set(), insomnia, new Set());
+    expect(out).not.toContain("📚 Referências");
+    expect(out).not.toMatch(/38166542|methanol/);
   });
 });

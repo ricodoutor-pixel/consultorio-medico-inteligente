@@ -56,57 +56,18 @@ export function buildPatientPmidBlock(lookup: PmidLookup, ids: string[]): string
   return `\n\n=== PMIDs PEDIDOS PELO PACIENTE — REGISTRO REAL CONSULTADO AGORA NO PUBMED ===\n${lines.join("\n")}\nUse SOMENTE estes dados. Se algo dito antes na conversa contradiz este registro, diga claramente que a informação anterior estava errada.\n=== FIM ===`;
 }
 
-/**
- * Extrai população e desfecho fielmente do título e do resumo do PubMed.
- */
-export function extractStudyPopulationAndOutcome(a: PubMedArticle): string {
-  const combined = `${a.title} ${a.abstract}`.toLowerCase();
-  let population = "";
-  let outcome = "";
-
-  // 1. População
-  if (combined.includes("breast cancer") || combined.includes("mammograph") || combined.includes("biopsy")) {
-    population = "mulheres antes de biópsia ou exame de imagem em câncer de mama";
-  } else if (combined.includes("social anxiety disorder") || combined.includes("social phobia") || combined.includes("sad")) {
-    population = "indivíduos com transtorno de ansiedade social (fobia social)";
-  } else if (combined.includes("public speaking") || combined.includes("spst") || combined.includes("speech")) {
-    population = "voluntários sob teste de estresse de falar em público";
-  } else if (combined.includes("mild to moderate anxiety") || combined.includes("moderate anxiety")) {
-    population = "adultos com ansiedade leve a moderada";
-  } else if (combined.includes("worry") || combined.includes("non-clinical")) {
-    population = "adultos com preocupação excessiva e ansiedade não clínica";
-  } else if (combined.includes("healthy volunteer") || combined.includes("healthy subject") || combined.includes("healthy participant")) {
-    population = "voluntários saudáveis sob modelo experimental de estresse";
-  } else if (combined.includes("generalized anxiety") || combined.includes("ansiedade generalizada")) {
-    population = "pacientes com transtorno de ansiedade generalizada (TAG)";
-  } else {
-    population = "participantes adultos avaliados no ensaio clínico";
-  }
-
-  // 2. Desfecho
-  if (combined.includes("brain") || combined.includes("fmri") || combined.includes("spect") || combined.includes("cerebral blood flow") || combined.includes("neural")) {
-    outcome = "fluxo sanguíneo cerebral regional e escores de ansiedade";
-  } else if (combined.includes("vams") || combined.includes("visual analogue mood scale")) {
-    outcome = "escala analógica visual de humor (VAMS)";
-  } else if (combined.includes("stai") || combined.includes("state-trait")) {
-    outcome = "inventário de ansiedade traço-estado (STAI)";
-  } else if (combined.includes("ham-a") || combined.includes("hamilton")) {
-    outcome = "escala de ansiedade de Hamilton (HAM-A)";
-  } else {
-    outcome = "escala de ansiedade e sintomas clínicos";
-  }
-
-  return `população: ${population}; desfecho primário: ${outcome}`;
-}
-
+// Só metadados copiados do registro real. População e desfecho não são
+// deduzidos por palavras-chave: o paciente lê o resumo pelo link do PubMed.
 const fmt = (a: PubMedArticle, inLibrary: boolean) =>
-  `• PMID ${a.pmid} ${inLibrary ? "[Biblioteca interna]" : "[PubMed]"} — ${a.firstAuthor || "autor não informado"}${a.authors.includes(",") ? " et al" : ""}. ${a.title} ${a.journal || "revista não informada"}${a.year ? `, ${a.year}` : ""}. ${a.url}\n  População e desfecho: ${extractStudyPopulationAndOutcome(a)}.`;
+  `• PMID ${a.pmid} ${inLibrary ? "[Biblioteca interna]" : "[PubMed]"} — ${a.firstAuthor || "autor não informado"}${a.authors.includes(",") ? " et al" : ""}. ${a.title} ${a.journal || "revista não informada"}${a.year ? `, ${a.year}` : ""}. ${a.url}`;
 
 /**
  * Remove metadados escritos pelo modelo ao lado de PMIDs e anexa a lista
- * conferida no registro real com população, desfecho e data em pt-BR.
+ * conferida no registro real. Com `allowedPmids`, só entram PMIDs recuperados
+ * pela busca desta mensagem (ou pedidos pelo paciente); PMIDs de memória do
+ * modelo, inexistentes ou fora do tema nunca aparecem no bloco.
  */
-export function applyCitationVerification(text: string, lookup: PmidLookup, libraryPmids: Set<string>, question = ""): string {
+export function applyCitationVerification(text: string, lookup: PmidLookup, libraryPmids: Set<string>, question = "", allowedPmids?: Set<string>): string {
   // Converte qualquer data residual ISO UTC (com T e Z) para formato legível em português São Paulo
   let sanitizedText = text.replace(/\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z\b/g, (iso) => {
     try {
@@ -131,25 +92,21 @@ export function applyCitationVerification(text: string, lookup: PmidLookup, libr
     .trim();
 
   if (lookup.status !== "ok") {
-    return `${body}\n\n⚠️ Não consegui conferir agora no PubMed os PMIDs citados (${ids.join(", ")}). Considere essas referências NÃO verificadas até nova conferência.`;
+    return [body, "⚠️ Não consegui conferir agora as referências no PubMed, por isso não as listei."].filter(Boolean).join("\n\n");
   }
 
   const refs: string[] = [];
   const foundArticles: PubMedArticle[] = [];
   for (const id of ids) {
+    if (allowedPmids && !allowedPmids.has(id)) continue;
     const a = lookup.found.get(id);
     if (a && matchesRequestedEvidence(a, question)) {
       refs.push(fmt(a, libraryPmids.has(id)));
       foundArticles.push(a);
-    } else if (!a) {
-      refs.push(`• PMID ${id}: não existe no PubMed — desconsidere esta citação.`);
     }
   }
 
-  const relevant = ids.some(id => {
-    const article = lookup.found.get(id);
-    return article && matchesRequestedEvidence(article, question);
-  });
+  const relevant = foundArticles.length > 0;
 
   const noEvidence = question && !relevant
     ? requestsRandomizedTrial(question) ? "Não encontrei ensaio randomizado sobre isso nos registros conferidos." : "Não encontrei estudo confiável sobre isso nos registros conferidos."
@@ -163,7 +120,7 @@ export function applyCitationVerification(text: string, lookup: PmidLookup, libr
       /generalized\s+anxiety|ansiedade\s+generalizada|\btag\b|\bgad\b/i.test(`${a.title} ${a.abstract}`)
     );
     if (!hasTagTrial) {
-      tagNotice = "⚠️ Observação clínica: nenhum destes ensaios clínicos é específico de Transtorno de Ansiedade Generalizada (TAG); as populações avaliadas foram outras formas de ansiedade situacional, teste de fala pública, fobia social ou ansiedade leve a moderada.";
+      tagNotice = "⚠️ Observação clínica: nenhum destes ensaios clínicos é específico de Transtorno de Ansiedade Generalizada (TAG); confira no resumo de cada estudo a população avaliada.";
     }
   }
 

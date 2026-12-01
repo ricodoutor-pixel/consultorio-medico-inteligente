@@ -182,7 +182,7 @@ export async function fetchScientificCount(): Promise<number | null> {
 export async function buildScientificContextBlock(
   text: string,
   limit = 3,
-  opts?: { onPubMedResult?: (result: PubMedSearchResult) => void },
+  opts?: { onPubMedResult?: (result: PubMedSearchResult) => void; onRetrievedPmids?: (pmids: string[]) => void },
 ): Promise<string> {
   const [evidence, count, retrievedPubmed] = await Promise.all([
     fetchScientificEvidence(text, limit),
@@ -191,6 +191,13 @@ export async function buildScientificContextBlock(
   ]);
   const pubmed = { ...retrievedPubmed, articles: retrievedPubmed.articles.filter(a => matchesRequestedEvidence(a, text)) };
   try { opts?.onPubMedResult?.(pubmed); } catch { /* auditoria nunca derruba o atendimento */ }
+  // PMIDs efetivamente entregues ao modelo nesta pergunta (já filtrados por tema).
+  try {
+    opts?.onRetrievedPmids?.([
+      ...evidence.map(e => pubmedId(e.url)).filter((id): id is string => id !== null),
+      ...pubmed.articles.map(a => a.pmid),
+    ]);
+  } catch { /* nunca derruba o atendimento */ }
   const liveBlock = `\n\n=== PUBMED — RECUPERAÇÃO EXTERNA (origem: [PubMed]) ===
 Consulta por vocabulário clínico sem identificadores pessoais. Fonte: NCBI E-utilities. Conferido em ${pubmed.checkedAt}.
 ${pubmed.status === "ok" ? `A consulta ${pubmed.query} retornou ${pubmed.total} publicações indexadas. Este total depende da consulta/filtros: NÃO é o tamanho da biblioteca interna, NÃO significa texto integral disponível nem treinamento do modelo. Ao citar este total, informe SEMPRE o termo pesquisado e a data da busca (${pubmed.checkedAt}).` : pubmed.status === "unavailable" ? "PubMed indisponível nesta tentativa: responda com a biblioteca interna e avise com honestidade: \"não consegui consultar o PubMed agora\". Não afirme que não existem estudos nem invente referência." : "Sem termos clínicos reconhecidos para consulta externa nesta pergunta."}

@@ -713,7 +713,9 @@ export default function OrientacaoTecnicaAgente() {
     const text = input.trim() || (attachment ? `📎 Enviei um anexo: ${attachment.name}` : "");
     if (!text || streaming || otState !== "active" || secondsLeft <= 0) return;
     const att = attachment;
-    setPendingPatient({
+    // Mensagem enviada fica na conversa junto com a resposta, na ordem certa;
+    // assim a próxima atualização da sala não insere nada acima do que o paciente lê.
+    const sent: OtMessage = {
       id: `local-${Date.now()}`,
       role: "patient",
       content: text,
@@ -721,7 +723,8 @@ export default function OrientacaoTecnicaAgente() {
       attachment_name: att?.name ?? null,
       attachment_mime: att?.mime ?? null,
       created_at: new Date().toISOString(),
-    });
+    };
+    setPendingPatient(sent);
     setInput("");
     setAttachment(null);
     setStreaming(true);
@@ -769,7 +772,7 @@ export default function OrientacaoTecnicaAgente() {
       if (contentType.includes("application/json")) {
         const data = await res.json().catch(() => null);
         if (data?.closed && data?.farewell) {
-          setMessages(prev => [...prev, { id: `farewell-${Date.now()}`, role: "agent", content: data.farewell, created_at: new Date().toISOString() }]);
+          setMessages(prev => [...prev, sent, { id: `farewell-${Date.now()}`, role: "agent", content: data.farewell, created_at: new Date().toISOString() }]);
           setRatingDone(false);
           setSecondsLeft(0);
           setOtState("completed");
@@ -792,7 +795,7 @@ export default function OrientacaoTecnicaAgente() {
       }
       acc += parse(decoder.decode() + "\n");
       if (!acc) throw new Error("resposta vazia");
-      setMessages(prev => [...prev, { id: `reply-${Date.now()}`, role: "agent", content: acc, created_at: new Date().toISOString() }]);
+      setMessages(prev => [...prev, sent, { id: `reply-${Date.now()}`, role: "agent", content: acc, created_at: new Date().toISOString() }]);
     } catch (e) {
       console.error("[ot] chat", e);
       setInput(text);
@@ -804,7 +807,6 @@ export default function OrientacaoTecnicaAgente() {
         variant: "destructive",
       });
     } finally {
-      if (pendingPatient) setMessages(prev => [...prev, pendingPatient]);
       setPendingPatient(null);
       setStreamText(null);
       setStreaming(false);

@@ -19,13 +19,17 @@ describe("PMID verification", () => {
   it("labels Biblioteca interna only when the PMID is in the library", () => {
     expect(applyCitationVerification("PMID 35112940", ok, new Set(["35112940"]))).toContain("[Biblioteca interna]");
   });
-  it("flags nonexistent PMID", () => {
-    expect(applyCitationVerification("PMID 99999999", ok, new Set())).toContain("PMID 99999999: não existe no PubMed");
+  it("omits nonexistent PMID and shows no references block", () => {
+    const out = applyCitationVerification("Texto.\n\nPMID 99999999 mostrou...", ok, new Set());
+    expect(out).not.toContain("99999999");
+    expect(out).not.toContain("📚 Referências");
   });
   it("warns instead of inventing when PubMed is down", () => {
     const out = applyCitationVerification("Segundo o PubMed, PMID 35112940...", { status: "unavailable", found: new Map(), missing: [] }, new Set());
     expect(out).toContain("Não consegui conferir agora");
     expect(out).not.toMatch(/segundo o pubmed/i);
+    expect(out).not.toContain("35112940");
+    expect(out).not.toContain("📚 Referências");
   });
   it("patient-requested PMID block says it does not exist / could not check", () => {
     expect(buildPatientPmidBlock(ok, ["99999999"])).toContain("NÃO EXISTE");

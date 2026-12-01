@@ -1,3 +1,5 @@
+import { OrientationRating } from "@/components/OrientationRating";
+import { canGenerateOrientationReport, shouldFollowOrientationMessages } from "../../supabase/functions/_shared/orientation-completion";
 import BrisaPhoto from "@/assets/brisa-enfermeira.webp";
 import { readAttribution } from "@/lib/payment-links";
 import { RED_FLAG_OPTIONS, hasEmergency, invalidTriageFields } from "../../supabase/functions/_shared/orientation-triage";
@@ -32,7 +34,7 @@ import {
   Stethoscope, Clock, Loader2, ShieldCheck, Send, ChevronRight, AlertTriangle,
   CheckCircle2, Sparkles, BookOpen, FileText, ArrowRight, Paperclip, X, PauseCircle,
   UserCheck, XCircle, Info, MapPin, QrCode, Copy, Check, Maximize2, Minimize2, Type, CheckCheck,
-  Frown, Meh, Smile, Gift,
+  Gift,
 } from "lucide-react";
 
 const REF_STORAGE_KEY = "pyr_ot_external_reference";
@@ -206,6 +208,8 @@ export default function OrientacaoTecnicaAgente() {
   }, [fullRoom]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const followMessagesRef = useRef(true);
+  const lastPendingIdRef = useRef<string | null>(null);
   const questionCardRef = useRef<HTMLDivElement>(null);
   const ratingPanelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -365,7 +369,7 @@ export default function OrientacaoTecnicaAgente() {
     try {
       const d = await callFn<{ messages?: OtMessage[] } | OtMessage[]>({ action: "messages" });
       const list = Array.isArray(d) ? d : d?.messages ?? [];
-      setMessages(list);
+      setMessages(previous => JSON.stringify(previous) === JSON.stringify(list) ? previous : list);
     } catch (e) {
       console.warn("[ot] messages", e);
       setChatError("Não foi possível carregar a conversa. Tente novamente ou chame a equipe.");
@@ -393,7 +397,8 @@ export default function OrientacaoTecnicaAgente() {
     if (closing) return;
     setClosing(true);
     try {
-      await callFn({ action: "close_session" });
+      const result = await callFn<{ success?: boolean; state?: string }>({ action: "close_session" });
+      if (!result.success || result.state !== "completed") throw new Error("completion_not_confirmed");
       setRatingDone(false);
       setSecondsLeft(0);
       setOtState("completed");
@@ -463,16 +468,18 @@ export default function OrientacaoTecnicaAgente() {
   }, [phase, otState, fetchStatus]);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+    const container = scrollRef.current;
+    if (!container) return;
+    const patientSent = !!pendingPatient && lastPendingIdRef.current !== pendingPatient.id;
+    lastPendingIdRef.current = pendingPatient?.id ?? null;
+    if (!shouldFollowOrientationMessages(followMessagesRef.current, patientSent)) return;
+    if (patientSent) followMessagesRef.current = true;
+    container.scrollTo({ top: container.scrollHeight, behavior: "instant" });
   }, [messages, streamText, pendingPatient]);
 
   useEffect(() => {
     if (phase === "checkout" || phase === "triage" || phase === "awaiting") window.scrollTo({ top: 0, behavior: "instant" });
   }, [phase]);
-
-  useEffect(() => {
-    if (phase === "room" && otState === "active" && !streaming) inputRef.current?.focus();
-  }, [phase, otState, streaming]);
 
   // ── Triagem ───────────────────────────────────────────────────────────
   const q = QUESTIONS[step];
@@ -805,6 +812,7 @@ export default function OrientacaoTecnicaAgente() {
   };
 
   const generateReport = async () => {
+    if (!canGenerateOrientationReport(otState) || generatingReport) return;
     setGeneratingReport(true);
     setReportError(null);
     try {
@@ -853,6 +861,11 @@ export default function OrientacaoTecnicaAgente() {
     () => reports.find((r) => canDownloadOtReport(r.status, !!r.educational_released_at)),
     [reports],
   );
+
+  useEffect(() => {
+    if (otState !== "completed" || !ratingDone || generatingReport || reportError || reports.length > 0) return;
+    if (messages.some(m => m.role === "patient")) void generateReport();
+  }, [otState, ratingDone, reports.length, messages, generatingReport, reportError]);
 
   // Link de indicação da própria conta logada (mostrado na tela de encerramento).
   useEffect(() => {
@@ -1227,9 +1240,9 @@ export default function OrientacaoTecnicaAgente() {
                         className="w-full h-14 rounded-2xl font-black text-base shadow-lg hover:shadow-xl transition-all bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-2"
                       >
                         {creatingPix ? (
-                          <><Loader2 className="animate-spin" size={18} /> Gerando Pix na tela...</>
+                          <><Loader2 className="animate-spin" size={18} /> Gerando Pix…</>
                         ) : (
-                          <><QrCode size={20} /> Pagar R$ 30 com Pix (na tela — sem sair do site)</>
+                          <><QrCode size={20} /> Pagar R$ 30 com Pix</>
                         )}
                       </Button>
 
@@ -1377,7 +1390,7 @@ export default function OrientacaoTecnicaAgente() {
             <div className="space-y-4">
               <div className={`ot-room ${fullRoom ? "ot-room-full" : "border border-border"} ${largeText ? "ot-room-large" : ""}`} role={fullRoom ? "dialog" : undefined} aria-modal={fullRoom ? true : undefined} aria-label="Conversa de Orientação Técnica">
                 {/* Header verde (compacto) */}
-                <div className="ot-room-header flex items-center justify-between gap-2 px-3 py-1.5">
+                <div className="ot-room-header flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <img
                       src={BrisaPhoto}
@@ -1409,7 +1422,7 @@ export default function OrientacaoTecnicaAgente() {
                       size="sm"
                       className="ot-tool h-9 px-2 text-xs font-bold"
                       onClick={() => void closeSession()}
-                      disabled={closing}
+                      disabled={closing || streaming}
                       aria-label="Encerrar orientação"
                     >
                       {closing ? <Loader2 size={14} className="animate-spin" /> : "Encerrar"}
@@ -1426,7 +1439,10 @@ export default function OrientacaoTecnicaAgente() {
                 )}
 
                 {/* Mensagens */}
-                <div ref={scrollRef} className="ot-room-messages h-[58vh] min-h-[260px] overflow-y-auto px-3 py-4 space-y-2">
+                <div ref={scrollRef} onScroll={e => {
+                  const node = e.currentTarget;
+                  followMessagesRef.current = node.scrollHeight - node.scrollTop - node.clientHeight < 80;
+                }} className="ot-room-messages h-[58vh] min-h-[260px] overflow-y-auto px-3 py-4 space-y-2">
                   <div className="flex justify-center"><span className="ot-system text-xs rounded-md px-3 py-1">Hoje</span></div>
                   {otState === "active" && secondsLeft <= 300 && secondsLeft > 0 && <div role="status" className="ot-system text-center text-sm p-2 rounded-md">{secondsLeft <= 60 ? "Falta 1 minuto para encerrar." : "Faltam 5 minutos para encerrar."}</div>}
                   <div className="flex justify-center">
@@ -1526,30 +1542,13 @@ export default function OrientacaoTecnicaAgente() {
 
                 {/* Rodapé / input */}
                 <div className="ot-room-compose px-2 py-2">
-                  {/* Relatório dentro da sala: visível, com estado "Gerando… Ns" e depois "Baixar PDF" */}
-                  {(otState === "active" || otState === "paused") && messages.some((m) => m.role === "patient") && (
+                  {(otState === "active" || otState === "paused") && messages.some(m => m.role === "patient") && (
                     <div className="flex justify-center pb-2">
-                      {downloadableReport ? (
-                        <Button size="sm" asChild className="ot-quick shrink-0 font-bold">
-                          <Link to={`/orientacao-tecnica/relatorio/${downloadableReport.id}`}>
-                            <FileText size={14} className="mr-1" /> Baixar PDF do relatório
-                          </Link>
-                        </Button>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="ot-quick shrink-0 font-bold"
-                          onClick={() => void generateReport()}
-                          disabled={generatingReport || streaming || reports.some((r) => r.status === "draft")}
-                        >
-                          {generatingReport ? (
-                            <><Loader2 size={14} className="animate-spin mr-1" /> Gerando… {reportWait}s</>
-                          ) : (
-                            <><FileText size={14} className="mr-1" /> Gerar relatório</>
-                          )}
-                        </Button>
-                      )}
+                      <Button size="sm" variant="outline" className="ot-quick font-bold"
+                        onClick={() => void closeSession()} disabled={closing || streaming}>
+                        {closing ? <Loader2 size={14} className="mr-1 animate-spin" /> : <FileText size={14} className="mr-1" />}
+                        Concluir e ver relatório
+                      </Button>
                     </div>
                   )}
                   {otState === "active" && <div className="flex gap-2 overflow-x-auto pb-2"><Button size="sm" variant="outline" className="ot-quick shrink-0" onClick={() => setInput("Acordo de madrugada")}>Acordo de madrugada</Button><Button size="sm" variant="outline" className="ot-quick shrink-0" onClick={() => setInput("Tenho dúvidas sobre tratamento")}>Dúvidas sobre tratamento</Button><Button size="sm" variant="outline" className="ot-quick shrink-0" asChild><a href={`https://wa.me/${BRISA_WHATSAPP}`} target="_blank" rel="noopener noreferrer">Falar com a equipe</a></Button></div>}
@@ -1564,50 +1563,9 @@ export default function OrientacaoTecnicaAgente() {
                   )}
                   {otState === "completed" ? (
                     !ratingDone ? (
-                      <div ref={ratingPanelRef} className="text-center space-y-4 py-3" role="group" aria-label="Avaliação da orientação">
-                        <p className="text-base font-black text-neutral-800">Como foi sua orientação?</p>
-                        <div className="flex items-start justify-center gap-4">
-                          {([
-                            { value: 1 as const, label: "Insatisfeito", Icon: Frown, active: "text-red-500 border-red-400 bg-red-50" },
-                            { value: 2 as const, label: "Neutro", Icon: Meh, active: "text-amber-500 border-amber-400 bg-amber-50" },
-                            { value: 3 as const, label: "Satisfeito", Icon: Smile, active: "text-green-600 border-green-500 bg-green-50" },
-                          ]).map(({ value, label, Icon, active }) => (
-                            <button
-                              key={value}
-                              type="button"
-                              onClick={() => setRating(value)}
-                              aria-pressed={rating === value}
-                              className={`flex flex-col items-center gap-1 p-3 rounded-2xl border-2 min-w-[84px] transition-colors ${
-                                rating === value ? active : "border-neutral-200 text-neutral-500 bg-white hover:border-neutral-300"
-                              }`}
-                            >
-                              <Icon size={40} strokeWidth={1.6} />
-                              <span className="text-xs font-bold">{label}</span>
-                            </button>
-                          ))}
-                        </div>
-                        <Textarea
-                          value={ratingComment}
-                          onChange={(e) => setRatingComment(e.target.value)}
-                          rows={2}
-                          placeholder="Quer contar o que podemos melhorar? (opcional)"
-                          aria-label="Comentário opcional sobre a orientação"
-                          className="max-w-md mx-auto resize-none rounded-xl bg-white"
-                        />
-                        <div className="flex items-center justify-center gap-2">
-                          {ratingError && <p role="alert" className="text-sm text-destructive">{ratingError}</p>}
-                          <Button
-                            onClick={() => void submitRating(rating)}
-                            disabled={!rating || submittingRating}
-                            className="rounded-xl font-black bg-[#075E54] hover:bg-[#064e46] text-white"
-                          >
-                            {submittingRating ? <Loader2 size={14} className="animate-spin mr-1" /> : null}
-                            {ratingError ? "Tentar de novo" : "Enviar avaliação"}
-                          </Button>
-                          <Button variant="ghost" onClick={() => void submitRating(null)} disabled={submittingRating} className="rounded-xl font-bold text-neutral-600">
-                            Pular
-                          </Button>
-                        </div>
+                      <div ref={ratingPanelRef}>
+                        <OrientationRating value={rating} comment={ratingComment} busy={submittingRating} error={ratingError}
+                          onChange={setRating} onComment={setRatingComment} onSubmit={value => void submitRating(value)} />
                       </div>
                     ) : (
                       <div ref={ratingPanelRef} className="text-center space-y-4 py-3">
@@ -1631,7 +1589,7 @@ export default function OrientacaoTecnicaAgente() {
                             {downloadableReport ? (
                               <Button asChild className="w-full rounded-xl font-black bg-[#075E54] hover:bg-[#064e46] text-white">
                                 <Link to={`/orientacao-tecnica/relatorio/${downloadableReport.id}`}>
-                                  <FileText size={14} className="mr-1" /> Baixar relatório / Baixar PDF
+                                  <FileText size={14} className="mr-1" /> Ver relatório / Baixar PDF
                                 </Link>
                               </Button>
                             ) : generatingReport ? (
@@ -1667,8 +1625,9 @@ export default function OrientacaoTecnicaAgente() {
                               </Button>
                             )}
                           </div>
+                          <p className="text-sm text-muted-foreground">Leve seu relatório à consulta com um médico habilitado, presencial ou online.</p>
                           <Button onClick={() => navigate("/profissionais")} variant="outline" className="w-full rounded-xl font-bold bg-white text-neutral-900">
-                            Falar com um médico agora (Chat R$ 100 · Vídeo R$ 150) <ArrowRight size={14} className="ml-1" />
+                            Ver médicos disponíveis <ArrowRight size={14} className="ml-1" />
                           </Button>
                           <Button onClick={resetForNew} variant="outline" className="w-full rounded-xl font-bold bg-white text-neutral-900">
                             Fazer nova orientação (R$ 30)
@@ -1776,7 +1735,7 @@ export default function OrientacaoTecnicaAgente() {
               </div>
 
               {/* Relatórios */}
-              {otState !== "ready" && !fullRoom && (
+              {canGenerateOrientationReport(otState) && ratingDone && !fullRoom && (
                 <Card className="border-border">
                   <CardContent className="p-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">

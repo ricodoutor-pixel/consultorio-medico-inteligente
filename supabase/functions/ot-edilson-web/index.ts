@@ -1,4 +1,5 @@
 import { decidePixReuse } from "../_shared/pix-reuse.ts";
+import { canGenerateOrientationReport } from "../_shared/orientation-completion.ts";
 // 🌿 Planta y Raíz — Orientação Técnica no site (Enfª Brisa)
 // Contrato v2: Triagem salva antes da ordem MP -> Liberação SOMENTE via Webhook (status 'ready')
 // -> Paciente clica em Iniciar ('start') -> 30 minutos de Orientação Técnica Educativa estilo WhatsApp.
@@ -569,6 +570,7 @@ Deno.serve(async (req) => {
     if (action === "generate_report") {
       const sess = await loadUserSession();
       if (!sess) return json({ error: "Sessão não encontrada" }, 404);
+      if (!canGenerateOrientationReport(sess.status)) return json({ error: "Encerre a orientação antes de gerar o relatório." }, 409);
 
       const { data: msgs, error: historyError } = await sb
         .from("ot_messages")

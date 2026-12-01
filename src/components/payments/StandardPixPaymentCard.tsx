@@ -140,11 +140,11 @@ export function StandardPixPaymentCard({
               >
                 {busyPix ? (
                   <>
-                    <Loader2 className="animate-spin" size={18} /> Gerando Pix na tela...
+                    <Loader2 className="animate-spin" size={18} /> Gerando Pix…
                   </>
                 ) : (
                   <>
-                    <QrCode size={20} /> Pagar {formatBRL(amount)} com Pix (na tela — sem sair do site)
+                    <QrCode size={20} /> Pagar {formatBRL(amount)} com Pix
                   </>
                 )}
               </Button>

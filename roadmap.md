@@ -1,5 +1,11 @@
 # Roadmap
 
+## Ajustes após teste real da Orientação — 01/12/2026
+- [ ] Preservar a posição de leitura no chat e compactar controles no celular
+- [ ] Mostrar avaliação ao abrir relatório, gerar somente após encerramento e revisar chamada para consulta
+- [ ] Incluir foto da Brisa no relatório/PDF e mover aviso de IA para o final
+- [ ] Executar regressões e conferir telas; distinguir código entregue de publicação na Hostinger
+
 ## Conclusão da migração independente — 30/11/2026
 - [x] Conferir inventário atual: 100 funções no destino, 219 no repositório; os três endereços testados usam o destino oficial
 - [x] Sincronizar 17 segredos operacionais adicionais e confirmar seus nomes no destino; nenhum segredo Lovable copiado

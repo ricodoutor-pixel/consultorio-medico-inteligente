@@ -11,7 +11,9 @@ import {
   FALLBACK_DESCRIPTOR,
   formatPaymentName,
   getPaymentServices,
+  mpItem,
   OFFICIAL_RECEIVER_NAME,
+  pixServiceInfo,
   resolveConsultationSku,
   resolveDisplayName,
   type PaymentService,
@@ -362,7 +364,7 @@ Deno.serve(async (req) => {
     const payerEmail = (!isSellerEmail && authData.user.email) ? authData.user.email : undefined;
 
     const preference = {
-      items: [{ title, quantity: 1, unit_price: Number(amount.toFixed(2)), currency_id: "BRL" }],
+      items: [mpItem(String(sku ?? type), title, amount)],
       payer: payerEmail ? { email: payerEmail } : {},
       back_urls: {
         success,
@@ -409,6 +411,7 @@ Deno.serve(async (req) => {
       bodyData = {
         transaction_amount: Number(amount.toFixed(2)),
         description: title,
+        ...pixServiceInfo(String(sku ?? type), title, amount, descriptor),
         payment_method_id: "pix",
         date_of_expiration: pixExpirationIso(),
         payer: {

@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { CLUB_CATALOG } from "../_shared/club-catalog.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { formatPaymentName } from "../_shared/payment-catalog.ts";
+import { formatPaymentName, mpItem } from "../_shared/payment-catalog.ts";
 
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -100,12 +100,7 @@ Deno.serve(async (req) => {
       const price = Number(product.price);
       const qty = Math.max(1, Math.floor(item.quantity || 1));
 
-      mpItems.push({
-        title: formatPaymentName(product.name),
-        quantity: qty,
-        unit_price: price,
-        currency_id: "BRL",
-      });
+      mpItems.push(mpItem(String(item.product_id), formatPaymentName(product.name), price, qty));
       validatedTotal += price * qty;
     }
 

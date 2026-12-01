@@ -1,7 +1,7 @@
 // Edge: process-saude-plus-subscription
 // Cria assinatura no Mercado Pago (preapproval) + linha pending em health_card_subscriptions.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { formatPaymentName } from "../_shared/payment-catalog.ts";
+import { formatPaymentName, pixServiceInfo } from "../_shared/payment-catalog.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -61,6 +61,7 @@ Deno.serve(async (req) => {
     let qr_base64: string | null = null;
 
     if (mpToken) {
+      const saudePlusName = formatPaymentName(`Cartão Saúde Plus ${plan_type === "individual" ? "Individual" : "Familiar"} (${billing_cycle === "monthly" ? "Mensal" : "Anual"})`);
       const mpRes = await fetch("https://api.mercadopago.com/v1/payments", {
         method: "POST",
         headers: {
@@ -70,7 +71,8 @@ Deno.serve(async (req) => {
         },
         body: JSON.stringify({
           transaction_amount: amount,
-          description: formatPaymentName(`Cartão Saúde Plus ${plan_type === "individual" ? "Individual" : "Familiar"} (${billing_cycle === "monthly" ? "Mensal" : "Anual"})`),
+          description: saudePlusName,
+          ...pixServiceInfo(`saude_plus_${plan_type}_${billing_cycle}`, saudePlusName, amount),
           payment_method_id: "pix",
           payer: { email: payer_email || user.email },
           external_reference: `saude_plus:${user.id}:${card_number}`,

@@ -116,6 +116,33 @@ export function resolveDisplayName(catalog: Record<string, PaymentService>, code
   return formatPaymentName("Serviço");
 }
 
+/**
+ * Item do Mercado Pago com o nome exato do serviço: id (sku), título e
+ * descrição iguais ao nome comercial, valor oficial já calculado no servidor.
+ */
+export function mpItem(id: string, title: string, unitPrice: number, quantity = 1) {
+  return {
+    id: String(id || "servico").slice(0, 64),
+    title,
+    description: title,
+    quantity,
+    unit_price: Number(Number(unitPrice).toFixed(2)),
+    currency_id: "BRL",
+  };
+}
+
+/**
+ * Campos extras de um Pix direto (v1/payments): descritor da fatura e o item
+ * do serviço em additional_info, para o pagador e o MP verem o que foi pago.
+ */
+export function pixServiceInfo(id: string, title: string, amount: number, descriptor = FALLBACK_DESCRIPTOR) {
+  const { currency_id: _currency, ...item } = mpItem(id, title, amount);
+  return {
+    statement_descriptor: sanitizeDescriptor(descriptor),
+    additional_info: { items: [item] },
+  };
+}
+
 export const OFFICIAL_RECEIVER_NAME = "Planta y Raiz Ltda";
 
 /** Garante que o recebedor exibido na tela do Pix seja Planta y Raiz Ltda (nunca "Doutor Rico Ltda"). */

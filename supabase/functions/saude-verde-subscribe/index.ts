@@ -77,6 +77,7 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         items: [{
+          id: `saude_verde_${planSlug}`,
           title: formatPaymentName(`Cartão Saúde Verde — ${plan.name}`),
           description: `Assinatura mensal com até 80% de desconto em saúde — Planta y Raiz`,
           quantity: 1,

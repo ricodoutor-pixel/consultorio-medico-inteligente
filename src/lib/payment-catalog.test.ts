@@ -3,7 +3,9 @@ import {
   FALLBACK_DESCRIPTOR,
   FALLBACK_SERVICES,
   formatPaymentName,
+  mpItem,
   normalizeReceiverName,
+  pixServiceInfo,
   OFFICIAL_RECEIVER_NAME,
   resolveConsultationSku,
   resolveDisplayName,
@@ -68,5 +70,23 @@ describe("payment-catalog — nome que aparece no pagamento", () => {
     expect(formatPaymentName("Planta y Raíz — Caneca")).toBe("Caneca — Planta y Raiz");
     expect(formatPaymentName("Orientação Técnica — Planta y Raiz")).toBe("Orientação Técnica — Planta y Raiz");
     expect(formatPaymentName("x".repeat(300))).toBe("x".repeat(239) + " — Planta y Raiz");
+  });
+});
+
+describe("nome do serviço em todo pagamento", () => {
+  it("item do MP usa o nome exato do serviço como título e descrição", () => {
+    const name = FALLBACK_SERVICES.orientacao_tecnica.display_name;
+    expect(mpItem("orientacao_tecnica", name, 30)).toEqual({
+      id: "orientacao_tecnica", title: "Orientação Técnica — Planta y Raiz", description: "Orientação Técnica — Planta y Raiz",
+      quantity: 1, unit_price: 30, currency_id: "BRL",
+    });
+  });
+  it("Pix direto leva descritor PLANTAYRAIZ e o item em additional_info", () => {
+    const info = pixServiceInfo("consulta_video", FALLBACK_SERVICES.consulta_video.display_name, 150);
+    expect(info.statement_descriptor).toBe("PLANTAYRAIZ");
+    expect(info.additional_info.items).toEqual([{
+      id: "consulta_video", title: "Consulta por Vídeo — Planta y Raiz", description: "Consulta por Vídeo — Planta y Raiz",
+      quantity: 1, unit_price: 150,
+    }]);
   });
 });

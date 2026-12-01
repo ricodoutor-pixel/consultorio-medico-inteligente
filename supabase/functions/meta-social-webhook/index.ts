@@ -6,7 +6,7 @@ import { META_APP_SECRET } from "../_shared/meta-secrets.ts";
 import { handleInstagramDm } from "../_shared/instagram-dm-agent.ts";
 
 const META_VERIFY_TOKEN = Deno.env.get("META_VERIFY_TOKEN") || "planta_meta_webhook_2026";
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "https://shmbwdjuddvquszwkvuq.supabase.co";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY") || Deno.env.get("GOOGLE_AI_API_KEY") || "";
 

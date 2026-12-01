@@ -5,7 +5,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const SUPABASE_BASE_URL = (Deno.env.get("SUPABASE_URL") || "https://shmbwdjuddvquszwkvuq.supabase.co").replace(/\/+$/, "");
+const SUPABASE_BASE_URL = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 
 const ENDPOINTS = [
   { name: "frontend", url: "https://plantayraiz.com.br" },

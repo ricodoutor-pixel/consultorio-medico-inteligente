@@ -42,7 +42,8 @@ const WAHA_SESSION = Deno.env.get('WAHA_SESSION') || 'default';
 const EVO_URL      = (Deno.env.get('EVOLUTION_API_URL') || '').replace(/\/+$/, '');
 const EVO_KEY      = Deno.env.get('EVOLUTION_API_KEY') || '';
 const EVO_INST     = Deno.env.get('EVOLUTION_INSTANCE') || 'plantayraiz';
-const LOVABLE_KEY  = Deno.env.get('LOVABLE_API_KEY') || '';
+// Gateway do Lovable desligado (independência, 01/12/2026): IA só pelo Gemini direto (GEMINI_API_KEY).
+const LOVABLE_KEY  = '';
 const SB_URL       = Deno.env.get('SUPABASE_URL') || '';
 const SB_KEY       = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
 

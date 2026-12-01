@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
-import { formatPaymentName } from "../../../supabase/functions/_shared/payment-catalog";
+import { formatPaymentName, PIX_RECEIVER_NOTICE as RECEIVER_NOTICE } from "../../../supabase/functions/_shared/payment-catalog";
 import { formatBRL } from "@/lib/pricing";
 import type { ConsultationPix } from "@/lib/telemedicine-checkout";
 
@@ -38,8 +38,6 @@ export interface StandardPixPaymentCardProps {
  * - Nome do serviço vindo da tabela única (payment_services). O recebedor não é fixado no código:
  *   o banco do pagador mostra o titular da conta Mercado Pago (AGENTS.md).
  */
-const RECEIVER_NOTICE =
-  "No app do seu banco, o recebedor aparece como o titular da conta Mercado Pago que recebe pela Planta y Raiz. Confira o serviço e o valor antes de pagar.";
 export function StandardPixPaymentCard({
   serviceTitle,
   serviceSubtitle,

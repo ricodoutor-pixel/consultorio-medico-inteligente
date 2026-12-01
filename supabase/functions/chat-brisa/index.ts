@@ -323,7 +323,7 @@ ENCAMINHE PARA HUMANO (responda "Vou passar para nossa equipe humana. Retornamos
     let usedModel = "";
 
     // 1. Lovable AI Gateway
-    const lovableKey = Deno.env.get("LOVABLE_API_KEY");
+    const lovableKey = ""; // gateway do Lovable desligado: só Gemini direto
     if (lovableKey) {
       try {
         const gwMessages = [

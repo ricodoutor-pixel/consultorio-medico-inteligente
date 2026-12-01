@@ -143,6 +143,13 @@ export function pixServiceInfo(id: string, title: string, amount: number, descri
   };
 }
 
+/**
+ * Aviso exibido nas telas de Pix. O recebedor nunca é fixado: o banco do
+ * pagador mostra o titular da conta Mercado Pago (AGENTS.md).
+ */
+export const PIX_RECEIVER_NOTICE =
+  "No app do seu banco, o recebedor aparece como o titular da conta Mercado Pago que recebe pela Planta y Raiz. Confira o serviço e o valor antes de pagar.";
+
 export const OFFICIAL_RECEIVER_NAME = "Planta y Raiz Ltda";
 
 /** Garante que o recebedor exibido na tela do Pix seja Planta y Raiz Ltda (nunca "Doutor Rico Ltda"). */

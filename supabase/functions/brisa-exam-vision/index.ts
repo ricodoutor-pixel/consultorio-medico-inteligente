@@ -4,7 +4,8 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireAuthedUser, rateLimit, assertPayloadSize } from "../_shared/ai-guard.ts";
 
-const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY") || "";
+// Gateway do Lovable desligado (independência, 01/12/2026): IA só pelo Gemini direto (GEMINI_API_KEY).
+const LOVABLE_API_KEY = "";
 const GEMINI_API_KEY = Deno.env.get("GOOGLE_GENERATIVE_AI_API_KEY") || Deno.env.get("GEMINI_API_KEY") || "";
 const LOVABLE_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";

@@ -27,7 +27,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { createConsultationCheckout, isConsultationPaid, type ConsultationPix } from "@/lib/telemedicine-checkout";
 import { PaymentConfirmedNotice } from "@/components/payments/PaymentConfirmedNotice";
-import { formatPaymentName } from "../../supabase/functions/_shared/payment-catalog";
+import { formatPaymentName, PIX_RECEIVER_NOTICE } from "../../supabase/functions/_shared/payment-catalog";
 
 const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
 
@@ -870,7 +870,9 @@ const Telemedicina = () => {
                     {consultPix && !consultPaid && (
                       <div className="p-4 rounded-2xl border border-primary/30 bg-card space-y-3 text-center">
                         <p className="text-sm text-foreground">
-                          Pagamento: <strong>{formatPaymentName(consultPix.description || (selectedServiceMode === "video" ? "Consulta por Vídeo" : "Consulta por Chat"))}</strong> · R$ {Number(consultPix.amount || (selectedServiceMode === "video" ? 150 : 100)).toFixed(2).replace(".", ",")}{consultPix.receiver_name ? <> · Recebedor: <strong>{consultPix.receiver_name}</strong></> : null}
+                          Pagamento: <strong>{formatPaymentName(consultPix.description || (selectedServiceMode === "video" ? "Consulta por Vídeo" : "Consulta por Chat"))}</strong> · R$ {Number(consultPix.amount || (selectedServiceMode === "video" ? 150 : 100)).toFixed(2).replace(".", ",")}
+                          <br />
+                          <span className="text-xs text-muted-foreground">{PIX_RECEIVER_NOTICE}</span>
                         </p>
                         <img src={`data:image/png;base64,${consultPix.qr_code_base64}`} alt="QR Code Pix" className="mx-auto w-52 h-52 rounded-lg bg-background p-2 shadow-md" />
                         <p className="text-[11px] break-all text-muted-foreground font-mono max-h-16 overflow-auto bg-muted/40 p-2 rounded-xl">{consultPix.qr_code}</p>

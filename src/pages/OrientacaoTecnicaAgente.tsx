@@ -9,7 +9,7 @@ import { BRISA_WHATSAPP } from "@/lib/whatsapp-brisa";
 import "@/styles/orientation-room.css";
 import { canDownloadOtReport } from "../../supabase/functions/_shared/ot-stream";
 import { loadPermanentReferralCode } from "@/lib/referral-code";
-import { formatPaymentName, normalizeReceiverName } from "../../supabase/functions/_shared/payment-catalog";
+import { formatPaymentName, normalizeReceiverName, PIX_RECEIVER_NOTICE } from "../../supabase/functions/_shared/payment-catalog";
 import { PaymentConfirmedNotice } from "@/components/payments/PaymentConfirmedNotice";
 import { orientationPaymentConfirmed } from "@/lib/payment-confirmation";
 // 🌿 Orientação Técnica com a Enfª Brisa, assistente virtual (supervisão técnica: Dra. Suelen Naves Rodrigues)
@@ -1284,7 +1284,9 @@ export default function OrientacaoTecnicaAgente() {
                     </div>
 
                     <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                      Pagamento: <strong>{formatPaymentName(pixData.description || "Orientação Técnica")}</strong> · R$ {Number(pixData.amount || 30).toFixed(2).replace('.', ',')} · Recebedor: <strong>{normalizeReceiverName(pixData.receiver_name)}</strong>
+                      Pagamento: <strong>{formatPaymentName(pixData.description || "Orientação Técnica")}</strong> · R$ {Number(pixData.amount || 30).toFixed(2).replace('.', ',')}
+                      <br />
+                      {PIX_RECEIVER_NOTICE}
                     </p>
 
                     <p className="text-xs text-muted-foreground max-w-md mx-auto">

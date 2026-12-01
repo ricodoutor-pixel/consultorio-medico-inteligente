@@ -24,7 +24,7 @@ function readDenoAiEnv() {
       Deno.env.get("GOOGLE_GENERATIVE_AI_API_KEY") ||
       Deno.env.get("GEMINI_API_KEY") ||
       "",
-    lovableApiKey: Deno.env.get("LOVABLE_API_KEY") || "",
+    lovableApiKey: "", // gateway do Lovable desligado: só Gemini direto
   };
 }
 

@@ -10,7 +10,8 @@ import { EDILSON_ON_SUPERVISION, OT_FIRST_STEP_NOTICE } from "../_shared/clinic-
 /** Cérebro da Brisa por voz. Se o modelo não responder, cai no modelo padrão do gateway. */
 const BRISA_VOICE_MODEL = "google/gemini-3.8-flash";
 const MAX_REPLY_CHARS = 700;
-const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY") || "";
+// Gateway do Lovable desligado (independência, 01/12/2026): IA só pelo Gemini direto (GEMINI_API_KEY).
+const LOVABLE_API_KEY = "";
 const LOVABLE_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const GEMINI_API_KEY = Deno.env.get("GOOGLE_GENERATIVE_AI_API_KEY") || Deno.env.get("GEMINI_API_KEY") || "";
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";

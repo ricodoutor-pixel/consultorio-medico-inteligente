@@ -102,7 +102,7 @@ export default function OrientacaoRelatorio() {
           const { data: st, error: stError } = await supabase.functions.invoke("ot-edilson-web", {
             body: { action: "status", sessionId: data.session_id },
           });
-          if (!stError && st?.state === "completed" && st?.rating === null) setNeedsRating(true);
+          if (!stError && st?.state === "completed" && st?.rating === null && !st?.ratingSkipped) setNeedsRating(true);
         } catch { /* sem avaliação */ }
       } catch (e: any) {
         console.error("Erro ao buscar relatório", e);

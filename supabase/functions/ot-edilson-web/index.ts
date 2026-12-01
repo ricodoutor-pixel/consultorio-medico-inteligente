@@ -35,6 +35,7 @@ type SessionRow = {
   messages_count: number | null;
   attendance_code?: string;
   closed_at?: string | null;
+  rating_skipped_at?: string | null;
 };
 
 const secondsLeft = (row: SessionRow) => {
@@ -203,6 +204,7 @@ Deno.serve(async (req) => {
             minutesLeft: 0,
             secondsLeft: 0,
             rating: ratingRow?.rating ?? null,
+            ratingSkipped: !!sess.rating_skipped_at,
           });
         }
       }
@@ -733,8 +735,14 @@ Deno.serve(async (req) => {
         status: "completed",
         closed_at: new Date().toISOString(),
       }).eq("id", sess.id).neq("status", "completed");
+      // Registra o "pulou" de forma permanente para não pedir a avaliação de novo.
+      // Falha aqui não impede pular (a avaliação nunca bloqueia o relatório).
+      const { error: skipError } = await sb.from("ot_web_sessions")
+        .update({ rating_skipped_at: new Date().toISOString() })
+        .eq("id", sess.id).is("rating_skipped_at", null);
+      if (skipError) console.error("[ot-edilson-web] rating_skipped_at não gravado", skipError.message);
       fireClosedNotice(sess, null);
-      return json({ success: true, state: "completed", rating: null });
+      return json({ success: true, state: "completed", rating: null, ratingSkipped: !skipError });
     }
 
     // ══════════════════════════════════════════════════════════════════════════

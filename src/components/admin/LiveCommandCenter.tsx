@@ -68,7 +68,7 @@ async function loadLive(): Promise<Live> {
     waOut24: supabase.from("whatsapp_messages").select("id", { count: "exact", head: true }).in("direction", ["out", "outbound"]).gte("created_at", d24),
     profiles: supabase.from("profiles").select("id", { count: "exact", head: true }),
     profilesToday: supabase.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", today),
-    ratings: supabase.from("consultation_ratings").select("stars").gte("created_at", d30).limit(5000),
+    ratings: supabase.from("consultation_ratings").select("stars").eq("is_demo", false).gte("created_at", d30).limit(5000),
     ai: supabase.from("doctor_ai_usage").select("id", { count: "exact", head: true }).gte("created_at", today),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- RPC fora dos tipos gerados
     platform: (supabase as any).rpc("public_platform_stats"),

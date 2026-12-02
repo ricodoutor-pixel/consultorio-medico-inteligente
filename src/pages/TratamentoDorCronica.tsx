@@ -60,7 +60,6 @@ const TratamentoDorCronica = () => {
       priceRange: "R$30 - R$200",
       address: { "@type": "PostalAddress", streetAddress: "Av. Paulista, 1000", addressLocality: "São Paulo", addressRegion: "SP", postalCode: "01310-100", addressCountry: "BR" },
       geo: { "@type": "GeoCoordinates", latitude: -23.5632, longitude: -46.6542 },
-      aggregateRating: { "@type": "AggregateRating", ratingValue: "4.9", reviewCount: "3200" },
       medicalSpecialty: ["CannabinoidMedicine", "PainManagement"],
       availableService: { "@type": "MedicalTherapy", name: "Tratamento Canabinoide para Dor Crônica", description: "Protocolo médico personalizado com CBD e THC para alívio de dores crônicas resistentes." },
     };

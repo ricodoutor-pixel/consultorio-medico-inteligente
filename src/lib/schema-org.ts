@@ -70,30 +70,7 @@ export const organizationSchema: SchemaOrgConfig = {
       'Conformidade CFM',
     ],
 
-    // Autoridade — estrelas nos resultados de busca
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.9',
-      reviewCount: '3200',
-      bestRating: '5',
-      worstRating: '1',
-    },
-    review: [
-      {
-        '@type': 'Review',
-        reviewRating: { '@type': 'Rating', ratingValue: '5', bestRating: '5' },
-        author: { '@type': 'Person', name: 'Mariana S.' },
-        reviewBody:
-          'Atendimento humano e rápido em São Paulo. Recebi a prescrição ANVISA no mesmo dia pela telemedicina.',
-      },
-      {
-        '@type': 'Review',
-        reviewRating: { '@type': 'Rating', ratingValue: '5', bestRating: '5' },
-        author: { '@type': 'Person', name: 'Carlos R.' },
-        reviewBody:
-          'Melhor plataforma de cannabis medicinal do Brasil. Equipe especialista e suporte 24/7 pela Brisa IA.',
-      },
-    ],
+    // Notas e avaliações de demonstração ficam em src/lib/demo-ratings.ts (isDemo) e não são publicadas.
 
     sameAs: [
       'https://www.facebook.com/plantayraiz',
@@ -121,15 +98,8 @@ export const localBusinessSchema: SchemaOrgConfig = {
     address: { '@type': 'PostalAddress', addressCountry: 'BR' },
     areaServed: { '@type': 'Country', name: 'Brazil' },
     
-    // Avaliações
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.9',
-      ratingCount: '3200',
-      bestRating: '5',
-      worstRating: '1',
-    },
-    
+    // Sem aggregateRating: só notas reais de pacientes podem ir para o Google (ver src/lib/demo-ratings.ts).
+
     // Preços
     priceRange: '$$',
     

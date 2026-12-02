@@ -60,7 +60,6 @@ const TratamentoAnsiedadeSaudeMental = () => {
       priceRange: "R$30 - R$200",
       address: { "@type": "PostalAddress", streetAddress: "Av. Paulista, 1000", addressLocality: "São Paulo", addressRegion: "SP", postalCode: "01310-100", addressCountry: "BR" },
       geo: { "@type": "GeoCoordinates", latitude: -23.5632, longitude: -46.6542 },
-      aggregateRating: { "@type": "AggregateRating", ratingValue: "4.9", reviewCount: "3200" },
       medicalSpecialty: ["CannabinoidMedicine", "Psychiatry", "SleepMedicine"],
       availableService: { "@type": "MedicalTherapy", name: "Tratamento Canabinoide para Ansiedade e Insônia", description: "Protocolo médico personalizado com CBD para alívio de ansiedade, insônia crônica e burnout." },
     };

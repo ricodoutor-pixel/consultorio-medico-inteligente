@@ -876,6 +876,7 @@ export type Database = {
           comment: string | null
           created_at: string
           id: string
+          is_demo: boolean
           rating: number
           session_id: string
           user_id: string
@@ -884,6 +885,7 @@ export type Database = {
           comment?: string | null
           created_at?: string
           id?: string
+          is_demo?: boolean
           rating: number
           session_id: string
           user_id: string
@@ -892,6 +894,7 @@ export type Database = {
           comment?: string | null
           created_at?: string
           id?: string
+          is_demo?: boolean
           rating?: number
           session_id?: string
           user_id?: string
@@ -2303,6 +2306,7 @@ export type Database = {
           consultation_id: string
           created_at: string
           id: string
+          is_demo: boolean
           patient_id: string
           professional_id: string
           stars: number
@@ -2313,6 +2317,7 @@ export type Database = {
           consultation_id: string
           created_at?: string
           id?: string
+          is_demo?: boolean
           patient_id: string
           professional_id: string
           stars: number
@@ -2323,6 +2328,7 @@ export type Database = {
           consultation_id?: string
           created_at?: string
           id?: string
+          is_demo?: boolean
           patient_id?: string
           professional_id?: string
           stars?: number

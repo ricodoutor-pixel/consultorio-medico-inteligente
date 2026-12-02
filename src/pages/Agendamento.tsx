@@ -445,10 +445,14 @@ const Agendamento = () => {
                     {selectedDoctor.tags?.[0] || selectedDoctor.category}
                   </p>
                   <div className="flex items-center gap-2 mt-1">
-                    <div className="flex items-center gap-1 text-primary">
-                      <Star size={12} className="fill-primary" />
-                      <span className="text-xs font-black">{selectedDoctor.rating || 5.0}</span>
-                    </div>
+                    {selectedDoctor.rating != null && (selectedDoctor.ratingCount ?? 0) >= 5 ? (
+                      <div className="flex items-center gap-1 text-primary">
+                        <Star size={12} className="fill-primary" />
+                        <span className="text-xs font-black">{Number(selectedDoctor.rating).toFixed(1)}</span>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">Ainda sem avaliações</span>
+                    )}
                     <span className="text-muted-foreground text-xs">• Atendimento Soberano</span>
                   </div>
                 </div>

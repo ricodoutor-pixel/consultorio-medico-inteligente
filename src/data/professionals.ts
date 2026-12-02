@@ -87,6 +87,14 @@ export type Professional = {
   plan_tier?: string;
   /** Texto conferido pela plataforma: a apresentação escrita no cadastro não o substitui. */
   bioLocked?: boolean;
+  /** Quantidade de avaliações reais (doctor_public_ratings). */
+  ratingCount?: number;
+  /** true = nota/avaliações deste cadastro-base são de demonstração (não vieram de pacientes reais). */
+  ratingIsDemo?: boolean;
+  /** Nota de demonstração guardada (02/12/2026): nunca exibida nem enviada ao Google. */
+  demoRating?: number | null;
+  /** Avaliações de demonstração guardadas (02/12/2026): nunca exibidas nem enviadas ao Google. */
+  demoReviews?: { name: string; rating: number; text: string }[];
 }
 
 export const COUNCIL_CONFIG: Record<string, {
@@ -271,7 +279,7 @@ export const STANDARD_DOCTOR_SERVICES = [
   { name: "Consulta Premium (Vídeo + Chat Integrado)", price: "R$ 180,00", desc: "Experiência completa com vídeo HD, chat e envio de exames em tempo real" },
 ];
 
-export const professionals: Professional[] = [
+const baseProfessionals: Professional[] = [
   {
     id: "dent-jorge-luiz",
     dbId: "d8df4daa-5109-4794-b287-23e6c0d30528",
@@ -1572,3 +1580,12 @@ export const professionals: Professional[] = [
     ],
   },
 ];
+
+// 02/12/2026 — Decisão do Dr. Edilson: as notas e avaliações escritas neste cadastro-base não vieram
+// de pacientes reais. Ficam guardadas (demoRating/demoReviews, ratingIsDemo = true), sem apagar, e
+// não aparecem em página pública nem para o Google. Nota real só vem de doctor_public_ratings.
+export const professionals: Professional[] = baseProfessionals.map((p) => {
+  const hasDemo = p.rating != null || (p.reviews?.length ?? 0) > 0;
+  if (!hasDemo) return p;
+  return { ...p, rating: null, ratingCount: 0, reviews: [], ratingIsDemo: true, demoRating: p.rating, demoReviews: p.reviews };
+});

@@ -1,34 +1,19 @@
 User-agent: *
 Allow: /
-Allow: /profissionais/
-Allow: /profissionais/*
-Allow: /telemedicina
-Allow: /tratamentos/
-Allow: /tratamentos/*
-Allow: /como-funciona
-Allow: /faq
-Allow: /termos
-Allow: /privacidade
-Allow: /reembolso
 
-# Áreas administrativas e privadas
+# Áreas administrativas, painéis e fluxos privados (não indexar)
 Disallow: /admin/
 Disallow: /admin-ceo
 Disallow: /dashboard/
 Disallow: /dashboard-medico/
+Disallow: /dashboard-paciente
 Disallow: /prontuario/
 Disallow: /medico/
-
-User-agent: Googlebot
-Allow: /
-Allow: /profissionais/
-Allow: /profissionais/*
-Allow: /telemedicina
-Allow: /tratamentos/
-Allow: /tratamentos/*
-
-User-agent: Googlebot-Image
-Allow: /avatars/
-Allow: /assets/
+Disallow: /carteira
+Disallow: /lojistas
+Disallow: /saude-verde/cartao
+Disallow: /sala-espera
+Disallow: /pagar/
+Disallow: /consulta/
 
 Sitemap: https://plantayraiz.com.br/sitemap.xml

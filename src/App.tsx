@@ -68,6 +68,7 @@ const ComunidadeConteudoIA = lazyWithRecovery(() => import("./pages/ComunidadeCo
 const Agendamento = lazyWithRecovery(() => import("./pages/Agendamento"), { sourceRef: "/agendamento" });
 const ConsultaMedica = lazyWithRecovery(() => import("./pages/ConsultaMedica"), { sourceRef: "/consulta" });
 const FAQ = lazyWithRecovery(() => import("./pages/FAQ"), { sourceRef: "/faq" });
+const PerguntasFrequentes = lazyWithRecovery(() => import("./pages/PerguntasFrequentes"), { sourceRef: "/perguntas-frequentes" });
 const Contato = lazyWithRecovery(() => import("./pages/Contato"), { sourceRef: "/contato" });
 const Pay = lazyWithRecovery(() => import("./pages/Pay"), { sourceRef: "/pay" });
 const Carteira = lazyWithRecovery(() => import("./pages/Carteira"), { sourceRef: "/carteira" });
@@ -369,6 +370,7 @@ const App = () => (
                 <Route path="/saude-digital" element={<SaudeDigital />} />
                 <Route path="/convite-medico" element={<ConviteMedico />} />
                 <Route path="/faq" element={<FAQ />} />
+                <Route path="/perguntas-frequentes" element={<PerguntasFrequentes />} />
                 <Route path="/feedback" element={<FeedbackNPS />} />
                 <Route path="/manual" element={<ManualPlataforma />} />
                 <Route path="/contato" element={<Contato />} />

@@ -146,6 +146,27 @@ export const routeSEOMap: Record<string, PageSEO> = {
     keywords: "FAQ cannabis medicinal, perguntas CBD, cannabis legal Brasil, ANVISA cannabis",
     canonical: `${BASE}/faq`,
   },
+  "/perguntas-frequentes": {
+    title: `Dúvidas: Preços, Receita e Anvisa | ${BRAND}`,
+    description:
+      "Quanto custa, como funciona a Orientação Técnica e a consulta online, quando há receita, o papel da Anvisa e como o médico se cadastra grátis.",
+    keywords: "perguntas frequentes cannabis medicinal, preço consulta cannabis, receita cannabis, anvisa cannabis, cadastro médico grátis",
+    canonical: `${BASE}/perguntas-frequentes`,
+  },
+  "/orientacao-tecnica": {
+    title: `Orientação Técnica com a Enfª Brisa por R$30 | ${BRAND}`,
+    description:
+      "Orientação Técnica com a Enfª Brisa, assistente virtual, com supervisão técnica médica. É o início do cuidado: organiza suas dúvidas e os próximos passos.",
+    keywords: "orientação técnica cannabis, enfermeira brisa, primeira orientação cannabis medicinal, triagem cannabis online",
+    canonical: `${BASE}/orientacao-tecnica`,
+  },
+  "/cadastro-profissional": {
+    title: `Cadastro Grátis para Médicos Prescritores | ${BRAND}`,
+    description:
+      "Médico, cadastre-se gratuitamente e atenda por chat ou vídeo na Planta y Raiz. Verificação manual do CRM, receita digital ICP-Brasil e taxa de 7% por consulta.",
+    keywords: "cadastro médico cannabis, médico prescritor cannabis, telemedicina médico cadastro grátis, atender online cannabis",
+    canonical: `${BASE}/cadastro-profissional`,
+  },
   "/ebook": {
     title: `Ebook Gratuito de Medicina Canabinoide | ${BRAND}`,
     description:

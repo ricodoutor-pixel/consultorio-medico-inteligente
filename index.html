@@ -314,7 +314,7 @@
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": ["MedicalOrganization", "SoftwareApplication", "HealthAndBeautyBusiness"],
+          "@type": ["MedicalBusiness", "MedicalOrganization", "SoftwareApplication"],
           "@id": "https://plantayraiz.com.br/#organization",
           "name": "Planta y Raíz",
           "legalName": "Planta y Raiz Ltda",
@@ -328,6 +328,7 @@
           "currenciesAccepted": "BRL",
           "paymentAccepted": "Pix, Cartão de Crédito, Boleto",
           "areaServed": {"@type": "Country", "name": "Brazil"},
+          "address": {"@type": "PostalAddress", "addressCountry": "BR"},
           "parentOrganization": {
             "@type": "Organization",
             "name": "Bezerra Med Soluções Integradas",

@@ -115,7 +115,11 @@ export const localBusinessSchema: SchemaOrgConfig = {
     '@type': 'MedicalBusiness',
     name: 'Planta & Raiz — Telemedicina Cannabis Medicinal',
     image: 'https://plantayraiz.com.br/og-home.jpg',
-    description: 'Orientações Técnicas online com especialistas em cannabis medicinal. Apenas R$30 por consulta.',
+    description: 'Plataforma de saúde digital: Orientação Técnica com a Enfª Brisa, assistente virtual (R$30), e consultas médicas online por chat ou vídeo.',
+    url: 'https://plantayraiz.com.br',
+    telephone: '+5511991363154',
+    address: { '@type': 'PostalAddress', addressCountry: 'BR' },
+    areaServed: { '@type': 'Country', name: 'Brazil' },
     
     // Avaliações
     aggregateRating: {
@@ -232,9 +236,9 @@ export const medicalProcedureSchema: SchemaOrgConfig = {
   data: {
     '@context': 'https://schema.org',
     '@type': 'MedicalProcedure',
-    name: 'Orientação Técnica em Cannabis Medicinal',
+    name: 'Orientação Técnica com a Enfª Brisa, assistente virtual',
     procedureType: 'https://schema.org/TherapeuticProcedure',
-    description: 'Consulta digital com médico habilitado para avaliação clínica e emissão de relatório técnico em PDF, válido para importação ANVISA via RDC 660/2022.',
+    description: 'Orientação Técnica com a Enfª Brisa, assistente virtual, com supervisão técnica da Dra. Suelen Naves Rodrigues (CRM 49354/PR). É apenas o início do cuidado e não substitui a consulta médica.',
     performer: { '@id': 'https://plantayraiz.com.br/#supervisora-tecnica' },
     offers: {
       '@type': 'Offer',

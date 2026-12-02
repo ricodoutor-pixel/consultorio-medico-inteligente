@@ -123,6 +123,8 @@ const categories: { key: Category; label: string }[] = [
   { key: "canecas", label: "Canecas" },
 ];
 
+// Mantido para quando houver avaliações reais de clientes.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function StarRating({ rating, reviews }: { rating: number; reviews: number }) {
   return (
     <div className="flex items-center gap-1">
@@ -491,7 +493,8 @@ const Club = () => {
                     </div>
                   </div>
 
-                  <div>
+                  {/* Filtro por avaliação escondido: as notas dos produtos são de demonstração. */}
+                  <div hidden>
                     <p className="text-sm font-semibold text-foreground mb-3">Avaliação Mínima</p>
                     <div className="flex gap-1">
                       {[0, 3, 4, 5].map((r) => (
@@ -534,7 +537,7 @@ const Club = () => {
                         )}
                         <h3 className="font-bold text-foreground text-xs sm:text-sm leading-tight mb-1 line-clamp-2">{product.name}</h3>
                         <p className="text-[10px] sm:text-xs text-muted-foreground mb-1 sm:mb-2 line-clamp-2 hidden sm:block">{product.desc}</p>
-                        <StarRating rating={product.rating} reviews={product.reviews} />
+                        {/* Nota/avaliações de demonstração (02/12/2026): guardadas no código, não exibidas. Ver src/lib/demo-ratings.ts */}
                         <div className="mt-2 sm:mt-3">
                           <span className="text-sm sm:text-lg font-black text-primary">R$ {product.price.toFixed(2)}</span>
                         </div>
@@ -741,7 +744,8 @@ const Club = () => {
                 <input type="range" min={0} max={200} value={priceRange[1]} onChange={(e) => setPriceRange([0, +e.target.value])} className="w-full accent-primary" />
               </div>
 
-              <div>
+              {/* Filtro por avaliação escondido: as notas dos produtos são de demonstração. */}
+              <div hidden>
                 <p className="text-sm font-semibold text-foreground mb-2">Avaliação</p>
                 <div className="flex gap-2">
                   {[0, 3, 4, 5].map((r) => (

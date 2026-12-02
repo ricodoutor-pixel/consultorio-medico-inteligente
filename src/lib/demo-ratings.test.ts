@@ -30,3 +30,16 @@ describe("avaliações de demonstração (marcadas, nunca publicadas)", () => {
     }
   });
 });
+
+describe("Loja e Club sem notas de demonstração na tela", () => {
+  it("não exibe estrelas/nº de avaliações inventados", () => {
+    const checks: [string, RegExp][] = [
+      ["src/pages/Shopping.tsx", /review_count\} avaliações|product\.rating \|\| 5\}/],
+      ["src/pages/Club.tsx", /<StarRating /],
+      ["src/components/FarmaciaCard.tsx", /ratingVal/],
+      ["src/pages/FarmaciaVitrine.tsx", /vendor\.rating\.toFixed/],
+      ["src/components/ClubPlantaRaiz.tsx", /\.reviews\} avaliações|location\.rating/],
+    ];
+    for (const [f, re] of checks) expect(readFileSync(f, "utf8"), f).not.toMatch(re);
+  });
+});

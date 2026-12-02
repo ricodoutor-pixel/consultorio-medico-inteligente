@@ -519,9 +519,8 @@ const ProductDetail = ({ id }: { id: string }) => {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="flex">{[1,2,3,4,5].map(s => <Star key={s} size={13} className={s <= Math.round(product.rating || 5) ? "text-amber-400 fill-amber-400" : "text-muted-foreground/20"} />)}</div>
-            <span className="text-xs sm:text-sm font-bold">{product.rating || 5}</span>
-            <span className="text-[10px] sm:text-xs text-muted-foreground">| {product.sold_count} dispensados</span>
+            {/* Nota/avaliações de demonstração (02/12/2026): guardadas no código, não exibidas. Ver src/lib/demo-ratings.ts */}
+            <span className="text-[10px] sm:text-xs text-muted-foreground">{product.sold_count} dispensados</span>
           </div>
 
           {/* Price */}
@@ -972,10 +971,7 @@ const Shopping = () => {
                                     </h2>
                                   </Link>
 
-                                  <div className="flex items-center gap-1 mb-2">
-                                    <div className="flex">{[1,2,3,4,5].map(s => <Star key={s} size={10} className={s <= Math.round(p.rating || 5) ? "text-amber-400 fill-amber-400" : "text-muted-foreground/20"} />)}</div>
-                                    <span className="text-[10px] text-muted-foreground ml-1">({p.review_count} avaliações)</span>
-                                  </div>
+                                  {/* Nota/avaliações de demonstração (02/12/2026): guardadas no código, não exibidas. Ver src/lib/demo-ratings.ts */}
 
                                   {p.compare_price && <p className="text-[10px] text-muted-foreground line-through">{fmtPrice(p.compare_price)}</p>}
                                   <p className="text-xl font-display font-black text-foreground leading-none">{fmtPrice(p.price)}</p>

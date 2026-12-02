@@ -301,9 +301,7 @@ export default function FarmaciaVitrine() {
                   <span className="flex items-center gap-1">
                     <MapPin size={12} className="text-emerald-400" /> {vendor.city}, {vendor.state}
                   </span>
-                  <span className="flex items-center gap-1 text-amber-400 font-bold">
-                    <Star size={12} fill="currentColor" /> {vendor.rating.toFixed(1)} / 5.0
-                  </span>
+                  {/* Nota/avaliações de demonstração (02/12/2026): guardadas no código, não exibidas. Ver src/lib/demo-ratings.ts */}
                   <span className="flex items-center gap-1 text-emerald-400 font-medium">
                     <Truck size={12} /> Envio Expresso & Refrigerado para todo o Brasil
                   </span>

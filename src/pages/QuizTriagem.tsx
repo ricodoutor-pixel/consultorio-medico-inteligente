@@ -241,10 +241,12 @@ const QuizTriagem = () => {
                       <p className="text-xs font-bold text-primary">{matchResult.bestMatch.crm || "CRM 206873/SP"} • {matchResult.bestMatch.specialty || "Psiquiatria & Medicina Canabinoide"}</p>
                     </div>
                     <div className="ml-auto text-right">
-                      <div className="flex items-center gap-1 text-[hsl(var(--gold))]">
-                        <Star className="w-4 h-4 fill-current" />
-                        <span className="font-bold">{matchResult.bestMatch.rating}</span>
-                      </div>
+                      {matchResult.bestMatch.rating != null && (matchResult.bestMatch.rating_count ?? 0) >= 5 && (
+                        <div className="flex items-center gap-1 text-[hsl(var(--gold))]">
+                          <Star className="w-4 h-4 fill-current" />
+                          <span className="font-bold">{matchResult.bestMatch.rating}</span>
+                        </div>
+                      )}
                       <span className="text-sm text-primary font-bold">Score: {matchResult.bestMatch.score}</span>
                     </div>
                   </div>

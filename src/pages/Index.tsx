@@ -449,11 +449,11 @@ const Index = () => {
       {/* Calculadora de Protocolo — lead-gate público (Item E auditoria) */}
       <ProtocolCalculator />
 
-      {/* Depoimentos Reais */}
+      {/* Depoimentos (imagens ilustrativas) */}
       <section className="section-padding bg-card/10 border-y border-border">
         <div className="container mx-auto px-4 sm:px-6 lg:px-10 xl:px-16 2xl:px-24">
           <div className="text-center max-w-3xl mx-auto mb-10 md:mb-16">
-            <h2 className="font-display font-black mb-4 md:mb-6">Histórias <span className="text-gradient-green">Reais</span></h2>
+            <h2 className="font-display font-black mb-4 md:mb-6"><span className="text-gradient-green">Depoimentos</span></h2>
             <p className="text-muted-foreground font-medium">Vidas transformadas pela cannabis medicinal com acompanhamento profissional.</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -499,6 +499,7 @@ const Index = () => {
           <p className="text-[11px] text-muted-foreground/75 text-center mt-6 max-w-2xl mx-auto leading-relaxed">
             * Os relatos acima refletem experiências individuais de pacientes acompanhados por médicos cadastrados. A conduta terapêutica e os resultados dependem exclusivamente de avaliação médica individualizada e não constituem garantia de desfecho clínico.
           </p>
+          <p className="text-[11px] text-muted-foreground/75 text-center mt-2">Imagens ilustrativas.</p>
           <div className="flex justify-center mt-10">
             <Button
               size="lg"

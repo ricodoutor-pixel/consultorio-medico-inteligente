@@ -36,3 +36,16 @@ export const DEMO_RATINGS: readonly DemoRating[] = [
   },
   { isDemo: true, origem: "src/pages/Agendamento.tsx (nota 5.0 exibida quando o médico não tinha avaliações)", ratingValue: "5.0" },
 ];
+
+/**
+ * Loja e Club (02/12/2026): notas e "nº de avaliações" de produtos e farmácias são de demonstração
+ * (não existe registro de avaliações de clientes). Os valores continuam no código/banco, sem apagar,
+ * e não são exibidos nem enviados ao Google.
+ */
+export const DEMO_SHOP_RATING_SOURCES: readonly string[] = [
+  "src/pages/Club.tsx — produtos do Club (rating/reviews) e filtro por avaliação",
+  "src/data/clubProducts.ts — produtos e locais de check-in (rating/reviews)",
+  "src/pages/Shopping.tsx — remédios oficiais (rating/review_count) e notas 5/12 usadas quando o banco não tem valor",
+  "src/pages/FarmaciaVitrine.tsx e src/components/FarmaciaCard.tsx — nota das farmácias",
+  "banco: vendor_products.rating/review_count e vendors.rating (rating_is_demo = true)",
+];

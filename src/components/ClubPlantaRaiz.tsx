@@ -179,11 +179,7 @@ export const ClubPlantaRaiz: React.FC<ClubPlantaRaizProps> = ({
                         )}
                       </div>
 
-                      {/* Rating */}
-                      <div className="flex items-center gap-2 text-sm">
-                        <span className="text-yellow-400">⭐ {product.rating}</span>
-                        <span className="text-slate-400">({product.reviews} avaliações)</span>
-                      </div>
+                      {/* Nota/avaliações de demonstração (02/12/2026): guardadas no código, não exibidas. Ver src/lib/demo-ratings.ts */}
 
                       {/* Botão Adicionar à Solicitação */}
                       <button
@@ -383,7 +379,7 @@ export const ClubPlantaRaiz: React.FC<ClubPlantaRaizProps> = ({
                       {location.description}
                     </div>
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-yellow-400">⭐ {location.rating}</span>
+                      <span />
                       <span className="text-slate-400">{location.checkins} check-ins</span>
                     </div>
                     <button className="w-full bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white font-bold py-2 rounded-lg transition">

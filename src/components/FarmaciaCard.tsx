@@ -31,7 +31,6 @@ export interface FarmaciaCardProps {
 export function FarmaciaCard({ vendor, onClick }: FarmaciaCardProps) {
   const navigate = useNavigate();
 
-  const ratingVal = Number(vendor?.rating || 5);
   const cityStr = vendor?.city || "São Paulo";
   const stateStr = vendor?.state ? `, ${vendor.state}` : ", SP";
   const storeName = vendor?.store_name || "Planta y Raiz Ltda";
@@ -90,9 +89,7 @@ export function FarmaciaCard({ vendor, onClick }: FarmaciaCardProps) {
                 <BadgeCheck size={11} className="mr-1 text-emerald-400" /> Farmácia Oficial ANVISA
               </Badge>
             )}
-            <div className="flex items-center gap-1 text-amber-400 text-xs font-bold ml-auto">
-              <Star size={12} fill="currentColor" /> {isNaN(ratingVal) ? "5.0" : ratingVal.toFixed(1)}
-            </div>
+            {/* Nota/avaliações de demonstração (02/12/2026): guardadas no código, não exibidas. Ver src/lib/demo-ratings.ts */}
           </div>
 
           <h3 className="font-display font-bold text-foreground text-base mt-1 mb-1 leading-tight group-hover:text-emerald-400 transition-colors line-clamp-1">

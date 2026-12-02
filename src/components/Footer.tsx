@@ -165,6 +165,14 @@ export const Footer = () => {
             <Link to="/legal" className="hover:text-primary transition-colors">Conformidade</Link>
             <span>·</span>
             <Link to="/afiliados" className="hover:text-primary transition-colors">Afiliados</Link>
+            <span>·</span>
+            <Link to="/perguntas-frequentes" className="hover:text-primary transition-colors">Perguntas frequentes</Link>
+            <span>·</span>
+            <Link to="/consulta-cannabis-medicinal-online" className="hover:text-primary transition-colors">Consulta online</Link>
+            <span>·</span>
+            <Link to="/receita-cannabis-medicinal" className="hover:text-primary transition-colors">Receita: como funciona</Link>
+            <span>·</span>
+            <Link to="/medico-cadastro-gratis" className="hover:text-primary transition-colors">Médico: cadastro grátis</Link>
           </div>
         </div>
       </div>

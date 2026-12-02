@@ -153,6 +153,27 @@ export const routeSEOMap: Record<string, PageSEO> = {
     keywords: "perguntas frequentes cannabis medicinal, preço consulta cannabis, receita cannabis, anvisa cannabis, cadastro médico grátis",
     canonical: `${BASE}/perguntas-frequentes`,
   },
+  "/consulta-cannabis-medicinal-online": {
+    title: `Consulta de Cannabis Medicinal Online | ${BRAND}`,
+    description:
+      "Consulta médica online por chat ou vídeo com médicos verificados. Avaliação individual, receita digital quando indicada e pagamento por Pix ou cartão.",
+    keywords: "consulta cannabis medicinal online, médico cannabis online, consulta canabinoide, telemedicina cannabis",
+    canonical: `${BASE}/consulta-cannabis-medicinal-online`,
+  },
+  "/receita-cannabis-medicinal": {
+    title: `Receita de Cannabis Medicinal: Como Funciona | ${BRAND}`,
+    description:
+      "Entenda quem pode prescrever, como é a avaliação, o que a Anvisa exige e como é a receita digital de cannabis medicinal no Brasil.",
+    keywords: "receita cannabis medicinal, prescrição cannabis, anvisa cannabis, RDC 660, RDC 327, receita digital",
+    canonical: `${BASE}/receita-cannabis-medicinal`,
+  },
+  "/medico-cadastro-gratis": {
+    title: `Médico: Cadastre-se Grátis e Atenda Online | ${BRAND}`,
+    description:
+      "Cadastro gratuito para médicos atenderem por chat ou vídeo. Verificação manual do CRM, receita digital ICP-Brasil e taxa de 7% por consulta.",
+    keywords: "cadastro médico grátis, médico prescritor cannabis, telemedicina para médicos, atender online",
+    canonical: `${BASE}/medico-cadastro-gratis`,
+  },
   "/orientacao-tecnica": {
     title: `Orientação Técnica com a Enfª Brisa por R$30 | ${BRAND}`,
     description:

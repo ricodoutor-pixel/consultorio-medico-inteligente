@@ -27,5 +27,29 @@ Deno.serve((req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-  return route(req);
+  return route(req).then((res) => {
+    if (res.ok) countExam(fn, res.clone());
+    return res;
+  });
 });
+
+/** Conta análises e recusas por dia (exam_triage_daily), sem dado pessoal; nunca atrasa a resposta. */
+function countExam(fn: string, res: Response) {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return;
+  const task = res
+    .json()
+    .then((body) =>
+      fetch(`${url}/rest/v1/rpc/record_exam_triage`, {
+        method: "POST",
+        headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_exam: fn, p_insufficient: body?.insufficientSample === true }),
+        signal: AbortSignal.timeout(5000),
+      }),
+    )
+    .then((r) => r.body?.cancel())
+    .catch((e) => console.warn("[exam-analyzer] contagem diária falhou", e?.message ?? e));
+  // deno-lint-ignore no-explicit-any
+  (globalThis as any).EdgeRuntime?.waitUntil?.(task);
+}

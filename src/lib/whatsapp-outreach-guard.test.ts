@@ -943,3 +943,17 @@ describe('incidente Recovery (01/12/2026): robôs de cobrança e contas verifica
     expect(all).toMatch(/Enfª Brisa, assistente virtual/);
   });
 });
+
+describe('UTM nos links do robô (padrão whatsapp/mensagem/robo_brisa)', () => {
+  it('marca links do site e preserva pontuação, admin e links já marcados', async () => {
+    const { tagSiteLinks } = await import('../../supabase/functions/_shared/brisa-response-policy.mjs');
+    const out = tagSiteLinks('Veja https://www.plantayraiz.com.br/profissionais. E https://plantayraiz.com.br/precos?x=1 ou https://www.plantayraiz.com.br');
+    expect(out).toContain('https://www.plantayraiz.com.br/profissionais?utm_source=whatsapp&utm_medium=mensagem&utm_campaign=robo_brisa.');
+    expect(out).toContain('https://plantayraiz.com.br/precos?x=1&utm_source=whatsapp&utm_medium=mensagem&utm_campaign=robo_brisa');
+    expect(out).toMatch(/https:\/\/www\.plantayraiz\.com\.br\?utm_source=whatsapp/);
+    const admin = 'https://www.plantayraiz.com.br/admin/aprovacoes-medicas';
+    expect(tagSiteLinks(admin)).toBe(admin);
+    const pago = 'https://www.plantayraiz.com.br/pagar/consulta-chat?utm_source=whatsapp';
+    expect(tagSiteLinks(pago)).toBe(pago);
+  });
+});

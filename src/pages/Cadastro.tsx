@@ -17,6 +17,8 @@ import { UserPlus, Stethoscope, Building2, Leaf, Users, CheckCircle2, ArrowRight
 import { motion } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { getStoredUtm } from "@/lib/utm";
+import { trackEvent } from "@/lib/analytics";
 import { InteractiveTour3DModal, openGlobalTour } from "@/components/InteractiveTour3DModal";
 import * as Flags from "country-flag-icons/react/3x2";
 import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
@@ -307,7 +309,10 @@ const Cadastro = () => {
     const dbType = type === "farmacia" ? "pharmacy" : "patient";
 
     try {
-      // 1. Criar usuário no Supabase Auth
+      // 1. Criar usuário no Supabase Auth.
+      // Telefone, CPF, nascimento, tipo e origem vão junto: o banco (handle_new_user) grava no
+      // perfil na mesma operação, mesmo sem sessão (necessário para o e-mail de confirmação).
+      const utm = getStoredUtm();
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: formData.email.trim().toLowerCase(),
         password: formData.senha,
@@ -317,6 +322,11 @@ const Cadastro = () => {
             full_name: formData.nome,
             country: country,
             language: lang,
+            signup_role: type || "paciente",
+            phone: formData.telefone || undefined,
+            cpf: formData.cpf || undefined,
+            date_of_birth: formData.dataNascimento || undefined,
+            ...utm,
           },
         },
       });
@@ -340,6 +350,10 @@ const Cadastro = () => {
 
       // 2. Atualizar perfil com dados internacionais
       if (authData.user) {
+        // A conta e o perfil já foram gravados no banco (mesma transação do signUp).
+        if (type === "paciente" || !type) {
+          trackEvent("cadastro_paciente_concluido", { ...utm });
+        }
         // Garante sessão ativa (necessária para gravar perfil, loja e consentimento)
         if (!authData.session) {
           try {

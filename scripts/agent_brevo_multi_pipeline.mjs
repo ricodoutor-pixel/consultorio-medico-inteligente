@@ -320,15 +320,15 @@ export function buildDoctorEmailForStep(doc = {}, step = 1) {
           <p style="margin: 6px 0 0 0; font-size: 13px; color: #94a3b8;">Publique seus próprios horários, receba pacientes após triagem educativa inicial da Enfª Brisa (assistente virtual) e emita receitas, atestados e pedidos de exames direto na plataforma.</p>
         </div>
         <div style="text-align: center; margin: 26px 0;">
-          <a href="${DOCTOR_SIGNUP_LINK}?utm_source=brevo_email&utm_medium=email_medicos&utm_campaign=regua_step1" target="_blank" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #042f2e; text-decoration: none; font-size: 15px; font-weight: 800; padding: 14px 30px; border-radius: 8px; display: inline-block; text-transform: uppercase;">Conhecer e Cadastrar Grátis →</a>
+          <a href="${DOCTOR_SIGNUP_LINK}?utm_source=brevo&utm_medium=email&utm_campaign=regua_medicos_step1" target="_blank" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #042f2e; text-decoration: none; font-size: 15px; font-weight: 800; padding: 14px 30px; border-radius: 8px; display: inline-block; text-transform: uppercase;">Conhecer e Cadastrar Grátis →</a>
         </div>
-        <p style="font-size: 13px; color: #94a3b8; text-align: center;">Veja também a vitrine e os planos em <a href="https://www.plantayraiz.com.br/precos?utm_source=brevo_email&utm_medium=email_medicos&utm_campaign=regua_step1" style="color: #34d399; text-decoration: underline;">www.plantayraiz.com.br/precos</a>.</p>
+        <p style="font-size: 13px; color: #94a3b8; text-align: center;">Veja também a vitrine e os planos em <a href="https://www.plantayraiz.com.br/precos?utm_source=brevo&utm_medium=email&utm_campaign=regua_medicos_step1" style="color: #34d399; text-decoration: underline;">www.plantayraiz.com.br/precos</a>.</p>
       </td>
     </tr>
     ${LEGAL_FOOTER_HTML}
   </table>
 </body></html>`;
-    textContent = `${greetingText}\n\nConvidamos você a conhecer a Planta y Raiz: consultório virtual com vídeo, prontuário eletrônico CFM e receita digital. Cadastro gratuito e repasse de 93% de cada consulta via PIX (taxa fixa de 7% da plataforma).\n\nSaiba mais e cadastre-se em: ${DOCTOR_SIGNUP_LINK}?utm_source=brevo_email&utm_medium=email_medicos&utm_campaign=regua_step1\n\nSe não quiser mais receber e-mails, responda SAIR.\n— Enfª Brisa, assistente virtual · Planta y Raiz`;
+    textContent = `${greetingText}\n\nConvidamos você a conhecer a Planta y Raiz: consultório virtual com vídeo, prontuário eletrônico CFM e receita digital. Cadastro gratuito e repasse de 93% de cada consulta via PIX (taxa fixa de 7% da plataforma).\n\nSaiba mais e cadastre-se em: ${DOCTOR_SIGNUP_LINK}?utm_source=brevo&utm_medium=email&utm_campaign=regua_medicos_step1\n\nSe não quiser mais receber e-mails, responda SAIR.\n— Enfª Brisa, assistente virtual · Planta y Raiz`;
   } else if (step === 2) {
     subject = `${subjectPrefix}Biblioteca Científica e Copiloto Clínico na Planta y Raiz`;
     htmlContent = `<!DOCTYPE html>
@@ -353,14 +353,14 @@ export function buildDoctorEmailForStep(doc = {}, step = 1) {
           <li style="margin-bottom: 6px;">Acompanhamento clínico com prontuário estruturado e prescrição digital</li>
         </ul>
         <div style="text-align: center; margin: 26px 0;">
-          <a href="https://www.plantayraiz.com.br/biblioteca?utm_source=brevo_email&utm_medium=email_medicos&utm_campaign=regua_step2" target="_blank" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #042f2e; text-decoration: none; font-size: 15px; font-weight: 800; padding: 14px 30px; border-radius: 8px; display: inline-block; text-transform: uppercase;">Explorar a Biblioteca Científica →</a>
+          <a href="https://www.plantayraiz.com.br/biblioteca?utm_source=brevo&utm_medium=email&utm_campaign=regua_medicos_step2" target="_blank" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #042f2e; text-decoration: none; font-size: 15px; font-weight: 800; padding: 14px 30px; border-radius: 8px; display: inline-block; text-transform: uppercase;">Explorar a Biblioteca Científica →</a>
         </div>
       </td>
     </tr>
     ${LEGAL_FOOTER_HTML}
   </table>
 </body></html>`;
-    textContent = `${greetingText}\n\nConheça a Biblioteca Científica e o Consultório Virtual da Planta y Raiz: busca em literatura clínica indexada (PubMed/NCBI), prontuário SOAP e prescrição digital.\n\nAcesse: https://www.plantayraiz.com.br/biblioteca?utm_source=brevo_email&utm_medium=email_medicos&utm_campaign=regua_step2\n\nSe não quiser mais receber e-mails, responda SAIR.\n— Enfª Brisa, assistente virtual · Planta y Raiz`;
+    textContent = `${greetingText}\n\nConheça a Biblioteca Científica e o Consultório Virtual da Planta y Raiz: busca em literatura clínica indexada (PubMed/NCBI), prontuário SOAP e prescrição digital.\n\nAcesse: https://www.plantayraiz.com.br/biblioteca?utm_source=brevo&utm_medium=email&utm_campaign=regua_medicos_step2\n\nSe não quiser mais receber e-mails, responda SAIR.\n— Enfª Brisa, assistente virtual · Planta y Raiz`;
   } else {
     subject = `${subjectPrefix}planos opcionais para médicos na Planta y Raiz (a partir de R$ 99/mês)`;
     htmlContent = `<!DOCTYPE html>
@@ -387,7 +387,7 @@ export function buildDoctorEmailForStep(doc = {}, step = 1) {
           </ul>
         </div>
         <div style="text-align: center; margin: 26px 0;">
-          <a href="https://www.plantayraiz.com.br/precos?utm_source=brevo_email&utm_medium=email_medicos&utm_campaign=regua_step3" target="_blank" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #0f172a; text-decoration: none; font-size: 15px; font-weight: 900; padding: 14px 30px; border-radius: 8px; display: inline-block; text-transform: uppercase;">Ver Planos e Cadastrar →</a>
+          <a href="https://www.plantayraiz.com.br/precos?utm_source=brevo&utm_medium=email&utm_campaign=regua_medicos_step3" target="_blank" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #0f172a; text-decoration: none; font-size: 15px; font-weight: 900; padding: 14px 30px; border-radius: 8px; display: inline-block; text-transform: uppercase;">Ver Planos e Cadastrar →</a>
         </div>
         <p style="font-size: 13px; color: #94a3b8; text-align: center;">Dúvidas? Fale pelo WhatsApp oficial: <a href="https://wa.me/5511991363154" style="color: #34d399; text-decoration: underline;">(11) 99136-3154</a></p>
       </td>
@@ -395,7 +395,7 @@ export function buildDoctorEmailForStep(doc = {}, step = 1) {
     ${LEGAL_FOOTER_HTML}
   </table>
 </body></html>`;
-    textContent = `${greetingText}\n\nNa Planta y Raiz você pode começar gratuitamente ou escolher um plano opcional a partir de R$ 99/mês com prioridade na fila e ferramentas de IA (Copiloto e Escriba). Em todos os planos, o repasse é de 93% de cada consulta via PIX (taxa fixa de 7%).\n\nVeja os detalhes em: https://www.plantayraiz.com.br/precos?utm_source=brevo_email&utm_medium=email_medicos&utm_campaign=regua_step3\n\nSe não quiser mais receber e-mails, responda SAIR.\n— Enfª Brisa, assistente virtual · Planta y Raiz`;
+    textContent = `${greetingText}\n\nNa Planta y Raiz você pode começar gratuitamente ou escolher um plano opcional a partir de R$ 99/mês com prioridade na fila e ferramentas de IA (Copiloto e Escriba). Em todos os planos, o repasse é de 93% de cada consulta via PIX (taxa fixa de 7%).\n\nVeja os detalhes em: https://www.plantayraiz.com.br/precos?utm_source=brevo&utm_medium=email&utm_campaign=regua_medicos_step3\n\nSe não quiser mais receber e-mails, responda SAIR.\n— Enfª Brisa, assistente virtual · Planta y Raiz`;
   }
 
   for (const field of [subject, htmlContent, textContent]) {
@@ -436,9 +436,9 @@ export function buildUniversalPlatformInviteEmail(contact = {}) {
   const greetingHtml = salutation ? `Olá, ${escapeHtml(salutation)}!` : 'Olá!';
   const greetingText = salutation ? `Olá, ${salutation}!` : 'Olá!';
   const subject = 'Venha conhecer a Planta y Raiz — telemedicina, saúde integrativa e parcerias';
-  const homeLink = 'https://www.plantayraiz.com.br/?utm_source=brevo_email&utm_medium=convite_universal&utm_campaign=venha_conhecer';
-  const otLink = 'https://www.plantayraiz.com.br/orientacao-tecnica?utm_source=brevo_email&utm_medium=convite_universal&utm_campaign=venha_conhecer';
-  const doctorLink = `${DOCTOR_SIGNUP_LINK}?utm_source=brevo_email&utm_medium=convite_universal&utm_campaign=venha_conhecer`;
+  const homeLink = 'https://www.plantayraiz.com.br/?utm_source=brevo&utm_medium=email&utm_campaign=convite_venha_conhecer';
+  const otLink = 'https://www.plantayraiz.com.br/orientacao-tecnica?utm_source=brevo&utm_medium=email&utm_campaign=convite_venha_conhecer';
+  const doctorLink = `${DOCTOR_SIGNUP_LINK}?utm_source=brevo&utm_medium=email&utm_campaign=convite_venha_conhecer`;
 
   const htmlContent = `<!DOCTYPE html>
 <html lang="pt-BR">

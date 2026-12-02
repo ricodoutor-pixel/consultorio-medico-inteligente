@@ -398,3 +398,20 @@ export function quickResponse({
   }
   return null;
 }
+/** UTM oficial das mensagens do robô (padrão de src/lib/utm.ts). */
+export const WHATSAPP_ROBOT_UTM = { utm_source: 'whatsapp', utm_medium: 'mensagem', utm_campaign: 'robo_brisa' };
+
+/**
+ * Acrescenta a origem (UTM) aos links do site em mensagens do robô, para o GA saber que a visita
+ * veio do WhatsApp. Não mexe em links que já têm utm_, nos do painel (/admin) nem na pontuação final.
+ */
+export function tagSiteLinks(text = '', utm = WHATSAPP_ROBOT_UTM) {
+  return String(text).replace(/https?:\/\/(?:www\.)?plantayraiz\.com\.br(?:\/[^\s<>"'`)\]]*)?/gi, (match) => {
+    const trail = (match.match(/[.,;:!?]+$/) || [''])[0];
+    const url = trail ? match.slice(0, -trail.length) : match;
+    if (/[?&]utm_/i.test(url) || /plantayraiz\.com\.br\/admin(\/|$)/i.test(url)) return match;
+    const [base, hash = ''] = url.split('#');
+    const qs = Object.entries(utm).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+    return `${base}${base.includes('?') ? '&' : '?'}${qs}${hash ? `#${hash}` : ''}${trail}`;
+  });
+}

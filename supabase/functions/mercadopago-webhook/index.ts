@@ -5,6 +5,7 @@ import { corsHeaders, getCorsHeaders } from "../_shared/cors.ts";
 import { getPaymentServices } from "../_shared/payment-catalog.ts";
 import { paymentCoversConsultation } from "../_shared/consultation-price.ts";
 import { DOCTOR_PLAN_SKUS, doctorPlanBySku } from "../_shared/doctor-plans.ts";
+import { sendPagamentoAprovadoOnce } from "../_shared/ga4-measurement.ts";
 
 const getFirstEnv = (...names: string[]) => {
   for (const name of names) {
@@ -213,6 +214,19 @@ Deno.serve(async (req) => {
       payer_email: payment.payer?.email,
       external_reference: payment.external_reference,
     }));
+
+    // GA4: "pagamento_aprovado" uma vez por pagamento, em segundo plano (nunca atrasa nem
+    // derruba a confirmação; sem GA4_API_SECRET não faz nada).
+    if (payment.status === "approved") {
+      const gaTask = sendPagamentoAprovadoOnce(supabase, {
+        paymentId: String(payment.id),
+        amount: Number(payment.transaction_amount || 0),
+        externalReference: payment.external_reference,
+        metadata: payment.metadata,
+      }).catch(() => "error");
+      // deno-lint-ignore no-explicit-any
+      (globalThis as any).EdgeRuntime?.waitUntil?.(gaTask);
+    }
 
     // Calculate split using Digital Franchise tiers
     const totalAmount = payment.transaction_amount || 0;

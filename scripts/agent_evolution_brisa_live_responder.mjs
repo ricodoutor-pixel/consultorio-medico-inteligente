@@ -17,6 +17,7 @@ import {
   isBusinessOrNonDoctorSender,
   isVerifiedBusinessMessage,
   AUTO_REPLY_MIN_INTERVAL_MS,
+  tagSiteLinks,
 } from '../supabase/functions/_shared/brisa-response-policy.mjs';
 import { T } from '../supabase/functions/_shared/brisa-templates.mjs';
 import {
@@ -1008,6 +1009,9 @@ async function sendWhatsApp(recipient, text) {
     log(`⚠️ Destinatário inválido (${recipient}). Envio ignorado.`);
     return null;
   }
+
+  // Links do site saem com a origem oficial (whatsapp/mensagem/robo_brisa); avisos ao admin não.
+  if (!targetNumber.includes(ADMIN_PHONE)) text = tagSiteLinks(text);
 
   const mem = getContactMemory(recipient);
 

@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { CheckCircle2, Upload, UserPlus, ArrowRight, ShieldCheck, AlertTriangle, Lock, Copy, Globe, CreditCard, DollarSign, Bitcoin, MapPin, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { getStoredUtm } from "@/lib/utm";
 import { linkReferralOnSignup } from "@/hooks/useReferralTracking";
 import { InteractiveTour3DModal, openGlobalTour } from "@/components/InteractiveTour3DModal";
 import { KYC_BUCKET, KYC_LABELS, type KycKind } from "@/lib/kyc-docs";
@@ -33,6 +34,7 @@ import {
   trackKYCSubmissionAttempt,
   trackKYCValidationFailed,
   trackKYCValidationSuccess,
+  trackEvent,
 } from "@/lib/analytics";
 import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
@@ -522,7 +524,8 @@ const CadastroProfissional = () => {
     setLoading(true);
 
     try {
-      // 1) Criar usuário no Supabase Auth
+      // 1) Criar usuário no Supabase Auth (origem da visita vai junto para o perfil)
+      const utm = getStoredUtm();
       const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
         email: form.email.trim().toLowerCase(),
         password: form.password,
@@ -538,6 +541,7 @@ const CadastroProfissional = () => {
             terms_accepted_at: new Date().toISOString(),
             image_rights_authorized: true,
             social_media_advertising_authorized: true,
+            ...utm,
           },
         },
       });
@@ -591,6 +595,9 @@ const CadastroProfissional = () => {
 
       if (rpcErr) {
         console.warn("[register_new_doctor rpc]", rpcErr);
+      } else {
+        // Só conta como cadastro concluído quando o registro profissional foi salvo no banco.
+        trackEvent("cadastro_medico_concluido", { ...utm, categoria: form.categoria || undefined });
       }
 
       // 3) Upload de Documentos KYC

@@ -5,10 +5,14 @@ import "./lib/i18n"; // Initialize i18next before App
 import App from "./App.tsx";
 import { supabase } from "./integrations/supabase/client";
 import { installFunctionsRouter } from "./lib/functions-router";
+import { captureUtmFromLocation } from "./lib/utm";
 import "./index.css";
 
 // Funções agrupadas/desligadas no projeto oficial (limite de 100): evita chamadas 404.
 installFunctionsRouter(supabase);
+
+// Origem da visita (utm_*) guardada para acompanhar o cadastro.
+captureUtmFromLocation();
 
 // 🔇 Silenciar console.log/info/debug/warn em produção (credibilidade técnica).
 // console.error é mantido para que Sentry/observability capturem erros reais.

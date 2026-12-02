@@ -12,6 +12,8 @@ import {
 } from '../../supabase/functions/_shared/whatsapp-outreach-guard.mjs';
 import {
   isAutoReplyOrCommercialBot,
+  isVerifiedBusinessMessage,
+  AUTO_REPLY_MIN_INTERVAL_MS,
   isBusinessOrNonDoctorSender,
   isPaymentClaimText,
   quickResponse,
@@ -908,3 +910,36 @@ describe('Ordem 26/11/2026 — brevo-whatsapp-inviter 24x7 (15 min) + fila unifi
   });
 });
 
+
+describe('incidente Recovery (01/12/2026): robôs de cobrança e contas verificadas', () => {
+  const recovery = [
+    'Olá! Bem-vindo ao *WhatsApp oficial da Recovery,* empresa do Grupo Itaú e especialista em renegociação de dívidas.',
+    'Para começar, digite o número do *CPF* ou *CNPJ* que deseja consultar se há dívidas',
+    'Conhece nossa *política de privacidade*? Ela está explicada neste link: https://exemplo.com',
+    'O *CPF/CNPJ* informado não está em um *formato* válido.',
+  ];
+
+  it('silencia todas as mensagens do robô de cobrança', () => {
+    for (const text of recovery) {
+      expect(isAutoReplyOrCommercialBot(text, { senderJid: '238731629994092@lid' })).toBe(true);
+    }
+  });
+
+  it('não confunde paciente comum com robô', () => {
+    expect(isAutoReplyOrCommercialBot('Oi, fiz o pix da orientação agora')).toBe(false);
+    expect(isAutoReplyOrCommercialBot('Quero saber sobre a consulta, meu CPF está certo?')).toBe(false);
+  });
+
+  it('reconhece conta comercial verificada e mensagens de bot', () => {
+    expect(isVerifiedBusinessMessage({ verifiedBizName: 'Recovery' })).toBe(true);
+    expect(isVerifiedBusinessMessage({ message: { messageContextInfo: { botMetadata: {} } } })).toBe(true);
+    expect(isVerifiedBusinessMessage({ message: { conversation: 'oi' } })).toBe(false);
+  });
+
+  it('anti-laço de 10 minutos e templates sem nome de médico', () => {
+    expect(AUTO_REPLY_MIN_INTERVAL_MS).toBe(600000);
+    const all = JSON.stringify(T);
+    expect(all).not.toMatch(/Edilson Bezerra ON|sobre o pagamento|PAGAMENTO INFORMADO/i);
+    expect(all).toMatch(/Enfª Brisa, assistente virtual/);
+  });
+});

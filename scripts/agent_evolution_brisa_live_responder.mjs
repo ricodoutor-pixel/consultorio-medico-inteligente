@@ -15,6 +15,8 @@ import {
   patientGreeting,
   isAutoReplyOrCommercialBot,
   isBusinessOrNonDoctorSender,
+  isVerifiedBusinessMessage,
+  AUTO_REPLY_MIN_INTERVAL_MS,
 } from '../supabase/functions/_shared/brisa-response-policy.mjs';
 import { T } from '../supabase/functions/_shared/brisa-templates.mjs';
 import {
@@ -2301,7 +2303,11 @@ async function loop() {
               }
 
               // 🛑 VERIFICAÇÃO 1.5: Filtro de resposta de outro AGENTE, URA, BOT COMERCIAL ou SECRETÁRIA VIRTUAL (ANTES de handoff/pagamento/mídia — SILÊNCIO TOTAL)
-              if (isAutoReplyBot(combinedText, recipient, senderName) || isAutoReplyOrCommercialBot(combinedText, { senderName, senderJid: jid })) {
+              if (
+                newInbounds.some(isVerifiedBusinessMessage) ||
+                isAutoReplyBot(combinedText, recipient, senderName) ||
+                isAutoReplyOrCommercialBot(combinedText, { senderName, senderJid: jid })
+              ) {
                 log(`🤖 [AUTO-REPLY / URA / BOT COMERCIAL DETECTADO] Silêncio total para ${senderName} (${canonical}): "${combinedText.slice(0, 80)}..."`);
 
                 registerHumanTakeover(canonical, true, false, { permanent: true });
@@ -2436,11 +2442,11 @@ async function loop() {
                 continue;
               }
 
-              // ⏳ CONTROLE DE COOLDOWN: Mínimo 60 segundos entre respostas para o mesmo contato (impede respostas dobradas à mesma pergunta)
+              // ⏳ ANTI-LAÇO: no máximo 1 resposta automática por contato a cada 10 minutos
               const lastTime = Math.max(lastRepliedAt.get(canonical) || 0, lastRepliedAt.get(recipient) || 0);
               const elapsed = Date.now() - lastTime;
-              if (elapsed < 60000) {
-                log(`⏳ Contato ${senderName} (${canonical}) recebeu resposta há ${Math.round(elapsed/1000)}s. Aguardando cooldown de 60s para não gerar mensagens duplicadas.`);
+              if (elapsed < AUTO_REPLY_MIN_INTERVAL_MS) {
+                log(`⏳ Contato ${senderName} (${canonical}) recebeu resposta há ${Math.round(elapsed/1000)}s. Anti-laço: aguardando 10 min.`);
                 continue;
               }
 

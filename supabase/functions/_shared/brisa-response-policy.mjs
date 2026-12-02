@@ -103,7 +103,34 @@ const AUTO_REPLY_AND_URA_PATTERNS = [
   /\b(departamento|setor)\s+(fiscal|contabil|pessoal|financeiro|comercial|juridico|cobranca|administrativo|dp|rh)\b/,
   /\b(2a|segunda)\s+via\s+de\s+boleto\b/,
   /\bemissao de nota fiscal\b/,
+  // Robôs de cobrança/renegociação e canais oficiais de empresas (incidente Recovery, 01/12/2026)
+  /\bwhatsapp oficial d[aoe]s?\b/,
+  /\b(renegociacao|negociacao|negociar) (de )?(suas? )?(dividas|debitos)\b/,
+  // O WhatsApp usa *negrito*, então os asteriscos são tolerados.
+  /\bdigite (o numero )?(do |o |seu )?\*?(cpf|cnpj)\b/,
+  /\b(cpf|cnpj)\*?( ?\/ ?\*?(cpf|cnpj))?\*? informado nao\b/,
+  /\bconhece nossa \*?politica de privacidade\b/,
 ];
+
+/** Pausa mínima entre respostas automáticas ao mesmo contato (anti-laço entre robôs). */
+export const AUTO_REPLY_MIN_INTERVAL_MS = 10 * 60 * 1000;
+
+/**
+ * Conta comercial verificada (selo do WhatsApp Business) ou mensagem enviada por bot.
+ * O Baileys/Evolution expõe `verifiedBizName` e `bizPrivacyStatus` na mensagem.
+ */
+export function isVerifiedBusinessMessage(msg) {
+  if (!msg || typeof msg !== 'object') return false;
+  const biz =
+    msg.verifiedBizName ??
+    msg.message?.verifiedBizName ??
+    msg.verifiedName ??
+    msg.messageContextInfo?.verifiedBizName;
+  if (typeof biz === 'string' && biz.trim()) return true;
+  const privacy = msg.bizPrivacyStatus ?? msg.message?.bizPrivacyStatus;
+  if (privacy !== undefined && privacy !== null && privacy !== 0 && privacy !== 'E2EE') return true;
+  return Boolean(msg.message?.messageContextInfo?.botMetadata || msg.message?.botInvokeMessage);
+}
 
 /**
  * Detects multi-option numbered URA menus (e.g. "1 - Agendamento 2 - Financeiro",

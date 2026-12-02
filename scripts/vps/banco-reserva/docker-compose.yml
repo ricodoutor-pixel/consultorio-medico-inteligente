@@ -1,0 +1,16 @@
+# Banco de reserva (emergência) — Planta y Raíz, VPS srv2036020
+# Postgres no mesmo formato do projeto oficial (Supabase 17.12), só acessível na própria VPS.
+# A senha fica em /opt/pyr-reserva/.env (POSTGRES_PASSWORD, chmod 600, nunca no Git).
+# Instalação e uso: docs/PLANO_EMERGENCIA_BANCO.md
+services:
+  reserva:
+    image: supabase/postgres:17.12.0.006
+    container_name: pyr-reserva-db
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - ./data:/var/lib/postgresql/data
+    # pg_cron só no banco "postgres" (vazio): as cópias restauradas nunca executam rotinas.
+    command: ["postgres", "-D", "/etc/postgresql", "-c", "cron.database_name=postgres"]

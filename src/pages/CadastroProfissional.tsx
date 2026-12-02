@@ -17,7 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getStoredUtm } from "@/lib/utm";
 import { linkReferralOnSignup } from "@/hooks/useReferralTracking";
 import { InteractiveTour3DModal, openGlobalTour } from "@/components/InteractiveTour3DModal";
-import { KYC_BUCKET, KYC_LABELS, type KycKind } from "@/lib/kyc-docs";
+import { KYC_ACCEPT, KYC_IMAGE_ACCEPT, KYC_LABELS, kycFileProblem, uploadDoctorDocument, type KycKind } from "@/lib/kyc-docs";
 import { categories, COUNCIL_CONFIG } from "@/data/professional-config";
 import { motion } from "framer-motion";
 import * as Flags from "country-flag-icons/react/3x2";
@@ -317,8 +317,9 @@ const CadastroProfissional = () => {
 
   const handleKycFile = (kind: KycKind) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0] || null;
-    if (f && f.size > MAX_KYC_BYTES) {
-      toast({ title: "Arquivo muito grande", description: "Máximo 10MB (JPG/PNG/PDF).", variant: "destructive" });
+    const problem = f ? kycFileProblem(f) : null;
+    if (problem) {
+      toast({ title: "Arquivo não aceito", description: `${problem} Máximo 10MB (PDF, JPG ou PNG).`, variant: "destructive" });
       e.target.value = "";
       return;
     }
@@ -328,7 +329,7 @@ const CadastroProfissional = () => {
   // Foto de rosto obrigatória: é a origem da imagem do cartão na vitrine.
   const handleProfilePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0] || null;
-    if (f && !/^image\/(jpeg|png|webp)$/.test(f.type)) {
+    if (f && kycFileProblem(f, true)) {
       toast({ title: "Envie uma foto em JPG ou PNG", description: "PDF e outros formatos não servem para a foto do perfil.", variant: "destructive" });
       e.target.value = "";
       return;
@@ -560,13 +561,10 @@ const CadastroProfissional = () => {
       const profilePhoto = kycFiles["selfie"];
       if (profilePhoto) {
         try {
-          const photoExt = (profilePhoto.name.split(".").pop() || "jpg").toLowerCase().slice(0, 5);
-          const { error: avatarErr, data: avatarData } = await supabase.storage
-            .from("avatars")
-            .upload(`${userId}/perfil_${Date.now()}.${photoExt}`, profilePhoto, { upsert: true, contentType: profilePhoto.type || undefined });
-          if (!avatarErr && avatarData?.path) {
-            avatarPublicUrl = supabase.storage.from("avatars").getPublicUrl(avatarData.path).data?.publicUrl || null;
-          }
+          // Pelo servidor: funciona mesmo sem sessão (confirmação de e-mail ligada).
+          const res = await uploadDoctorDocument(userId, "avatar", profilePhoto);
+          if (res.ok && res.url) avatarPublicUrl = res.url;
+          else if (!res.ok) console.warn("[CadastroProfissional] foto de perfil", res.error);
         } catch (err) {
           console.warn("[CadastroProfissional] foto de perfil", err);
         }
@@ -600,86 +598,29 @@ const CadastroProfissional = () => {
         trackEvent("cadastro_medico_concluido", { ...utm, categoria: form.categoria || undefined });
       }
 
-      // 3) Upload de Documentos KYC
-      const uploads: Promise<unknown>[] = [];
-      const kycRows: any[] = [];
+      // 3) Documentos KYC pelo servidor (pasta privada, link temporário de 10 min; só PDF/JPG/PNG até 10 MB).
+      //    Funciona mesmo sem sessão, quando a confirmação de e-mail estiver ligada.
+      const failedDocs: string[] = [];
       for (const kind of Object.keys(kycFiles) as KycKind[]) {
         const file = kycFiles[kind];
         if (!file) continue;
-        const ext = (file.name.split(".").pop() || "bin").toLowerCase().slice(0, 5);
-        
-        // Assinatura ICP-Brasil / Eletrônica
-        if (kind === "icp_brasil") {
-          const path = `${userId}/signature_${Date.now()}.${ext}`;
-          uploads.push(
-            (async () => {
-              try {
-                let publicUrl = "";
-                const { error: upErr, data: upData } = await supabase.storage
-                  .from('avatars')
-                  .upload(path, file, { upsert: true, contentType: file.type || undefined });
-                
-                if (!upErr && upData?.path) {
-                  const { data: pUrl } = supabase.storage.from('avatars').getPublicUrl(upData.path);
-                  publicUrl = pUrl?.publicUrl || "";
-                } else {
-                  // Fallback para KYC_BUCKET
-                  const { error: kycErr, data: kycData } = await supabase.storage
-                    .from(KYC_BUCKET)
-                    .upload(path, file, { upsert: true, contentType: file.type || undefined });
-                  if (!kycErr && kycData?.path) {
-                    const { data: pUrl } = supabase.storage.from(KYC_BUCKET).getPublicUrl(kycData.path);
-                    publicUrl = pUrl?.publicUrl || "";
-                  }
-                }
-
-                if (publicUrl) {
-                  await Promise.all([
-                    (supabase.from("doctors") as any).update({ signature_url: publicUrl }).eq("user_id", userId),
-                    supabase.from("profiles").update({ signature_url: publicUrl } as any).eq("id", userId)
-                  ]);
-                }
-              } catch (err) {
-                console.error("[signature upload error]", err);
-              }
-            })()
-          );
-
-          kycRows.push({
-            doctor_user_id: userId,
-            document_kind: kind,
-            storage_path: path,
-            verification_status: "pending",
-          });
-          continue;
+        try {
+          const res = await uploadDoctorDocument(userId, kind, file);
+          if (!res.ok) {
+            console.error("[kyc upload]", kind, res.error);
+            failedDocs.push(KYC_LABELS[kind] || kind);
+          }
+        } catch (err) {
+          console.error("[kyc upload]", kind, err);
+          failedDocs.push(KYC_LABELS[kind] || kind);
         }
-
-        const path = `${userId}/${kind}.${ext}`;
-        kycRows.push({
-          doctor_user_id: userId,
-          document_kind: kind,
-          storage_path: path,
-          verification_status: "pending",
-        });
-        uploads.push(
-          supabase.storage
-            .from(KYC_BUCKET)
-            .upload(path, file, { upsert: true, contentType: file.type || undefined })
-            .catch((err) => {
-              console.error("[kyc upload]", kind, err);
-            })
-        );
       }
-
-      try {
-        await Promise.all(uploads);
-        if (kycRows.length) {
-          await supabase
-            .from("doctor_kyc_documents" as any)
-            .upsert(kycRows, { onConflict: "doctor_user_id,document_kind" });
-        }
-      } catch (err: any) {
-        console.warn("[upload warning]", err);
+      if (failedDocs.length) {
+        toast({
+          title: "Alguns documentos não foram enviados",
+          description: `Envie de novo depois de entrar na sua conta: ${failedDocs.join(", ")}.`,
+          variant: "destructive",
+        });
       }
 
       // 4) Notificação não-bloqueante no WhatsApp
@@ -1216,7 +1157,7 @@ const CadastroProfissional = () => {
                           <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border border-border bg-muted">
                             {profilePhotoPreview && <img src={profilePhotoPreview} alt="Prévia da sua foto" className="h-full w-full object-cover" />}
                           </div>
-                          <Input id="profilePhoto" type="file" accept="image/jpeg,image/png,image/webp" onChange={handleProfilePhoto} className="bg-muted border-border text-xs" />
+                          <Input id="profilePhoto" type="file" accept={KYC_IMAGE_ACCEPT} onChange={handleProfilePhoto} className="bg-muted border-border text-xs" />
                         </div>
                         <p className="text-[11px] text-muted-foreground">
                           Obrigatória. Foto de frente, só você, com boa luz e fundo claro, sem óculos escuros nem filtro. É a foto que os pacientes veem no seu cartão. Não envie a foto do CFM nem de documento.
@@ -1232,19 +1173,19 @@ const CadastroProfissional = () => {
                           <>
                             <div className="space-y-1">
                               <Label className="text-xs font-bold text-muted-foreground">{t.passportSignLabel}</Label>
-                              <Input type="file" accept="image/*,.pdf" onChange={handleKycFile("passport_signature")} className="bg-muted border-border text-xs" />
+                              <Input type="file" accept={KYC_ACCEPT} onChange={handleKycFile("passport_signature")} className="bg-muted border-border text-xs" />
                             </div>
                             <div className="space-y-1">
                               <Label className="text-xs font-bold text-muted-foreground">{t.stayStampLabel}</Label>
-                              <Input type="file" accept="image/*,.pdf" onChange={handleKycFile("stay_stamp")} className="bg-muted border-border text-xs" />
+                              <Input type="file" accept={KYC_ACCEPT} onChange={handleKycFile("stay_stamp")} className="bg-muted border-border text-xs" />
                             </div>
                             <div className="space-y-1">
                               <Label className="text-xs font-bold text-muted-foreground">Registro Médico / License ({currentCountryConfig.name}) *</Label>
-                              <Input type="file" accept="image/*,.pdf" onChange={handleKycFile("crm_front")} className="bg-muted border-border text-xs" />
+                              <Input type="file" accept={KYC_ACCEPT} onChange={handleKycFile("crm_front")} className="bg-muted border-border text-xs" />
                             </div>
                             <div className="space-y-1">
                               <Label className="text-xs font-bold text-muted-foreground">Comprovante de Endereço / Residência *</Label>
-                              <Input type="file" accept="image/*,.pdf" onChange={handleKycFile("address_proof")} className="bg-muted border-border text-xs" />
+                              <Input type="file" accept={KYC_ACCEPT} onChange={handleKycFile("address_proof")} className="bg-muted border-border text-xs" />
                             </div>
                           </>
                         ) : (
@@ -1253,28 +1194,28 @@ const CadastroProfissional = () => {
                               <>
                                 <div className="space-y-1">
                                   <Label className="text-xs font-bold text-muted-foreground">{categoryCouncil.docFrentLabel} *</Label>
-                                  <Input type="file" accept="image/*,.pdf" onChange={handleKycFile("crm_front")} className="bg-muted border-border text-xs" />
+                                  <Input type="file" accept={KYC_ACCEPT} onChange={handleKycFile("crm_front")} className="bg-muted border-border text-xs" />
                                 </div>
                                 <div className="space-y-1">
                                   <Label className="text-xs font-bold text-muted-foreground">{categoryCouncil.docFrentLabel.replace("frente","verso").replace("Frente","Verso")}</Label>
-                                  <Input type="file" accept="image/*,.pdf" onChange={handleKycFile("crm_back")} className="bg-muted border-border text-xs" />
+                                  <Input type="file" accept={KYC_ACCEPT} onChange={handleKycFile("crm_back")} className="bg-muted border-border text-xs" />
                                 </div>
                                 <div className="space-y-1 sm:col-span-2">
                                   <div className="flex items-center justify-between">
                                     <Label className="text-xs font-bold text-muted-foreground">Assinatura Digital / Eletrônica (ICP-Brasil, Imagem ou PDF)</Label>
                                     <span className="text-[10px] text-emerald-400 font-medium">Opcional no cadastro (pode ativar no painel)</span>
                                   </div>
-                                  <Input type="file" accept="image/*,.pdf" onChange={handleKycFile("icp_brasil")} className="bg-muted border-border text-xs" />
+                                  <Input type="file" accept={KYC_ACCEPT} onChange={handleKycFile("icp_brasil")} className="bg-muted border-border text-xs" />
                                 </div>
                               </>
                             )}
                             <div className="space-y-1">
                               <Label className="text-xs font-bold text-muted-foreground">{KYC_LABELS.cpf_doc} *</Label>
-                              <Input type="file" accept="image/*,.pdf" onChange={handleKycFile("cpf_doc")} className="bg-muted border-border text-xs" />
+                              <Input type="file" accept={KYC_ACCEPT} onChange={handleKycFile("cpf_doc")} className="bg-muted border-border text-xs" />
                             </div>
                             <div className="space-y-1">
                               <Label className="text-xs font-bold text-muted-foreground">{KYC_LABELS.address_proof} *</Label>
-                              <Input type="file" accept="image/*,.pdf" onChange={handleKycFile("address_proof")} className="bg-muted border-border text-xs" />
+                              <Input type="file" accept={KYC_ACCEPT} onChange={handleKycFile("address_proof")} className="bg-muted border-border text-xs" />
                             </div>
                           </>
                         )}

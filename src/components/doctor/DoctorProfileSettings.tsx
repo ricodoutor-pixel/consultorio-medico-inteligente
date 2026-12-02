@@ -1,3 +1,4 @@
+import { useSignatureDisplayUrl } from "@/hooks/useSignatureDisplayUrl";
 import React, { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { supabase } from '@/integrations/supabase/client';
@@ -25,6 +26,7 @@ export const DoctorProfileSettings: React.FC<DoctorProfileSettingsProps> = ({ do
 
   // Assinatura atual (pode vir de doctor.signature_url ou profile.signature_url)
   const currentSignature = doctor?.signature_url || profile?.signature_url || '';
+  const signatureDisplayUrl = useSignatureDisplayUrl(currentSignature);
 
   const { toast } = useToast();
 
@@ -159,10 +161,8 @@ export const DoctorProfileSettings: React.FC<DoctorProfileSettingsProps> = ({ do
 
         if (kycErr) throw kycErr;
 
-        const { data: kycUrlData } = supabase.storage
-          .from('doctor-kyc-documents')
-          .getPublicUrl(kycPath);
-        publicUrl = kycUrlData?.publicUrl || '';
+        // Pasta privada: guarda só o caminho; a tela abre por link temporário de 10 min.
+        publicUrl = kycPath;
       }
 
       const updateField = field === 'crm_front' 
@@ -488,7 +488,7 @@ export const DoctorProfileSettings: React.FC<DoctorProfileSettingsProps> = ({ do
 
               {isPdfSignature ? (
                 <a
-                  href={currentSignature}
+                  href={signatureDisplayUrl || undefined}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-semibold hover:bg-emerald-200 transition-colors"
@@ -499,7 +499,7 @@ export const DoctorProfileSettings: React.FC<DoctorProfileSettingsProps> = ({ do
                 </a>
               ) : (
                 <div className="bg-white border rounded p-1.5 shadow-sm shrink-0">
-                  <img src={currentSignature} alt="Assinatura Médica" className="h-14 max-w-[180px] object-contain" />
+                  <img src={signatureDisplayUrl || undefined} alt="Assinatura Médica" className="h-14 max-w-[180px] object-contain" />
                 </div>
               )}
             </div>

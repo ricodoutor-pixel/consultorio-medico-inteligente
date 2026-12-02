@@ -254,8 +254,8 @@ export default function ConfiguracoesMedico() {
                               .upload(path, file, { upsert: true, contentType: file.type || undefined });
                             if (kycErr) throw kycErr;
                             if (kycData?.path) {
-                              const { data: pUrl } = supabase.storage.from("doctor-kyc-documents").getPublicUrl(kycData.path);
-                              publicUrl = pUrl?.publicUrl || "";
+                              // Pasta privada: guarda só o caminho; as telas abrem por link temporário de 10 min.
+                              publicUrl = kycData.path;
                             }
                           }
                           

@@ -1,3 +1,4 @@
+import { useSignatureDisplayUrl } from "@/hooks/useSignatureDisplayUrl";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,6 +41,7 @@ export default function AtualizarDocumentosMedico() {
   const [kycFiles, setKycFiles] = useState<Partial<Record<KycKind, File | null>>>({});
   const [uploadedDocs, setUploadedDocs] = useState<KycKind[]>([]);
   const [signatureUrl, setSignatureUrl] = useState<string | null>(null);
+  const signatureDisplayUrl = useSignatureDisplayUrl(signatureUrl);
   const [isUploadingSignature, setIsUploadingSignature] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [doctorId, setDoctorId] = useState<string | null>(null);
@@ -182,10 +184,8 @@ export default function AtualizarDocumentosMedico() {
           .upload(kycPath, file, { upsert: true, contentType: file.type || undefined });
         if (kycErr) throw kycErr;
 
-        const { data: kycUrlData } = supabase.storage
-          .from(KYC_BUCKET)
-          .getPublicUrl(kycPath);
-        publicUrl = kycUrlData?.publicUrl || '';
+        // Pasta privada: guarda só o caminho; a tela abre por link temporário de 10 min.
+        publicUrl = kycPath;
       }
 
       if (publicUrl) {
@@ -430,7 +430,7 @@ export default function AtualizarDocumentosMedico() {
                         
                         {signatureUrl && (
                           <div className="p-3 bg-slate-900/60 rounded-lg border border-emerald-500/30 flex items-center gap-4">
-                            <img src={signatureUrl} alt="Assinatura Digital" className="h-14 object-contain rounded bg-white/5 p-1" />
+                            <img src={signatureDisplayUrl || undefined} alt="Assinatura Digital" className="h-14 object-contain rounded bg-white/5 p-1" />
                             <div className="text-xs text-slate-400">
                               <p className="text-emerald-400 font-bold">Assinatura ativa no sistema</p>
                               <p className="text-[11px]">Será inserida nas receitas, atestados e pedidos de exame.</p>

@@ -68,6 +68,11 @@ export async function getKycSignedUrl(
   kind: KycKind,
   storagePath?: string | null,
 ): Promise<string | null> {
+  // "Link público" antigo da pasta privada não abre: troca pelo caminho e gera link temporário.
+  if (storagePath?.startsWith("http")) {
+    const privatePath = privateKycPathFromValue(storagePath);
+    if (privatePath) storagePath = privatePath;
+  }
   if (storagePath && (storagePath.startsWith("/") || storagePath.startsWith("http"))) {
     return storagePath;
   }
@@ -190,6 +195,9 @@ export async function loadDoctorSignatureImageUrl(userId: string): Promise<strin
     if (url) return url;
   }
   const publicUrl = (doctor as { signature_url?: string | null } | null)?.signature_url ?? null;
+  if (privateKycPathFromValue(publicUrl)) {
+    return isSignatureImagePath(publicUrl) ? resolveSignatureDisplayUrl(publicUrl) : null;
+  }
   return isSignatureImagePath(publicUrl) || publicUrl?.startsWith("data:image/") ? publicUrl : null;
 }
 
@@ -296,3 +304,75 @@ export async function syncGeisellKycToDatabase(): Promise<boolean> {
   }
 }
 
+
+// ---------------------------------------------------------------------------------------------
+// 02/12/2026 — Envio pelo servidor e links temporários (aprovado pelo Dr. Edilson).
+// Documentos do médico ficam na pasta privada; nunca usamos "link público" para eles.
+// ---------------------------------------------------------------------------------------------
+
+export const KYC_ACCEPT = "application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png";
+export const KYC_IMAGE_ACCEPT = "image/jpeg,image/png,.jpg,.jpeg,.png";
+export const KYC_MAX_BYTES = 10 * 1024 * 1024;
+export const KYC_SIGNED_URL_SECONDS = 60 * 10;
+
+/** Conferência rápida no navegador (o servidor confere de novo pelo conteúdo do arquivo). */
+export function kycFileProblem(file: File, imagesOnly = false): string | null {
+  if (file.size > KYC_MAX_BYTES) return "Arquivo acima de 10 MB.";
+  const name = file.name.toLowerCase();
+  const isPdf = file.type === "application/pdf" || name.endsWith(".pdf");
+  const isImg = ["image/jpeg", "image/png"].includes(file.type) || /\.(jpe?g|png)$/.test(name);
+  if (imagesOnly ? !isImg : !(isPdf || isImg)) return imagesOnly ? "Envie a foto em JPG ou PNG." : "Envie apenas PDF, JPG ou PNG.";
+  return null;
+}
+
+/**
+ * Caminho dentro da pasta privada a partir do que estiver salvo: caminho simples ("<id>/arquivo.jpg")
+ * ou um "link público" antigo da pasta privada (que não abre). Outros valores (fotos públicas,
+ * data:image) não são da pasta privada.
+ */
+export function privateKycPathFromValue(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const m = value.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/doctor-kyc-documents\/([^?#]+)/);
+  if (m) return decodeURIComponent(m[1]);
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[^/?#]+$/i.test(value)) return value;
+  return null;
+}
+
+/** URL para exibir a assinatura: da pasta privada vira link temporário de 10 minutos. */
+export async function resolveSignatureDisplayUrl(value: string | null | undefined): Promise<string | null> {
+  if (!value) return null;
+  const path = privateKycPathFromValue(value);
+  if (!path) return value;
+  const { data, error } = await supabase.storage.from(KYC_BUCKET).createSignedUrl(path, KYC_SIGNED_URL_SECONDS);
+  return error ? null : data?.signedUrl ?? null;
+}
+
+export type DoctorUploadKind = KycKind | "avatar";
+
+/**
+ * Envia um documento pelo servidor (função doctor-signup-documents). Funciona logo após o cadastro,
+ * mesmo sem sessão (confirmação de e-mail ligada). Retorna o caminho privado ou, para "avatar", a URL pública.
+ */
+export async function uploadDoctorDocument(
+  userId: string,
+  kind: DoctorUploadKind,
+  file: File,
+): Promise<{ ok: boolean; path?: string; url?: string; error?: string }> {
+  const body = new FormData();
+  body.append("user_id", userId);
+  body.append("kind", kind);
+  body.append("file", file, file.name);
+  const { data, error } = await supabase.functions.invoke("doctor-signup-documents", { body });
+  if (error) {
+    let message = "Falha ao enviar o documento.";
+    try {
+      const ctx = (error as { context?: Response }).context;
+      const parsed = ctx ? await ctx.json() : null;
+      if (parsed?.error) message = String(parsed.error);
+    } catch {
+      /* mantém a mensagem padrão */
+    }
+    return { ok: false, error: message };
+  }
+  return { ok: true, path: (data as { path?: string })?.path, url: (data as { url?: string })?.url };
+}

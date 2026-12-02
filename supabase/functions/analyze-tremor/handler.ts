@@ -1,4 +1,5 @@
 import { corsHeaders } from "../_shared/cors.ts"
+import { applyExamTriageSafety, insufficientSampleResult, TRIAGE_PROMPT_RULES } from "../_shared/exam-triage-safety.ts"
 import { callGeminiApiWithFallback } from "../_shared/gemini.ts"
 import { requireAuthedUser, rateLimit, assertPayloadSize } from "../_shared/ai-guard.ts"
 
@@ -27,12 +28,17 @@ export const handler = async (req: Request): Promise<Response> => {
       throw new Error("API Key not configured")
     }
 
+    const fHz = Number(frequencyHz), amp = Number(amplitudeRMS)
+    if (!Number.isFinite(fHz) || !Number.isFinite(amp) || fHz < 0.5 || fHz > 25 || amp <= 0.02 || amp > 50) {
+      return new Response(JSON.stringify(insufficientSampleResult("repita a medição segurando o celular com o braço estendido por 20 segundos.")), { headers: { ...corsHeaders, "Content-Type": "application/json" } })
+    }
+
     const systemInstruction = `Você é um neurologista especialista em distúrbios do movimento e também a Enfª Brisa (assistente acolhedora).
 Você receberá a Frequência Dominante (Hz) e a Amplitude RMS de um tremor medido pelo acelerômetro de um smartphone mantido em postura estendida.
 
 REFERÊNCIA CLÍNICA PARA TREMOR:
-- 3 a 6 Hz: Tremor de Repouso (Fortemente sugestivo de Doença de Parkinson).
-- 6 a 12 Hz: Tremor de Ação/Postural (Sugestivo de Tremor Essencial ou Ansiedade/Fisiológico exacerbado).
+- 3 a 6 Hz: Tremor de Repouso (Pode sugerir Doença de Parkinson).
+- 6 a 12 Hz: Tremor de Ação/Postural (Pode sugerir Tremor Essencial ou Ansiedade/Fisiológico exacerbado).
 - Amplitude RMS < 0.5: Tremor fisiológico normal.
 - Amplitude RMS 0.5 a 2.0: Tremor leve a moderado.
 - Amplitude RMS > 2.0: Tremor severo.
@@ -40,11 +46,12 @@ REFERÊNCIA CLÍNICA PARA TREMOR:
 INSTRUÇÕES DE RESPOSTA:
 Retorne EXATAMENTE UM JSON VÁLIDO com a seguinte estrutura e nada mais:
 {
-  "diagnosis": "Diagnóstico neurológico sugerido.",
+  "diagnosis": "Resumo da triagem descrevendo achados possíveis ou sugestivos (nunca um diagnóstico)",
   "findings": ["Achado 1 (ex: Frequência de 4Hz detectada)", "Achado 2 (ex: Amplitude moderada)"],
-  "isDangerous": true ou false (true se amplitude > 2.0 ou se características de Parkinson),
+  "needsMedicalReview": true ou false (true quando houver alteração que mereça avaliação médica),
   "brisaSpeech": "Texto humano da Brisa orientando o paciente, sem jargões complexos."
-}`;
+}
+${TRIAGE_PROMPT_RULES}`;
 
     const prompt = `Analise os seguintes dados do tremor: Frequência: ${frequencyHz} Hz, Amplitude RMS: ${amplitudeRMS}`;
 
@@ -80,7 +87,7 @@ Retorne EXATAMENTE UM JSON VÁLIDO com a seguinte estrutura e nada mais:
       };
     }
 
-    return new Response(JSON.stringify(parsedResponse), {
+    return new Response(JSON.stringify(applyExamTriageSafety(parsedResponse, { brisaHint: "repita a medição segurando o celular com o braço estendido por 20 segundos." })), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
 

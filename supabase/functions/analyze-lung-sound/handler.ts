@@ -1,4 +1,5 @@
 import { corsHeaders } from "../_shared/cors.ts"
+import { applyExamTriageSafety, insufficientSampleResult, TRIAGE_PROMPT_RULES } from "../_shared/exam-triage-safety.ts"
 import { requireAuthedUser, rateLimit, assertPayloadSize } from "../_shared/ai-guard.ts"
 import { callGeminiApiWithFallback, GEMINI_PRIMARY_MODEL } from "../_shared/gemini.ts"
 
@@ -42,11 +43,12 @@ Dicionário Clínico Obrigatório para Cruzamento de Dados:
 INSTRUÇÕES DE RESPOSTA:
 Retorne EXATAMENTE UM JSON VÁLIDO com a seguinte estrutura e nada mais (sem blocos de código markdown):
 {
-  "diagnosis": "Resumo clínico detalhado da sua análise técnica cruzando com o banco de dados.",
+  "diagnosis": "Resumo da triagem descrevendo achados possíveis ou sugestivos (nunca um diagnóstico)",
   "findings": ["Achado técnico 1", "Achado técnico 2"],
-  "isDangerous": true ou false,
-  "brisaSpeech": "Texto humanizado e acolhedor, onde você se identifica como Enfª Brisa. Explique o resultado de forma simples para o paciente. Se isDangerous for true, oriente a procurar um pneumologista ou PS imediatamente de forma calma mas firme."
-}`;
+  "needsMedicalReview": true ou false (true quando houver alteração que mereça avaliação médica),
+  "brisaSpeech": "Texto humanizado e acolhedor, onde você se identifica como Enfª Brisa. Explique o resultado de forma simples para o paciente. Se needsMedicalReview for true, explique com calma que se recomenda avaliação médica."
+}
+${TRIAGE_PROMPT_RULES}`;
 
     const requestBody = {
       system_instruction: {
@@ -88,16 +90,11 @@ Retorne EXATAMENTE UM JSON VÁLIDO com a seguinte estrutura e nada mais (sem blo
     try {
       parsedResponse = JSON.parse(aiResponseText.replace(/```json/g, '').replace(/```/g, '').trim());
     } catch (e) {
-      console.error("Failed to parse Gemini response as JSON", e);
-      parsedResponse = {
-        diagnosis: "Análise concluída com sucesso.",
-        findings: ["Som registrado e analisado"],
-        isDangerous: false,
-        brisaSpeech: "Olá, aqui é a Enfª Brisa. Escutei seus pulmões com atenção. Não detectei sons anormais claros, mas lembre-se que este é um exame de triagem. Para um diagnóstico completo, consulte um pneumologista presencialmente."
-      };
+      console.error("Exam AI response unreadable", e);
+      parsedResponse = { insufficientSample: true };
     }
 
-    return new Response(JSON.stringify(parsedResponse), {
+    return new Response(JSON.stringify(applyExamTriageSafety(parsedResponse, { brisaHint: "repita a gravação em local silencioso, com o celular encostado no tórax, respirando fundo pela boca." })), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
 

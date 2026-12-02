@@ -283,6 +283,8 @@ function getCanonicalContactId(jid, altJid = '') {
 
 // 1. Controle de Cooldown por Contato (mínimo 20s entre respostas ao mesmo contato)
 const lastRepliedAt = new Map();
+// Último aviso ao administrador de pergunta recebida durante o anti-laço (por contato).
+const cooldownAdminAlertAt = new Map();
 
 // 2. Histórico de textos enviados nas últimas 24h para anti-repetição rígida (<80% similaridade)
 const RECENT_SENT_FILE = path.join(__dirname, 'brisa_recent_sent_history.json');
@@ -2447,6 +2449,29 @@ async function loop() {
               const elapsed = Date.now() - lastTime;
               if (elapsed < AUTO_REPLY_MIN_INTERVAL_MS) {
                 log(`⏳ Contato ${senderName} (${canonical}) recebeu resposta há ${Math.round(elapsed/1000)}s. Anti-laço: aguardando 10 min.`);
+                // Nenhum paciente fica sem resposta: registra a pergunta e avisa o administrador
+                // (1 aviso por contato a cada 10 min, para o aviso também não virar laço).
+                const pendingText = combinedText.trim();
+                if (pendingText && !isMediaOnlyText(pendingText)) {
+                  addMessageToMemory(recipient, 'user', pendingText, preAudience.role);
+                  if (canonical !== recipient) addMessageToMemory(canonical, 'user', pendingText, preAudience.role);
+                  upsertLeadToSupabase(canonical, senderName, preAudience.role || 'unknown', 'aguardando_resposta_humana', {
+                    last_message: pendingText.slice(0, 200),
+                    reason: 'anti_laco_10min',
+                  });
+                  const lastAlert = cooldownAdminAlertAt.get(canonical) || 0;
+                  if (Date.now() - lastAlert >= AUTO_REPLY_MIN_INTERVAL_MS) {
+                    cooldownAdminAlertAt.set(canonical, Date.now());
+                    try {
+                      await sendWhatsApp(
+                        ADMIN_PHONE,
+                        `⏳ *[PERGUNTA AGUARDANDO RESPOSTA]*\n\n*Nome:* ${senderName}\n*Contato:* ${recipient}\n*Mensagem:* "${pendingText.slice(0, 300)}"\n\nA Brisa já respondeu este contato há menos de 10 min (limite anti-laço). Responda manualmente por aqui.`,
+                      );
+                    } catch (e) {
+                      log(`⚠️ Falha ao avisar administrador sobre pergunta pendente de ${canonical}: ${e?.message || e}`);
+                    }
+                  }
+                }
                 continue;
               }
 

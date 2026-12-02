@@ -1,4 +1,5 @@
 import { corsHeaders } from "../_shared/cors.ts"
+import { applyExamTriageSafety, insufficientSampleResult, TRIAGE_PROMPT_RULES } from "../_shared/exam-triage-safety.ts"
 import { callGeminiApiWithFallback } from "../_shared/gemini.ts"
 import { requireAuthedUser, rateLimit, assertPayloadSize } from "../_shared/ai-guard.ts"
 
@@ -37,6 +38,12 @@ export const handler = async (req: Request): Promise<Response> => {
       throw new Error("API Key not configured")
     }
 
+    // Sem tempo, ou sem nenhuma medida de esforço (distância, passos, escadas; musculação dispensa distância)
+    const semMedida = !(Number(distanceKm) > 0) && !(Number(steps) > 0) && !(Number(stairs) > 0) && !["musculação", "musculacao"].includes(String(activityType))
+    if (!(Number(timeMinutes) > 0) || semMedida) {
+      return new Response(JSON.stringify(insufficientSampleResult("registre a atividade novamente com o GPS ligado do início ao fim.")), { headers: { ...corsHeaders, "Content-Type": "application/json" } })
+    }
+
     const systemInstruction = `Você é um Cardiologista do Esporte e Médico do Sistema Endocanabinoide, e também interpreta a Enfª Brisa.
 Sua tarefa é avaliar um treino finalizado pelo paciente e gerar um laudo de impacto cardiovascular e de liberação de endocanabinoides endógenos (Anandamida), conhecida por gerar o "Barato do Corredor" (Runner's High) e possuir papel anti-inflamatório.
 
@@ -52,11 +59,12 @@ DADOS RECEBIDOS:
 INSTRUÇÕES DE RESPOSTA:
 Retorne EXATAMENTE UM JSON VÁLIDO com a seguinte estrutura:
 {
-  "diagnosis": "Laudo de Índice de Estresse & Benefício Vascular detalhando como o esforço afetou o miocárdio e a saúde endotelial. Mencione também a sinergia com o Sistema Endocanabinoide (liberação de Anandamida pela atividade física).",
+  "diagnosis": "Resumo da triagem descrevendo achados possíveis ou sugestivos (nunca um diagnóstico)",
   "findings": ["Achado 1: Gasto calórico excelente.", "Achado 2: Velocidade adequada."],
-  "isDangerous": false (coloque true APENAS se houver valores extremos irreais, ex: velocidade > 40km/h na caminhada, que indique erro de GPS ou risco extremo),
+  "needsMedicalReview": true ou false (true quando houver alteração que mereça avaliação médica),
   "brisaSpeech": "Texto motivacional, carinhoso e focado em recuperação, hidratação e sinais do corpo, lido pela Enfª Brisa."
-}`;
+}
+${TRIAGE_PROMPT_RULES}`;
 
     const requestBody = {
       system_instruction: { parts: [{ text: systemInstruction }] },
@@ -92,7 +100,7 @@ Retorne EXATAMENTE UM JSON VÁLIDO com a seguinte estrutura:
       };
     }
 
-    return new Response(JSON.stringify(parsedResponse), {
+    return new Response(JSON.stringify(applyExamTriageSafety(parsedResponse, { brisaHint: "registre a atividade novamente com o GPS ligado do início ao fim." })), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
 

@@ -1,4 +1,5 @@
 import { corsHeaders } from "../_shared/cors.ts"
+import { applyExamTriageSafety, insufficientSampleResult, TRIAGE_PROMPT_RULES } from "../_shared/exam-triage-safety.ts"
 import { callGeminiApiWithFallback } from "../_shared/gemini.ts"
 import { requireAuthedUser, rateLimit, assertPayloadSize } from "../_shared/ai-guard.ts"
 
@@ -47,11 +48,12 @@ Parâmetros (se visíveis):
 INSTRUÇÕES DE RESPOSTA:
 Retorne EXATAMENTE UM JSON VÁLIDO com a seguinte estrutura:
 {
-  "diagnosis": "Resumo clínico. Indique se há indícios de Infecção do Trato Urinário (ITU - ex: Leucócitos + Nitrito), diabetes (Glicose + Cetona), ou função renal alterada (Proteína).",
+  "diagnosis": "Resumo da triagem descrevendo achados possíveis ou sugestivos (nunca um diagnóstico)",
   "findings": ["Parâmetro X: [Valor estimado, ex: Negativo, Traços, +, ++, +++]"],
-  "isDangerous": true (se indícios de ITU severa, proteinúria forte, cetoacidose ou sangue) ou false,
+  "needsMedicalReview": true ou false (true quando houver alteração que mereça avaliação médica),
   "brisaSpeech": "Texto humanizado da Brisa orientando o paciente sobre o resultado do exame de urina."
-}`;
+}
+${TRIAGE_PROMPT_RULES}`;
 
     const requestBody = {
       system_instruction: { parts: [{ text: systemInstruction }] },
@@ -82,15 +84,11 @@ Retorne EXATAMENTE UM JSON VÁLIDO com a seguinte estrutura:
     try {
       parsedResponse = JSON.parse(aiResponseText.replace(/```json/g, '').replace(/```/g, '').trim());
     } catch (e) {
-      parsedResponse = {
-        diagnosis: "Não foi possível identificar as cores com clareza. Certifique-se de que a foto foi tirada em um ambiente bem iluminado sobre papel branco.",
-        findings: [],
-        isDangerous: false,
-        brisaSpeech: "Tive dificuldade de ler a tira reagente. Tente tirar a foto novamente em um local mais claro!"
-      };
+      console.error("Exam AI response unreadable", e);
+      parsedResponse = { insufficientSample: true };
     }
 
-    return new Response(JSON.stringify(parsedResponse), {
+    return new Response(JSON.stringify(applyExamTriageSafety(parsedResponse, { brisaHint: "tire uma nova foto da tira reagente com boa luz, sem sombra e com todas as cores visíveis." })), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
 

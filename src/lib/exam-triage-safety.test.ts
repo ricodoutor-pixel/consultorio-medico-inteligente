@@ -60,3 +60,16 @@ describe("segurança dos exames digitais (triagem)", () => {
     }
   });
 });
+
+describe("limpeza de etiquetas copiadas pela IA", () => {
+  it("remove 'Achado 1:' e 'Resumo da triagem'", () => {
+    const r = applyExamTriageSafety({
+      diagnosis: "Resumo da triagem sugerindo treino moderado.",
+      findings: ["Achado 1: Gasto calórico sugere bom consumo", "Achado 2 - ritmo constante"],
+      brisaSpeech: "Olá",
+    });
+    expect(r.diagnosis.startsWith("sugerindo treino moderado")).toBe(true);
+    expect(r.findings[0]).toBe("Gasto calórico sugere bom consumo");
+    expect(r.findings[1]).toBe("Possível: ritmo constante");
+  });
+});

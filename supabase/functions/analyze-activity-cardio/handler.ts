@@ -59,7 +59,7 @@ DADOS RECEBIDOS:
 INSTRUÇÕES DE RESPOSTA:
 Retorne EXATAMENTE UM JSON VÁLIDO com a seguinte estrutura:
 {
-  "diagnosis": "Resumo da triagem descrevendo achados possíveis ou sugestivos (nunca um diagnóstico)",
+  "diagnosis": "<1 a 3 frases em linguagem simples com os achados possíveis ou sugestivos; nunca um diagnóstico>",
   "findings": ["Achado 1: Gasto calórico excelente.", "Achado 2: Velocidade adequada."],
   "needsMedicalReview": true ou false (true quando houver alteração que mereça avaliação médica),
   "brisaSpeech": "Texto motivacional, carinhoso e focado em recuperação, hidratação e sinais do corpo, lido pela Enfª Brisa."

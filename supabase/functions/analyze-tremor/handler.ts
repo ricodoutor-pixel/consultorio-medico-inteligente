@@ -46,7 +46,7 @@ REFERÊNCIA CLÍNICA PARA TREMOR:
 INSTRUÇÕES DE RESPOSTA:
 Retorne EXATAMENTE UM JSON VÁLIDO com a seguinte estrutura e nada mais:
 {
-  "diagnosis": "Resumo da triagem descrevendo achados possíveis ou sugestivos (nunca um diagnóstico)",
+  "diagnosis": "<1 a 3 frases em linguagem simples com os achados possíveis ou sugestivos; nunca um diagnóstico>",
   "findings": ["Achado 1 (ex: Frequência de 4Hz detectada)", "Achado 2 (ex: Amplitude moderada)"],
   "needsMedicalReview": true ou false (true quando houver alteração que mereça avaliação médica),
   "brisaSpeech": "Texto humano da Brisa orientando o paciente, sem jargões complexos."

@@ -48,7 +48,7 @@ Parâmetros (se visíveis):
 INSTRUÇÕES DE RESPOSTA:
 Retorne EXATAMENTE UM JSON VÁLIDO com a seguinte estrutura:
 {
-  "diagnosis": "Resumo da triagem descrevendo achados possíveis ou sugestivos (nunca um diagnóstico)",
+  "diagnosis": "<1 a 3 frases em linguagem simples com os achados possíveis ou sugestivos; nunca um diagnóstico>",
   "findings": ["Parâmetro X: [Valor estimado, ex: Negativo, Traços, +, ++, +++]"],
   "needsMedicalReview": true ou false (true quando houver alteração que mereça avaliação médica),
   "brisaSpeech": "Texto humanizado da Brisa orientando o paciente sobre o resultado do exame de urina."

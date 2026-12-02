@@ -43,7 +43,7 @@ Dicionário Clínico Obrigatório para Cruzamento de Dados:
 INSTRUÇÕES DE RESPOSTA:
 Retorne EXATAMENTE UM JSON VÁLIDO com a seguinte estrutura e nada mais (sem blocos de código markdown):
 {
-  "diagnosis": "Resumo da triagem descrevendo achados possíveis ou sugestivos (nunca um diagnóstico)",
+  "diagnosis": "<1 a 3 frases em linguagem simples com os achados possíveis ou sugestivos; nunca um diagnóstico>",
   "findings": ["Achado técnico 1", "Achado técnico 2"],
   "needsMedicalReview": true ou false (true quando houver alteração que mereça avaliação médica),
   "brisaSpeech": "Texto humanizado e acolhedor, onde você se identifica como Enfª Brisa. Explique o resultado de forma simples para o paciente. Se needsMedicalReview for true, explique com calma que se recomenda avaliação médica."

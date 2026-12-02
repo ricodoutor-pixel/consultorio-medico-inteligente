@@ -56,7 +56,7 @@ const REPLACEMENTS: [RegExp, string][] = [
   [/\bfortemente sugestivo\b/gi, "sugestivo"],
 ];
 
-const HEDGE = /\b(poss[ií]ve(l|is)|sugestiv[oa]s?|pode(m)?\s+(indicar|sugerir|ter|estar)|provável|eventual)\b/i;
+const HEDGE = /\b(poss[ií]ve(l|is)|possivelmente|sugestiv[oa]s?|suger(e|em|indo)|pode(m)?\s+(indicar|sugerir|ter|estar)|provável|eventual)\b/i;
 
 export function softenClinicalText(text: string): string {
   let out = String(text ?? "");
@@ -88,11 +88,14 @@ export function applyExamTriageSafety(raw: ExamResult | null | undefined, opts: 
   }
   const findingsRaw = Array.isArray(raw.findings) ? raw.findings : [];
   const findings = findingsRaw
-    .map((f) => softenClinicalText(String(f ?? "")))
+    // a IA às vezes copia a etiqueta do modelo ("Achado 1: ...")
+    .map((f) => softenClinicalText(String(f ?? "").replace(/^\s*achado\s*\d*\s*[:\-–]\s*/i, "")))
     .filter(Boolean)
     .map((f) => (HEDGE.test(f) ? f : `Possível: ${f.charAt(0).toLowerCase()}${f.slice(1)}`));
 
-  let diagnosis = softenClinicalText(String(raw.diagnosis ?? ""));
+  let diagnosis = softenClinicalText(
+    String(raw.diagnosis ?? "").replace(/^\s*(<[^>]*>|resumo da triagem\s*[:,\-–]?)\s*/i, ""),
+  );
   if (!diagnosis) return insufficientSampleResult(opts.brisaHint);
   if (!HEDGE.test(diagnosis)) diagnosis = `Achado possível (triagem): ${diagnosis}`;
 

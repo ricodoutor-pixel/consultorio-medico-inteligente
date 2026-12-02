@@ -13,6 +13,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { isFunctionDisabled } from "@/lib/functions-router";
 import ReactMarkdown from "react-markdown";
 
 export const CLINICAL_SCENARIOS = [
@@ -134,7 +135,7 @@ export function PacienteTesteSimulacao360({ onFinish }: { onFinish?: () => void 
 
     try {
       // Direct call to Edge Function or Gemini API fallback
-      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/paciente-teste-ai`, {
+      const response = isFunctionDisabled("paciente-teste-ai") ? new Response(null, { status: 503 }) : await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/paciente-teste-ai`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -172,7 +173,7 @@ export function PacienteTesteSimulacao360({ onFinish }: { onFinish?: () => void 
 
     try {
       // Evaluate simulation via AI Audit
-      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/paciente-teste-ai`, {
+      const res = isFunctionDisabled("paciente-teste-ai") ? new Response(null, { status: 503 }) : await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/paciente-teste-ai`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1,7 +1,8 @@
 import { useState, useMemo, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { trackPixelEvent } from "@/hooks/useFacebookPixel";
-import { linkReferralOnSignup, getReferralCode } from "@/hooks/useReferralTracking";
+import { getReferralCode } from "@/hooks/useReferralTracking";
+import { PENDING_SIGNUP_KEY, runPendingSignup, type PendingSignup } from "@/lib/pending-signup";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { validateCPF, validateCNPJ, formatCPF, formatCNPJ } from "@/lib/validators";
@@ -199,6 +200,7 @@ const STRINGS: Record<LangCode, Record<string, string>> = {
 const Cadastro = () => {
   const [type, setType] = useState<UserType>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [awaitingEmail, setAwaitingEmail] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [tcleAccepted, setTcleAccepted] = useState(false);
@@ -312,12 +314,88 @@ const Cadastro = () => {
       // 1. Criar usuário no Supabase Auth.
       // Telefone, CPF, nascimento, tipo e origem vão junto: o banco (handle_new_user) grava no
       // perfil na mesma operação, mesmo sem sessão (necessário para o e-mail de confirmação).
+      // O que precisa de sessão (TCLE, farmácia/importadora, indicação) vai em pending_signup:
+      // é gravado agora se houver sessão, ou no primeiro login após confirmar o e-mail.
       const utm = getStoredUtm();
+      const email = formData.email.trim().toLowerCase();
+      const isPatient = type === "paciente" || !type;
+      const decodedDest = redirectTo ? decodeURIComponent(redirectTo) : "";
+      const safeDest = decodedDest.startsWith("/") && !decodedDest.startsWith("//") ? decodedDest : null;
+      const pending: PendingSignup = {
+        v: 1,
+        tcle: {
+          version: "2026.1",
+          accepted_at: new Date().toISOString(),
+          checks: { read: true, limitations: true, privacy: true, ai: true, country },
+          user_agent: typeof navigator !== "undefined" ? navigator.userAgent.slice(0, 400) : null,
+        },
+        ref: getReferralCode(),
+        profile: {
+          full_name: formData.nome,
+          phone: formData.telefone || null,
+          cpf: formData.cpf || null,
+          user_type: dbType,
+          signup_role: type || "paciente",
+          date_of_birth: formData.dataNascimento || null,
+          ...(type === "farmacia"
+            ? {
+                company_name: formData.razaoSocial || null,
+                trade_name: formData.razaoSocial || null,
+                cnpj: formData.cnpj || null,
+                anvisa_auth: formData.anvisaAuth || null,
+                crf: formData.crf || null,
+                cep: formData.cep || null,
+                address_street: formData.logradouro || null,
+                address_number: formData.numero || null,
+                address_complement: formData.complemento || null,
+                neighborhood: formData.bairro || null,
+              }
+            : {}),
+        },
+        // 2a. Importadora: cadastro fica pendente até homologação manual pelo admin
+        ...(type === "importadora"
+          ? {
+              importer: {
+                company_name: formData.imp_company || formData.nome,
+                brand_name: formData.imp_brand || formData.imp_company || formData.nome,
+                cnpj: formData.cnpj || null,
+                representative_name: formData.nome,
+                representative_email: email,
+                representative_phone: formData.telefone || "",
+                country_of_origin: formData.imp_origin || "",
+                catalog_url: formData.imp_catalog || null,
+                sla_dispatch_days: formData.imp_sla ? Number(formData.imp_sla) : 3,
+                coa_document_urls: (formData.imp_coa || "").split(/[\s,]+/).map((u) => u.trim()).filter(Boolean),
+                gmp_certificate_url: formData.imp_gmp || null,
+              },
+            }
+          : {}),
+        // 2b. Farmácia/Lojista: cria a loja já na fila de homologação (KYC pendente)
+        ...(type === "farmacia"
+          ? {
+              vendor: {
+                store_name: formData.razaoSocial || formData.nome,
+                razao_social: formData.razaoSocial || formData.nome,
+                nome_fantasia: formData.razaoSocial || formData.nome,
+                cnpj: formData.cnpj || null,
+                anvisa_afe: formData.anvisaAuth || null,
+                responsavel_tecnico: formData.crf || null,
+                telefone_whatsapp: formData.telefone || null,
+                endereco_completo: [formData.logradouro, formData.numero, formData.bairro, formData.cep].filter(Boolean).join(", ") || null,
+                shipping_origin_cep: formData.cep || null,
+                is_active: false,
+                is_kyc_approved: false,
+                kyc_status: "pending",
+              },
+            }
+          : {}),
+      };
+
       const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: formData.email.trim().toLowerCase(),
+        email,
         password: formData.senha,
         options: {
-          emailRedirectTo: window.location.origin,
+          emailRedirectTo: `${window.location.origin}${safeDest || (isPatient ? "/dashboard-paciente" : "/")}`,
           data: {
             full_name: formData.nome,
             country: country,
@@ -327,6 +405,7 @@ const Cadastro = () => {
             cpf: formData.cpf || undefined,
             date_of_birth: formData.dataNascimento || undefined,
             ...utm,
+            [PENDING_SIGNUP_KEY]: pending,
           },
         },
       });
@@ -348,121 +427,36 @@ const Cadastro = () => {
         return;
       }
 
-      // 2. Atualizar perfil com dados internacionais
+      let session = authData.session;
       if (authData.user) {
         // A conta e o perfil já foram gravados no banco (mesma transação do signUp).
-        if (type === "paciente" || !type) {
+        if (isPatient) {
           trackEvent("cadastro_paciente_concluido", { ...utm });
         }
-        // Garante sessão ativa (necessária para gravar perfil, loja e consentimento)
-        if (!authData.session) {
+        // Sem sessão no signUp: tenta entrar (só funciona se a confirmação de e-mail estiver desligada).
+        if (!session) {
           try {
-            await supabase.auth.signInWithPassword({
-              email: formData.email.trim().toLowerCase(),
-              password: formData.senha,
-            });
+            const { data: signIn } = await supabase.auth.signInWithPassword({ email, password: formData.senha });
+            session = signIn.session;
           } catch (_) {
             // confirmação de e-mail pendente
           }
         }
 
-        await supabase.from("profiles").update({
-          full_name: formData.nome,
-          phone: formData.telefone || null,
-          cpf: formData.cpf || null,
-          user_type: dbType,
-          signup_role: type || "paciente",
-          date_of_birth: formData.dataNascimento || null,
-          ...(type === "farmacia"
-            ? {
-                company_name: formData.razaoSocial || null,
-                trade_name: formData.razaoSocial || null,
-                cnpj: formData.cnpj || null,
-                anvisa_auth: formData.anvisaAuth || null,
-                crf: formData.crf || null,
-                cep: formData.cep || null,
-                address_street: formData.logradouro || null,
-                address_number: formData.numero || null,
-                address_complement: formData.complemento || null,
-                neighborhood: formData.bairro || null,
-              }
-            : {}),
-        }).eq("id", authData.user.id);
-
-        // 2a. Importadora: cadastro fica pendente até homologação manual pelo admin
-        if (type === "importadora") {
-          const coa = (formData.imp_coa || "").split(/[\s,]+/).map((u) => u.trim()).filter(Boolean);
-          const { error: impError } = await supabase.from("partner_importers").insert({
-            user_id: authData.user.id,
-            company_name: formData.imp_company || formData.nome,
-            brand_name: formData.imp_brand || formData.imp_company || formData.nome,
-            cnpj: formData.cnpj || null,
-            representative_name: formData.nome,
-            representative_email: formData.email.trim().toLowerCase(),
-            representative_phone: formData.telefone || "",
-            country_of_origin: formData.imp_origin || "",
-            catalog_url: formData.imp_catalog || null,
-            sla_dispatch_days: formData.imp_sla ? Number(formData.imp_sla) : 3,
-            coa_document_urls: coa,
-            gmp_certificate_url: formData.imp_gmp || null,
-          });
-          if (impError) {
-            console.warn("[partner_importers insert]", impError);
+        // 2-4. Perfil, importadora/loja, TCLE e indicação: agora (com sessão) ou no primeiro login.
+        if (session) {
+          const result = await runPendingSignup(authData.user.id, pending);
+          await supabase.auth.updateUser({ data: { [PENDING_SIGNUP_KEY]: null } }).catch(() => undefined);
+          if (result.importerFailed) {
             toast({ title: "Conta criada, importadora pendente", description: "Não foi possível gravar os dados da importadora. Fale com a equipe Planta y Raiz." });
           }
-        }
-
-        // 2b. Farmácia/Lojista: cria a loja já na fila de homologação (KYC pendente)
-        if (type === "farmacia") {
-          const { error: vendorError } = await supabase.from("vendors").insert({
-            user_id: authData.user.id,
-            store_name: formData.razaoSocial || formData.nome,
-            razao_social: formData.razaoSocial || formData.nome,
-            nome_fantasia: formData.razaoSocial || formData.nome,
-            cnpj: formData.cnpj || null,
-            anvisa_afe: formData.anvisaAuth || null,
-            responsavel_tecnico: formData.crf || null,
-            telefone_whatsapp: formData.telefone || null,
-            endereco_completo: [formData.logradouro, formData.numero, formData.bairro, formData.cep]
-              .filter(Boolean)
-              .join(", ") || null,
-            shipping_origin_cep: formData.cep || null,
-            is_active: false,
-            is_kyc_approved: false,
-            kyc_status: "pending",
-          });
-          if (vendorError) {
-            console.warn("[vendors insert]", vendorError);
+          if (result.vendorFailed) {
             toast({
               title: "Conta criada, loja pendente",
               description: "Cadastro criado. Finalize os dados da farmácia no painel do lojista.",
             });
           }
         }
-
-
-        // 3. Gravar consentimento TCLE obrigatório com hash SHA-256
-        const timestamp = new Date().toISOString();
-        let consentHash = "";
-        try {
-          const msgUint8 = new TextEncoder().encode(`TCLE_${authData.user.id}_${timestamp}_v2026.1`);
-          const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-          consentHash = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
-        } catch {
-          consentHash = `sha256_fallback_${Date.now()}`;
-        }
-
-        await (supabase as any).from("tcle_consents").insert({
-          user_id: authData.user.id,
-          version: "2026.1",
-          accepted_at: timestamp,
-          hash: consentHash,
-          checks: { read: true, limitations: true, privacy: true, ai: true, country },
-          user_agent: typeof navigator !== "undefined" ? navigator.userAgent.slice(0, 400) : null,
-        });
-
-        // 4. Link referral (árvore de indicações)
-        await linkReferralOnSignup(authData.user.id);
 
         // 5. Alerta WhatsApp
         supabase.functions
@@ -474,26 +468,22 @@ const Cadastro = () => {
         leadScore: 30, funnelStage: "intent", category: "conversion",
       });
 
-      if (redirectTo) {
-        const dest = decodeURIComponent(redirectTo);
-        if (dest.startsWith("/") && !dest.startsWith("//")) {
-          window.location.href = dest;
-          return;
-        }
+      // Confirmação de e-mail ligada: o acesso começa pelo link enviado por e-mail.
+      if (!session) {
+        setAwaitingEmail(true);
+        setSubmitted(true);
+        toast({ title: "Confirme seu e-mail 📩", description: `Enviamos um link de confirmação para ${email}.` });
+        setLoading(false);
+        return;
+      }
+
+      if (safeDest) {
+        window.location.href = safeDest;
+        return;
       }
 
       // Paciente: redirecionamento imediato para o dashboard do paciente
-      if (type === "paciente" || !type) {
-        if (!authData.session && formData.email && formData.senha) {
-          try {
-            await supabase.auth.signInWithPassword({
-              email: formData.email.trim().toLowerCase(),
-              password: formData.senha,
-            });
-          } catch (_) {
-            // auto-login em caso de confirmação opcional
-          }
-        }
+      if (isPatient) {
         toast({ 
           title: "Cadastro realizado com sucesso! 🌿", 
           description: "Bem-vindo(a) à Planta & Raiz! Abrindo seu painel..." 
@@ -525,18 +515,33 @@ const Cadastro = () => {
                   <Lock size={16} />
                   Verificação em Duas Etapas
                 </p>
-                <p className="text-sm">
-                  Enviamos uma carta de boas-vindas com um link de acesso para o e-mail: <strong className="break-all">{formData.email}</strong>.
-                </p>
-                <p className="text-sm mt-2">
-                  Por favor, confirme o recebimento para ativar completamente sua conta.
-                </p>
+                {awaitingEmail ? (
+                  <>
+                    <p className="text-sm">
+                      Enviamos um link de confirmação para o e-mail: <strong className="break-all">{formData.email}</strong>.
+                    </p>
+                    <p className="text-sm mt-2">
+                      Abra o e-mail e toque no link para ativar sua conta. Se não encontrar, confira a caixa de spam.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm">
+                      Enviamos uma carta de boas-vindas com um link de acesso para o e-mail: <strong className="break-all">{formData.email}</strong>.
+                    </p>
+                    <p className="text-sm mt-2">
+                      Por favor, confirme o recebimento para ativar completamente sua conta.
+                    </p>
+                  </>
+                )}
               </div>
 
               <div className="flex flex-col gap-3 justify-center">
-                <Button className="font-black bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 rounded-2xl h-12 shadow-lg shadow-emerald-500/20 hover:scale-105 transition-all" asChild>
-                  <Link to="/dashboard-paciente">🌿 Ir para Meu Painel de Paciente <ArrowRight size={16} className="ml-2" /></Link>
-                </Button>
+                {!awaitingEmail && (
+                  <Button className="font-black bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 rounded-2xl h-12 shadow-lg shadow-emerald-500/20 hover:scale-105 transition-all" asChild>
+                    <Link to="/dashboard-paciente">🌿 Ir para Meu Painel de Paciente <ArrowRight size={16} className="ml-2" /></Link>
+                  </Button>
+                )}
                 <Button
                   onClick={() => openGlobalTour(type === "importadora" ? "farmacia" : type || "paciente")}
                   variant="outline"

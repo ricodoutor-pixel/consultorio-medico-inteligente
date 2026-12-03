@@ -38,8 +38,9 @@ export function getReferralCode(): string | null {
  * After signup, link the new user to their referrer tree.
  * Call this after successful auth.signUp().
  */
-export async function linkReferralOnSignup(newUserId: string) {
-  const refCode = getReferralCode();
+export async function linkReferralOnSignup(newUserId: string, refOverride?: string) {
+  // refOverride: código guardado no cadastro (o login pode acontecer em outro aparelho, sem o cookie).
+  const refCode = refOverride || getReferralCode();
   if (!refCode) return;
 
   const cleanRef = refCode.trim();

@@ -15,7 +15,8 @@ import { CheckCircle2, Upload, UserPlus, ArrowRight, ShieldCheck, AlertTriangle,
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { getStoredUtm } from "@/lib/utm";
-import { linkReferralOnSignup } from "@/hooks/useReferralTracking";
+import { linkReferralOnSignup, getReferralCode } from "@/hooks/useReferralTracking";
+import { PENDING_SIGNUP_KEY } from "@/lib/pending-signup";
 import { InteractiveTour3DModal, openGlobalTour } from "@/components/InteractiveTour3DModal";
 import { KYC_ACCEPT, KYC_IMAGE_ACCEPT, KYC_LABELS, kycFileProblem, uploadDoctorDocument, type KycKind } from "@/lib/kyc-docs";
 import { categories, COUNCIL_CONFIG } from "@/data/professional-config";
@@ -260,6 +261,7 @@ const CadastroProfissional = () => {
   const [fotoPreview, setFotoPreview] = useState<string | null>(null);
   const [profilePhotoPreview, setProfilePhotoPreview] = useState<string | null>(null);
   const [savedCredentials, setSavedCredentials] = useState<{ email: string; password: string } | null>(null);
+  const [awaitingEmail, setAwaitingEmail] = useState(false);
 
   // KYC uploads
   const [kycFiles, setKycFiles] = useState<Partial<Record<KycKind, File | null>>>({
@@ -543,6 +545,8 @@ const CadastroProfissional = () => {
             image_rights_authorized: true,
             social_media_advertising_authorized: true,
             ...utm,
+            // Indicação: gravada no primeiro login se o cadastro terminar sem sessão (confirmação de e-mail).
+            [PENDING_SIGNUP_KEY]: { v: 1, ref: getReferralCode() },
           },
         },
       });
@@ -551,10 +555,15 @@ const CadastroProfissional = () => {
       if (!userId) throw new Error("Falha ao criar usuário");
 
       // Colega convidado pelo link de um médico: liga à árvore de indicações (mesmo fluxo do cadastro de paciente).
-      try {
-        await linkReferralOnSignup(userId);
-      } catch (e) {
-        console.warn("[CadastroProfissional] referral link", e);
+      // Com sessão, grava agora; sem sessão (confirmação de e-mail), o AccountProvider grava no primeiro login.
+      setAwaitingEmail(!signUpData.session);
+      if (signUpData.session) {
+        try {
+          await linkReferralOnSignup(userId);
+          await supabase.auth.updateUser({ data: { [PENDING_SIGNUP_KEY]: null } });
+        } catch (e) {
+          console.warn("[CadastroProfissional] referral link", e);
+        }
       }
 
       let avatarPublicUrl: string | null = null;
@@ -679,6 +688,11 @@ const CadastroProfissional = () => {
                 <p className="text-sm">
                   Enviamos um e-mail com as diretrizes da plataforma. Suas credenciais foram geradas com sucesso.
                 </p>
+                {awaitingEmail && (
+                  <p className="text-sm mt-2 font-semibold">
+                    Antes de entrar, confirme seu e-mail: enviamos um link de confirmação para {savedCredentials?.email}. Se não encontrar, confira a caixa de spam.
+                  </p>
+                )}
               </div>
 
               {savedCredentials && (

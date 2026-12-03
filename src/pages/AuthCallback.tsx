@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { linkReferralOnSignup } from "@/hooks/useReferralTracking";
+import { isFreshAccount } from "@/lib/google-signin";
 
 const ROUTE_BY_ROLE: Record<string, string> = {
   paciente: "/dashboard",
@@ -29,7 +31,9 @@ export default function AuthCallback() {
         await new Promise((res) => setTimeout(res, 200));
       }
 
-      if (session?.user) {
+      // Conta nova (primeiro login pelo Google): grava papel e indicação.
+      // Conta antiga: não mexe no papel (um médico que entrar por aqui não vira paciente).
+      if (session?.user && isFreshAccount(session.user.created_at)) {
         // Grava role e tipo no profile
         await supabase.from("profiles").update({
           signup_role: role,
@@ -39,6 +43,12 @@ export default function AuthCallback() {
                    : "patient",
         }).eq("id", session.user.id);
 
+        try {
+          await linkReferralOnSignup(session.user.id);
+        } catch (e) {
+          console.warn("[auth-callback] indicação", e);
+        }
+
         // Geolocalização NÃO é solicitada no login. Apenas quando o médico fica ONLINE
         // ou quando um paciente logado busca médicos.
 
@@ -47,7 +57,8 @@ export default function AuthCallback() {
       localStorage.removeItem("pr_pending_signup_role");
       localStorage.removeItem("pr_pending_redirect");
 
-      const target = redirect || ROUTE_BY_ROLE[role] || "/dashboard";
+      const safeRedirect = redirect && redirect.startsWith("/") && !redirect.startsWith("//") ? redirect : null;
+      const target = safeRedirect || ROUTE_BY_ROLE[role] || "/dashboard";
       navigate(target, { replace: true });
     })();
   }, [navigate]);

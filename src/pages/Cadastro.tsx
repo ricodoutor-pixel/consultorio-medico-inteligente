@@ -19,6 +19,8 @@ import { motion } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { getStoredUtm } from "@/lib/utm";
+import { useSiteGoogleFromQuery } from "@/lib/google-signin";
+import { GoogleSiteButton } from "@/components/auth/GoogleSiteButton";
 import { trackEvent } from "@/lib/analytics";
 import { InteractiveTour3DModal, openGlobalTour } from "@/components/InteractiveTour3DModal";
 import * as Flags from "country-flag-icons/react/3x2";
@@ -212,6 +214,7 @@ const Cadastro = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectTo = searchParams.get("redirect") || searchParams.get("next");
+  const siteGoogle = useSiteGoogleFromQuery(searchParams);
   const activeRefCode = searchParams.get("ref") || searchParams.get("ref_id") || getReferralCode();
 
   const currentCountryConfig = useMemo(() => {
@@ -764,6 +767,13 @@ const Cadastro = () => {
                 <p className="text-[11px] uppercase tracking-wider text-emerald-300 font-bold mb-2 text-center">
                   {t.googleLoginTitle} {userTypeOptions.find(u => u.id === type)?.label}
                 </p>
+                {siteGoogle ? (
+                  <GoogleSiteButton
+                    role={type || "paciente"}
+                    redirect={redirectTo ? decodeURIComponent(redirectTo) : null}
+                    onError={(message) => toast({ title: "Erro com Google", description: message, variant: "destructive" })}
+                  />
+                ) : (
                 <Button
                   type="button"
                   variant="outline"
@@ -774,7 +784,8 @@ const Cadastro = () => {
                     const { error } = await supabase.auth.signInWithOAuth({
                       provider: "google",
                       options: {
-                        redirectTo: `${window.location.origin}${redirectTo ? decodeURIComponent(redirectTo) : "/auth/callback"}`,
+                        // Sempre pelo /auth/callback (grava o papel); o destino segue em pr_pending_redirect.
+                        redirectTo: `${window.location.origin}/auth/callback`,
                       },
                     });
                     if (error) {
@@ -794,6 +805,7 @@ const Cadastro = () => {
                     <span className="hidden sm:inline"> {userTypeOptions.find(u => u.id === type)?.label}</span>
                   </span>
                 </Button>
+                )}
 
                 <p className="text-[10px] text-muted-foreground text-center mt-2">
                   {t.googleTerms}

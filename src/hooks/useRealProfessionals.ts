@@ -33,6 +33,8 @@ interface DoctorRow {
   bio: string | null;
   consultation_price: number | null;
   price_video_chat?: number | null;
+  instagram_url?: string | null;
+  website_url?: string | null;
   rating: number | null;
   total_consultations: number | null;
   is_online: boolean | null;
@@ -345,6 +347,8 @@ export function useRealProfessionals(): { professionals: Professional[]; realCou
         crm: registration,
         imageUrl: treatedAvatar || base.imageUrl,
         cfmPrintUrl: cfmPrint,
+        instagramUrl: matchedDb.instagram_url ?? null,
+        websiteUrl: matchedDb.website_url ?? null,
         bio: (!base.bioLocked && matchedDb.bio && matchedDb.bio.trim() !== "") ? matchedDb.bio.trim() : base.bio,
         online: presence.isOnlineForVitrine,
         presenceState: presence.state,
@@ -481,6 +485,8 @@ export function useRealProfessionals(): { professionals: Professional[]; realCou
         category,
         councilLabel,
         bio: doc.bio || "",
+        instagramUrl: doc.instagram_url ?? null,
+        websiteUrl: doc.website_url ?? null,
         experience: "",
         tags: isEdilson ? ["CEO Planta y Raíz", "Orientação Técnica (BR)", "Prescritor Sta Cruz (BO)"] : [doc.specialty || "Cannabis Medicinal", "Prescritor"],
         price: `R$ ${priceValue.toFixed(2).replace(".", ",")}`,

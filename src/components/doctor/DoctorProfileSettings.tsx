@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2, Upload, FileText, CheckCircle2, PenTool, Eraser, ExternalLink, ShieldCheck } from 'lucide-react';
+import { normalizeInstagram, normalizeWebsite } from "@/lib/doctor-links";
 import { DoctorPhotoUpload } from './DoctorPhotoUpload';
 
 interface DoctorProfileSettingsProps {
@@ -67,6 +68,8 @@ export const DoctorProfileSettings: React.FC<DoctorProfileSettingsProps> = ({ do
       personal_phone: doctor?.personal_phone || profile?.phone || '',
       pix_key: doctor?.pix_key || '',
       bio: doctor?.bio || '',
+      instagram_url: doctor?.instagram_url || '',
+      website_url: doctor?.website_url || '',
       zip: initialAddress.zip,
       street: initialAddress.street,
       number: initialAddress.number,
@@ -301,12 +304,24 @@ export const DoctorProfileSettings: React.FC<DoctorProfileSettingsProps> = ({ do
         zip: data.zip || '',
       };
 
+      if (data.instagram_url && !normalizeInstagram(data.instagram_url)) {
+        toast({ title: "Instagram inválido", description: "Use o link do perfil (https://www.instagram.com/seu_perfil) ou o @ do perfil.", variant: "destructive" });
+        return;
+      }
+      if (data.website_url && !normalizeWebsite(data.website_url)) {
+        toast({ title: "Site inválido", description: "Use o endereço completo começando com https://", variant: "destructive" });
+        return;
+      }
+
       const doctorPayload = {
         cpf: data.cpf,
         personal_phone: data.personal_phone,
         pix_key: data.pix_key,
         bio: data.bio,
         address: structuredAddress,
+        // Instagram e site (sameAs do Google): só https; vazio = não informado.
+        instagram_url: normalizeInstagram(data.instagram_url),
+        website_url: normalizeWebsite(data.website_url),
       };
 
       let docSaved = false;
@@ -649,6 +664,17 @@ export const DoctorProfileSettings: React.FC<DoctorProfileSettingsProps> = ({ do
             className="h-28 text-sm"
             {...register('bio')} 
           />
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="instagram_url">Instagram profissional (opcional)</Label>
+            <Input id="instagram_url" placeholder="https://www.instagram.com/seu_perfil" {...register('instagram_url')} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="website_url">Site profissional (opcional)</Label>
+            <Input id="website_url" placeholder="https://seusite.com.br" {...register('website_url')} />
+          </div>
         </div>
 
         <div className="flex justify-end pt-2">

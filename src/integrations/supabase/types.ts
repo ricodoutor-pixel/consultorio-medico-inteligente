@@ -3258,6 +3258,8 @@ export type Database = {
       }
       doctors: {
         Row: {
+          instagram_url: string | null
+          website_url: string | null
           approval_status: string
           available_hours: Json | null
           bio: string | null
@@ -3307,6 +3309,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          instagram_url?: string | null
+          website_url?: string | null
           approval_status?: string
           available_hours?: Json | null
           bio?: string | null
@@ -3356,6 +3360,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          instagram_url?: string | null
+          website_url?: string | null
           approval_status?: string
           available_hours?: Json | null
           bio?: string | null
@@ -3452,6 +3458,8 @@ export type Database = {
       }
       doctors_public: {
         Row: {
+          instagram_url: string | null
+          website_url: string | null
           available_hours: Json | null
           avatar_url: string | null
           bio: string | null
@@ -3480,6 +3488,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          instagram_url?: string | null
+          website_url?: string | null
           available_hours?: Json | null
           avatar_url?: string | null
           bio?: string | null
@@ -3508,6 +3518,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          instagram_url?: string | null
+          website_url?: string | null
           available_hours?: Json | null
           avatar_url?: string | null
           bio?: string | null

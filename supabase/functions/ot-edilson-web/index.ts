@@ -12,6 +12,7 @@ import { drEdilsonPersona, ORIENTACAO_MINUTES } from "../_shared/agents.ts";
 import { buildScientificContextBlock } from "../_shared/scientific-context.ts";
 import { GATEWAY_GEMINI_PRIMARY, GATEWAY_NO_REASONING } from "../_shared/gemini.ts";
 import { createOtStreamParser } from "../_shared/ot-stream.ts";
+import { enforceProfessionalAllowlist, referralPromptBlock } from "../_shared/vitrine-doctors.ts";
 import { extractPmids, lookupPmids, buildPatientPmidBlock, applyCitationVerification } from "../_shared/pmid-verify.ts";
 import { notifyPaymentConfirmedOnce, notifyOrientationEvent } from "../_shared/payment-notify.ts";
 import { shouldAutoClose, FAREWELL_MESSAGE } from "../_shared/orientation-farewell.ts";
@@ -472,19 +473,9 @@ Deno.serve(async (req) => {
       const askedLookup = await lookupPmids(askedPmids);
       const patientPmidBlock = buildPatientPmidBlock(askedLookup, askedPmids);
 
-      // Busca médicos reais cadastrados na vitrine (para encaminhamento humanizado sem veterinários)
-      const { data: realDocs } = await sb
-        .from("doctors")
-        .select("id, name, specialty, crm, bio")
-        .neq("specialty", "Veterinária")
-        .neq("specialty", "Médico Veterinário")
-        .limit(10);
-
-      let doctorsReferralBlock = "";
-      if (realDocs && realDocs.length > 0) {
-        doctorsReferralBlock = `\n\n=== MÉDICOS CREDENCIADOS NA VITRINE PLANTA Y RAÍZ (Indique o mais adequado se oportuno) ===\n` +
-          realDocs.map((d: any) => `• ${d.name} (${d.specialty || "Medicina Integrativa"}) - Link: /profissionais/${d.id}`).join("\n");
-      }
+      // Encaminhamento: só médicos APROVADOS e VISÍVEIS na vitrine, com link do cartão (03/12/2026).
+      // A busca antiga lia uma coluna inexistente; sem lista, a IA inventava nomes (ex.: "Dra. Vanessa Genaro").
+      const doctorsReferralBlock = referralPromptBlock();
 
       // Monta histórico recente
       const { data: history } = await sb
@@ -548,6 +539,10 @@ Deno.serve(async (req) => {
         return json({ error: "A resposta foi interrompida. Tente novamente." }, 502);
       }
       let finalText = sanitizeOutboundLinks(rawText.trim());
+      // Nenhum médico fora da lista de aprovados chega ao paciente.
+      const allow = enforceProfessionalAllowlist(finalText);
+      if (allow.removed.length) console.warn("[ot-edilson-web] nomes/links fora da vitrine removidos", allow.removed.length);
+      finalText = allow.text;
       const citedPmids = extractPmids(finalText);
       if (citedPmids.length) {
         const lookup = await lookupPmids(citedPmids);
@@ -629,6 +624,7 @@ Deno.serve(async (req) => {
         `  ## 6. Perguntas para levar ao médico\n` +
         `  ## 7. Aviso: orientação educativa gerada por IA; revisão médica pendente. Não é receita nem assinatura médica.\n` +
         `Não invente estudos, DOI, referências, dados pessoais, formação ou validação médica. Não cite referências de memória.\n\n` +
+        `Na seção 5, siga esta lista:${referralPromptBlock()}\n\n` +
         `Triagem: ${triageStr}\n\nConversa:\n${conversationText.slice(-16000)}`;
 
       let repData;
@@ -647,7 +643,10 @@ Deno.serve(async (req) => {
       if (typeof reportContent !== "string" || !reportContent.trim()) return json({ error: "O relatório não foi concluído. Tente novamente." }, 502);
 
       // Garante o tratamento neutro mesmo se a IA desobedecer ao prompt.
-      const neutralContent = enforceAttendanceCode(sanitizeOutboundLinks(normalizeReportAddress(reportContent)), attendanceCode);
+      const neutralContent = enforceAttendanceCode(
+        enforceProfessionalAllowlist(sanitizeOutboundLinks(normalizeReportAddress(reportContent))).text,
+        attendanceCode,
+      );
 
       const contentHash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(neutralContent)))).map(b => b.toString(16).padStart(2, "0")).join("");
       const { data: newReport, error: repErr } = await sb.from("ot_reports").insert({

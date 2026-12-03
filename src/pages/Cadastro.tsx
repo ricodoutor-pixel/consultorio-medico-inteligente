@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { trackPixelEvent } from "@/hooks/useFacebookPixel";
 import { getReferralCode } from "@/hooks/useReferralTracking";
 import { PENDING_SIGNUP_KEY, runPendingSignup, type PendingSignup } from "@/lib/pending-signup";
+import { forgetGoogleTcle, rememberGoogleTcle } from "@/lib/google-tcle";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { validateCPF, validateCNPJ, formatCPF, formatCNPJ } from "@/lib/validators";
@@ -205,7 +206,11 @@ const Cadastro = () => {
   const [awaitingEmail, setAwaitingEmail] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [tcleAccepted, setTcleAccepted] = useState(false);
+  const [tcleAccepted, setTcleAcceptedState] = useState(false);
+  const setTcleAccepted = (v: boolean) => {
+    setTcleAcceptedState(v);
+    if (v) rememberGoogleTcle(country); else forgetGoogleTcle();
+  };
   const [country, setCountry] = useState<CountryCode>("BR");
   const [lang, setLang] = useState<LangCode>("PT");
   const [cepLoading, setCepLoading] = useState(false);
@@ -767,7 +772,18 @@ const Cadastro = () => {
                 <p className="text-[11px] uppercase tracking-wider text-emerald-300 font-bold mb-2 text-center">
                   {t.googleLoginTitle} {userTypeOptions.find(u => u.id === type)?.label}
                 </p>
-                {siteGoogle ? (
+                <label className="flex items-start gap-2 mb-3 cursor-pointer">
+                  <Checkbox
+                    checked={tcleAccepted}
+                    onCheckedChange={(v) => setTcleAccepted(!!v)}
+                    className="mt-0.5 h-5 w-5 border-primary"
+                    aria-label="Aceitar o TCLE para continuar com Google"
+                  />
+                  <span className="text-[11px] text-foreground leading-relaxed">{t.tcleText}</span>
+                </label>
+                {!tcleAccepted ? (
+                  <p className="text-xs text-center text-muted-foreground py-3">Marque a caixa do TCLE acima para continuar com Google.</p>
+                ) : siteGoogle ? (
                   <GoogleSiteButton
                     role={type || "paciente"}
                     redirect={redirectTo ? decodeURIComponent(redirectTo) : null}
@@ -778,7 +794,9 @@ const Cadastro = () => {
                   type="button"
                   variant="outline"
                   className="w-full font-bold h-12 rounded-xl bg-white text-slate-900 hover:bg-slate-100 border-0 px-3 flex items-center justify-center gap-2 min-w-0"
+                  disabled={!tcleAccepted}
                   onClick={async () => {
+                    if (!tcleAccepted) return;
                     localStorage.setItem("pr_pending_signup_role", type || "paciente");
                     if (redirectTo) localStorage.setItem("pr_pending_redirect", decodeURIComponent(redirectTo));
                     const { error } = await supabase.auth.signInWithOAuth({

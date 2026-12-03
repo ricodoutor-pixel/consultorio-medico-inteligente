@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { linkReferralOnSignup } from "@/hooks/useReferralTracking";
+import { runPendingSignup } from "@/lib/pending-signup";
+import { forgetGoogleTcle, readGoogleTcle } from "@/lib/google-tcle";
 import { isFreshAccount } from "@/lib/google-signin";
 
 const ROUTE_BY_ROLE: Record<string, string> = {
@@ -43,10 +44,12 @@ export default function AuthCallback() {
                    : "patient",
         }).eq("id", session.user.id);
 
+        // TCLE aceito antes do Google (data e hora do aceite) e indicação, como no cadastro por e-mail.
         try {
-          await linkReferralOnSignup(session.user.id);
+          const tcle = readGoogleTcle();
+          await runPendingSignup(session.user.id, { v: 1, ...(tcle ? { tcle } : {}) });
         } catch (e) {
-          console.warn("[auth-callback] indicação", e);
+          console.warn("[auth-callback] TCLE/indicação", e);
         }
 
         // Geolocalização NÃO é solicitada no login. Apenas quando o médico fica ONLINE
@@ -55,6 +58,7 @@ export default function AuthCallback() {
       }
 
       localStorage.removeItem("pr_pending_signup_role");
+      forgetGoogleTcle();
       localStorage.removeItem("pr_pending_redirect");
 
       const safeRedirect = redirect && redirect.startsWith("/") && !redirect.startsWith("//") ? redirect : null;

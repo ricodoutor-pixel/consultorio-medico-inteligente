@@ -31,3 +31,18 @@ describe("login com Google no próprio site", () => {
     expect(cad).not.toMatch(/integrations\/lovable|~oauth/);
   });
 });
+
+describe("TCLE antes do Google (03/12/2026)", () => {
+  it("o botão do Google só funciona com a caixa do TCLE marcada", () => {
+    const cad = readFileSync("src/pages/Cadastro.tsx", "utf8");
+    expect(cad).toContain("disabled={!tcleAccepted}");
+    expect(cad).toMatch(/!tcleAccepted \? \(\s*<p[^>]*>Marque a caixa do TCLE/);
+    expect(cad).toMatch(/if \(v\) rememberGoogleTcle\(country\); else forgetGoogleTcle\(\);/);
+  });
+
+  it("conta nova pelo Google grava o TCLE com a hora do aceite", () => {
+    const cb = readFileSync("src/pages/AuthCallback.tsx", "utf8");
+    expect(cb).toMatch(/readGoogleTcle\(\)/);
+    expect(cb).toMatch(/runPendingSignup\(session\.user\.id, \{ v: 1, \.\.\.\(tcle \? \{ tcle \} : \{\}\) \}\)/);
+  });
+});

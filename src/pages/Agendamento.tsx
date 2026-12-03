@@ -136,7 +136,9 @@ const Agendamento = () => {
   const modalities: ModalityOption[] = useMemo(() => {
     // Preços oficiais cobrados pelo servidor (create-payment)
     const basePrice = 150;
-    const premiumPrice = 180;
+    // Premium: o servidor cobra o valor do médico (R$ 100 a R$ 2.000); fora disso, R$ 180 (consultation-price.ts).
+    const customPremium = Number(selectedDoctor?.premiumPrice || 0);
+    const premiumPrice = customPremium >= 100 && customPremium <= 2000 ? Math.round(customPremium * 100) / 100 : 180;
 
     return [
       {

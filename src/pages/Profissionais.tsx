@@ -81,7 +81,13 @@ const WhatsAppContactButton = ({ name, className = "" }: { name: string; classNa
 const DOCTOR_CARD_SERVICES = SERVICE_MENU.filter((s) => s.sku !== "orientacao_tecnica");
 const DOCTOR_CARD_FROM_PRICE = SERVICE_MENU.find((s) => s.sku === "consulta_chat")?.price ?? 100;
 
-const ServiceTagsRow = () => (
+// Premium: valor do próprio médico (R$ 100 a R$ 2.000), o mesmo que o servidor cobra; senão o sugerido (03/12/2026).
+const premiumOf = (custom?: number) => {
+  const v = Number(custom || 0);
+  return v >= 100 && v <= 2000 ? v : PREMIUM_SUGGESTED_PRICE;
+};
+
+const ServiceTagsRow = ({ premiumPrice }: { premiumPrice?: number }) => (
 
   <div className="flex flex-wrap gap-1 mb-3">
     {DOCTOR_CARD_SERVICES.map((s) => (
@@ -89,7 +95,7 @@ const ServiceTagsRow = () => (
         key={s.sku}
         className="px-2 py-0.5 rounded-full text-[10px] font-bold border border-primary/20 bg-primary/5 text-primary"
       >
-        {s.name} · {formatBRL(s.sku === "consulta_premium" ? PREMIUM_SUGGESTED_PRICE : s.price)}
+        {s.name} · {formatBRL(s.sku === "consulta_premium" ? premiumOf(premiumPrice) : s.price)}
       </span>
     ))}
   </div>
@@ -625,7 +631,7 @@ const Profissionais = () => {
                             <span key={t} className="px-2 py-0.5 rounded-full text-[10px] font-bold border border-border bg-card text-muted-foreground">{t}</span>
                           ))}
                         </div>
-                        <ServiceTagsRow />
+                        <ServiceTagsRow premiumPrice={p.premiumPrice} />
 
                         {/* Footer do card */}
                         <div className="flex items-center justify-between pt-2 border-t border-border/50">

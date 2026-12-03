@@ -17,6 +17,9 @@ import { ensureDoctorTitle } from "@/lib/doctor-title";
 import { isPublicProfessionalVisible } from "@/lib/public-professional-visibility";
 import { evaluateDoctorPresence } from "@/lib/doctor-presence";
 import { PUBLIC_DOCTOR_FIELDS } from "@/lib/public-doctor-fields";
+import { SERVICES } from "@/lib/pricing";
+
+const OFFICIAL_VIDEO_PRICE = SERVICES.consulta_video.price;
 
 const MEDICOS_CATEGORY = "Médicos Prescritores";
 const DOCTORS_CACHE_KEY = "__pyr_doctors_cache_v2";
@@ -320,7 +323,9 @@ export function useRealProfessionals(): { professionals: Professional[]; realCou
       }
 
 
-      const priceValue = Number(matchedDb.price_video_chat ?? matchedDb.consultation_price ?? base.priceValue ?? 150) || 150;
+      // Preço exibido = o cobrado de fato: consulta por vídeo da tabela oficial (03/12/2026, Dr. Edilson).
+      // O valor próprio do médico (price_video_chat) vale só para a Consulta Premium (premiumPrice).
+      const priceValue = OFFICIAL_VIDEO_PRICE;
       const presence = evaluateDoctorPresence({
         id: matchedDb.id || base.id,
         user_id: matchedDb.user_id,
@@ -452,7 +457,9 @@ export function useRealProfessionals(): { professionals: Professional[]; realCou
       // Se não pertencer a nenhuma categoria válida ou for não-médico sem conselho, não exibe na vitrine de prescritores
       if (!category) continue;
 
-      const priceValue = Number(doc.price_video_chat ?? doc.consultation_price ?? 150) || 150;
+      // Preço exibido = o cobrado de fato: consulta por vídeo da tabela oficial (03/12/2026, Dr. Edilson).
+      // O valor próprio do médico (price_video_chat) vale só para a Consulta Premium (premiumPrice).
+      const priceValue = OFFICIAL_VIDEO_PRICE;
       const avatar = resolveDoctorAvatar(fullName, doc.crm || "", doc.avatar_url) || doc.avatar_url || "";
       const docPresence = evaluateDoctorPresence({
         id: doc.id,

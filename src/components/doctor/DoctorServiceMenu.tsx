@@ -39,8 +39,12 @@ export function DoctorServiceMenu({ doctorName, doctorId, premiumPrice, proId }:
   const navigate = useNavigate();
   const [loadingSku] = useState<string | null>(null);
 
+  // Mesma regra do servidor (consultation-price.ts): Premium do médico entre R$ 100 e R$ 2.000; senão R$ 180.
+  const customPremium = Number(premiumPrice || 0);
   const priceOf = (item: ServiceMenuItem) =>
-    item.sku === "consulta_premium" ? premiumPrice || PREMIUM_SUGGESTED_PRICE : item.price;
+    item.sku === "consulta_premium"
+      ? customPremium >= 100 && customPremium <= 2000 ? customPremium : PREMIUM_SUGGESTED_PRICE
+      : item.price;
 
   const handleSelect = (item: ServiceMenuItem) => {
     // Orientação Técnica é exclusiva da Enfª Brisa (agente em nuvem):

@@ -78,10 +78,10 @@ const ConsultationPayment = () => {
     checkExemption();
   }, []);
 
-  const feeRate = isExempt || agenticOrder ? 0 : 0.07;
-  const basePrice = agenticOrder ? Number(agenticOrder.total_amount) : (dynamicPrice || pro?.priceValue || 0);
-  const commission = basePrice * feeRate;
-  const total = basePrice + commission;
+  // 03/12/2026 (Dr. Edilson): o paciente paga exatamente o valor anunciado (vídeo R$ 150, chat R$ 100,
+  // Orientação R$ 30). A taxa de 7% sai só do repasse ao médico (marketplace_fee no servidor), nunca é somada aqui.
+  const basePrice = agenticOrder ? Number(agenticOrder.total_amount) : (pro?.priceValue || dynamicPrice || 0);
+  const total = basePrice;
 
   // Create payment preference on mount only for agentic orders
   useEffect(() => {
@@ -390,27 +390,21 @@ const ConsultationPayment = () => {
                       </div>
                     )}
 
-                    {/* Price Breakdown */}
+                    {/* Price Breakdown: total = valor anunciado (sem taxa para o paciente) */}
                     <div className="space-y-2 mb-4">
                       <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">Orientação Técnica</span>
-                        <span className="text-foreground font-bold">{proView.price}</span>
+                        <span className="text-muted-foreground">{agenticOrder ? "Pedido" : "Consulta"}</span>
+                        <span className="text-foreground font-bold">R$ {basePrice.toFixed(2).replace(".", ",")}</span>
                       </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">
-                          {isExempt ? "Taxa administrativa (isento — Consultório Virtual)" : "Taxa administrativa (7%)"}
-                        </span>
-                        <span className={`text-foreground font-bold ${isExempt ? "line-through text-muted-foreground" : ""}`}>
-                          {isExempt ? "R$ 0,00" : `R$ ${commission.toFixed(2)}`}
-                        </span>
-                      </div>
-                      {isExempt && (
-                        <p className="text-xs text-primary font-semibold">✅ Assinante Consultório Virtual — isento da taxa de 7%</p>
-                      )}
                       <div className="border-t border-border pt-2 flex justify-between">
                         <span className="font-black text-foreground">Total</span>
-                        <span className="font-display font-black text-gradient-green text-xl">R$ {total.toFixed(2)}</span>
+                        <span className="font-display font-black text-gradient-green text-xl">R$ {total.toFixed(2).replace(".", ",")}</span>
                       </div>
+                      {!agenticOrder && (
+                        <p className="text-xs text-muted-foreground">
+                          A taxa da plataforma (7%) é descontada do repasse ao médico; você paga só o valor da consulta.
+                        </p>
+                      )}
                     </div>
 
                     {/* Pay button */}

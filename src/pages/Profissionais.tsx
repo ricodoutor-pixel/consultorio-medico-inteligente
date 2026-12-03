@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import DoctorsNearMeMap from "@/components/doctors/DoctorsNearMeMap";
 import { DoctorServiceMenu } from "@/components/doctor/DoctorServiceMenu";
 import { SERVICE_MENU, PREMIUM_SUGGESTED_PRICE, formatBRL } from "@/lib/pricing";
+import { buildDoctorDescription, buildDoctorTitle, buildPhysicianJsonLd } from "@/lib/doctor-seo";
 import { LawyerDirectory } from "@/components/legal/LawyerDirectory";
 
 const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
@@ -103,7 +104,9 @@ const ProfessionalDetail = ({ id, professionals }: { id: string; professionals: 
     if (!pro) return;
     const doctorSpecialty = publicPracticeAreas(pro.tags)[0] || (pro.category === "Médicos Prescritores" ? "Clínica Geral e Saúde Integrativa" : pro.category);
     const crmLabel = pro.crm ? ` (${(pro.councilLabel || "CRM")} ${pro.crm})` : "";
-    const pageTitle = `${pro.name} — ${doctorSpecialty} | Consulta online${crmLabel}`;
+    // Médicos (CRM): título/descrição/JSON-LD do padrão aprovado em 03/12 (src/lib/doctor-seo.ts).
+    const isPhysician = pro.category === "Médicos Prescritores" && (pro.councilLabel ?? "CRM") === "CRM";
+    const pageTitle = isPhysician ? buildDoctorTitle(pro.name, doctorSpecialty) : `${pro.name} — ${doctorSpecialty} | Consulta online${crmLabel}`;
     document.title = pageTitle;
 
     const setMeta = (attr: "name" | "property", key: string, content: string) => {
@@ -116,7 +119,9 @@ const ProfessionalDetail = ({ id, professionals }: { id: string; professionals: 
       el.setAttribute("content", content);
     };
 
-    let desc = `${pro.name}, ${doctorSpecialty}${crmLabel}. Telemedicina e consulta online na Planta y Raíz com prescrição médica individual.`;
+    let desc = isPhysician
+      ? buildDoctorDescription(pro.name, pro.crm)
+      : `${pro.name}, ${doctorSpecialty}${crmLabel}. Telemedicina e consulta online na Planta y Raíz com prescrição médica individual.`;
     if (desc.length > 155) {
       desc = desc.slice(0, 152) + "...";
     }
@@ -142,7 +147,19 @@ const ProfessionalDetail = ({ id, professionals }: { id: string; professionals: 
 
     // Injeta Schema.org JSON-LD para indexação e rich snippets do Google
     const isVet = pro.category.toLowerCase().includes("veterinário");
-    const jsonLd = {
+    const profileUrl = `https://plantayraiz.com.br/profissionais/${pro.id}`;
+    const profileImage = pro.imageUrl ? (pro.imageUrl.startsWith("http") ? pro.imageUrl : `https://plantayraiz.com.br${pro.imageUrl}`) : undefined;
+    const jsonLd = isPhysician ? buildPhysicianJsonLd({
+      name: pro.name,
+      specialty: doctorSpecialty,
+      crm: pro.crm,
+      url: profileUrl,
+      image: profileImage,
+      bio: pro.bio,
+      instagramUrl: pro.instagramUrl,
+      websiteUrl: pro.websiteUrl,
+      rating: pro.rating !== null && (pro.ratingCount ?? 0) >= 5 ? { value: pro.rating, count: pro.ratingCount ?? 0 } : null,
+    }) : {
       "@context": "https://schema.org",
       "@type": isVet ? "VeterinaryCare" : "Physician",
       "@id": `https://plantayraiz.com.br/profissionais/${pro.id}#profile`,

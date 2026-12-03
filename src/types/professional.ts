@@ -34,4 +34,7 @@ export type Professional = {
   documentsCount?: number;
   directoryRank?: number;
   specialty?: string;
+  /** Instagram/site informado pelo médico (sameAs no Google). */
+  instagramUrl?: string | null;
+  websiteUrl?: string | null;
 };

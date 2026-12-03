@@ -26,6 +26,8 @@
   # 3) Imagens/logos: revalidar sempre (logo pode ser trocado sem mudar o nome).
   <FilesMatch "\.(png|jpe?g|webp|avif|svg|ico|gif)$">
     Header set Cache-Control "public, max-age=0, must-revalidate"
+    # A mesma URL pode vir em WebP ou no formato original, conforme o navegador (CDN guarda as duas).
+    Header append Vary Accept
   </FilesMatch>
 
   # 4) HTML (index.html e páginas pré-renderizadas): sempre revalidar.
@@ -79,6 +81,12 @@
   RewriteEngine On
   # Rotas com dados de usuário: marca para "Cache-Control: private, no-store" (03/12/2026).
   RewriteRule ^(login|cadastro|cadastro-profissional|entrar|auth|pagar|pagamento|checkout|consulta|sala-espera|dashboard|dashboard-medico|dashboard-paciente|admin|admin-ceo|consultorio|carteira|prontuario|medico|lojistas|minha-conta|perfil|configuracoes|atualizar-documentos)(/.*)?$ - [E=PYR_PRIVATE:1]
+
+  # WEBP DAS FOTOS DOS MÉDICOS (03/12/2026): mesma URL; quem aceita WebP recebe /avatars/<foto>.<ext>.webp
+  # (256 px, ~10x menor). O original continua lá para quem não aceita.
+  RewriteCond %{HTTP_ACCEPT} image/webp
+  RewriteCond %{REQUEST_FILENAME}.webp -f
+  RewriteRule ^avatars/(.+)\.(jpe?g|png)$ /avatars/$1.$2.webp [T=image/webp,L]
   RewriteBase /
 
   # HTTPS redirect

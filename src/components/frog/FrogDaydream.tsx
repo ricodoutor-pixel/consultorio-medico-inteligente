@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import princessImg from "@/assets/princess.png";
+import princessImg from "@/assets/princess.webp";
 
 interface FrogDaydreamProps {
   size: number;

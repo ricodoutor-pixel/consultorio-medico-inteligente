@@ -3,7 +3,7 @@ import { X, Send, Sparkles, Trash2, Minimize2, Headset } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
-import brisaAvatar from "@/assets/brisa-whatsapp-icon.jpg";
+import brisaAvatar from "@/assets/brisa-whatsapp-icon.webp";
 import { supabase } from "@/integrations/supabase/client";
 import { AgenticCommerceCard } from "@/components/checkout/AgenticCommerceCard";
 

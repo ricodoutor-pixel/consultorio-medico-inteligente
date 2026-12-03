@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, memo } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 
-import carousel1 from "@/assets/carousel-1.jpg";
+import carousel1 from "@/assets/carousel-1.webp";
 
 // Lazy-load remaining carousel images
 const carouselImports = [

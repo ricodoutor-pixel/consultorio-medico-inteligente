@@ -19,7 +19,7 @@ import { toast } from "sonner";
 import DoctorsNearMeMap from "@/components/doctors/DoctorsNearMeMap";
 import { DoctorServiceMenu } from "@/components/doctor/DoctorServiceMenu";
 import { SERVICE_MENU, PREMIUM_SUGGESTED_PRICE, formatBRL } from "@/lib/pricing";
-import { buildDoctorDescription, buildDoctorTitle, buildPhysicianJsonLd } from "@/lib/doctor-seo";
+import { buildDoctorDescription, buildDoctorTitle, buildPhysicianJsonLd, buildProfessionalDescription, buildProfessionalTitle, councilOfCategory } from "@/lib/doctor-seo";
 import { cityPageForDoctor } from "@/data/cidades";
 import { conditionsForDoctor } from "@/lib/condition-doctors";
 import { CONDITIONS } from "@/data/condicoes";
@@ -142,10 +142,11 @@ const ProfessionalDetail = ({ id, professionals }: { id: string; professionals: 
   useEffect(() => {
     if (!pro) return;
     const doctorSpecialty = publicPracticeAreas(pro.tags)[0] || (pro.category === "Médicos Prescritores" ? "Clínica Geral e Saúde Integrativa" : pro.category);
-    const crmLabel = pro.crm ? ` (${(pro.councilLabel || "CRM")} ${pro.crm})` : "";
     // Médicos (CRM): título/descrição/JSON-LD do padrão aprovado em 03/12 (src/lib/doctor-seo.ts).
     const isPhysician = pro.category === "Médicos Prescritores" && (pro.councilLabel ?? "CRM") === "CRM";
-    const pageTitle = isPhysician ? buildDoctorTitle(pro.name, doctorSpecialty) : `${pro.name} — ${doctorSpecialty} | Consulta online${crmLabel}`;
+    // Sem CRM (CRMV, CRO, CRP...): nunca "médico" nem "CRM" no título (03/12/2026).
+    const council = councilOfCategory(pro.category);
+    const pageTitle = isPhysician || !council ? buildDoctorTitle(pro.name, doctorSpecialty) : buildProfessionalTitle(pro.name);
     document.title = pageTitle;
 
     const setMeta = (attr: "name" | "property", key: string, content: string) => {
@@ -158,9 +159,9 @@ const ProfessionalDetail = ({ id, professionals }: { id: string; professionals: 
       el.setAttribute("content", content);
     };
 
-    let desc = isPhysician
+    let desc = isPhysician || !council
       ? buildDoctorDescription(pro.name, pro.crm)
-      : `${pro.name}, ${doctorSpecialty}${crmLabel}. Telemedicina e consulta online na Planta y Raíz com prescrição médica individual.`;
+      : buildProfessionalDescription(pro.name, council, pro.crm);
     if (desc.length > 155) {
       desc = desc.slice(0, 152) + "...";
     }

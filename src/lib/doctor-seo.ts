@@ -193,3 +193,39 @@ export function summaryToMetaDescription(summary: string): string {
   if (lastDot >= 80) return cut.slice(0, lastDot + 1);
   return `${cut.slice(0, cut.lastIndexOf(" "))}…`;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Profissionais sem CRM (CRMV, CRO, CRP, CRN, CREFITO) — 03/12/2026: nunca "médico" nem "CRM".
+export function councilOfCategory(category: string): string | null {
+  if (/veterin/i.test(category)) return "CRMV";
+  if (/dentista/i.test(category)) return "CRO";
+  if (/psicolog/i.test(category)) return "CRP";
+  if (/nutri/i.test(category)) return "CRN";
+  if (/fisio/i.test(category)) return "CREFITO";
+  return null;
+}
+
+/** "CRMV-SP 06871" fica como está; "25238/RS" vira "CRO-RS 25238"; "06/142840/SP" vira "CRP-SP 06/142840". */
+export function formatCouncilRegistration(council: string, raw: string | null | undefined): string | null {
+  const s = (raw || "").trim();
+  if (!s) return null;
+  if (new RegExp(`^${council}\b`, "i").test(s)) return s.replace(/\s+/g, " ");
+  const uf = s.match(/\/\s*([A-Z]{2})\s*$/)?.[1];
+  const num = uf ? s.replace(/\s*\/\s*[A-Z]{2}\s*$/, "") : s;
+  return uf ? `${council}-${uf} ${num}` : `${council} ${num}`;
+}
+
+export function buildProfessionalTitle(name: string): string {
+  const n = name.replace(/\s+/g, " ").trim();
+  const options = [`${n} | Telemedicina Planta y Raiz`, `${n} | Planta y Raiz`];
+  return options.find((t) => t.length <= DOCTOR_TITLE_MAX) ?? options[1];
+}
+
+export function buildProfessionalDescription(name: string, council: string, raw: string | null | undefined): string {
+  const n = name.replace(/\s+/g, " ").trim();
+  const reg = formatCouncilRegistration(council, raw);
+  const head = `${n}${reg ? ` (${reg})` : ""} atende por telemedicina na Planta y Raiz.`;
+  const prices = ` Consulta por vídeo ${formatBRL(VIDEO)}, por chat ${formatBRL(CHAT)}.`;
+  const options = [`${head}${prices} Agende online.`, `${head}${prices}`, head];
+  return options.find((d) => d.length <= DOCTOR_DESC_MAX) ?? head;
+}

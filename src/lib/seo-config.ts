@@ -289,6 +289,151 @@ export const routeSEOMap: Record<string, PageSEO> = {
     canonical: `${BASE}/monitor-cardiaco`,
     h1: "Monitor Cardíaco IA — Saúde Digital Integrada à Cannabis Medicinal",
   },
+  // ===== Rotas públicas do sitemap sem SEO próprio (03/12/2026) =====
+  "/medicos-canabidiol": {
+    title: `Médicos que prescrevem canabidiol por cidade | ${BRAND}`,
+    description:
+      "Médicos aprovados por cidade de atuação. Atendimento online para todo o Brasil: consulta por vídeo R$ 150, por chat R$ 100.",
+    keywords: "",
+    canonical: `${BASE}/medicos-canabidiol`,
+    h1: "Médicos que prescrevem canabidiol por cidade",
+  },
+  "/politica-de-privacidade": {
+    title: `Política de Privacidade | ${BRAND}`,
+    description:
+      "Como a Planta y Raiz coleta, usa e protege seus dados pessoais e de saúde, conforme a LGPD.",
+    keywords: "",
+    canonical: `${BASE}/politica-de-privacidade`,
+    h1: "Política de Privacidade",
+  },
+  "/termos-de-uso": {
+    title: `Termos de Uso | ${BRAND}`,
+    description:
+      "Condições de uso da plataforma Planta y Raiz: telemedicina, Orientação Técnica, pagamentos e responsabilidades.",
+    keywords: "",
+    canonical: `${BASE}/termos-de-uso`,
+    h1: "Termos de Uso",
+  },
+  "/politica-de-reembolso": {
+    title: `Política de Reembolso | ${BRAND}`,
+    description:
+      "Regras de cancelamento e reembolso das consultas e da Orientação Técnica na Planta y Raiz.",
+    keywords: "",
+    canonical: `${BASE}/politica-de-reembolso`,
+    h1: "Política de Reembolso",
+  },
+  "/confianca": {
+    title: `Segurança, privacidade e transparência | ${BRAND}`,
+    description:
+      "Como a Planta y Raiz protege dados de saúde (LGPD), verifica o registro dos médicos e processa pagamentos.",
+    keywords: "",
+    canonical: `${BASE}/confianca`,
+    h1: "Segurança, privacidade e transparência",
+  },
+  "/check-up-rapido": {
+    title: `Medir batimentos cardíacos pelo celular | ${BRAND}`,
+    description:
+      "Ferramenta gratuita para medir os batimentos cardíacos com a câmera do celular. Uso educativo; não substitui avaliação médica.",
+    keywords: "",
+    canonical: `${BASE}/check-up-rapido`,
+    h1: "Meça seus batimentos cardíacos pelo celular",
+  },
+  "/convite-medico": {
+    title: `Convite para médicos atenderem online | ${BRAND}`,
+    description:
+      "Médico com CRM ativo: veja como atender por telemedicina na Planta y Raiz. Cadastro gratuito; a plataforma retém 7% de cada consulta.",
+    keywords: "",
+    canonical: `${BASE}/convite-medico`,
+    h1: "Convite para médicos",
+  },
+  "/cursos": {
+    title: `Cursos sobre cannabis medicinal | ${BRAND}`,
+    description:
+      "Cursos e conteúdos educativos sobre cannabis medicinal para profissionais de saúde e pacientes.",
+    keywords: "",
+    canonical: `${BASE}/cursos`,
+    h1: "Cursos de Cannabis Medicinal",
+  },
+  "/ebook-medicina-canabinoide": {
+    title: `E-book de medicina canabinoide para médicos | ${BRAND}`,
+    description:
+      "Material educativo gratuito sobre medicina canabinoide para médicos e estudantes de medicina.",
+    keywords: "",
+    canonical: `${BASE}/ebook-medicina-canabinoide`,
+    h1: "E-book de medicina canabinoide",
+  },
+  "/forum": {
+    title: `Fórum sobre cannabis medicinal | ${BRAND}`,
+    description:
+      "Espaço de troca de dúvidas e experiências sobre cannabis medicinal. Conteúdo informativo; não substitui consulta médica.",
+    keywords: "",
+    canonical: `${BASE}/forum`,
+    h1: "Fórum Colaborativo",
+  },
+  "/impacto": {
+    title: `Impacto social | ${BRAND}`,
+    description:
+      "Ações sociais e de acesso à saúde desenvolvidas pela Planta y Raiz.",
+    keywords: "",
+    canonical: `${BASE}/impacto`,
+    h1: "Nosso Impacto Social",
+  },
+  "/indicacoes": {
+    title: `Programa de indicações | ${BRAND}`,
+    description:
+      "Como funciona o programa de indicações da Planta y Raiz e suas regras.",
+    keywords: "",
+    canonical: `${BASE}/indicacoes`,
+    h1: "Programa de indicações",
+  },
+  "/manual": {
+    title: `Manual da plataforma: passo a passo | ${BRAND}`,
+    description:
+      "Guia passo a passo para usar a Planta y Raiz: Orientação Técnica, consulta online, pagamento e receita digital.",
+    keywords: "",
+    canonical: `${BASE}/manual`,
+    h1: "Guia passo a passo",
+  },
+  "/medsocio": {
+    title: `Programa Médico Sócio | ${BRAND}`,
+    description:
+      "Conheça o Programa Médico Sócio da Planta y Raiz para médicos com CRM ativo.",
+    keywords: "",
+    canonical: `${BASE}/medsocio`,
+    h1: "Programa Médico Sócio",
+  },
+  "/saude-digital": {
+    title: `Planos de saúde digital | ${BRAND}`,
+    description:
+      "Conheça os planos de saúde digital da Planta y Raiz e o que cada um inclui.",
+    keywords: "",
+    canonical: `${BASE}/saude-digital`,
+    h1: "Planos de Saúde Digital",
+  },
+  "/saude-verde/rede": {
+    title: `Rede Saúde Verde | ${BRAND}`,
+    description:
+      "Conheça a Rede Saúde Verde, rede de parceiros da Planta y Raiz.",
+    keywords: "",
+    canonical: `${BASE}/saude-verde/rede`,
+    h1: "Rede Saúde Verde",
+  },
+  "/voluntarios": {
+    title: `Médicos voluntários | ${BRAND}`,
+    description:
+      "Conheça o programa de médicos voluntários da Planta y Raiz.",
+    keywords: "",
+    canonical: `${BASE}/voluntarios`,
+    h1: "Médicos Voluntários",
+  },
+  "/webinars": {
+    title: `Webinars sobre cannabis medicinal | ${BRAND}`,
+    description:
+      "Encontros online e educativos sobre cannabis medicinal com profissionais de saúde.",
+    keywords: "",
+    canonical: `${BASE}/webinars`,
+    h1: "Webinars Semanais",
+  },
 };
 
 export const DOCTOR_SEO_MAP: Record<string, { name: string; crm: string; category: string }> = {

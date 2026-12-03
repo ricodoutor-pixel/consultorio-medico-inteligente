@@ -1,0 +1,2529 @@
+[
+ {
+  "path": "/como-funciona",
+  "title": "Como Funciona o Atendimento | Planta y Raiz",
+  "description": "Passo a passo do atendimento: triagem com a Enfª Brisa, orientação técnica por R$30, teleconsulta e receita com assinatura digital.",
+  "h1": "Como Funciona o Atendimento",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Como Funciona o Atendimento",
+    "path": "/como-funciona"
+   }
+  ]
+ },
+ {
+  "path": "/shopping",
+  "title": "Catálogo de Produtos Autorizados ANVISA | Planta y Raiz",
+  "description": "Solicite óleos e produtos de cannabis medicinal via farmácias parceiras autorizadas pela ANVISA, com verificação de prescrição conforme RDC 660.",
+  "h1": "Cannabis Medicinal em São Paulo e Brasil — Catálogo Verificado e Seguro",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Catálogo de Produtos Autorizados ANVISA",
+    "path": "/shopping"
+   }
+  ]
+ },
+ {
+  "path": "/profissionais",
+  "title": "Lista de médicos prescritores de cannabis medicinal | Planta y Raiz",
+  "description": "Encontre médicos prescritores de cannabis medicinal verificados por CRM, com agenda online, valores transparentes e atendimento por telemedicina.",
+  "h1": "Lista de médicos prescritores de cannabis medicinal",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Lista de médicos prescritores de cannabis medicinal",
+    "path": "/profissionais"
+   }
+  ]
+ },
+ {
+  "path": "/telemedicina",
+  "title": "Telemedicina Canabinoide 24/7 | Planta y Raiz",
+  "description": "Teleconsulta de cannabis medicinal por vídeo ou chat, com receita e assinatura digital válida em todo o Brasil. Atendimento 24 horas por dia.",
+  "h1": "Cannabis Medicinal em São Paulo e Brasil — Telemedicina 24/7 com Especialistas",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Telemedicina Canabinoide 24/7",
+    "path": "/telemedicina"
+   }
+  ]
+ },
+ {
+  "path": "/planos",
+  "title": "Planos e Assinaturas R$99/mês | Planta y Raiz",
+  "description": "Três planos universais de R$99/mês para pacientes, médicos e lojistas, com benefícios de acompanhamento e vantagens na plataforma.",
+  "h1": "Cannabis Medicinal em São Paulo e Brasil — Planos e Assinaturas a partir de R$30",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Planos e Assinaturas R$99/mês",
+    "path": "/planos"
+   }
+  ]
+ },
+ {
+  "path": "/saude-digital",
+  "title": "Planos de saúde digital | Planta y Raiz",
+  "description": "Conheça os planos de saúde digital da Planta y Raiz e o que cada um inclui.",
+  "h1": "Planos de Saúde Digital",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Planos de saúde digital",
+    "path": "/saude-digital"
+   }
+  ]
+ },
+ {
+  "path": "/cadastro",
+  "title": "Cadastro Gratuito de Paciente | Planta y Raiz",
+  "description": "Crie sua conta gratuita para agendar orientação técnica, acessar o ebook e acompanhar seu tratamento com cannabis medicinal.",
+  "h1": "Cadastro Gratuito de Paciente",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Cadastro Gratuito de Paciente",
+    "path": "/cadastro"
+   }
+  ]
+ },
+ {
+  "path": "/cadastro-profissional",
+  "title": "Cadastro Grátis para Médicos Prescritores | Planta y Raiz",
+  "description": "Médico, cadastre-se gratuitamente e atenda por chat ou vídeo na Planta y Raiz. Verificação manual do CRM, receita digital ICP-Brasil e taxa de 7% por consulta.",
+  "h1": "Cadastro Grátis para Médicos Prescritores",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Cadastro Grátis para Médicos Prescritores",
+    "path": "/cadastro-profissional"
+   }
+  ]
+ },
+ {
+  "path": "/convite-medico",
+  "title": "Convite para médicos atenderem online | Planta y Raiz",
+  "description": "Médico com CRM ativo: veja como atender por telemedicina na Planta y Raiz. Cadastro gratuito; a plataforma retém 7% de cada consulta.",
+  "h1": "Convite para médicos",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Convite para médicos atenderem online",
+    "path": "/convite-medico"
+   }
+  ]
+ },
+ {
+  "path": "/saude-verde",
+  "title": "Programa Saúde Verde | Planta y Raiz",
+  "description": "O Saúde Verde reúne rede de parceiros, agendamento facilitado e assinatura para acompanhamento contínuo do tratamento canabinoide.",
+  "h1": "Cannabis Medicinal em São Paulo e Brasil — Programa Saúde Verde",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Programa Saúde Verde",
+    "path": "/saude-verde"
+   }
+  ]
+ },
+ {
+  "path": "/saude-verde/rede",
+  "title": "Rede Saúde Verde | Planta y Raiz",
+  "description": "Conheça a Rede Saúde Verde, rede de parceiros da Planta y Raiz.",
+  "h1": "Rede Saúde Verde",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Rede Saúde Verde",
+    "path": "/saude-verde/rede"
+   }
+  ]
+ },
+ {
+  "path": "/orientacao-tecnica",
+  "title": "Orientação Técnica com a Enfª Brisa por R$30 | Planta y Raiz",
+  "description": "Orientação Técnica com a Enfª Brisa, assistente virtual, com supervisão técnica médica. É o início do cuidado: organiza suas dúvidas e os próximos passos.",
+  "h1": "Orientação Técnica com a Enfª Brisa por R$30",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Orientação Técnica com a Enfª Brisa por R$30",
+    "path": "/orientacao-tecnica"
+   }
+  ]
+ },
+ {
+  "path": "/tratamento-dor-cronica",
+  "title": "Cannabis para Dor Crônica | Planta y Raiz",
+  "description": "Como a cannabis medicinal atua em dor crônica, fibromialgia, artrite e dor neuropática — evidências, indicações e como iniciar o tratamento.",
+  "h1": "Tratamento de Dor Crônica com Cannabis Medicinal em São Paulo",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Cannabis para Dor Crônica",
+    "path": "/tratamento-dor-cronica"
+   }
+  ]
+ },
+ {
+  "path": "/tratamento-ansiedade-saude-mental",
+  "title": "Cannabis para Ansiedade e Insônia | Planta y Raiz",
+  "description": "CBD para ansiedade, insônia e burnout: o que dizem os estudos, quais produtos são autorizados e como conseguir prescrição por telemedicina.",
+  "h1": "Tratamento com Cannabis Medicinal para Ansiedade e Insônia em São Paulo",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Cannabis para Ansiedade e Insônia",
+    "path": "/tratamento-ansiedade-saude-mental"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos",
+  "title": "Tratamentos e Indicações Clínicas | Planta y Raiz",
+  "description": "Veja como a cannabis medicinal é usada em dor crônica, ansiedade, insônia, epilepsia e outras indicações previstas pela ANVISA.",
+  "h1": "Cannabis Medicinal em São Paulo e Brasil — Tratamentos e Indicações Clínicas",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos e Indicações Clínicas",
+    "path": "/tratamentos"
+   }
+  ]
+ },
+ {
+  "path": "/club",
+  "title": "Club Planta y Raiz — Benefícios | Planta y Raiz",
+  "description": "O Club Planta y Raiz oferece acompanhamento contínuo, descontos em produtos e prioridade no atendimento por assinatura mensal.",
+  "h1": "Club Planta y Raiz — Benefícios",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Club Planta y Raiz — Benefícios",
+    "path": "/club"
+   }
+  ]
+ },
+ {
+  "path": "/forum",
+  "title": "Fórum sobre cannabis medicinal | Planta y Raiz",
+  "description": "Espaço de troca de dúvidas e experiências sobre cannabis medicinal. Conteúdo informativo; não substitui consulta médica.",
+  "h1": "Fórum Colaborativo",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Fórum sobre cannabis medicinal",
+    "path": "/forum"
+   }
+  ]
+ },
+ {
+  "path": "/comunidade",
+  "title": "Comunidade de Pacientes | Planta y Raiz",
+  "description": "Participe da comunidade Planta y Raiz: relatos de pacientes, dúvidas sobre cannabis medicinal e conteúdo revisado por profissionais de saúde.",
+  "h1": "Cannabis Medicinal em São Paulo e Brasil — Comunidade Oficial Planta y Raiz",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Comunidade de Pacientes",
+    "path": "/comunidade"
+   }
+  ]
+ },
+ {
+  "path": "/webinars",
+  "title": "Webinars sobre cannabis medicinal | Planta y Raiz",
+  "description": "Encontros online e educativos sobre cannabis medicinal com profissionais de saúde.",
+  "h1": "Webinars Semanais",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Webinars sobre cannabis medicinal",
+    "path": "/webinars"
+   }
+  ]
+ },
+ {
+  "path": "/cursos",
+  "title": "Cursos sobre cannabis medicinal | Planta y Raiz",
+  "description": "Cursos e conteúdos educativos sobre cannabis medicinal para profissionais de saúde e pacientes.",
+  "h1": "Cursos de Cannabis Medicinal",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Cursos sobre cannabis medicinal",
+    "path": "/cursos"
+   }
+  ]
+ },
+ {
+  "path": "/biblioteca",
+  "title": "Biblioteca Científica de Cannabis | Planta y Raiz",
+  "description": "Acesse estudos, artigos do PubMed e evidências sobre cannabidiol, THC e medicina canabinoide, organizados por indicação clínica.",
+  "h1": "Biblioteca Científica de Cannabis Medicinal",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Biblioteca Científica de Cannabis",
+    "path": "/biblioteca"
+   }
+  ]
+ },
+ {
+  "path": "/ebook",
+  "title": "Ebook Gratuito de Medicina Canabinoide | Planta y Raiz",
+  "description": "Baixe grátis o ebook de medicina canabinoide: fundamentos, indicações, dosagem e regulação ANVISA explicados de forma prática.",
+  "h1": "Ebook Gratuito de Medicina Canabinoide",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Ebook Gratuito de Medicina Canabinoide",
+    "path": "/ebook"
+   }
+  ]
+ },
+ {
+  "path": "/ebook-medicina-canabinoide",
+  "title": "E-book de medicina canabinoide para médicos | Planta y Raiz",
+  "description": "Material educativo gratuito sobre medicina canabinoide para médicos e estudantes de medicina.",
+  "h1": "E-book de medicina canabinoide",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "E-book de medicina canabinoide para médicos",
+    "path": "/ebook-medicina-canabinoide"
+   }
+  ]
+ },
+ {
+  "path": "/indicacoes",
+  "title": "Programa de indicações | Planta y Raiz",
+  "description": "Como funciona o programa de indicações da Planta y Raiz e suas regras.",
+  "h1": "Programa de indicações",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Programa de indicações",
+    "path": "/indicacoes"
+   }
+  ]
+ },
+ {
+  "path": "/medsocio",
+  "title": "Programa Médico Sócio | Planta y Raiz",
+  "description": "Conheça o Programa Médico Sócio da Planta y Raiz para médicos com CRM ativo.",
+  "h1": "Programa Médico Sócio",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Programa Médico Sócio",
+    "path": "/medsocio"
+   }
+  ]
+ },
+ {
+  "path": "/impacto",
+  "title": "Impacto social | Planta y Raiz",
+  "description": "Ações sociais e de acesso à saúde desenvolvidas pela Planta y Raiz.",
+  "h1": "Nosso Impacto Social",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Impacto social",
+    "path": "/impacto"
+   }
+  ]
+ },
+ {
+  "path": "/voluntarios",
+  "title": "Médicos voluntários | Planta y Raiz",
+  "description": "Conheça o programa de médicos voluntários da Planta y Raiz.",
+  "h1": "Médicos Voluntários",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos voluntários",
+    "path": "/voluntarios"
+   }
+  ]
+ },
+ {
+  "path": "/agendamento",
+  "title": "Agendar Teleconsulta Canabinoide | Planta y Raiz",
+  "description": "Escolha o profissional, o horário e o formato (chat ou vídeo) e agende sua teleconsulta de cannabis medicinal em poucos minutos.",
+  "h1": "Agendar Teleconsulta Canabinoide",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Agendar Teleconsulta Canabinoide",
+    "path": "/agendamento"
+   }
+  ]
+ },
+ {
+  "path": "/monitor-cardiaco",
+  "title": "Monitor Cardíaco por IA | Planta y Raiz",
+  "description": "Meça batimentos e indicadores de bem-estar pela câmera do celular (PPG) e integre os dados ao seu acompanhamento canabinoide.",
+  "h1": "Monitor Cardíaco IA — Saúde Digital Integrada à Cannabis Medicinal",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Monitor Cardíaco por IA",
+    "path": "/monitor-cardiaco"
+   }
+  ]
+ },
+ {
+  "path": "/check-up-rapido",
+  "title": "Medir batimentos cardíacos pelo celular | Planta y Raiz",
+  "description": "Ferramenta gratuita para medir os batimentos cardíacos com a câmera do celular. Uso educativo; não substitui avaliação médica.",
+  "h1": "Meça seus batimentos cardíacos pelo celular",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Medir batimentos cardíacos pelo celular",
+    "path": "/check-up-rapido"
+   }
+  ]
+ },
+ {
+  "path": "/nossa-historia",
+  "title": "Nossa História — Quem Somos | Planta y Raiz",
+  "description": "Conheça a história da Planta y Raiz (Bezerra Med Soluções Integradas): a clínica digital que levou cannabis medicinal a todo o Brasil com respaldo técnico.",
+  "h1": "Cannabis Medicinal em São Paulo e Brasil — Nossa História e DNA",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Nossa História — Quem Somos",
+    "path": "/nossa-historia"
+   }
+  ]
+ },
+ {
+  "path": "/confianca",
+  "title": "Segurança, privacidade e transparência | Planta y Raiz",
+  "description": "Como a Planta y Raiz protege dados de saúde (LGPD), verifica o registro dos médicos e processa pagamentos.",
+  "h1": "Segurança, privacidade e transparência",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Segurança, privacidade e transparência",
+    "path": "/confianca"
+   }
+  ]
+ },
+ {
+  "path": "/faq",
+  "title": "Perguntas Frequentes sobre Cannabis | Planta y Raiz",
+  "description": "Respostas às dúvidas mais comuns sobre legalidade, prescrição, importação, preços e prazos do tratamento com cannabis medicinal no Brasil.",
+  "h1": "Perguntas Frequentes sobre Cannabis",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Perguntas Frequentes sobre Cannabis",
+    "path": "/faq"
+   }
+  ]
+ },
+ {
+  "path": "/manual",
+  "title": "Manual da plataforma: passo a passo | Planta y Raiz",
+  "description": "Guia passo a passo para usar a Planta y Raiz: Orientação Técnica, consulta online, pagamento e receita digital.",
+  "h1": "Guia passo a passo",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Manual da plataforma: passo a passo",
+    "path": "/manual"
+   }
+  ]
+ },
+ {
+  "path": "/contato",
+  "title": "Contato e Suporte | Planta y Raiz",
+  "description": "Fale com a equipe Planta y Raiz por WhatsApp, e-mail ou formulário e receba orientação sobre seu tratamento canabinoide.",
+  "h1": "Contato e Suporte",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Contato e Suporte",
+    "path": "/contato"
+   }
+  ]
+ },
+ {
+  "path": "/legal",
+  "title": "Documentos Legais e LGPD | Planta y Raiz",
+  "description": "Termos de uso, política de privacidade e informações de conformidade LGPD, ANVISA e CFM da plataforma de intermediação Planta y Raiz.",
+  "h1": "Documentos Legais e LGPD",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Documentos Legais e LGPD",
+    "path": "/legal"
+   }
+  ]
+ },
+ {
+  "path": "/termos-de-uso",
+  "title": "Termos de Uso | Planta y Raiz",
+  "description": "Condições de uso da plataforma Planta y Raiz: telemedicina, Orientação Técnica, pagamentos e responsabilidades.",
+  "h1": "Termos de Uso",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Termos de Uso",
+    "path": "/termos-de-uso"
+   }
+  ]
+ },
+ {
+  "path": "/politica-de-privacidade",
+  "title": "Política de Privacidade | Planta y Raiz",
+  "description": "Como a Planta y Raiz coleta, usa e protege seus dados pessoais e de saúde, conforme a LGPD.",
+  "h1": "Política de Privacidade",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Política de Privacidade",
+    "path": "/politica-de-privacidade"
+   }
+  ]
+ },
+ {
+  "path": "/politica-de-reembolso",
+  "title": "Política de Reembolso | Planta y Raiz",
+  "description": "Regras de cancelamento e reembolso das consultas e da Orientação Técnica na Planta y Raiz.",
+  "h1": "Política de Reembolso",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Política de Reembolso",
+    "path": "/politica-de-reembolso"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/insonia",
+  "title": "Cannabis medicinal e insônia | Planta y Raiz",
+  "description": "Informações sobre canabinoides e sono e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Insônia e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Insônia e cannabis medicinal",
+    "path": "/tratamentos/insonia"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/parkinson",
+  "title": "Cannabis medicinal e Parkinson | Planta y Raiz",
+  "description": "Informações sobre canabinoides no Parkinson e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Parkinson e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Parkinson e cannabis medicinal",
+    "path": "/tratamentos/parkinson"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/alzheimer",
+  "title": "Cannabis medicinal e Alzheimer: como funciona a avaliação | Planta y Raiz",
+  "description": "Informações sobre o uso de canabidiol em pessoas com Alzheimer e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Alzheimer e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Alzheimer e cannabis medicinal",
+    "path": "/tratamentos/alzheimer"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/epilepsia",
+  "title": "Cannabis medicinal e epilepsia | Planta y Raiz",
+  "description": "Informações sobre o uso de canabidiol em algumas epilepsias e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Epilepsia e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Epilepsia e cannabis medicinal",
+    "path": "/tratamentos/epilepsia"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/autismo",
+  "title": "Cannabis medicinal e autismo (TEA) | Planta y Raiz",
+  "description": "Informações sobre canabidiol no Transtorno do Espectro Autista e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Autismo (TEA) e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Autismo (TEA) e cannabis medicinal",
+    "path": "/tratamentos/autismo"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/fibromialgia",
+  "title": "Cannabis medicinal e fibromialgia | Planta y Raiz",
+  "description": "Informações sobre canabinoides na fibromialgia e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Fibromialgia e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Fibromialgia e cannabis medicinal",
+    "path": "/tratamentos/fibromialgia"
+   }
+  ]
+ },
+ {
+  "path": "/profissionais/med-milton-urban",
+  "title": "Dr. Milton Dimas Tadeu Urban | Telemedicina Planta y Raiz",
+  "description": "Dr. Milton Dimas Tadeu Urban (CRM-SP 58169) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Milton Dimas Tadeu Urban",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Milton Dimas Tadeu Urban",
+    "path": "/profissionais/med-milton-urban"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-milton-urban#profile",
+   "name": "Dr. Milton Dimas Tadeu Urban",
+   "url": "https://plantayraiz.com.br/profissionais/med-milton-urban",
+   "medicalSpecialty": "Pediatria",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-SP 58169"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-barbara-matos",
+  "title": "Dra. Barbara Eliane Matos | Telemedicina Planta y Raiz",
+  "description": "Dra. Barbara Eliane Matos (CRM-SC 12361) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Barbara Eliane Matos",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Barbara Eliane Matos",
+    "path": "/profissionais/med-barbara-matos"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-barbara-matos#profile",
+   "name": "Dra. Barbara Eliane Matos",
+   "url": "https://plantayraiz.com.br/profissionais/med-barbara-matos",
+   "medicalSpecialty": "Cannabis Medicinal",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-SC 12361"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-geovana-torres",
+  "title": "Dra. Geovana Torres Mozaner | Telemedicina Planta y Raiz",
+  "description": "Dra. Geovana Torres Mozaner (CRM-MG 98083) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Geovana Torres Mozaner",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Geovana Torres Mozaner",
+    "path": "/profissionais/med-geovana-torres"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-geovana-torres#profile",
+   "name": "Dra. Geovana Torres Mozaner",
+   "url": "https://plantayraiz.com.br/profissionais/med-geovana-torres",
+   "medicalSpecialty": "Clínica Geral",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-MG 98083"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-daniel-kobayashi",
+  "title": "Dr. Daniel Kobayashi Colombo | Telemedicina Planta y Raiz",
+  "description": "Dr. Daniel Kobayashi Colombo (CRM-RO 5460) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Daniel Kobayashi Colombo",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Daniel Kobayashi Colombo",
+    "path": "/profissionais/med-daniel-kobayashi"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-daniel-kobayashi#profile",
+   "name": "Dr. Daniel Kobayashi Colombo",
+   "url": "https://plantayraiz.com.br/profissionais/med-daniel-kobayashi",
+   "medicalSpecialty": "Clínica Geral",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-RO 5460"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-jose-geraldo",
+  "title": "Dr. José Geraldo Barbugli Abbade Filho | Planta y Raiz",
+  "description": "Dr. José Geraldo Barbugli Abbade Filho (CRM-MG 32584) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. José Geraldo Barbugli Abbade Filho",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. José Geraldo Barbugli Abbade Filho",
+    "path": "/profissionais/med-jose-geraldo"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-jose-geraldo#profile",
+   "name": "Dr. José Geraldo Barbugli Abbade Filho",
+   "url": "https://plantayraiz.com.br/profissionais/med-jose-geraldo",
+   "medicalSpecialty": "Medicina do Trabalho",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-MG 32584"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-ana-karoliny",
+  "title": "Dra. Ana Karoliny Martins | Telemedicina Planta y Raiz",
+  "description": "Dra. Ana Karoliny Martins (CRM-RN 13942) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Ana Karoliny Martins",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Ana Karoliny Martins",
+    "path": "/profissionais/med-ana-karoliny"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-ana-karoliny#profile",
+   "name": "Dra. Ana Karoliny Martins",
+   "url": "https://plantayraiz.com.br/profissionais/med-ana-karoliny",
+   "medicalSpecialty": "Medicina de Família",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-RN 13942"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-albert-machado",
+  "title": "Dr. Albert Machado Tenorio | Telemedicina Planta y Raiz",
+  "description": "Dr. Albert Machado Tenorio (CRM-PB 16118) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Albert Machado Tenorio",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Albert Machado Tenorio",
+    "path": "/profissionais/med-albert-machado"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-albert-machado#profile",
+   "name": "Dr. Albert Machado Tenorio",
+   "url": "https://plantayraiz.com.br/profissionais/med-albert-machado",
+   "medicalSpecialty": "Medicina de Família",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-PB 16118"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-sadi-menta",
+  "title": "Dr. Sadi Roberto Menta | Telemedicina Planta y Raiz",
+  "description": "Dr. Sadi Roberto Menta (CRM-SC 16301) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Sadi Roberto Menta",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Sadi Roberto Menta",
+    "path": "/profissionais/med-sadi-menta"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-sadi-menta#profile",
+   "name": "Dr. Sadi Roberto Menta",
+   "url": "https://plantayraiz.com.br/profissionais/med-sadi-menta",
+   "medicalSpecialty": "Psiquiatria",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-SC 16301"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-mariana-alves",
+  "title": "Dra. Mariana Alves Rezende | Telemedicina Planta y Raiz",
+  "description": "Dra. Mariana Alves Rezende (CRM-RJ 135012-9) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Mariana Alves Rezende",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Mariana Alves Rezende",
+    "path": "/profissionais/med-mariana-alves"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-mariana-alves#profile",
+   "name": "Dra. Mariana Alves Rezende",
+   "url": "https://plantayraiz.com.br/profissionais/med-mariana-alves",
+   "medicalSpecialty": "Clínica Geral",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-RJ 135012-9"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-breno-boueri",
+  "title": "Dr. Breno Boueri Affonso | Telemedicina Planta y Raiz",
+  "description": "Dr. Breno Boueri Affonso (CRM-SP 75492) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Breno Boueri Affonso",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Breno Boueri Affonso",
+    "path": "/profissionais/med-breno-boueri"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-breno-boueri#profile",
+   "name": "Dr. Breno Boueri Affonso",
+   "url": "https://plantayraiz.com.br/profissionais/med-breno-boueri",
+   "medicalSpecialty": "Diagnóstico por Imagem",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-SP 75492"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-joao-pedro",
+  "title": "Dr. João Pedro Girardello Detoni | Planta y Raiz",
+  "description": "Dr. João Pedro Girardello Detoni (CRM-RS 42912) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. João Pedro Girardello Detoni",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. João Pedro Girardello Detoni",
+    "path": "/profissionais/med-joao-pedro"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-joao-pedro#profile",
+   "name": "Dr. João Pedro Girardello Detoni",
+   "url": "https://plantayraiz.com.br/profissionais/med-joao-pedro",
+   "medicalSpecialty": "Clínica Médica",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-RS 42912"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-grace-conceicao",
+  "title": "Dra. Grace Adriana Lopes Conceição | Planta y Raiz",
+  "description": "Dra. Grace Adriana Lopes Conceição (CRM-SP 190386) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Grace Adriana Lopes Conceição",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Grace Adriana Lopes Conceição",
+    "path": "/profissionais/med-grace-conceicao"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-grace-conceicao#profile",
+   "name": "Dra. Grace Adriana Lopes Conceição",
+   "url": "https://plantayraiz.com.br/profissionais/med-grace-conceicao",
+   "medicalSpecialty": "Psiquiatria",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-SP 190386"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-raissa-chagas",
+  "title": "Dra. Raíssa Ruperto Souza das Chagas | Planta y Raiz",
+  "description": "Dra. Raíssa Ruperto Souza das Chagas (CRM-DF 26470) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Raíssa Ruperto Souza das Chagas",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Raíssa Ruperto Souza das Chagas",
+    "path": "/profissionais/med-raissa-chagas"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-raissa-chagas#profile",
+   "name": "Dra. Raíssa Ruperto Souza das Chagas",
+   "url": "https://plantayraiz.com.br/profissionais/med-raissa-chagas",
+   "medicalSpecialty": "Clínica Geral",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-DF 26470"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-diego-cartaxo",
+  "title": "Dr. Diego Cartaxo Jacome | Telemedicina Planta y Raiz",
+  "description": "Dr. Diego Cartaxo Jacome (CRM-PB 14828) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Diego Cartaxo Jacome",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Diego Cartaxo Jacome",
+    "path": "/profissionais/med-diego-cartaxo"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-diego-cartaxo#profile",
+   "name": "Dr. Diego Cartaxo Jacome",
+   "url": "https://plantayraiz.com.br/profissionais/med-diego-cartaxo",
+   "medicalSpecialty": "Clínica Geral",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-PB 14828"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-luiz-medina",
+  "title": "Prof. Dr. Luiz Roberto Medina dos Santos | Planta y Raiz",
+  "description": "Prof. Dr. Luiz Roberto Medina dos Santos (CRM-SC 11496) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Prof. Dr. Luiz Roberto Medina dos Santos",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Prof. Dr. Luiz Roberto Medina dos Santos",
+    "path": "/profissionais/med-luiz-medina"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-luiz-medina#profile",
+   "name": "Prof. Dr. Luiz Roberto Medina dos Santos",
+   "url": "https://plantayraiz.com.br/profissionais/med-luiz-medina",
+   "medicalSpecialty": "Cirurgia de Cabeça e Pescoço",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-SC 11496"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-ingrid-chiullo",
+  "title": "Dra. Ingrid Chiullo Miranda | Telemedicina Planta y Raiz",
+  "description": "Dra. Ingrid Chiullo Miranda (CRM-SP 216629) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Ingrid Chiullo Miranda",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Ingrid Chiullo Miranda",
+    "path": "/profissionais/med-ingrid-chiullo"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-ingrid-chiullo#profile",
+   "name": "Dra. Ingrid Chiullo Miranda",
+   "url": "https://plantayraiz.com.br/profissionais/med-ingrid-chiullo",
+   "medicalSpecialty": "Clínica Geral",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-SP 216629"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-arthur-barretto",
+  "title": "Dr. Arthur de Vasconcelos Paes Barretto | Planta y Raiz",
+  "description": "Dr. Arthur de Vasconcelos Paes Barretto (CRMV CRMV-SP 06871) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Dr. Arthur de Vasconcelos Paes Barretto",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Arthur de Vasconcelos Paes Barretto",
+    "path": "/profissionais/med-arthur-barretto"
+   }
+  ]
+ },
+ {
+  "path": "/profissionais/med-rafaella-soletti",
+  "title": "Dra. Rafaella da Rocha Soletti | Telemedicina Planta y Raiz",
+  "description": "Dra. Rafaella da Rocha Soletti (CRMV CRMV-SC 13542) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Rafaella da Rocha Soletti",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Rafaella da Rocha Soletti",
+    "path": "/profissionais/med-rafaella-soletti"
+   }
+  ]
+ },
+ {
+  "path": "/profissionais/med-otavio-bassete",
+  "title": "Dr. Otávio Paiva Bassete | Telemedicina Planta y Raiz",
+  "description": "Dr. Otávio Paiva Bassete (CRMV CRMV-PR 21907) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Otávio Paiva Bassete",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Otávio Paiva Bassete",
+    "path": "/profissionais/med-otavio-bassete"
+   }
+  ]
+ },
+ {
+  "path": "/profissionais/med-edna-marlisia",
+  "title": "Dra. Edna Marlisia Bezerra Costa | Planta y Raiz",
+  "description": "Dra. Edna Marlisia Bezerra Costa (CRM-RN 3227) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Edna Marlisia Bezerra Costa",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Edna Marlisia Bezerra Costa",
+    "path": "/profissionais/med-edna-marlisia"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-edna-marlisia#profile",
+   "name": "Dra. Edna Marlisia Bezerra Costa",
+   "url": "https://plantayraiz.com.br/profissionais/med-edna-marlisia",
+   "medicalSpecialty": "Infectologia (RQE 5416)",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-RN 3227"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-julio-sacomori",
+  "title": "Dr. Julio Cesar Sacomori | Telemedicina Planta y Raiz",
+  "description": "Dr. Julio Cesar Sacomori (CRM-RS 44830) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Julio Cesar Sacomori",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Julio Cesar Sacomori",
+    "path": "/profissionais/med-julio-sacomori"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-julio-sacomori#profile",
+   "name": "Dr. Julio Cesar Sacomori",
+   "url": "https://plantayraiz.com.br/profissionais/med-julio-sacomori",
+   "medicalSpecialty": "Acupuntura Médica (RQE 45303)",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-RS 44830"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-veronica-silva",
+  "title": "Dra. Verônica Christine de Paiva Silva | Planta y Raiz",
+  "description": "Dra. Verônica Christine de Paiva Silva (CRM-SC 20984) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Verônica Christine de Paiva Silva",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Verônica Christine de Paiva Silva",
+    "path": "/profissionais/med-veronica-silva"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-veronica-silva#profile",
+   "name": "Dra. Verônica Christine de Paiva Silva",
+   "url": "https://plantayraiz.com.br/profissionais/med-veronica-silva",
+   "medicalSpecialty": "Medicina de Família (RQE 12197)",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-SC 20984"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-amir-hayel-ali",
+  "title": "Dr. Amir Hayel Ali | Telemedicina Planta y Raiz",
+  "description": "Dr. Amir Hayel Ali (CRM-SC 38430) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Amir Hayel Ali",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Amir Hayel Ali",
+    "path": "/profissionais/med-amir-hayel-ali"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-amir-hayel-ali#profile",
+   "name": "Dr. Amir Hayel Ali",
+   "url": "https://plantayraiz.com.br/profissionais/med-amir-hayel-ali",
+   "medicalSpecialty": "Clínica Geral",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-SC 38430"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/perguntas-frequentes",
+  "title": "Dúvidas: Preços, Receita e Anvisa | Planta y Raiz",
+  "description": "Quanto custa, como funciona a Orientação Técnica e a consulta online, quando há receita, o papel da Anvisa e como o médico se cadastra grátis.",
+  "h1": "Dúvidas: Preços, Receita e Anvisa",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Dúvidas: Preços, Receita e Anvisa",
+    "path": "/perguntas-frequentes"
+   }
+  ]
+ },
+ {
+  "path": "/consulta-cannabis-medicinal-online",
+  "title": "Consulta de Cannabis Medicinal Online | Planta y Raiz",
+  "description": "Consulta médica online por chat ou vídeo com médicos verificados. Avaliação individual, receita digital quando indicada e pagamento por Pix ou cartão.",
+  "h1": "Consulta de Cannabis Medicinal Online",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Consulta de Cannabis Medicinal Online",
+    "path": "/consulta-cannabis-medicinal-online"
+   }
+  ]
+ },
+ {
+  "path": "/receita-cannabis-medicinal",
+  "title": "Receita de Cannabis Medicinal: Como Funciona | Planta y Raiz",
+  "description": "Entenda quem pode prescrever, como é a avaliação, o que a Anvisa exige e como é a receita digital de cannabis medicinal no Brasil.",
+  "h1": "Receita de Cannabis Medicinal: Como Funciona",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Receita de Cannabis Medicinal: Como Funciona",
+    "path": "/receita-cannabis-medicinal"
+   }
+  ]
+ },
+ {
+  "path": "/medico-cadastro-gratis",
+  "title": "Médico: Cadastre-se Grátis e Atenda Online | Planta y Raiz",
+  "description": "Cadastro gratuito para médicos atenderem por chat ou vídeo. Verificação manual do CRM, receita digital ICP-Brasil e taxa de 7% por consulta.",
+  "h1": "Médico: Cadastre-se Grátis e Atenda Online",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médico: Cadastre-se Grátis e Atenda Online",
+    "path": "/medico-cadastro-gratis"
+   }
+  ]
+ },
+ {
+  "path": "/medicos-canabidiol",
+  "title": "Médicos que prescrevem canabidiol por cidade | Planta y Raiz",
+  "description": "Médicos aprovados por cidade de atuação. Atendimento online para todo o Brasil: consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Médicos que prescrevem canabidiol por cidade",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos que prescrevem canabidiol por cidade",
+    "path": "/medicos-canabidiol"
+   }
+  ]
+ },
+ {
+  "path": "/medicos-canabidiol/sao-paulo",
+  "title": "Médicos que prescrevem canabidiol em São Paulo | Telemedicina Planta y Raiz",
+  "description": "Médicos aprovados em São Paulo que atendem online na Planta y Raiz. Vídeo R$ 150, chat R$ 100. Atendimento para todo o Brasil.",
+  "h1": "Médicos que prescrevem canabidiol em São Paulo",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos por cidade",
+    "path": "/medicos-canabidiol"
+   },
+   {
+    "name": "São Paulo",
+    "path": "/medicos-canabidiol/sao-paulo"
+   }
+  ]
+ },
+ {
+  "path": "/medicos-canabidiol/florianopolis",
+  "title": "Médicos que prescrevem canabidiol em Florianópolis | Telemedicina Planta y Raiz",
+  "description": "Médicos aprovados em Florianópolis que atendem online na Planta y Raiz. Vídeo R$ 150, chat R$ 100. Atendimento para todo o Brasil.",
+  "h1": "Médicos que prescrevem canabidiol em Florianópolis",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos por cidade",
+    "path": "/medicos-canabidiol"
+   },
+   {
+    "name": "Florianópolis",
+    "path": "/medicos-canabidiol/florianopolis"
+   }
+  ]
+ },
+ {
+  "path": "/medicos-canabidiol/joao-pessoa",
+  "title": "Médicos que prescrevem canabidiol em João Pessoa | Telemedicina Planta y Raiz",
+  "description": "Médicos aprovados em João Pessoa que atendem online na Planta y Raiz. Vídeo R$ 150, chat R$ 100. Atendimento para todo o Brasil.",
+  "h1": "Médicos que prescrevem canabidiol em João Pessoa",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos por cidade",
+    "path": "/medicos-canabidiol"
+   },
+   {
+    "name": "João Pessoa",
+    "path": "/medicos-canabidiol/joao-pessoa"
+   }
+  ]
+ },
+ {
+  "path": "/medicos-canabidiol/natal",
+  "title": "Médicos que prescrevem canabidiol em Natal | Telemedicina Planta y Raiz",
+  "description": "Médicos aprovados em Natal que atendem online na Planta y Raiz. Vídeo R$ 150, chat R$ 100. Atendimento para todo o Brasil.",
+  "h1": "Médicos que prescrevem canabidiol em Natal",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos por cidade",
+    "path": "/medicos-canabidiol"
+   },
+   {
+    "name": "Natal",
+    "path": "/medicos-canabidiol/natal"
+   }
+  ]
+ },
+ {
+  "path": "/medicos-canabidiol/recife",
+  "title": "Médicos que prescrevem canabidiol em Recife | Telemedicina Planta y Raiz",
+  "description": "Médicos aprovados em Recife que atendem online na Planta y Raiz. Vídeo R$ 150, chat R$ 100. Atendimento para todo o Brasil.",
+  "h1": "Médicos que prescrevem canabidiol em Recife",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos por cidade",
+    "path": "/medicos-canabidiol"
+   },
+   {
+    "name": "Recife",
+    "path": "/medicos-canabidiol/recife"
+   }
+  ]
+ },
+ {
+  "path": "/medicos-canabidiol/rio-de-janeiro",
+  "title": "Médicos que prescrevem canabidiol em Rio de Janeiro | Telemedicina Planta y Raiz",
+  "description": "Médicos aprovados em Rio de Janeiro que atendem online na Planta y Raiz. Vídeo R$ 150, chat R$ 100. Atendimento para todo o Brasil.",
+  "h1": "Médicos que prescrevem canabidiol em Rio de Janeiro",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos por cidade",
+    "path": "/medicos-canabidiol"
+   },
+   {
+    "name": "Rio de Janeiro",
+    "path": "/medicos-canabidiol/rio-de-janeiro"
+   }
+  ]
+ },
+ {
+  "path": "/medicos-canabidiol/porto-alegre",
+  "title": "Médicos que prescrevem canabidiol em Porto Alegre | Telemedicina Planta y Raiz",
+  "description": "Médicos aprovados em Porto Alegre que atendem online na Planta y Raiz. Vídeo R$ 150, chat R$ 100. Atendimento para todo o Brasil.",
+  "h1": "Médicos que prescrevem canabidiol em Porto Alegre",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos por cidade",
+    "path": "/medicos-canabidiol"
+   },
+   {
+    "name": "Porto Alegre",
+    "path": "/medicos-canabidiol/porto-alegre"
+   }
+  ]
+ },
+ {
+  "path": "/medicos-canabidiol/brasilia",
+  "title": "Médicos que prescrevem canabidiol em Brasília | Telemedicina Planta y Raiz",
+  "description": "Médicos aprovados em Brasília que atendem online na Planta y Raiz. Vídeo R$ 150, chat R$ 100. Atendimento para todo o Brasil.",
+  "h1": "Médicos que prescrevem canabidiol em Brasília",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos por cidade",
+    "path": "/medicos-canabidiol"
+   },
+   {
+    "name": "Brasília",
+    "path": "/medicos-canabidiol/brasilia"
+   }
+  ]
+ },
+ {
+  "path": "/medicos-canabidiol/cuiaba",
+  "title": "Médicos que prescrevem canabidiol em Cuiabá | Telemedicina Planta y Raiz",
+  "description": "Médicos aprovados em Cuiabá que atendem online na Planta y Raiz. Vídeo R$ 150, chat R$ 100. Atendimento para todo o Brasil.",
+  "h1": "Médicos que prescrevem canabidiol em Cuiabá",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos por cidade",
+    "path": "/medicos-canabidiol"
+   },
+   {
+    "name": "Cuiabá",
+    "path": "/medicos-canabidiol/cuiaba"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/ansiedade",
+  "title": "Cannabis medicinal e ansiedade | Planta y Raiz",
+  "description": "Informações sobre o uso de canabidiol na ansiedade e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Ansiedade e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Ansiedade e cannabis medicinal",
+    "path": "/tratamentos/ansiedade"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/dor-cronica",
+  "title": "Cannabis medicinal e dor crônica | Planta y Raiz",
+  "description": "Informações sobre o uso de canabinoides na dor crônica e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Dor crônica e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Dor crônica e cannabis medicinal",
+    "path": "/tratamentos/dor-cronica"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/depressao",
+  "title": "Cannabis medicinal e depressão | Planta y Raiz",
+  "description": "Informações sobre canabidiol e depressão e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Depressão e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Depressão e cannabis medicinal",
+    "path": "/tratamentos/depressao"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/esclerose-multipla",
+  "title": "Cannabis medicinal e esclerose múltipla | Planta y Raiz",
+  "description": "Informações sobre canabinoides na esclerose múltipla e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Esclerose múltipla e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Esclerose múltipla e cannabis medicinal",
+    "path": "/tratamentos/esclerose-multipla"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/tdah",
+  "title": "Cannabis medicinal e TDAH | Planta y Raiz",
+  "description": "Informações sobre canabinoides e TDAH e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "TDAH e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "TDAH e cannabis medicinal",
+    "path": "/tratamentos/tdah"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/dor-neuropatica",
+  "title": "Dor neuropática e cannabis medicinal | Planta y Raiz",
+  "description": "Informações sobre canabinoides na dor neuropática e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Dor neuropática e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Dor neuropática e cannabis medicinal",
+    "path": "/tratamentos/dor-neuropatica"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/renovacao-receita-especial",
+  "title": "Renovação de receita de controle especial online | Planta y Raiz",
+  "description": "Como funciona a renovação de receita de controle especial por telemedicina, com assinatura digital ICP-Brasil. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Renovação de receita de controle especial online: passo a passo",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Renovação de receita de controle especial online",
+    "path": "/tratamentos/renovacao-receita-especial"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/regulamentacao-anvisa-rdc-660",
+  "title": "RDC 660/2022 da Anvisa: o que o paciente precisa saber | Planta y Raiz",
+  "description": "Como funciona a autorização da Anvisa para importação de produto de cannabis por pessoa física, com prescrição médica.",
+  "h1": "RDC 660/2022 da Anvisa: o que o paciente precisa saber",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "RDC 660/2022 da Anvisa",
+    "path": "/tratamentos/regulamentacao-anvisa-rdc-660"
+   }
+  ]
+ },
+ {
+  "path": "/profissionais/dent-jorge-luiz",
+  "title": "Dr. Jorge Luiz de Brito Melo | Telemedicina Planta y Raiz",
+  "description": "Dr. Jorge Luiz de Brito Melo (CRO CRO-PB 11867) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Jorge Luiz de Brito Melo",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Jorge Luiz de Brito Melo",
+    "path": "/profissionais/dent-jorge-luiz"
+   }
+  ]
+ },
+ {
+  "path": "/profissionais/dent-franceane-castanheira",
+  "title": "Dra. Franceane Britto Castanheira | Planta y Raiz",
+  "description": "Dra. Franceane Britto Castanheira (CRO-RS 25238) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Franceane Britto Castanheira",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Franceane Britto Castanheira",
+    "path": "/profissionais/dent-franceane-castanheira"
+   }
+  ]
+ },
+ {
+  "path": "/profissionais/dent-isabella-araujo",
+  "title": "Dra. Isabella Araújo Soares da Silva | Planta y Raiz",
+  "description": "Dra. Isabella Araújo Soares da Silva (CRO-MT 11370) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Isabella Araújo Soares da Silva",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Isabella Araújo Soares da Silva",
+    "path": "/profissionais/dent-isabella-araujo"
+   }
+  ]
+ },
+ {
+  "path": "/profissionais/med-anderson-mikalauskas",
+  "title": "Dr. Anderson Mikalauskas | Telemedicina Planta y Raiz",
+  "description": "Dr. Anderson Mikalauskas (CRM-SP 235755) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Anderson Mikalauskas",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Anderson Mikalauskas",
+    "path": "/profissionais/med-anderson-mikalauskas"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-anderson-mikalauskas#profile",
+   "name": "Dr. Anderson Mikalauskas",
+   "url": "https://plantayraiz.com.br/profissionais/med-anderson-mikalauskas",
+   "medicalSpecialty": "Clínica Geral",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-SP 235755"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-geisell-torres",
+  "title": "Dra. Geisell Martinez Torres | Telemedicina Planta y Raiz",
+  "description": "Dra. Geisell Martinez Torres (CRM-BA 31192) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Geisell Martinez Torres",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Geisell Martinez Torres",
+    "path": "/profissionais/med-geisell-torres"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-geisell-torres#profile",
+   "name": "Dra. Geisell Martinez Torres",
+   "url": "https://plantayraiz.com.br/profissionais/med-geisell-torres",
+   "medicalSpecialty": "Clínica Geral",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-BA 31192"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-geraldo-abreu",
+  "title": "Dr. Geraldo Natividade de Abreu Júnior | Planta y Raiz",
+  "description": "Dr. Geraldo Natividade de Abreu Júnior (CRM-MG 119072) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Geraldo Natividade de Abreu Júnior",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Geraldo Natividade de Abreu Júnior",
+    "path": "/profissionais/med-geraldo-abreu"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-geraldo-abreu#profile",
+   "name": "Dr. Geraldo Natividade de Abreu Júnior",
+   "url": "https://plantayraiz.com.br/profissionais/med-geraldo-abreu",
+   "medicalSpecialty": "Clínica Geral",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-MG 119072"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-alexandre-castro",
+  "title": "Dr. Alexandre Ribeiro de Castro | Telemedicina Planta y Raiz",
+  "description": "Dr. Alexandre Ribeiro de Castro (CRM-PB 17099) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Alexandre Ribeiro de Castro",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Alexandre Ribeiro de Castro",
+    "path": "/profissionais/med-alexandre-castro"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-alexandre-castro#profile",
+   "name": "Dr. Alexandre Ribeiro de Castro",
+   "url": "https://plantayraiz.com.br/profissionais/med-alexandre-castro",
+   "medicalSpecialty": "Medicina de Família e Comunidade",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-PB 17099"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-leonardo-magalhaes",
+  "title": "Dr. Leonardo Alves de Magalhães | Telemedicina Planta y Raiz",
+  "description": "Dr. Leonardo Alves de Magalhães (CRMV-BA 2281) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Leonardo Alves de Magalhães",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Leonardo Alves de Magalhães",
+    "path": "/profissionais/med-leonardo-magalhaes"
+   }
+  ]
+ },
+ {
+  "path": "/profissionais/psi-peterson-tavares",
+  "title": "Psic. Peterson Merlugo Tavares | Telemedicina Planta y Raiz",
+  "description": "Psic. Peterson Merlugo Tavares (CRP-SP 06/142840) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Psic. Peterson Merlugo Tavares",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Psic. Peterson Merlugo Tavares",
+    "path": "/profissionais/psi-peterson-tavares"
+   }
+  ]
+ }
+]

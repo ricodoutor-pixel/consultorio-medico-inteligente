@@ -81,7 +81,7 @@ const MedicosPorCidade = () => {
       <Navbar />
       <SEO
         title={`Médicos que prescrevem canabidiol em ${page.name} | Telemedicina Planta y Raiz`}
-        description={`Médicos aprovados em ${page.name} que atendem por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Atendimento online para todo o Brasil.`}
+        description={`Médicos aprovados em ${page.name} que atendem online na Planta y Raiz. Vídeo R$ 150, chat R$ 100. Atendimento para todo o Brasil.`}
         url={`${SITE}/medicos-canabidiol/${page.slug}`}
       />
       <section className="pt-24 pb-16 md:pt-32">

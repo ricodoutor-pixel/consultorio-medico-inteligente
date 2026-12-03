@@ -70,6 +70,7 @@ const ConsultaMedica = lazyWithRecovery(() => import("./pages/ConsultaMedica"), 
 const FAQ = lazyWithRecovery(() => import("./pages/FAQ"), { sourceRef: "/faq" });
 const PerguntasFrequentes = lazyWithRecovery(() => import("./pages/PerguntasFrequentes"), { sourceRef: "/perguntas-frequentes" });
 const ConteudoPagina = lazyWithRecovery(() => import("./pages/ConteudoPagina"), { sourceRef: "/conteudo" });
+const MedicosPorCidade = lazyWithRecovery(() => import("./pages/MedicosPorCidade"), { sourceRef: "/medicos-canabidiol" });
 const Contato = lazyWithRecovery(() => import("./pages/Contato"), { sourceRef: "/contato" });
 const Pay = lazyWithRecovery(() => import("./pages/Pay"), { sourceRef: "/pay" });
 const Carteira = lazyWithRecovery(() => import("./pages/Carteira"), { sourceRef: "/carteira" });
@@ -375,6 +376,8 @@ const App = () => (
                 <Route path="/consulta-cannabis-medicinal-online" element={<ConteudoPagina />} />
                 <Route path="/receita-cannabis-medicinal" element={<ConteudoPagina />} />
                 <Route path="/medico-cadastro-gratis" element={<ConteudoPagina />} />
+                <Route path="/medicos-canabidiol" element={<MedicosPorCidade />} />
+                <Route path="/medicos-canabidiol/:cidade" element={<MedicosPorCidade />} />
                 <Route path="/feedback" element={<FeedbackNPS />} />
                 <Route path="/manual" element={<ManualPlataforma />} />
                 <Route path="/contato" element={<Contato />} />

@@ -5,25 +5,38 @@ import { isPublicProfessionalVisible } from "@/lib/public-professional-visibilit
 
 // Fora da vitrine = fora da divulgação (Dr. Edilson, 03/12/2026): só "aprovado no admin" e visível.
 const hidden = professionals.filter((p) => !isPublicProfessionalVisible({ id: p.id, name: p.name, crm: p.crm })).map((p) => p.id);
+const visible = professionals.filter((p) => isPublicProfessionalVisible({ id: p.id, name: p.name, crm: p.crm })).map((p) => p.id);
+const htaccess = readFileSync("public/.htaccess", "utf8");
+const ruleIds = (flag: string) =>
+  [...htaccess.matchAll(/RewriteRule \^profissionais\/(?:\(([^)]+)\)|([a-z0-9-]+))\/\?\$ (\S+) \[([^\]]+)\]/g)]
+    .filter((m) => m[4].includes(flag))
+    .flatMap((m) => (m[1] ? m[1].split("|") : [m[2]]));
 
 describe("perfis fora da vitrine não são divulgados", () => {
   it("nenhum sitemap lista perfil fora da vitrine", () => {
     for (const f of ["public/sitemap.xml", "public/sitemap-final.xml"]) {
       const s = readFileSync(f, "utf8");
-      for (const id of [...hidden, "mock-olivia", "med-ana-paula", "med-leuma-netta"]) {
+      for (const id of [...hidden, "mock-olivia", "med-ana-paula", "med-leuma-netta", "med-0"]) {
         expect(s, `${f} ${id}`).not.toContain(`/profissionais/${id}<`);
       }
     }
   });
 
-  it("o servidor responde 404 de verdade para todos eles", () => {
-    const h = readFileSync("public/.htaccess", "utf8");
-    const rule = h.match(/RewriteRule \^profissionais\/\(([^)]+)\)\/\?\$ - \[R=404,L\]/);
-    expect(rule).toBeTruthy();
-    const ids = rule![1].split("|");
-    for (const id of hidden) expect(ids, id).toContain(id);
-    // E nenhum perfil visível leva 404.
-    const visible = professionals.filter((p) => isPublicProfessionalVisible({ id: p.id, name: p.name, crm: p.crm })).map((p) => p.id);
-    for (const id of visible) expect(ids, id).not.toContain(id);
+  it("retirados com página no Google: 301 para a lista com aviso; Dr. Edilson para a Orientação", () => {
+    expect(htaccess).toMatch(/\/profissionais\?aviso=indisponivel \[R=301,L\]/);
+    for (const id of ["med-victor-fonseca", "med-gustavo-nobre", "mock-olivia", "med-ana-paula", "med-leuma-netta", "med-0"]) {
+      expect(ruleIds("R=301"), id).toContain(id);
+    }
+    expect(htaccess).toMatch(/RewriteRule \^profissionais\/med-0\/\?\$ \/orientacao-tecnica \[R=301,L\]/);
+  });
+
+  it("todo perfil fora da vitrine dá 404 ou 301; nenhum visível é afetado", () => {
+    const blocked = [...ruleIds("R=404"), ...ruleIds("R=301")];
+    for (const id of hidden) expect(blocked, id).toContain(id);
+    for (const id of visible) expect(blocked, id).not.toContain(id);
+  });
+
+  it("a lista mostra o aviso de profissional indisponível", () => {
+    expect(readFileSync("src/pages/Profissionais.tsx", "utf8")).toContain("Este profissional não atende mais pela Planta y Raiz. Veja os médicos disponíveis.");
   });
 });

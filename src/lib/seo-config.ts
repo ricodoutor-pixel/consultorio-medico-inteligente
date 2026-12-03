@@ -51,7 +51,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
     h1: "Cannabis Medicinal em São Paulo e Brasil — Nossa História e DNA",
   },
   "/profissionais": {
-    title: `Médicos Prescritores de Cannabis | ${BRAND}`,
+    title: `Lista de médicos prescritores de cannabis medicinal | ${BRAND}`,
     description:
       "Encontre médicos prescritores de cannabis medicinal verificados por CRM, com agenda online, valores transparentes e atendimento por telemedicina.",
     keywords: "médico cannabis medicinal São Paulo, prescritor CBD Brasil, especialistas medicina canabinoide, CRM cannabis SP",

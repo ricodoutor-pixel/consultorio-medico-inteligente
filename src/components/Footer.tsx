@@ -173,6 +173,10 @@ export const Footer = () => {
             <Link to="/receita-cannabis-medicinal" className="hover:text-primary transition-colors">Receita: como funciona</Link>
             <span>·</span>
             <Link to="/medico-cadastro-gratis" className="hover:text-primary transition-colors">Médico: cadastro grátis</Link>
+            <span>·</span>
+            <Link to="/profissionais" className="hover:text-primary transition-colors">Lista de médicos prescritores</Link>
+            <span>·</span>
+            <Link to="/medicos-canabidiol" className="hover:text-primary transition-colors">Médicos por cidade</Link>
           </div>
         </div>
       </div>

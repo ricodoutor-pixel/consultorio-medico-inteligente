@@ -20,6 +20,9 @@ import DoctorsNearMeMap from "@/components/doctors/DoctorsNearMeMap";
 import { DoctorServiceMenu } from "@/components/doctor/DoctorServiceMenu";
 import { SERVICE_MENU, PREMIUM_SUGGESTED_PRICE, formatBRL } from "@/lib/pricing";
 import { buildDoctorDescription, buildDoctorTitle, buildPhysicianJsonLd } from "@/lib/doctor-seo";
+import { cityPageForDoctor } from "@/data/cidades";
+import { conditionsForDoctor } from "@/lib/condition-doctors";
+import { CONDITIONS } from "@/data/condicoes";
 import { LawyerDirectory } from "@/components/legal/LawyerDirectory";
 
 const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
@@ -85,6 +88,36 @@ const DOCTOR_CARD_FROM_PRICE = SERVICE_MENU.find((s) => s.sku === "consulta_chat
 const premiumOf = (custom?: number) => {
   const v = Number(custom || 0);
   return v >= 100 && v <= 2000 ? v : PREMIUM_SUGGESTED_PRICE;
+};
+
+// Links internos da página do médico (03/12/2026): cidade e condições que ele atende pelo cadastro.
+const DoctorRelatedLinks = ({ proId }: { proId: string }) => {
+  const city = cityPageForDoctor(proId);
+  const conds = conditionsForDoctor(proId).filter((slug) => CONDITIONS[slug]);
+  if (!city && !conds.length) return null;
+  return (
+    <div className="mt-4 text-xs text-muted-foreground space-y-1">
+      {city && (
+        <p>
+          Atende online a partir de{" "}
+          <Link to={`/medicos-canabidiol/${city.slug}`} className="text-primary hover:underline">{city.name}</Link>, para todo o Brasil.
+        </p>
+      )}
+      {conds.length > 0 && (
+        <p>
+          Áreas do cadastro:{" "}
+          {conds.map((slug, i) => (
+            <span key={slug}>
+              {i > 0 && ", "}
+              <Link to={`/tratamentos/${slug}`} className="text-primary hover:underline">
+                {CONDITIONS[slug].h1.split(" e cannabis")[0]}
+              </Link>
+            </span>
+          ))}
+        </p>
+      )}
+    </div>
+  );
 };
 
 const ServiceTagsRow = ({ premiumPrice }: { premiumPrice?: number }) => (
@@ -303,6 +336,7 @@ const ProfessionalDetail = ({ id, professionals }: { id: string; professionals: 
             <CardContent className="p-6">
               <h2 className="text-lg font-display font-black text-foreground mb-4 flex items-center gap-2">💳 Serviços & Valores</h2>
               <DoctorServiceMenu doctorName={pro.name} doctorId={pro.dbId ?? undefined} premiumPrice={pro.premiumPrice} proId={pro.id} />
+              <DoctorRelatedLinks proId={pro.id} />
             </CardContent>
           </Card>
 
@@ -352,6 +386,8 @@ const ProfessionalDetail = ({ id, professionals }: { id: string; professionals: 
 
 const Profissionais = () => {
   const { id } = useParams();
+  // ?aviso=indisponivel: chegou de um médico retirado (redirecionamento 301 do servidor).
+  const aviso = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("aviso") : null;
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState(categories[0]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -439,20 +475,17 @@ const Profissionais = () => {
       <section className="pt-20 pb-12 md:pt-32 md:pb-16 hero-glow">
         <div className="container mx-auto px-4 relative z-10">
           <motion.div className="mb-6 md:mb-12" initial="hidden" animate="visible" variants={fadeUp}>
+            {aviso === "indisponivel" && (
+              <div role="status" className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm font-semibold text-amber-700 dark:text-amber-300">
+                Este profissional não atende mais pela Planta y Raiz. Veja os médicos disponíveis.
+              </div>
+            )}
+            {/* Texto aprovado pelo Dr. Edilson (03/12/2026); mesmo visual. */}
             <h1 className="text-2xl sm:text-3xl md:text-6xl font-display font-black text-foreground mb-2 md:mb-4 tracking-tight">
-              <span className="text-gradient-green">Profissionais</span> Verificados
+              Lista de <span className="text-gradient-green">médicos prescritores</span> de cannabis medicinal
             </h1>
-            <p className="text-sm md:text-lg max-w-3xl font-medium leading-relaxed">
-              <span className="text-primary font-bold">{professionals.length} Especialistas</span>{" "}
-              <span className="text-muted-foreground">FreeLancer</span>{" "}
-              <span className="text-green-400 font-semibold">Home Office</span>{" "}
-              <span className="text-muted-foreground">ou</span>{" "}
-              <span className="text-amber-400 font-semibold">Presencial,</span>{" "}
-              <span className="text-muted-foreground">Via Agendamento Prévio, Divididos em</span>{" "}
-              <span className="text-primary font-bold">10 Categorias</span>{" "}
-              <span className="text-muted-foreground">— Tudo Supervisionado Por</span>{" "}
-              <span className="text-cyan-400 font-bold">IA de Última Geração 24×7</span>.{" "}
-              <span className="text-emerald-300 font-medium">Contacte e Contrate Profissionais Qualificados Por Breve Período.</span>
+            <p className="text-sm md:text-lg max-w-3xl font-medium leading-relaxed text-muted-foreground">
+              Todos os médicos desta lista têm registro ativo no conselho e cadastro aprovado pela nossa equipe. A consulta é online, de qualquer lugar do Brasil: por vídeo (R$ 150) ou por chat (R$ 100), com pagamento por Pix ou cartão. Escolha o médico, veja os horários e agende. A indicação de qualquer tratamento depende da avaliação médica individual.
             </p>
           </motion.div>
 

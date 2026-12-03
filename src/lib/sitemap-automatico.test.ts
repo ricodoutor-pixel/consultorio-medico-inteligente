@@ -38,3 +38,12 @@ describe("sitemap automático", () => {
     }
   });
 });
+
+import { doctorsForCondition, CONDITION_AREAS } from "@/lib/condition-doctors";
+describe("links das páginas de tratamento", () => {
+  it("apontam só para cartões que estão no sitemap", () => {
+    for (const slug of Object.keys(CONDITION_AREAS)) {
+      for (const d of doctorsForCondition(slug)) expect(has(`/profissionais/${d.id}`), `${slug} ${d.id}`).toBe(true);
+    }
+  });
+});

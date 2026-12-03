@@ -27,12 +27,17 @@ export interface ConditionDoctor {
 export function doctorsForCondition(slug: string): ConditionDoctor[] {
   const re = CONDITION_AREAS[slug];
   if (!re) return [];
-  const seen = new Set<string>();
-  return professionals
-    .filter((p) => p.category === "Médicos Prescritores" && isPublicProfessionalVisible({ id: p.id, name: p.name, crm: p.crm }))
-    .filter((p) => [...publicPracticeAreas(p.tags), ...(p.tags || [])].some((a) => re.test(a)))
-    .filter((p) => (seen.has(p.name) ? false : (seen.add(p.name), true)))
-    .map((p) => ({ id: p.id, name: p.name.replace(/\s+/g, " ").trim(), registration: formatCrm(p.crm) }));
+  // Médico com dois cartões: junta as áreas e usa o primeiro cartão (o que está no sitemap).
+  const byName = new Map<string, { first: (typeof professionals)[number]; areas: string[] }>();
+  for (const p of professionals) {
+    if (p.category !== "Médicos Prescritores" || !isPublicProfessionalVisible({ id: p.id, name: p.name, crm: p.crm })) continue;
+    const entry = byName.get(p.name) ?? { first: p, areas: [] };
+    entry.areas.push(...publicPracticeAreas(p.tags), ...(p.tags || []));
+    byName.set(p.name, entry);
+  }
+  return [...byName.values()]
+    .filter((e) => e.areas.some((a) => re.test(a)))
+    .map(({ first: p }) => ({ id: p.id, name: p.name.replace(/\s+/g, " ").trim(), registration: formatCrm(p.crm) }));
 }
 
 /** Condições de um médico (para os links internos da página dele). */

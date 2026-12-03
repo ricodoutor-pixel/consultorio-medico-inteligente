@@ -7,6 +7,7 @@ import {
   validateConsultationPaymentGuard,
 } from "../_shared/consultation-price.ts";
 import { paymentOrderName } from "../_shared/payment-order-name.ts";
+import { clientIp, rateLimit } from "../_shared/ai-guard.ts";
 import {
   FALLBACK_DESCRIPTOR,
   formatPaymentName,
@@ -95,6 +96,19 @@ Deno.serve(async (req) => {
     const { data: authData, error: authError } = await anonClient.auth.getUser();
     if (authError || !authData?.user) return json({ error: "Unauthorized" }, 401);
     const userId = authData.user.id;
+
+    // Limite de tentativas na criação de pagamento (03/12/2026): por paciente e por IP, em 10 minutos.
+    // Folgado para quem tenta de novo (o Pix ainda válido é reaproveitado); falha de infra não bloqueia.
+    const limited =
+      (await rateLimit({
+        bucket: "mp_checkout_user", key: userId, maxHits: 12, windowSeconds: 600, cors,
+        message: "Muitas tentativas de pagamento. Aguarde alguns minutos e tente de novo.",
+      })) ||
+      (await rateLimit({
+        bucket: "mp_checkout_ip", key: clientIp(req), maxHits: 30, windowSeconds: 600, cors,
+        message: "Muitas tentativas de pagamento. Aguarde alguns minutos e tente de novo.",
+      }));
+    if (limited) return limited;
 
     const MP_ACCESS_TOKEN = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN");
     if (!MP_ACCESS_TOKEN) return json({ error: "Mercado Pago não configurado" }, 500);

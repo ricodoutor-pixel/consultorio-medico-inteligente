@@ -10,21 +10,40 @@
     Header set X-Robots-Tag "noindex"
   </FilesMatch>
 
-  # HTML / SW / manifest: NUNCA cachear (garante deploy visível na hora)
-  <FilesMatch "^(index\.html|sw\.js|manifest\.json)$">
-    Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
-    Header set Pragma "no-cache"
-    Header set Expires "0"
+  # ===== CACHE (03/12/2026) — o CDN da Hostinger não limpa a cada deploy =====
+  # Regras <FilesMatch> são aplicadas na ordem em que aparecem: a última que casar vence.
+
+  # 1) Arquivos sem hash no nome (sw.js, manifest, scripts/estilos/fontes soltos): sempre revalidar.
+  <FilesMatch "\.(js|mjs|css|json|webmanifest|woff2?|ttf)$">
+    Header set Cache-Control "no-cache"
   </FilesMatch>
 
-  # Bundles com hash no nome: cache longo e imutável
-  <FilesMatch "\.(js|css|woff2)$">
+  # 2) Bundles do Vite com hash no nome (/assets/nome-HASH.ext): conteúdo nunca muda → 1 ano, imutável.
+  <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|mjs|css|woff2?|ttf)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 
-  # Imagens/logos: revalidar sempre (logo pode ser trocado sem mudar nome)
-  <FilesMatch "\.(png|jpe?g|webp|avif|svg|ico)$">
+  # 3) Imagens/logos: revalidar sempre (logo pode ser trocado sem mudar o nome).
+  <FilesMatch "\.(png|jpe?g|webp|avif|svg|ico|gif)$">
     Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+
+  # 4) HTML (index.html e páginas pré-renderizadas): sempre revalidar.
+  #    Rotas com dados de usuário (marcadas no mod_rewrite como PYR_PRIVATE): nunca guardar.
+  <FilesMatch "\.html?$">
+    Header set Cache-Control "no-cache"
+    Header set Cache-Control "private, no-store" env=PYR_PRIVATE
+    Header set Cache-Control "private, no-store" env=REDIRECT_PYR_PRIVATE
+  </FilesMatch>
+
+  # 5) Service worker e manifest: nunca guardar (atualização do site aparece na hora).
+  <FilesMatch "^(sw\.js|service-worker\.js|manifest\.json|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
+  </FilesMatch>
+
+  # 6) sitemap e robots: cache curto (1 hora).
+  <FilesMatch "^(sitemap.*\.xml|robots\.txt)$">
+    Header set Cache-Control "public, max-age=3600"
   </FilesMatch>
 
   # Security headers
@@ -49,6 +68,8 @@
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # Rotas com dados de usuário: marca para "Cache-Control: private, no-store" (03/12/2026).
+  RewriteRule ^(login|cadastro|cadastro-profissional|entrar|auth|pagar|pagamento|checkout|consulta|sala-espera|dashboard|dashboard-medico|dashboard-paciente|admin|admin-ceo|consultorio|carteira|prontuario|medico|lojistas|minha-conta|perfil|configuracoes|atualizar-documentos)(/.*)?$ - [E=PYR_PRIVATE:1]
   RewriteBase /
 
   # HTTPS redirect

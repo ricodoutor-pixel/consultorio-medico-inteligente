@@ -1,5 +1,17 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { professionalLink, publicProfessionalByRegistry } from "../_shared/vitrine-doctors.ts";
+import { FALLBACK_SERVICES } from "../_shared/payment-catalog.ts";
+
+// 03/12/2026 (Dr. Edilson): só indica médico APROVADO no admin e VISÍVEL na vitrine, com o nome do cartão.
+// O preço mostrado é o cobrado de fato (consulta por vídeo, tabela oficial).
+const VIDEO_PRICE = FALLBACK_SERVICES.consulta_video.amount_brl;
+function onlyPublicPhysicians(rows: any[] | null | undefined) {
+  return (rows || []).flatMap((d) => {
+    const card = publicProfessionalByRegistry(d.crm);
+    return card && card.council === "CRM" ? [{ ...d, _card: card }] : [];
+  });
+}
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -43,18 +55,22 @@ serve(async (req) => {
       .from("doctors")
       .select("id, user_id, specialty, rating, total_consultations, consultation_price, is_online, crm, crm_state, bio")
       .eq("is_verified", true)
+      .eq("is_approved_by_admin", true)
       .eq("is_online", true);
 
-    if (docError || !doctors?.length) {
+    const publicDoctors = onlyPublicPhysicians(doctors);
+    if (docError || !publicDoctors.length) {
       // Fallback: get any verified doctor
       const { data: fallbackDocs } = await supabase
         .from("doctors")
         .select("id, user_id, specialty, rating, total_consultations, consultation_price, is_online, crm, crm_state, bio")
         .eq("is_verified", true)
+      .eq("is_approved_by_admin", true)
         .order("rating", { ascending: false })
-        .limit(5);
+        .limit(50);
 
-      if (!fallbackDocs?.length) {
+      const publicFallback = onlyPublicPhysicians(fallbackDocs).slice(0, 5);
+      if (!publicFallback.length) {
         return new Response(JSON.stringify({ 
           success: false, 
           error: "Nenhum médico disponível no momento",
@@ -64,7 +80,13 @@ serve(async (req) => {
         });
       }
 
-      const ranked = rankDoctors(fallbackDocs, specialty, urgency);
+      const ranked = rankDoctors(publicFallback, specialty, urgency).map((d: any) => ({
+        doctorId: d.id,
+        doctor_name: d._card.name,
+        link: professionalLink(d._card.id),
+        specialty: d.specialty,
+        price: VIDEO_PRICE,
+      }));
       return new Response(JSON.stringify({ 
         success: true, 
         doctors: ranked,
@@ -76,7 +98,7 @@ serve(async (req) => {
     }
 
     // 2. Score and rank doctors
-    const ranked = rankDoctors(doctors, specialty, urgency);
+    const ranked = rankDoctors(publicDoctors, specialty, urgency);
 
     // 3. Select best match
     const bestMatch = ranked[0];
@@ -90,7 +112,7 @@ serve(async (req) => {
         scheduled_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(), // 5 min from now
         type: "video",
         status: "matching",
-        amount: bestMatch.consultation_price,
+        amount: VIDEO_PRICE,
         notes: `Auto-match: ${specialty || 'Geral'} | Urgência: ${urgency || 'baixa'} | Sintomas: ${symptoms || 'N/A'}`,
       })
       .select()
@@ -101,16 +123,20 @@ serve(async (req) => {
       matchType: "realtime",
       bestMatch: {
         doctorId: bestMatch.id,
+        doctor_name: bestMatch._card.name,
+        link: professionalLink(bestMatch._card.id),
         specialty: bestMatch.specialty,
         rating: bestMatch.rating,
-        price: bestMatch.consultation_price,
+        price: VIDEO_PRICE,
         score: bestMatch._score,
       },
       alternatives: ranked.slice(1, 4).map(d => ({
         doctorId: d.id,
+        doctor_name: d._card.name,
+        link: professionalLink(d._card.id),
         specialty: d.specialty,
         rating: d.rating,
-        price: d.consultation_price,
+        price: VIDEO_PRICE,
       })),
       appointmentId: appointment?.id,
       timeout: 300, // 5 minutes to accept

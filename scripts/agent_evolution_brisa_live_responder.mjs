@@ -435,79 +435,201 @@ function saveBlacklist(set) {
 const PREPOSITIONS = new Set(['da', 'de', 'do', 'dos', 'das', 'e', 'del', 'd', 'von', 'van']);
 
 
-// 📋 MAPA DE MÉDICOS E ESPECIALISTAS PARA CONVERSÃO DE ANÚNCIOS
+// 📋 MAPA DE PROFISSIONAIS (03/12/2026, Dr. Edilson): só APROVADOS no admin e VISÍVEIS na vitrine,
+// gerado de supabase/functions/_shared/vitrine-doctors-data.ts (nome, conselho e áreas do cadastro).
+// Palavras-chave = nome e registro; tema de saúde nunca aponta para um médico. Teste: src/lib/robot-doctor-map.test.ts
 const DOCTOR_ADS_MAP = [
   {
-    id: 'med-ana-karoliny',
-    name: 'Dra. Ana Karoliny Martins',
-    area: 'Clínica Geral, Medicina de Família e Terapia Canabinoide (CRM 13942/RN)',
-    keywords: ['ana karoliny', 'ana karoline', 'karoliny', 'karoline', 'dra ana', 'dra ana karoliny', '13942']
+    id: 'dent-jorge-luiz',
+    name: 'Dr. Jorge Luiz de Brito Melo',
+    area: 'Cirurgião(ã)-dentista, Dor Orofacial & DTM, Bruxismo, UNIFESP',
+    keywords: ['jorge luiz de brito melo', 'jorge melo', '11867', 'dentista', 'odonto', 'bruxismo', 'dtm', 'dor orofacial']
+  },
+  {
+    id: 'dent-franceane-castanheira',
+    name: 'Dra. Franceane Britto Castanheira',
+    area: 'Cirurgião(ã)-dentista, Odontologia do Sono, Dor Orofacial & DTM, Ortodontia',
+    keywords: ['franceane britto castanheira', 'franceane castanheira', 'castanheira', '25238']
+  },
+  {
+    id: 'dent-isabella-araujo',
+    name: 'Dra. Isabella Araújo Soares da Silva',
+    area: 'Cirurgião(ã)-dentista, Odontologia Hospitalar, Saúde Integrativa',
+    keywords: ['isabella araujo soares da silva', 'isabella araújo soares da silva', 'isabella silva', '11370']
   },
   {
     id: 'med-anderson-mikalauskas',
     name: 'Dr. Anderson Mikalauskas',
-    area: 'Clínica Geral e Terapia Canabinoide (CRM 235755/SP)',
-    keywords: ['anderson', 'mikalauskas', 'mikaulaskas', 'anderson mikalauskas']
+    area: 'Médico(a), Clínica Geral, Saúde Integrativa',
+    keywords: ['anderson mikalauskas', 'mikalauskas', '235755', '3709']
   },
   {
-    id: 'dent-jorge-luiz',
-    name: 'Dr. Jorge Luiz de Brito Melo',
-    area: 'Cirurgião-Dentista Prescritor, DTM, Bruxismo e Dores Orofaciais (CRO-PB 11867)',
-    keywords: ['jorge', 'jorge luiz', 'brito melo', 'dentista', 'odonto', 'bruxismo', 'dtm', 'dor orofacial']
+    id: 'med-amir-hayel-ali',
+    name: 'Dr. Amir Hayel Ali',
+    area: 'Médico(a), Clínica Geral',
+    keywords: ['amir hayel ali', 'amir ali', '38430', '57711']
   },
   {
-    id: 'med-arthur-barretto',
-    name: 'Dr. Arthur Barretto',
-    area: 'Médico Veterinário Prescritor Canabinoide (CRMV-SP 52219)',
-    keywords: ['arthur', 'barretto', 'veterinario', 'veterinário', 'vet', 'pet', 'cachorro', 'gato', 'cao', 'cão']
+    id: 'med-milton-urban',
+    name: 'Dr. Milton Dimas Tadeu Urban',
+    area: 'Médico(a), Autismo Infantil (TEA), Cannabis Medicinal',
+    keywords: ['milton dimas tadeu urban', 'milton urban', '58169']
   },
   {
-    id: 'med-victor-fonseca',
-    name: 'Dr. Victor Fonseca',
-    area: 'Neurologia e Medicina Integrativa (CRM 206873/SP)',
-    keywords: ['victor', 'fonseca', 'victor fonseca', 'neurologia', 'neurologista', 'epilepsia', 'parkinson']
+    id: 'med-geisell-torres',
+    name: 'Dra. Geisell Martinez Torres',
+    area: 'Médico(a), Clínica Geral, Emergências Pediátricas',
+    keywords: ['geisell martinez torres', 'geisell torres', '31192']
+  },
+  {
+    id: 'med-edna-marlisia',
+    name: 'Dra. Edna Marlisia Bezerra Costa',
+    area: 'Médico(a), Infectologia, Clínica Médica',
+    keywords: ['edna marlisia bezerra costa', 'edna costa', '3227']
+  },
+  {
+    id: 'med-veronica-silva',
+    name: 'Dra. Verônica Christine de Paiva Silva',
+    area: 'Médico(a), Medicina de Família, Saúde Integral',
+    keywords: ['veronica christine de paiva silva', 'verônica christine de paiva silva', 'veronica silva', 'verônica silva', '20984', '22902']
+  },
+  {
+    id: 'med-barbara-matos',
+    name: 'Dra. Barbara Eliane Matos',
+    area: 'Médico(a), Cannabis Medicinal',
+    keywords: ['barbara eliane matos', 'barbara matos', '12361']
   },
   {
     id: 'med-geovana-torres',
-    name: 'Dra. Geovana Torres',
-    area: 'Dor Crônica, Fibromialgia e Cuidados Integrativos (CRM 98083/SP)',
-    keywords: ['geovana', 'torres', 'geovana torres', 'fibromialgia', 'dor cronica', 'dor crônica']
+    name: 'Dra. Geovana Torres Mozaner',
+    area: 'Médico(a), Clínica Geral, Medicina Integrativa',
+    keywords: ['geovana torres mozaner', 'geovana mozaner', 'mozaner', '98083', '247790']
   },
   {
-    id: 'med-jose-abbade',
-    name: 'Dr. José Geraldo Abbade',
-    area: 'Ortopedia, Artrose e Manejo da Dor (CRM 139366/SP)',
-    keywords: ['abbade', 'jose geraldo', 'josé geraldo', 'ortopedia', 'artrose']
+    id: 'med-geraldo-abreu',
+    name: 'Dr. Geraldo Natividade de Abreu Júnior',
+    area: 'Médico(a), Clínica Geral',
+    keywords: ['geraldo natividade de abreu junior', 'geraldo natividade de abreu júnior', 'geraldo junior', 'geraldo júnior', 'junior', '119072']
   },
   {
-    id: 'med-julio-sacomori',
-    name: 'Dr. Julio Sacomori',
-    area: 'Urologia e Saúde do Homem (CRM 188732/SP)',
-    keywords: ['julio', 'júlio', 'sacomori', 'julio sacomori', 'urologia', 'urologista']
+    id: 'med-alexandre-castro',
+    name: 'Dr. Alexandre Ribeiro de Castro',
+    area: 'Médico(a), Medicina de Família e Comunidade, Saúde Mental Integrativa',
+    keywords: ['alexandre ribeiro de castro', 'alexandre castro', 'castro', '17099']
+  },
+  {
+    id: 'med-daniel-kobayashi',
+    name: 'Dr. Daniel Kobayashi Colombo',
+    area: 'Médico(a), Clínica Geral, Medicina Integrativa',
+    keywords: ['daniel kobayashi colombo', 'daniel colombo', 'colombo', '5460', '10346']
+  },
+  {
+    id: 'med-jose-geraldo',
+    name: 'Dr. José Geraldo Barbugli Abbade Filho',
+    area: 'Médico(a), Medicina Integrativa',
+    keywords: ['jose geraldo barbugli abbade filho', 'josé geraldo barbugli abbade filho', 'jose filho', 'josé filho', '32584']
+  },
+  {
+    id: 'med-ana-karoliny',
+    name: 'Dra. Ana Karoliny Martins',
+    area: 'Médico(a), Cuidado Humanizado',
+    keywords: ['ana karoliny martins', 'ana martins', '13942']
+  },
+  {
+    id: 'med-albert-machado',
+    name: 'Dr. Albert Machado Tenorio',
+    area: 'Médico(a), Medicina de Família, Cannabis Medicinal, Saúde Integrativa',
+    keywords: ['albert machado tenorio', 'albert tenorio', 'tenorio', '16118']
+  },
+  {
+    id: 'med-sadi-menta',
+    name: 'Dr. Sadi Roberto Menta',
+    area: 'Médico(a), Autismo',
+    keywords: ['sadi roberto menta', 'sadi menta', '16301']
   },
   {
     id: 'med-mariana-alves',
-    name: 'Dra. Mariana Alves',
-    area: 'Ginecologia, Saúde da Mulher e Climatério (CRM 135012-9/SP)',
-    keywords: ['mariana', 'alves', 'mariana alves', 'ginecologia', 'ginecologista', 'endometriose', 'climaterio']
+    name: 'Dra. Mariana Alves Rezende',
+    area: 'Médico(a), Clínica Geral, Fitoterapia',
+    keywords: ['mariana alves rezende', 'mariana rezende', 'rezende', '135012']
   },
   {
-    id: 'med-edna-menta',
-    name: 'Dra. Edna Menta',
-    area: 'Pediatria e Transtorno do Espectro Autista / TEA (CRM 9727/SP)',
-    keywords: ['edna', 'menta', 'edna menta', 'pediatria', 'pediatra', 'autista', 'autismo', 'tea']
+    id: 'med-breno-boueri',
+    name: 'Dr. Breno Boueri Affonso',
+    area: 'Médico(a), Cannabis Medicinal',
+    keywords: ['breno boueri affonso', 'breno affonso', 'affonso', '75492']
   },
   {
-    id: 'med-veronica-urban',
-    name: 'Dra. Verônica Urban',
-    area: 'Psiquiatria, Ansiedade e Insônia (CRM 58169/PR)',
-    keywords: ['veronica', 'verônica', 'urban', 'veronica urban', 'psiquiatria', 'psiquiatra', 'ansiedade', 'depressao', 'depressão', 'insonia', 'insônia']
+    id: 'med-joao-pedro',
+    name: 'Dr. João Pedro Girardello Detoni',
+    area: 'Médico(a), Clínica Médica, Dor Crônica',
+    keywords: ['joao pedro girardello detoni', 'joão pedro girardello detoni', 'joao detoni', 'joão detoni', 'detoni', '42912']
   },
   {
-    id: 'med-frederico',
-    name: 'Dr. Frederico',
-    area: 'Clínica Geral e Saúde Integrativa (CRM 54892/SP)',
-    keywords: ['frederico', 'dr frederico']
+    id: 'med-grace-conceicao',
+    name: 'Dra. Grace Adriana Lopes Conceição',
+    area: 'Médico(a), Saúde Mental',
+    keywords: ['grace adriana lopes conceicao', 'grace adriana lopes conceição', 'grace conceicao', 'grace conceição', 'conceicao', '190386', '10372']
+  },
+  {
+    id: 'med-raissa-chagas',
+    name: 'Dra. Raíssa Ruperto Souza das Chagas',
+    area: 'Médico(a), Clínica Geral, Medicina Integrativa, Terapia da Dor',
+    keywords: ['raissa ruperto souza das chagas', 'raíssa ruperto souza das chagas', 'raissa chagas', 'raíssa chagas', '26470']
+  },
+  {
+    id: 'med-diego-cartaxo',
+    name: 'Dr. Diego Cartaxo Jacome',
+    area: 'Médico(a), Clínica Geral, Cannabis Medicinal',
+    keywords: ['diego cartaxo jacome', 'diego jacome', 'jacome', '14828']
+  },
+  {
+    id: 'med-luiz-medina',
+    name: 'Prof. Dr. Luiz Roberto Medina dos Santos',
+    area: 'Médico(a), Cannabis Medicinal',
+    keywords: ['luiz roberto medina dos santos', 'luiz santos', '11496']
+  },
+  {
+    id: 'med-julio-sacomori',
+    name: 'Dr. Julio Cesar Sacomori',
+    area: 'Médico(a), Acupuntura Médica, Cannabis Medicinal, Dor Crônica',
+    keywords: ['julio cesar sacomori', 'julio sacomori', 'sacomori', '44830']
+  },
+  {
+    id: 'med-ingrid-chiullo',
+    name: 'Dra. Ingrid Chiullo Miranda',
+    area: 'Médico(a), Clínica Geral, Cannabis Medicinal, Saúde e Bem-estar',
+    keywords: ['ingrid chiullo miranda', 'ingrid miranda', '216629']
+  },
+  {
+    id: 'med-arthur-barretto',
+    name: 'Dr. Arthur de Vasconcelos Paes Barretto',
+    area: 'Médico(a)-veterinário(a), Medicina Veterinária Integrativa, Cannabis Medicinal, Acupuntura Veterinária',
+    keywords: ['arthur de vasconcelos paes barretto', 'arthur barretto', 'barretto', '6871', 'veterinario', 'veterinário', 'pet', 'cachorro', 'gato', 'cão', 'cao']
+  },
+  {
+    id: 'med-rafaella-soletti',
+    name: 'Dra. Rafaella da Rocha Soletti',
+    area: 'Médico(a)-veterinário(a), Medicina Veterinária, Cannabis Medicinal, Pequenos Animais',
+    keywords: ['rafaella da rocha soletti', 'rafaella soletti', 'soletti', '13542']
+  },
+  {
+    id: 'med-otavio-bassete',
+    name: 'Dr. Otávio Paiva Bassete',
+    area: 'Médico(a)-veterinário(a), Medicina Veterinária, Medicina Integrativa',
+    keywords: ['otavio paiva bassete', 'otávio paiva bassete', 'otavio bassete', 'otávio bassete', 'bassete', '21907']
+  },
+  {
+    id: 'med-leonardo-magalhaes',
+    name: 'Dr. Leonardo Alves de Magalhães',
+    area: 'Médico(a)-veterinário(a), Medicina Veterinária Integrativa, Pequenos Animais, Acupuntura & Ozonioterapia',
+    keywords: ['leonardo alves de magalhaes', 'leonardo alves de magalhães', 'leonardo magalhaes', 'leonardo magalhães', 'magalhaes', '2281']
+  },
+  {
+    id: 'psi-peterson-tavares',
+    name: 'Psic. Peterson Merlugo Tavares',
+    area: 'Psicólogo(a), Terapia Cognitivo-Comportamental (TCC), Terapia Sexual, Saúde Mental',
+    keywords: ['peterson merlugo tavares', 'peterson tavares', 'tavares', '142840']
   }
 ];
 
@@ -1646,7 +1768,7 @@ function getPatientSpecializedAnswer(question, senderName, recipient = '', hasPe
   // 5. Se mencionou médico específico de anúncio (e NÃO é só saudação)
   for (const doc of DOCTOR_ADS_MAP) {
     if (doc.keywords.some(k => q.includes(k))) {
-      return `${doc.name} atende pela Planta y Raiz! Você pode consultar o perfil, valor da consulta e horários disponíveis na vitrine em https://www.plantayraiz.com.br/profissionais. Quer agendar direto com ele ou começar pela Orientação Técnica (R$ 30)?`;
+      return `${doc.name} atende pela Planta y Raiz! Perfil, valores e horários: https://plantayraiz.com.br/profissionais/${doc.id} . Quer agendar direto com esse profissional ou começar pela Orientação Técnica (R$ 30)?`;
     }
   }
 
@@ -1831,7 +1953,7 @@ async function handleAdminGeminiCommand(prompt) {
   if (low.includes('status') || low.includes('medico') || low.includes('kyc') || low.includes('ranking')) {
     const list = loadKnownDoctors();
     const top = list.slice(0, 6).map(d => `• ${d.name} (${d.crm}/${d.crm_state}): ${d.kycDocsCount || 0}/8 docs`).join('\n');
-    return `🤖 *[Gemini Antigravity — Status dos Médicos]*\n\nOlá Dr. Edilson! Panorama atualizado da plataforma:\n\n${top}\n\n👑 *Dr. Victor Fonseca*: #1 VIP Ativo\n🟢 *Dra. Geovana Torres*: 8/8 docs (100%)\n🟢 *Dr. José Geraldo Abbade*: 7/8 docs\n\nPainel administrativo: https://www.plantayraiz.com.br/admin/aprovacoes-medicas`;
+    return `🤖 *[Gemini Antigravity — Status dos Médicos]*\n\nOlá Dr. Edilson! Panorama atualizado da plataforma:\n\n${top}`;
   }
 
   // Consulta à IA Gemini

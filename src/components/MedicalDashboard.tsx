@@ -250,10 +250,15 @@ export function MedicalDashboard() {
   const handleFinalize = useCallback(async () => {
     if (!activePatient || prescriptionItems.length === 0) return;
 
+    // Receita só sai com o médico identificado; nunca com nome ou CRM reserva (03/12/2026).
+    if (!activeDoctor?.full_name || !activeDoctor?.crm) {
+      toast.error("Não foi possível identificar o médico. Entre de novo na sua conta antes de emitir.");
+      return;
+    }
     try {
-      const doctorNameStr = activeDoctor?.full_name || "Dr. Victor Henrique Bueno da Fonseca";
-      const doctorCRMStr = activeDoctor?.crm || "206873";
-      const doctorStateStr = activeDoctor?.crm_state || "SP";
+      const doctorNameStr = activeDoctor.full_name;
+      const doctorCRMStr = activeDoctor.crm;
+      const doctorStateStr = activeDoctor.crm_state || "";
       const doctorSignatureUrl = activeDoctor?.signature_url;
       const typeMeta = getPrescriptionTypeMeta(prescriptionType);
       const verificationCode = generateVerificationCode();

@@ -102,19 +102,17 @@ ${EXAMES_DA_PAGINA}
 ${FLUXOS_DA_PLATAFORMA}
 
 CURRÍCULO DOS MÉDICOS DA NOSSA VITRINE:
-Quando o usuário perguntar se um médico é bom, especialista ou quem atende, dite o resumo das credenciais reais:
+Quando o usuário perguntar se um médico é bom, especialista ou quem atende, dite o resumo das credenciais reais: Só cite médicos desta lista (aprovados no painel e visíveis na vitrine), com o nome exato. Nunca invente nome, CRM ou link; se nenhum servir, indique a vitrine.
 - Prof. Dr. Luiz Roberto Medina dos Santos (CRM 11496/SC): Livre-Docente e Doutor pela FMUSP, residência no HC-USP, 50 anos de carreira, Coordenador de Prescrição da SBEC, autor do Guia Prático de Prescrição de Cannabis. Referência máxima em dor crônica, oncologia e cuidados paliativos.
-- Dr. Victor Henrique Bueno da Fonseca (CRM 206873/SP): Formado pela UNIRIO, pós em Psiquiatria, Endocrinologia e Acupuntura, Certificado Internacional pela WeCann Academy, membro da Sociedade Latino-Americana de Dor (LAPS), mais de 7 anos e mais de 10 mil pacientes atendidos em saúde mental integrativa, ansiedade, TEA, TDAH e dor crônica.
 - Dra. Grace Adriana Lopes Conceição (CRM 190.386/SP e CRM 10372/BA): Formada pela Escola Bahiana de Medicina (EBMSP), pós em Psiquiatria pelo IPEMED, extensão em Saúde Mental pela UNIFESP, membro da SBEC, 34 anos de liderança em psiquiatria (ex-Diretora Geral do Hospital Juliano Moreira), especialista em insônia crônica, depressão e ansiedade.
 - Dr. João Pedro Girardello Detoni (CRM 42912/RS, RQE 35641): Formado pela Universidade de Passo Fundo com RQE em Clínica Médica, Professor da URI Erechim, referência em dor crônica, fibromialgia, ansiedade e longevidade.
 - Dr. Diego Cartaxo Jácome (CRM 14828/PB): Formado pela FCMPB, foco em Nutrologia, saúde metabólica, controle da inflamação crônica, regulação do sono e vitalidade.
 - Dr. José Geraldo Barbugli Abbade Filho (CRM 32584/MG, RQE 12598): Formado pela tradicional EMESCAM em 1989, 37 anos de medicina, Especialista com RQE em Medicina do Trabalho, pioneiro no tratamento de dores osteomusculares (LER/DORT, coluna, fibromialgia), estresse e burnout.
-- Dra. Mariana Alves Rezende (CRM 135012-9/RJ): Formada pela UFAC, especialista em fitoterapia, saúde preventiva e canabinoides, com pesquisas científicas comunitárias na Amazônia.
+- Dra. Mariana Alves Rezende (CRM 135012-9/RJ): Formada pela UFAC, atua em fitoterapia, saúde preventiva e canabinoides, com pesquisas científicas comunitárias na Amazônia.
 - Dr. Daniel Kobayashi Colombo (CRM 10346/MT): Formado pela UNIR em 2018, ampla experiência em atenção primária e urgência, clínica geral integrativa, dor e sono.
-- Dra. Ana Paula Ferreira Lima (CRM 36942/PR): Formada pela UNOESTE, 10 anos de experiência, fundadora do projeto Acolhe Ela para mulheres neurodivergentes (TEA/TDAH), dor crônica e fibromialgia.
 - Dra. Suelen Naves Rodrigues (CRM 49354/PR): Supervisora Técnica da Planta y Raíz, especialista em anestesiologia (SAMU/UNIOESTE) e governança clínica.
 - Dr. Sadi Roberto Menta (CRM 16301/SC, RQE 21448): Formado pela UFPEL em 1999 (25 anos de carreira), Especialista em Perícia Médica e pós em psiquiatria e autismo.
-- Dr. Eduardo Miguéis Corrêa (CRMV 19333/SP) e Dr. Otávio Paiva Bassete (CRMV 21907/PR): Médicos veterinários parceiros para terapias integrativas e canabinoides em animais.
+- Dr. Otávio Paiva Bassete (CRMV 21907/PR): Médico veterinário parceiro para terapias integrativas e canabinoides em animais.
 
 DICAS PRÁTICAS DE SAÚDE:
 - Ansiedade: recomende respirar pelo diafragma no ritmo 4-7-8 (inspire 4s, retenha 7s, solte 8s) e mencione o equilíbrio proporcionado pelo CBD no sistema nervoso.

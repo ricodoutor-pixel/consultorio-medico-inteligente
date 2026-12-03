@@ -292,7 +292,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
 };
 
 export const DOCTOR_SEO_MAP: Record<string, { name: string; crm: string; category: string }> = {
-  "med-victor-fonseca": { name: "Dr. Victor Henrique Bueno da Fonseca", crm: "CRM 206873/SP", category: "Médico Prescritor" },
+  // Fora da vitrine (03/12/2026): "med-victor-fonseca": { name: "Dr. Victor Henrique Bueno da Fonseca", crm: "CRM 206873/SP", category: "Médico Prescritor" },
   "med-milton-urban": { name: "Dr. Milton Dimas Tadeu Urban", crm: "CRM 58169/SP", category: "Médico Prescritor" },
   "med-barbara-matos": { name: "Dra. Barbara Eliane Matos", crm: "CRM 12361/SC", category: "Médico Prescritor" },
   "med-geovana-torres": { name: "Dra. Geovana Torres Mozaner", crm: "CRM 98083/MG • 247790/SP", category: "Médico Prescritor" },
@@ -315,21 +315,21 @@ export const DOCTOR_SEO_MAP: Record<string, { name: string; crm: string; categor
   "med-diego-cartaxo": { name: "Dr. Diego Cartaxo Jacome", crm: "CRM 14828/PB", category: "Médico Prescritor" },
   // Paused at the doctor's request (2026-11-19): "med-gustavo-nobre": { name: "Dr. Gustavo Nobre Damiani Pereira", crm: "CRM 35632/PR", category: "Médico Prescritor" },
   "med-luiz-medina": { name: "Prof. Dr. Luiz Roberto Medina dos Santos", crm: "CRM 11496/SC", category: "Médico Prescritor" },
-  "med-adeonis-oliveira": { name: "Dr. Adeonis Oliveira Lima", crm: "CRM 9060/SE", category: "Médico Prescritor" },
-  "med-alexandre-stramandinoli": { name: "Dr. Alexandre Stramandinoli Correa da Silva", crm: "CRM 17266/PB", category: "Médico Prescritor" },
-  "med-0": { name: "Enfª Brisa", crm: "Supervisão técnica: Dra. Suelen Naves Rodrigues (CRM 49354/PR)", category: "Orientação Técnica com a Enfª Brisa, assistente virtual" },
-  "med-guilherme-campos": { name: "Dr. Guilherme Campos Silva", crm: "CRM 49694/PR", category: "Médico Prescritor" },
-  "med-gustavo-simoes": { name: "Dr. Gustavo Simoes Llivi Ibanez", crm: "CRM 7684/RO", category: "Médico Prescritor" },
-  "med-jose-roberto": { name: "Dr. José Roberto Silva Coutinho", crm: "CRM 5266864-8/RJ", category: "Médico Prescritor" },
-  "med-angela-beatriz": { name: "Dra. Angela Beatriz Mercado Acevedo", crm: "CRM 5258084-6/RJ", category: "Médico Prescritor" },
+  // Fora da vitrine (03/12/2026): "med-adeonis-oliveira": { name: "Dr. Adeonis Oliveira Lima", crm: "CRM 9060/SE", category: "Médico Prescritor" },
+  // Fora da vitrine (03/12/2026): "med-alexandre-stramandinoli": { name: "Dr. Alexandre Stramandinoli Correa da Silva", crm: "CRM 17266/PB", category: "Médico Prescritor" },
+  // Fora da vitrine (03/12/2026): "med-0": { name: "Enfª Brisa", crm: "Supervisão técnica: Dra. Suelen Naves Rodrigues (CRM 49354/PR)", category: "Orientação Técnica com a Enfª Brisa, assistente virtual" },
+  // Fora da vitrine (03/12/2026): "med-guilherme-campos": { name: "Dr. Guilherme Campos Silva", crm: "CRM 49694/PR", category: "Médico Prescritor" },
+  // Fora da vitrine (03/12/2026): "med-gustavo-simoes": { name: "Dr. Gustavo Simoes Llivi Ibanez", crm: "CRM 7684/RO", category: "Médico Prescritor" },
+  // Fora da vitrine (03/12/2026): "med-jose-roberto": { name: "Dr. José Roberto Silva Coutinho", crm: "CRM 5266864-8/RJ", category: "Médico Prescritor" },
+  // Fora da vitrine (03/12/2026): "med-angela-beatriz": { name: "Dra. Angela Beatriz Mercado Acevedo", crm: "CRM 5258084-6/RJ", category: "Médico Prescritor" },
   "med-ingrid-chiullo": { name: "Dra. Ingrid Chiullo Miranda", crm: "CRM 216629/SP", category: "Médico Prescritor" },
-  "med-marianna": { name: "Dra. Marianna Coimbra Arzamendia", crm: "CRM 12110/MS", category: "Médico Prescritor" },
-  "mock-olivia": { name: "Dra. Olivia Zimeri", crm: "CRM Z-4466260", category: "Médico Prescritor" },
-  "mock-suelen": { name: "Dra. Suelen Naves Rodrigues", crm: "CRM 49354/PR", category: "Médico Prescritor" },
+  // Fora da vitrine (03/12/2026): "med-marianna": { name: "Dra. Marianna Coimbra Arzamendia", crm: "CRM 12110/MS", category: "Médico Prescritor" },
+  // Fora da vitrine (03/12/2026): "mock-olivia": { name: "Dra. Olivia Zimeri", crm: "CRM Z-4466260", category: "Médico Prescritor" },
+  // Fora da vitrine (03/12/2026): "mock-suelen": { name: "Dra. Suelen Naves Rodrigues", crm: "CRM 49354/PR", category: "Médico Prescritor" },
   "med-arthur-barretto": { name: "Dr. Arthur de Vasconcelos Paes Barretto", crm: "CRMV-SP 06871", category: "Médico Veterinário Prescritor" },
   "med-rafaella-soletti": { name: "Dra. Rafaella da Rocha Soletti", crm: "CRMV-SC 13542", category: "Médico Veterinário Prescritor" },
   "med-otavio-bassete": { name: "Dr. Otávio Paiva Bassete", crm: "CRMV 21907/PR", category: "Médico Veterinário Prescritor" },
-  "med-eduardo-correa": { name: "Dr. Eduardo Migueis Correa", crm: "CRMV 19333 - SP", category: "Médico Veterinário Prescritor" },
+  // Fora da vitrine (03/12/2026): "med-eduardo-correa": { name: "Dr. Eduardo Migueis Correa", crm: "CRMV 19333 - SP", category: "Médico Veterinário Prescritor" },
 };
 
 /**

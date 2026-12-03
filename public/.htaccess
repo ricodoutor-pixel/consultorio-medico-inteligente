@@ -73,6 +73,9 @@
   RewriteRule ^robots\.txt$ - [L]
 
   # SPA fallback
+  # PERFIS FORA DA VITRINE (03/12/2026, Dr. Edilson): 404 de verdade para retirados e para quem aguarda aprovação.
+  # Ao aprovar, remova o id daqui e de src/lib/public-professional-visibility.ts (teste: src/lib/vitrine-divulgacao.test.ts).
+  RewriteRule ^profissionais/(med-victor-fonseca|med-caio-bonfa|med-alessandra-adami|med-gustavo-nobre|med-adeonis-oliveira|med-alexandre-stramandinoli|med-0|med-guilherme-campos|med-gustavo-simoes|med-jose-roberto|med-angela-beatriz|med-marianna|mock-olivia|mock-suelen|med-eduardo-correa|nutri-stella-martinelli|fisio-lucas-ferreira|med-leuma-netta|med-ana-paula)/?$ - [R=404,L]
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

@@ -237,8 +237,9 @@ const QuizTriagem = () => {
                       <Stethoscope className="w-7 h-7 text-primary" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-foreground">{matchResult.bestMatch.doctor_name || matchResult.bestMatch.name || "Dr. Victor Henrique Bueno da Fonseca"}</h3>
-                      <p className="text-xs font-bold text-primary">{matchResult.bestMatch.crm || "CRM 206873/SP"} • {matchResult.bestMatch.specialty || "Psiquiatria & Medicina Canabinoide"}</p>
+                      {/* Só médico aprovado e visível na vitrine, com o nome do cartão (03/12/2026); sem nome reserva. */}
+                      <h3 className="font-bold text-foreground">{matchResult.bestMatch.doctor_name || "Médico(a) aprovado(a) na vitrine"}</h3>
+                      {matchResult.bestMatch.specialty && <p className="text-xs font-bold text-primary">{matchResult.bestMatch.specialty}</p>}
                     </div>
                     <div className="ml-auto text-right">
                       {matchResult.bestMatch.rating != null && (matchResult.bestMatch.rating_count ?? 0) >= 5 && (

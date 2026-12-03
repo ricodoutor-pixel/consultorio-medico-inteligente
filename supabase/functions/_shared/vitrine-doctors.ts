@@ -9,6 +9,8 @@ export type PublicProfessional = {
   id: string;
   name: string;
   council: "CRM" | "CRMV" | "CRO" | "CRP" | "CRN" | "CREFITO" | string;
+  /** Números de registro no conselho (sem zeros à esquerda). */
+  registry?: string[];
   areas: string[];
 };
 
@@ -18,6 +20,15 @@ export const PUBLIC_PROFESSIONALS: PublicProfessional[] = PUBLIC_PROFESSIONALS_D
 export const PUBLIC_PHYSICIANS: PublicProfessional[] = PUBLIC_PROFESSIONALS.filter((p) => p.council === "CRM");
 
 export const professionalLink = (id: string) => `${SITE}/profissionais/${id}`;
+
+/** Cartão da vitrine correspondente a um cadastro do banco (pelo número do conselho), ou null. */
+export function publicProfessionalByRegistry(crm: string | null | undefined, list: PublicProfessional[] = PUBLIC_PROFESSIONALS): PublicProfessional | null {
+  const nums = (String(crm || "").match(/\d[\d.]*/g) || [])
+    .map((n) => n.replace(/\D/g, "").replace(/^0+/, ""))
+    .filter((n) => n.length >= 3);
+  if (!nums.length) return null;
+  return list.find((p) => (p.registry || []).some((r) => nums.includes(r))) ?? null;
+}
 export const VITRINE_URL = `${SITE}/profissionais`;
 
 const plain = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();

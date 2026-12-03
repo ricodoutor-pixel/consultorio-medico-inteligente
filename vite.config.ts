@@ -54,6 +54,9 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         manualChunks: (id) => {
+          // Auxiliares do Vite/Rollup (preload de páginas, helpers CommonJS) ficam no vendor, que toda página
+          // já baixa. Antes caíam no pacote "pdf-excel" e obrigavam todo visitante a baixar 628 KB (03/12/2026).
+          if (id.includes('vite/preload-helper') || id.includes('commonjsHelpers')) return 'vendor';
           if (!id.includes('node_modules')) return;
 
           // 1. React Core + Router (deve ficar junto no vendor)

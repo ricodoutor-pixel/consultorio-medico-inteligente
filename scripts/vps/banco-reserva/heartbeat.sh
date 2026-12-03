@@ -90,6 +90,37 @@ STATUS="$(printf '%s\n' "${FAILS[@]+"${FAILS[@]}"}" "${OKS[@]}" | sed '/^$/d')"
 echo "[heartbeat] ${NOW} falhas=${#FAILS[@]}"
 echo "${STATUS}"
 
+# Limite de envio da caixa contato@ (Hostinger Business Starter: 1.000 e-mails em 24 h corridas).
+# Remetentes nela: e-mails de login do Supabase (teto de 30/h = 720/dia) e este batimento.
+# Conta os e-mails de login das últimas 24 h e, a partir de 70% do limite, avisa SÓ por e-mail.
+# Nunca desliga nada. (Conta o último envio de cada conta: é um piso, não o total exato.)
+MAIL_DAILY_LIMIT="${MAIL_DAILY_LIMIT:-1000}"
+MAIL_WARN_PCT="${MAIL_WARN_PCT:-70}"
+MAIL_WARN_STAMP="${DIR}/.mail-limit-warned"
+if [ -r /root/pyr-migration-export/.target.env ]; then
+  AUTH_MAILS_24H="$(set -a; source /root/pyr-migration-export/.target.env; set +a; psql "${TARGET_DB_URL}" -At -c "
+    select coalesce(sum(n),0) from (
+      select count(*) n from auth.users where confirmation_sent_at > now() - interval '24 hours'
+      union all select count(*) from auth.users where recovery_sent_at > now() - interval '24 hours'
+      union all select count(*) from auth.users where email_change_sent_at > now() - interval '24 hours'
+    ) s;" 2>/dev/null)"
+  if [[ "${AUTH_MAILS_24H}" =~ ^[0-9]+$ ]]; then
+    MAIL_USED=$((AUTH_MAILS_24H + 4))
+    OKS+=("✅ E-mails da contato@ nas últimas 24 h: ~${MAIL_USED} de ${MAIL_DAILY_LIMIT}")
+    if [ $((MAIL_USED * 100)) -ge $((MAIL_DAILY_LIMIT * MAIL_WARN_PCT)) ]; then
+      # No máximo um aviso a cada 6 h (o próprio batimento).
+      if [ -z "$(find "${MAIL_WARN_STAMP}" -mmin -350 2>/dev/null)" ]; then
+        send_email "AVISO Planta y Raiz: e-mails perto do limite diário" "⚠️ Planta y Raiz — ${NOW}
+A caixa contato@plantayraiz.com.br enviou cerca de ${MAIL_USED} e-mails nas últimas 24 h (limite da Hostinger: ${MAIL_DAILY_LIMIT}/dia).
+Acima do limite, e-mails de confirmação de cadastro e de troca de senha podem atrasar.
+Nada foi desligado. Decida se quer reduzir o teto de 30/h do Supabase ou ampliar o plano da caixa." && touch "${MAIL_WARN_STAMP}"
+        echo "[heartbeat] aviso de limite de e-mail enviado (${MAIL_USED}/${MAIL_DAILY_LIMIT})"
+      fi
+    fi
+  fi
+fi
+STATUS="$(printf '%s\n' "${FAILS[@]+"${FAILS[@]}"}" "${OKS[@]}" | sed '/^$/d')"
+
 if [ "${#FAILS[@]}" -gt 0 ]; then
   notify "ALERTA Planta y Raiz: ${#FAILS[@]} falha(s)" "🚨 Batimento Planta y Raiz — ${NOW}
 ${STATUS}

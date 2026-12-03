@@ -112,22 +112,32 @@
         }
       })();
 
-      // Consent Mode v2: medição de audiência anônima (IP anonimizado) ativa para
-      // TODOS os visitantes; publicidade/personalização só após aceite do termo.
-      var __pyrStored = null;
-      try { __pyrStored = JSON.parse(localStorage.getItem('plr_cookie_consent') || 'null'); } catch(e) {}
-      var __pyrAnalyticsRefused = !!(__pyrStored && __pyrStored.analytics === false);
+      // Consent Mode v2: medição de audiência (IP anonimizado) ativa para TODOS os visitantes desde a
+      // entrada, aceitando ou não o aviso de cookies (decisão do Dr. Edilson, 03/12/2026).
+      // Publicidade/personalização continuam só após aceite do termo.
       gtag('consent', 'default', {
-        'analytics_storage': __pyrAnalyticsRefused ? 'denied' : 'granted',
+        'analytics_storage': 'granted',
         'ad_storage': 'denied',
         'ad_user_data': 'denied',
         'ad_personalization': 'denied'
       });
 
+      // Endereço sem dados pessoais (03/12/2026): só caminho + parâmetros de campanha; nada depois do "#"
+      // (tokens de login) nem e-mail/CPF/token na URL. Mesma regra de src/lib/analytics-url.ts.
+      var __pyrSafeLoc = (function(){
+        try {
+          var u = new URL(location.href), keep = new URLSearchParams();
+          u.searchParams.forEach(function(v, k){ if (/^(utm_[a-z_]+|gclid|gbraid|wbraid|fbclid|ttclid|ref|aviso)$/i.test(k)) keep.append(k, v); });
+          var q = keep.toString();
+          return u.origin + u.pathname + (q ? '?' + q : '');
+        } catch (e) { return location.origin + location.pathname; }
+      })();
       gtag('js', new Date());
       gtag('config', 'G-QY3HFCG64L', {
         anonymize_ip: true,
         send_page_view: true,
+        page_location: __pyrSafeLoc,
+        page_referrer: document.referrer ? document.referrer.split(/[?#]/)[0] : undefined,
         cookie_flags: 'SameSite=None;Secure'
       });
 
@@ -142,20 +152,8 @@
         console.log('Consentimento atualizado para GA4 / GTM');
       };
     </script>
-    <!-- GA4: mesmo script de antes, baixado só depois que a página termina de abrir (03/12/2026, desempenho no celular). -->
-    <script>
-      (function(w, d){
-        var done = false;
-        function loadGa(){
-          if (done) return; done = true;
-          var s = d.createElement('script'); s.async = true;
-          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-QY3HFCG64L';
-          d.head.appendChild(s);
-        }
-        function later(){ ('requestIdleCallback' in w) ? w.requestIdleCallback(loadGa, { timeout: 4000 }) : setTimeout(loadGa, 2500); }
-        if (d.readyState === 'complete') later(); else w.addEventListener('load', later);
-      })(window, document);
-    </script>
+    <!-- GA4: carrega na entrada (assíncrono, não trava a leitura da página) para contar toda visita. -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QY3HFCG64L"></script>
 
     <!-- Preload do logotipo (LCP da navbar) -->
     <link rel="preload" as="image" href="/logo-planta-raiz.webp" type="image/webp" fetchpriority="high" />

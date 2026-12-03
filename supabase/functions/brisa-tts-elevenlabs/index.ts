@@ -4,7 +4,8 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireServiceAuth } from "../_shared/service-auth.ts";
-import { encode as base64Encode } from "https://deno.land/std@0.224.0/encoding/base64.ts";
+// std 0.224 renomeou "encode" para "encodeBase64" (a função não iniciava: BOOT_ERROR, visto em 03/12/2026).
+import { encodeBase64 as base64Encode } from "https://deno.land/std@0.224.0/encoding/base64.ts";
 import { BRISA_VOICE_ID } from "../_shared/brisa-persona.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 

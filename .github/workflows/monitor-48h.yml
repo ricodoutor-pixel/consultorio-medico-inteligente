@@ -25,39 +25,54 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Restore observation window state
+        id: window_state
+        uses: actions/cache/restore@v4
+        with:
+          path: .monitor-state/window-start.txt
+          key: monitor-48h-window-main-v1
+
       - name: Check observation window
         id: window
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
 
-          first_run="$(
-            gh api --paginate \
-              "repos/${GITHUB_REPOSITORY}/actions/workflows/monitor-48h.yml/runs?branch=main&per_page=100" \
-              --jq '.workflow_runs[].created_at' |
-              sort |
-              sed -n '1p'
-          )"
-          if [ -z "$first_run" ]; then
-            echo "::error::Não foi possível determinar o início da janela de observação."
-            exit 1
+          state_file=".monitor-state/window-start.txt"
+          mkdir -p "$(dirname "$state_file")"
+          if [ ! -f "$state_file" ]; then
+            date -u +%Y-%m-%dT%H:%M:%SZ > "$state_file"
           fi
 
-          start_epoch="$(date -u -d "$first_run" +%s)"
+          window_start="$(cat "$state_file")"
+          start_epoch="$(date -u -d "$window_start" +%s)"
           now_epoch="$(date -u +%s)"
           elapsed_seconds="$((now_epoch - start_epoch))"
-          echo "::notice title=Janela 48h::Início: ${first_run}; decorrido: ${elapsed_seconds}s."
+          echo "::notice title=Janela 48h::Início: ${window_start}; decorrido: ${elapsed_seconds}s."
 
           if [ "$elapsed_seconds" -ge 172800 ]; then
-            gh api --method PUT \
-              "repos/${GITHUB_REPOSITORY}/actions/workflows/monitor-48h.yml/disable"
             echo "active=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Monitoramento encerrado::Workflow desativado após 48 horas."
+            echo "A janela de 48 horas foi concluída."
           else
             echo "active=true" >> "$GITHUB_OUTPUT"
             echo "Janela de observação ativa; execução autorizada."
           fi
+
+      - name: Persist observation window state
+        if: steps.window_state.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .monitor-state/window-start.txt
+          key: monitor-48h-window-main-v1
+
+      - name: Disable workflow after the 48-hour window
+        if: steps.window.outputs.active == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --method PUT \
+            "repos/${GITHUB_REPOSITORY}/actions/workflows/monitor-48h.yml/disable"
+          echo "::notice title=Monitoramento encerrado::Workflow desativado após 48 horas."
 
       - name: Setup Node.js
         if: steps.window.outputs.active == 'true'

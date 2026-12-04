@@ -12,9 +12,11 @@ describe("cabeçalhos de segurança", () => {
   });
 
   it("Permissions-Policy: câmera e microfone só para o site e o Jitsi; o resto bloqueado", () => {
-    const pp = h.match(/Header set Permissions-Policy "(.+)"/)?.[1] ?? "";
-    expect(pp).toMatch(/camera=\(self \\"https:\/\/meet\.plantayraiz\.com\.br\\"/);
-    expect(pp).toMatch(/microphone=\(self \\"https:\/\/meet\.plantayraiz\.com\.br\\"/);
+    const pp = h.match(/Header set Permissions-Policy '(.+)'/)?.[1] ?? "";
+    // Aspas simples por fora: o servidor (LiteSpeed) não tira "\" do valor; as aspas duplas vão literais.
+    expect(pp).toContain('camera=(self "https://meet.plantayraiz.com.br"');
+    expect(pp).toContain('microphone=(self "https://meet.plantayraiz.com.br"');
+    expect(pp).not.toContain("\\");
     for (const off of ["usb=()", "serial=()", "bluetooth=()", "interest-cohort=()"]) expect(pp).toContain(off);
   });
 

@@ -15,5 +15,7 @@ Disallow: /saude-verde/cartao
 Disallow: /sala-espera
 Disallow: /pagar/
 Disallow: /consulta/
+# Arquivos internos das páginas pré-renderizadas (cada uma já tem a URL canônica própria)
+Disallow: /_seo/
 
 Sitemap: https://plantayraiz.com.br/sitemap.xml

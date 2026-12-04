@@ -6,6 +6,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { APP_CONFIG } from "@/lib/app-config";
+import { analyticsSafeLocation, analyticsSafePath } from "@/lib/analytics-url";
 
 type GtagFn = (...args: unknown[]) => void;
 
@@ -14,7 +15,8 @@ export function GoogleAnalyticsProvider() {
   const lastPath = useRef<string | null>(null);
 
   useEffect(() => {
-    const path = location.pathname + location.search;
+    // Sem dados pessoais: só caminho e parâmetros de campanha (src/lib/analytics-url.ts).
+    const path = analyticsSafePath(location.pathname, location.search);
     if (lastPath.current === path) return;
 
     const send = () => {
@@ -23,7 +25,7 @@ export function GoogleAnalyticsProvider() {
       gtag("event", "page_view", {
         send_to: APP_CONFIG.GOOGLE_ANALYTICS_ID,
         page_path: path,
-        page_location: window.location.href,
+        page_location: analyticsSafeLocation(window.location.href),
         page_title: document.title,
       });
       lastPath.current = path;

@@ -1,0 +1,46 @@
+# Verificação antes de publicar (03/12/2026): npm ci + build + testes no Node 22, o mesmo da Hostinger.
+# Roda em todo pedido de mudança para a main e em todo envio de branch. Para a main só receber código
+# verificado, ative em GitHub > Settings > Branches a regra "Require status checks" com este fluxo.
+name: Verificação antes de publicar
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: verificacao-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências (npm ci)
+        run: npm ci --no-audit --no-fund
+
+      - name: Tipos (TypeScript)
+        run: npx tsc --noEmit -p tsconfig.app.json
+
+      - name: Testes
+        run: npx vitest run
+
+      - name: Build (inclui páginas pré-renderizadas)
+        run: npm run build
+
+      - name: Conferir saída do build
+        run: |
+          test -f dist/index.html
+          test -f dist/.htaccess
+          test "$(ls dist/_seo/*.html | wc -l)" -ge 50
+          echo "OK: $(ls dist/_seo/*.html | wc -l) páginas prontas"

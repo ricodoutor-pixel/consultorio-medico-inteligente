@@ -1,4 +1,3 @@
-import DashboardDiretoria from "./components/admin/DashboardDiretoria";
 import { Suspense } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import { Toaster } from "@/components/ui/toaster";
@@ -70,6 +69,7 @@ const ConsultaMedica = lazyWithRecovery(() => import("./pages/ConsultaMedica"), 
 const FAQ = lazyWithRecovery(() => import("./pages/FAQ"), { sourceRef: "/faq" });
 const PerguntasFrequentes = lazyWithRecovery(() => import("./pages/PerguntasFrequentes"), { sourceRef: "/perguntas-frequentes" });
 const ConteudoPagina = lazyWithRecovery(() => import("./pages/ConteudoPagina"), { sourceRef: "/conteudo" });
+const DashboardDiretoria = lazyWithRecovery(() => import("./components/admin/DashboardDiretoria"), { sourceRef: "/admin/diretoria" });
 const MedicosPorCidade = lazyWithRecovery(() => import("./pages/MedicosPorCidade"), { sourceRef: "/medicos-canabidiol" });
 const Contato = lazyWithRecovery(() => import("./pages/Contato"), { sourceRef: "/contato" });
 const Pay = lazyWithRecovery(() => import("./pages/Pay"), { sourceRef: "/pay" });

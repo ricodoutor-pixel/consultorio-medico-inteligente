@@ -112,22 +112,32 @@
         }
       })();
 
-      // Consent Mode v2: medição de audiência anônima (IP anonimizado) ativa para
-      // TODOS os visitantes; publicidade/personalização só após aceite do termo.
-      var __pyrStored = null;
-      try { __pyrStored = JSON.parse(localStorage.getItem('plr_cookie_consent') || 'null'); } catch(e) {}
-      var __pyrAnalyticsRefused = !!(__pyrStored && __pyrStored.analytics === false);
+      // Consent Mode v2: medição de audiência (IP anonimizado) ativa para TODOS os visitantes desde a
+      // entrada, aceitando ou não o aviso de cookies (decisão do Dr. Edilson, 03/12/2026).
+      // Publicidade/personalização continuam só após aceite do termo.
       gtag('consent', 'default', {
-        'analytics_storage': __pyrAnalyticsRefused ? 'denied' : 'granted',
+        'analytics_storage': 'granted',
         'ad_storage': 'denied',
         'ad_user_data': 'denied',
         'ad_personalization': 'denied'
       });
 
+      // Endereço sem dados pessoais (03/12/2026): só caminho + parâmetros de campanha; nada depois do "#"
+      // (tokens de login) nem e-mail/CPF/token na URL. Mesma regra de src/lib/analytics-url.ts.
+      var __pyrSafeLoc = (function(){
+        try {
+          var u = new URL(location.href), keep = new URLSearchParams();
+          u.searchParams.forEach(function(v, k){ if (/^(utm_[a-z_]+|gclid|gbraid|wbraid|fbclid|ttclid|ref|aviso)$/i.test(k)) keep.append(k, v); });
+          var q = keep.toString();
+          return u.origin + u.pathname + (q ? '?' + q : '');
+        } catch (e) { return location.origin + location.pathname; }
+      })();
       gtag('js', new Date());
       gtag('config', 'G-QY3HFCG64L', {
         anonymize_ip: true,
         send_page_view: true,
+        page_location: __pyrSafeLoc,
+        page_referrer: document.referrer ? document.referrer.split(/[?#]/)[0] : undefined,
         cookie_flags: 'SameSite=None;Secure'
       });
 
@@ -142,7 +152,7 @@
         console.log('Consentimento atualizado para GA4 / GTM');
       };
     </script>
-    <!-- Carregamento assíncrono do GA4 oficial para captura de 100% dos novos visitantes -->
+    <!-- GA4: carrega na entrada (assíncrono, não trava a leitura da página) para contar toda visita. -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-QY3HFCG64L"></script>
 
     <!-- Preload do logotipo (LCP da navbar) -->
@@ -174,8 +184,9 @@
           t.src = 'https://connect.facebook.net/en_US/fbevents.js';
           (b.head || b.getElementsByTagName('script')[0].parentNode).appendChild(t);
         }
-        if ('requestIdleCallback' in f) f.requestIdleCallback(loadPixel, { timeout: 3000 });
-        else f.addEventListener('load', function(){ setTimeout(loadPixel, 1200); });
+        // Só depois que a página termina de abrir (03/12/2026, desempenho no celular).
+        function later(){ ('requestIdleCallback' in f) ? f.requestIdleCallback(loadPixel, { timeout: 4000 }) : setTimeout(loadPixel, 2500); }
+        if (b.readyState === 'complete') later(); else f.addEventListener('load', later);
       })(window, document);
     </script>
     <!-- End Meta Pixel Code -->
@@ -413,8 +424,10 @@
       var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script")
       ;n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
 
-        ttq.load('DA8R8N3C77UBCVGL01RG');
-        ttq.page();
+        // A fila de eventos começa já; o script do TikTok só é baixado depois que a página abre (03/12/2026).
+        function loadTt(){ ttq.load('DA8R8N3C77UBCVGL01RG'); ttq.page(); }
+        function later(){ ('requestIdleCallback' in w) ? w.requestIdleCallback(loadTt, { timeout: 5000 }) : setTimeout(loadTt, 3000); }
+        if (d.readyState === 'complete') later(); else w.addEventListener('load', later);
       }(window, document, 'ttq');
     </script>
     <!-- TikTok Pixel Code End -->

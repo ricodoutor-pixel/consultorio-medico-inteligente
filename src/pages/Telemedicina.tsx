@@ -1,7 +1,7 @@
 import BrisaPhoto from "@/assets/brisa-enfermeira.webp";
 import { useState, useEffect, lazy, Suspense } from "react";
 const WidgetMonitorRapido = lazy(() => import("@/components/WidgetMonitorRapido"));
-import brisaImg from "@/assets/brisa-enfermeira.png";
+import brisaImg from "@/assets/brisa-enfermeira.webp";
 import DrEdilsonPhoto from "@/assets/dr-edilson-bezerra.jpg";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";

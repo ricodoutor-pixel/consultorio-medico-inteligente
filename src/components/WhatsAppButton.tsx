@@ -4,7 +4,7 @@ import { X, Stethoscope, User, Store, BookOpen, HelpCircle, MessageCircle } from
 import { trackPixelEvent } from "@/hooks/useFacebookPixel";
 import { BRISA_WHATSAPP } from "@/lib/whatsapp-brisa";
 import { supabase } from "@/integrations/supabase/client";
-import brisaAvatar from "@/assets/brisa-whatsapp-icon.jpg";
+import brisaAvatar from "@/assets/brisa-whatsapp-icon.webp";
 
 // ManyChat keyword triggers — Ative em Automation → Keywords no painel ManyChat
 

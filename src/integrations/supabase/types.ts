@@ -692,6 +692,7 @@ export type Database = {
           attribution: Json
           cancellation_reason: string | null
           created_at: string
+          completed_at: string | null
           doctor_id: string
           duration_minutes: number
           id: string
@@ -711,6 +712,7 @@ export type Database = {
           attribution?: Json
           cancellation_reason?: string | null
           created_at?: string
+          completed_at?: string | null
           doctor_id: string
           duration_minutes?: number
           id?: string
@@ -730,6 +732,7 @@ export type Database = {
           attribution?: Json
           cancellation_reason?: string | null
           created_at?: string
+          completed_at?: string | null
           doctor_id?: string
           duration_minutes?: number
           id?: string
@@ -919,7 +922,11 @@ export type Database = {
           id: string
           image_url: string | null
           is_published: boolean | null
+          reviewer_crm: string | null
+          reviewer_name: string | null
+          reviewed_at: string | null
           slug: string
+          sources: string[]
           tags: string[] | null
           title: string
           updated_at: string | null
@@ -934,7 +941,11 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_published?: boolean | null
+          reviewer_crm?: string | null
+          reviewer_name?: string | null
+          reviewed_at?: string | null
           slug: string
+          sources?: string[]
           tags?: string[] | null
           title: string
           updated_at?: string | null
@@ -949,11 +960,54 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_published?: boolean | null
+          reviewer_crm?: string | null
+          reviewer_name?: string | null
+          reviewed_at?: string | null
           slug?: string
+          sources?: string[]
           tags?: string[] | null
           title?: string
           updated_at?: string | null
           views_count?: number | null
+        }
+        Relationships: []
+      }
+      whatsapp_preferences: {
+        Row: {
+          created_at: string
+          id: string
+          optin_appointment: boolean
+          optin_appointment_at: string | null
+          optin_recovery: boolean
+          optin_recovery_at: string | null
+          optin_retention: boolean
+          optin_retention_at: string | null
+          phone: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          optin_appointment?: boolean
+          optin_appointment_at?: string | null
+          optin_recovery?: boolean
+          optin_recovery_at?: string | null
+          optin_retention?: boolean
+          optin_retention_at?: string | null
+          phone: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          optin_appointment?: boolean
+          optin_appointment_at?: string | null
+          optin_recovery?: boolean
+          optin_recovery_at?: string | null
+          optin_retention?: boolean
+          optin_retention_at?: string | null
+          phone?: string
+          updated_at?: string
         }
         Relationships: []
       }

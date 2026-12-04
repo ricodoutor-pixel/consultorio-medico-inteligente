@@ -1,6 +1,6 @@
 /**
  * Lembretes automáticos das consultas por WhatsApp (cron a cada 10 minutos).
- * 24 h e 1 h antes das consultas agendadas e pagas; convite de retorno 30 dias após a consulta concluída.
+ * 24 h e 1 h antes das consultas agendadas e pagas; convite de retorno entre 30 e 35 dias após a conclusão.
  * Cada aviso sai uma única vez (notifyRecipientOnce, chave por consulta e tipo).
  * Aceita apenas o cron (x-cron-secret / LOVABLE_CRON_SECRET), service-role ou administrador.
  */
@@ -8,6 +8,11 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { getCallerUserId, isAdmin } from "../_shared/admin-auth.ts";
 import { notifyRecipientOnce } from "../_shared/payment-notify.ts";
+import {
+  isPhoneOptedOut,
+  listWhatsAppOptOutJids,
+  normalizePhone,
+} from "../_shared/whatsapp-suppression.ts";
 import { resolveConsultationSku } from "../_shared/payment-catalog.ts";
 import {
   brasiliaParts,
@@ -38,6 +43,7 @@ interface Appt {
   type: string;
   status: string;
   scheduled_at: string;
+  completed_at: string | null;
   updated_at: string;
   notes: string | null;
 }
@@ -59,6 +65,36 @@ Deno.serve(async (req) => {
   if (!allowed) return json({ error: "Unauthorized" }, 401);
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey);
+  let optOutJids: string[];
+  try {
+    optOutJids = await listWhatsAppOptOutJids(sb);
+  } catch {
+    return json({ error: "Unable to verify WhatsApp suppression" }, 503);
+  }
+
+  const preferences = new Map<string, {
+    optin_appointment: boolean;
+    optin_appointment_at: string | null;
+    optin_retention: boolean;
+    optin_retention_at: string | null;
+  } | null>();
+  const preferenceErrors = new Set<string>();
+  const getPreferences = async (phone: string) => {
+    if (preferences.has(phone)) return preferences.get(phone);
+    const { data, error } = await sb
+      .from("whatsapp_preferences")
+      .select("optin_appointment, optin_appointment_at, optin_retention, optin_retention_at")
+      .eq("phone", phone)
+      .maybeSingle();
+    if (error) {
+      preferenceErrors.add(phone);
+      return null;
+    }
+    const value = data ?? null;
+    preferences.set(phone, value);
+    return value;
+  };
+  const isSuppressed = (phone: string) => isPhoneOptedOut(phone, optOutJids);
   const now = new Date();
   const errors: string[] = [];
   const due: { appt: Appt; kind: ReminderKind }[] = [];
@@ -79,18 +115,18 @@ Deno.serve(async (req) => {
     if (kind) due.push({ appt: a, kind });
   }
 
-  // Retorno: consultas concluídas há 30 dias (updated_at marca a conclusão).
+  // Retorno: somente consultas com conclusão registrada entre 30 e 35 dias atrás.
   const { data: done, error: doneErr } = await sb
     .from("appointments")
-    .select("id, patient_id, doctor_id, type, status, scheduled_at, updated_at, notes")
+    .select("id, patient_id, doctor_id, type, status, scheduled_at, completed_at, updated_at, notes")
     .eq("payment_status", "paid")
     .eq("status", "completed")
-    .gte("updated_at", new Date(now.getTime() - 31 * 24 * 3_600_000).toISOString())
-    .lte("updated_at", new Date(now.getTime() - 30 * 24 * 3_600_000).toISOString())
+    .gte("completed_at", new Date(now.getTime() - 35 * 24 * 3_600_000).toISOString())
+    .lte("completed_at", new Date(now.getTime() - 30 * 24 * 3_600_000).toISOString())
     .limit(200);
   if (doneErr) errors.push(`returns: ${doneErr.message}`);
   for (const a of (done ?? []) as Appt[]) {
-    if (returnReminderDue(a.updated_at, now)) due.push({ appt: a, kind: "retorno30d" });
+    if (a.completed_at && returnReminderDue(a.completed_at, now)) due.push({ appt: a, kind: "retorno30d" });
   }
 
   let sent = 0;
@@ -100,10 +136,23 @@ Deno.serve(async (req) => {
       sb.from("profiles").select("phone").eq("id", appt.patient_id).maybeSingle(),
       appt.doctor_id ? sb.from("doctors").select("user_id").eq("id", appt.doctor_id).maybeSingle() : Promise.resolve({ data: null }),
     ]);
-    const phone = String(profile?.phone ?? "");
-    if (phone.replace(/\D/g, "").length < 10) {
+    const phone = normalizePhone(String(profile?.phone ?? ""));
+    if (!phone || isSuppressed(phone)) {
       skipped++;
       continue;
+    }
+    if (kind === "retorno30d") {
+      const preference = await getPreferences(phone);
+      if (!preference?.optin_retention || !preference.optin_retention_at) {
+        skipped++;
+        continue;
+      }
+    } else {
+      const preference = await getPreferences(phone);
+      if (!preference?.optin_appointment || !preference.optin_appointment_at) {
+        skipped++;
+        continue;
+      }
     }
     const { data: docProfile } = doctor?.user_id
       ? await sb.from("profiles").select("full_name").eq("id", doctor.user_id).maybeSingle()
@@ -111,7 +160,7 @@ Deno.serve(async (req) => {
     const sku = resolveConsultationSku(appt.type) ?? "consulta_video";
     const link =
       kind === "retorno30d"
-        ? `${SITE}/consulta/retorno_consulta${appt.doctor_id ? `?doctor=${appt.doctor_id}` : ""}`
+        ? `${SITE}/dashboard`
         : `${SITE}/consulta/${sku}?appt=${appt.id}`;
     const ok = await notifyRecipientOnce(sb, {
       key: reminderKey(appt.id, kind),
@@ -152,8 +201,8 @@ Deno.serve(async (req) => {
       sb.from("profiles").select("phone").eq("id", w.patient_id).maybeSingle(),
       sb.from("doctors").select("user_id").eq("id", w.doctor_id).maybeSingle(),
     ]);
-    const phone = String(profile?.phone ?? "");
-    if (phone.replace(/\D/g, "").length < 10) continue;
+    const phone = normalizePhone(String(profile?.phone ?? ""));
+    if (!phone || isSuppressed(phone)) continue;
     const { data: docProfile } = doctor?.user_id
       ? await sb.from("profiles").select("full_name").eq("id", doctor.user_id).maybeSingle()
       : { data: null };
@@ -200,8 +249,8 @@ Deno.serve(async (req) => {
       const { data: doctor } = await sb.from("doctors").select("user_id").eq("id", doctorId).maybeSingle();
       if (!doctor?.user_id) continue;
       const { data: docProfile } = await sb.from("profiles").select("phone, full_name").eq("id", doctor.user_id).maybeSingle();
-      const phone = String(docProfile?.phone ?? "");
-      if (phone.replace(/\D/g, "").length < 10) continue;
+      const phone = normalizePhone(String(docProfile?.phone ?? ""));
+      if (!phone || isSuppressed(phone)) continue;
       const ok = await notifyRecipientOnce(sb, {
         key: dailyAgendaKey(doctorId, parts.date),
         phone,
@@ -220,6 +269,6 @@ Deno.serve(async (req) => {
     skipped,
     waitlist_sent: waitlistSent,
     agenda_sent: agendaSent,
-    errors,
+    errors: [...errors, ...Array.from(preferenceErrors, () => "whatsapp_preferences: lookup failed")],
   });
 });

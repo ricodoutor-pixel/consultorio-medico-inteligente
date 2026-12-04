@@ -5,12 +5,18 @@
 // O .htaccess entrega dist/_seo/<a>.html em /<a> e dist/_seo/<a>__<b>.html em /<a>/<b>, sem redirecionar.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import ReactMarkdown from "react-markdown";
+import { loadConfigFromFile } from "vite";
 
 const SITE = "https://plantayraiz.com.br";
+const OFFICIAL_SUPABASE_URL = "https://wodtrijccrliolbsvtyk.supabase.co";
 const DIST = resolve("dist");
 const OUT = resolve(DIST, "_seo");
 const template = resolve(DIST, "index.html");
 const manifest = resolve("src/data/seo-routes.json");
+const sitemap = resolve(DIST, "sitemap.xml");
 
 if (!existsSync(template) || !existsSync(manifest)) {
   console.warn("[prerender] dist/index.html ou src/data/seo-routes.json ausente — nada gerado.");
@@ -22,6 +28,91 @@ const routes = JSON.parse(readFileSync(manifest, "utf8"));
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const jsonForScript = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
+
+function publicConfigValue(define, name) {
+  const raw = define?.[`import.meta.env.${name}`];
+  if (typeof raw !== "string") return "";
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return "";
+  }
+}
+
+async function getPublicSupabaseConfig() {
+  const loaded = await loadConfigFromFile(
+    { command: "build", mode: process.env.NODE_ENV === "development" ? "development" : "production" },
+    resolve("vite.config.ts"),
+  );
+  const define = loaded?.config?.define;
+  const url = process.env.VITE_SUPABASE_URL || publicConfigValue(define, "VITE_SUPABASE_URL");
+  const key =
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    publicConfigValue(define, "VITE_SUPABASE_PUBLISHABLE_KEY");
+
+  if (url !== OFFICIAL_SUPABASE_URL || typeof key !== "string" || !key) {
+    throw new Error("Missing public configuration for the official Supabase project.");
+  }
+  if (key.startsWith("sb_secret_")) {
+    throw new Error("The prerender process accepts only a public Supabase key.");
+  }
+  if (key.split(".").length === 3) {
+    try {
+      const payload = JSON.parse(Buffer.from(key.split(".")[1], "base64").toString("utf8"));
+      if (payload.role && payload.role !== "anon") {
+        throw new Error("The prerender process accepts only an anonymous Supabase key.");
+      }
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        throw new Error("The public Supabase key could not be validated.");
+      }
+      throw error;
+    }
+  }
+
+  return { url, key };
+}
+
+async function fetchPublishedPosts() {
+  const { url, key } = await getPublicSupabaseConfig();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
+  try {
+    const makeQuery = (select) => new URLSearchParams({
+      select,
+      is_published: "eq.true",
+      order: "created_at.desc",
+      limit: "1000",
+    });
+    const request = (query) => fetch(`${url}/rest/v1/blog_posts?${query}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      signal: controller.signal,
+    });
+    let response = await request(makeQuery(
+      "title,slug,excerpt,content,author,created_at,updated_at,image_url,reviewer_name,reviewer_crm,reviewed_at,sources",
+    ));
+    if (response.status === 400) {
+      console.warn("[prerender] blog governance columns unavailable; retrying with the legacy public schema.");
+      response = await request(makeQuery(
+        "title,slug,excerpt,content,author,created_at,updated_at,image_url,is_published",
+      ));
+    }
+    if (!response.ok) {
+      throw new Error(`Public blog query failed with HTTP ${response.status}.`);
+    }
+    const posts = await response.json();
+    if (!Array.isArray(posts)) throw new Error("Public blog query returned an invalid response.");
+    return posts.filter((post) =>
+      typeof post.slug === "string" &&
+      /^[a-z0-9-]+$/.test(post.slug) &&
+      typeof post.title === "string" &&
+      typeof post.content === "string",
+    );
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 /** Troca o conteúdo de todas as tags que casam; avisa se alguma não existir no template. */
 function setAll(html, re, value, label) {
@@ -76,7 +167,7 @@ function render(r) {
   html = html.replace(/<\/head>/i, `    ${ld}\n  </head>`);
 
   const nav = r.breadcrumbs.map((b) => `<a href="${esc(b.path)}">${esc(b.name)}</a>`).join(" › ");
-  const noscript = `<noscript><main><nav>${nav}</nav><h1>${esc(r.h1)}</h1><p>${d}</p><p><a href="/profissionais">Lista de médicos</a> · <a href="/tratamentos">Tratamentos</a> · <a href="/perguntas-frequentes">Perguntas frequentes</a></p></main></noscript>`;
+  const noscript = r.staticBody || `<noscript><main><nav>${nav}</nav><h1>${esc(r.h1)}</h1><p>${d}</p><p><a href="/profissionais">Lista de médicos</a> · <a href="/tratamentos">Tratamentos</a> · <a href="/perguntas-frequentes">Perguntas frequentes</a></p></main></noscript>`;
   html = html.replace(/<body([^>]*)>/i, `<body$1>\n    ${noscript}`);
   return html;
 }
@@ -93,4 +184,82 @@ for (const r of routes) {
   writeFileSync(resolve(OUT, `${parts.join("__")}.html`), render(r), "utf8");
   n++;
 }
-console.log(`[prerender] ${n} páginas em dist/_seo/`);
+
+function renderBlogPost(post) {
+  const path = `/blog/${post.slug}`;
+  const excerpt = String(post.excerpt ?? "").trim() || post.title;
+  const description = excerpt.slice(0, 300);
+  const title = `${post.title} | Blog Planta y Raiz`;
+  const breadcrumbs = [
+    { name: "Início", path: "/" },
+    { name: "Blog", path: "/blog" },
+    { name: post.title, path },
+  ];
+  const sources = Array.isArray(post.sources) ? post.sources : [];
+  const content = renderToStaticMarkup(createElement(ReactMarkdown, {}, post.content));
+  const reviewer = post.reviewer_name && post.reviewer_crm
+    ? `<p>Revisão técnica: ${esc(post.reviewer_name)} · ${esc(post.reviewer_crm)}${post.reviewed_at ? ` · ${esc(new Date(post.reviewed_at).toLocaleDateString("pt-BR"))}` : ""}</p>`
+    : "";
+  const sourceList = sources.length
+    ? `<section><h2>Fontes e referências</h2><ol>${sources.map((source) => `<li>${esc(source)}</li>`).join("")}</ol></section>`
+    : "";
+  const published = post.created_at && Number.isFinite(Date.parse(post.created_at))
+    ? new Date(post.created_at).toISOString()
+    : undefined;
+  const modified = post.updated_at && Number.isFinite(Date.parse(post.updated_at))
+    ? new Date(post.updated_at).toISOString()
+    : published;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description,
+    mainEntityOfPage: `${SITE}${path}`,
+    ...(post.image_url ? { image: post.image_url } : {}),
+    ...(published ? { datePublished: published } : {}),
+    ...(modified ? { dateModified: modified } : {}),
+    author: { "@type": "Organization", name: "Planta y Raiz" },
+    ...(post.reviewer_name && post.reviewer_crm
+      ? { reviewedBy: { "@type": "Person", name: post.reviewer_name, identifier: post.reviewer_crm } }
+      : {}),
+  };
+  const staticBody = `<noscript><main><nav><a href="/">Início</a> › <a href="/blog">Blog</a></nav><article><h1>${esc(post.title)}</h1><p>${esc(description)}</p>${reviewer}${content}${sourceList}</article></main></noscript>`;
+  const page = {
+    path,
+    title,
+    description,
+    h1: post.title,
+    ogType: "article",
+    breadcrumbs,
+    jsonLd,
+    staticBody,
+  };
+  writeFileSync(resolve(OUT, `blog__${post.slug}.html`), render(page), "utf8");
+  return { path, updatedAt: modified };
+}
+
+function updateSitemap(blogPages) {
+  if (!existsSync(sitemap)) throw new Error("dist/sitemap.xml is missing.");
+  let xml = readFileSync(sitemap, "utf8");
+  xml = xml.replace(
+    /<url>\s*<loc>https:\/\/plantayraiz\.com\.br\/blog\/[a-z0-9-]+<\/loc>[\s\S]*?<\/url>/g,
+    "",
+  );
+  const entries = blogPages.map(({ path, updatedAt }) => {
+    const lastmod = updatedAt ? `\n    <lastmod>${updatedAt.slice(0, 10)}</lastmod>` : "";
+    return `  <url>\n    <loc>${SITE}${path}</loc>${lastmod}\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`;
+  }).join("\n");
+  if (!xml.includes("</urlset>")) throw new Error("dist/sitemap.xml has no urlset closing tag.");
+  xml = xml.replace("</urlset>", `${entries ? `\n${entries}\n` : ""}</urlset>`);
+  writeFileSync(sitemap, xml, "utf8");
+}
+
+try {
+  const publishedPosts = await fetchPublishedPosts();
+  const blogPages = publishedPosts.map(renderBlogPost);
+  updateSitemap(blogPages);
+  console.log(`[prerender] ${n} rotas fixas e ${blogPages.length} artigos em dist/_seo/; sitemap atualizado.`);
+} catch (error) {
+  console.error(`[prerender] Falha ao gerar páginas públicas do blog: ${error.message}`);
+  process.exit(1);
+}

@@ -22,12 +22,13 @@ describe("lembretes de consulta", () => {
     expect(scheduledReminderDue("data ruim", now)).toBeNull();
   });
 
-  it("convida para o retorno só no 30º dia", () => {
+  it("convida para retorno entre 30 e 35 dias após a conclusão", () => {
     const daysAgo = (d: number) => new Date(now.getTime() - d * 24 * 3_600_000).toISOString();
     expect(returnReminderDue(daysAgo(29.9), now)).toBe(false);
     expect(returnReminderDue(daysAgo(30), now)).toBe(true);
     expect(returnReminderDue(daysAgo(30.5), now)).toBe(true);
-    expect(returnReminderDue(daysAgo(31), now)).toBe(false);
+    expect(returnReminderDue(daysAgo(35), now)).toBe(true);
+    expect(returnReminderDue(daysAgo(35.1), now)).toBe(false);
   });
 
   it("mostra a hora de Brasília e não cita dados clínicos", () => {
@@ -35,7 +36,11 @@ describe("lembretes de consulta", () => {
     const text = reminderText("lembrete24h", { whenIso: "2026-11-13T18:30:00Z", link: "https://x/sala", doctorName: "Dra. Ana" });
     expect(text).toContain("Dra. Ana");
     expect(text).toContain("https://x/sala");
-    expect(reminderText("retorno30d", { link: "https://x/retorno" })).toContain("30 dias");
+    const returnText = reminderText("retorno30d", { link: "https://x/dashboard", doctorName: "Dra. Ana" });
+    expect(returnText).toContain("consulta de rotina");
+    expect(returnText).toContain("https://x/dashboard");
+    expect(returnText).toContain("SAIR");
+    expect(returnText).not.toMatch(/diagn[oó]stico|medicamento|posologia|especialidade|receita/i);
     expect(reminderKey("abc", "lembrete1h")).toBe("consulta:abc:paciente:lembrete1h");
   });
 });

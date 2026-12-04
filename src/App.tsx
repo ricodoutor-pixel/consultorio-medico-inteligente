@@ -130,6 +130,7 @@ const Dispensario = lazyWithRecovery(() => import("./pages/Dispensario"), { sour
 const ProdutosAnvisa = lazyWithRecovery(() => import("./pages/ProdutosAnvisa"), { sourceRef: "/produtos-anvisa" });
 const IoMTHub = lazyWithRecovery(() => import("./pages/IoMTHub"), { sourceRef: "/iomt" });
 const Blog = lazyWithRecovery(() => import("./pages/Blog"), { sourceRef: "/blog" });
+const BlogPost = lazyWithRecovery(() => import("./pages/BlogPost"), { sourceRef: "/blog/:slug" });
 const ShoppingDashboard = lazyWithRecovery(() => import("./pages/ShoppingDashboard"), { sourceRef: "/dashboard-loja" });
 const InvestorDashboard = lazyWithRecovery(() => import("./pages/InvestorDashboard"), { sourceRef: "/investidores" });
 // /videochamada foi consolidada em /orientacao-video (mesmo backend real:
@@ -473,6 +474,7 @@ const App = () => (
                 <Route path="/iomt" element={<IoMTHub />} />
                 <Route path="/dispositivos" element={<IoMTHub />} />
                 <Route path="/blog" element={<Blog />} />
+                <Route path="/blog/:slug" element={<BlogPost />} />
                 <Route path="/dashboard-loja" element={<PrivateRoute><ShoppingDashboard /></PrivateRoute>} />
                 <Route path="/investidores" element={<AdminRoute><InvestorDashboard /></AdminRoute>} />
                 <Route path="/videochamada" element={<LegacyVideoCallRedirect />} />

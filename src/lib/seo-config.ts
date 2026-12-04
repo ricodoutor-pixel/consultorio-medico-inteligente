@@ -212,10 +212,10 @@ export const routeSEOMap: Record<string, PageSEO> = {
     h1: "Tratamento com Cannabis Medicinal para Ansiedade e Insônia em São Paulo",
   },
   "/blog": {
-    title: `Blog de Cannabis Medicinal | ${BRAND}`,
+    title: `Blog informativo | ${BRAND}`,
     description:
-      "Artigos, notícias regulatórias e conteúdo clínico sobre cannabis medicinal, CBD, THC e novidades da ANVISA revisados pela equipe técnica.",
-    keywords: "blog cannabis medicinal, notícias CBD, artigos THC medicinal, ANVISA",
+      "Artigos informativos publicados pela Planta y Raiz, com fontes e dados de revisão técnica apresentados quando registrados.",
+    keywords: "blog informativo, artigos de saúde, fontes e revisão técnica, Planta y Raiz",
     canonical: `${BASE}/blog`,
   },
   "/contato": {

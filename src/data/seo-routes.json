@@ -1,9 +1,9 @@
 [
  {
   "path": "/blog",
-  "title": "Blog de Cannabis Medicinal | Planta y Raiz",
-  "description": "Artigos, notícias regulatórias e conteúdo clínico sobre cannabis medicinal, CBD, THC e novidades da ANVISA revisados pela equipe técnica.",
-  "h1": "Blog de Cannabis Medicinal",
+  "title": "Blog informativo | Planta y Raiz",
+  "description": "Artigos informativos publicados pela Planta y Raiz, com fontes e dados de revisão técnica apresentados quando registrados.",
+  "h1": "Blog informativo",
   "ogType": "website",
   "breadcrumbs": [
    {
@@ -11,7 +11,7 @@
     "path": "/"
    },
    {
-    "name": "Blog de Cannabis Medicinal",
+    "name": "Blog informativo",
     "path": "/blog"
    }
   ]

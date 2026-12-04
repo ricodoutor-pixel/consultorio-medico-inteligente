@@ -19,12 +19,12 @@ export function scheduledReminderDue(scheduledAtIso: string, now: Date): Reminde
   return null;
 }
 
-/** Janela de 1 dia a partir do 30º dia: o cron passa várias vezes, a chave única evita repetição. */
+/** Janela inclusiva entre 30 e 35 dias após a conclusão registrada. */
 export function returnReminderDue(completedAtIso: string, now: Date): boolean {
   const at = Date.parse(completedAtIso);
   if (!Number.isFinite(at)) return false;
   const age = now.getTime() - at;
-  return age >= 30 * 24 * 60 * MIN && age < 31 * 24 * 60 * MIN;
+  return age >= 30 * 24 * 60 * MIN && age <= 35 * 24 * 60 * MIN;
 }
 
 export function formatBrasilia(iso: string): string {
@@ -49,7 +49,7 @@ export function reminderText(kind: ReminderKind, input: { whenIso?: string; link
   if (kind === "lembrete1h") {
     return `🌿 Planta y Raiz: sua teleconsulta${doctor} começa em cerca de 1 hora. Teste câmera e internet e entre pela sala: ${input.link}`;
   }
-  return `🌿 Planta y Raiz: já faz 30 dias da sua consulta${doctor}. Se o médico indicou retorno ou você precisa renovar a receita, agende por aqui: ${input.link}`;
+  return `Planta y Raiz: se desejar, você pode agendar uma consulta de rotina pela sua área autenticada: ${input.link}. Para deixar de receber mensagens opcionais, responda SAIR.`;
 }
 
 /** Lista de espera: aviso único quando a agenda do médico tem horário livre. */

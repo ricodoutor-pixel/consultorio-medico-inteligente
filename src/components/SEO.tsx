@@ -20,6 +20,14 @@ export const SEO = ({
 
   useEffect(() => {
     document.title = title;
+
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+    canonical.href = url;
     
     const updateMeta = (name: string, content: string, attr: "name" | "property" = "name") => {
       let element = document.querySelector(`meta[${attr}="${name}"]`);
@@ -44,7 +52,14 @@ export const SEO = ({
     updateMeta("twitter:image", image);
 
     // JSON-LD Structured Data for Medical Clinic
-    const schemaData = {
+    const schemaData = type === "article" ? {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: title,
+      description,
+      mainEntityOfPage: url,
+      image,
+    } : {
       "@context": "https://schema.org",
       "@type": "MedicalClinic",
       "name": "Planta y Raiz",

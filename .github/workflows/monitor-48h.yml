@@ -1,0 +1,100 @@
+name: Observabilidade 48h - Planta y Raíz
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: monitoramento-48h
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: read
+
+env:
+  SUPABASE_URL: https://wodtrijccrliolbsvtyk.supabase.co
+
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check observation window
+        id: window
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          first_run="$(
+            gh api --paginate \
+              "repos/${GITHUB_REPOSITORY}/actions/workflows/monitor-48h.yml/runs?branch=main&per_page=100" \
+              --jq '.workflow_runs[].created_at' |
+              sort |
+              sed -n '1p'
+          )"
+          if [ -z "$first_run" ]; then
+            echo "::error::Não foi possível determinar o início da janela de observação."
+            exit 1
+          fi
+
+          start_epoch="$(date -u -d "$first_run" +%s)"
+          now_epoch="$(date -u +%s)"
+          elapsed_seconds="$((now_epoch - start_epoch))"
+          echo "::notice title=Janela 48h::Início: ${first_run}; decorrido: ${elapsed_seconds}s."
+
+          if [ "$elapsed_seconds" -ge 172800 ]; then
+            gh api --method PUT \
+              "repos/${GITHUB_REPOSITORY}/actions/workflows/monitor-48h.yml/disable"
+            echo "active=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Monitoramento encerrado::Workflow desativado após 48 horas."
+          else
+            echo "active=true" >> "$GITHUB_OUTPUT"
+            echo "Janela de observação ativa; execução autorizada."
+          fi
+
+      - name: Setup Node.js
+        if: steps.window.outputs.active == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        if: steps.window.outputs.active == 'true'
+        run: npm ci
+
+      - name: Test monitor
+        if: steps.window.outputs.active == 'true'
+        run: npm run test:monitor:48h
+
+      - name: Run one monitoring cycle
+        if: steps.window.outputs.active == 'true'
+        run: node scripts/monitor-48h.mjs --once
+
+      - name: Print monitoring status
+        if: always() && steps.window.outputs.active == 'true'
+        run: node scripts/status-48h.mjs
+
+      - name: Fail if any endpoint check failed
+        if: always() && steps.window.outputs.active == 'true'
+        run: |
+          if [ -f logs/monitoramento-48h.csv ] && grep -q 'falha:' logs/monitoramento-48h.csv; then
+            echo "::error::Uma ou mais verificações falharam; consulte o resumo e o artefato."
+            exit 1
+          fi
+
+      - name: Upload monitoring logs
+        if: always() && steps.window.outputs.active == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: monitoramento-48h-${{ github.run_id }}
+          path: logs/
+          retention-days: 3
+          if-no-files-found: warn

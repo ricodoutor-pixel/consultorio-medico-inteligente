@@ -103,6 +103,9 @@ scripts/*.mjs
 !scripts/agent_cannabis_and_young_doctors_hunter.mjs
 !scripts/agent_cadence_10min_inviter.mjs
 !scripts/sync_to_vps.mjs
+!scripts/monitor-48h.mjs
+!scripts/status-48h.mjs
+!scripts/monitor-48h.test.mjs
 !scripts/apify_cleaner.mjs
 !scripts/apify_lead_harvester.mjs
 !scripts/unregistered_doctors_leads.json

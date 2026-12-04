@@ -187,6 +187,40 @@ test('invalid Supabase health response is recorded as a failure', async () => {
   }
 });
 
+test('Supabase health uses the existing publishable key without logging it', async () => {
+  const logsDir = await makeLogsDir();
+  const publishableKey = 'existing-publishable-test-key';
+  const fetchImpl = standardFetch({
+    '/auth/v1/health': (_input, options) => {
+      assert.equal(new Headers(options.headers).get('apikey'), publishableKey);
+      return new Response(JSON.stringify({ version: 'test' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    },
+  });
+
+  try {
+    const monitor = createMonitor({
+      logsDir,
+      fetchImpl,
+      env: {
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY: publishableKey,
+      },
+    });
+    const result = await monitor.runOnce();
+    const auth = result.records.find((record) => record.endpoint === 'supabase_auth_health');
+    const csv = await readFile(path.join(logsDir, 'monitoramento-48h.csv'), 'utf8');
+
+    assert.equal(auth.status_http, 200);
+    assert.equal(auth.observacao, 'health_ok');
+    assert.doesNotMatch(csv, new RegExp(publishableKey));
+  } finally {
+    await rm(logsDir, { recursive: true, force: true });
+  }
+});
+
 test('missing blog canonical is recorded as a failure', async () => {
   const logsDir = await makeLogsDir();
   try {

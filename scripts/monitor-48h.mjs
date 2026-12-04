@@ -241,7 +241,7 @@ function isValidHealthBody(body, contentType) {
   return contentType.toLowerCase().includes('text/plain') && /^ok$/i.test(trimmed);
 }
 
-async function checkSupabaseAuth(fetchImpl, timeoutMs, supabaseUrl) {
+async function checkSupabaseAuth(fetchImpl, timeoutMs, supabaseUrl, supabaseApiKey) {
   const configured = getSupabaseHealthUrl(supabaseUrl);
   if (configured.error) {
     return makeResult(0, false, `falha:${configured.error}`);
@@ -250,7 +250,10 @@ async function checkSupabaseAuth(fetchImpl, timeoutMs, supabaseUrl) {
   return withTimeout(
     fetchImpl,
     configured.url,
-    { method: 'GET' },
+    {
+      method: 'GET',
+      headers: supabaseApiKey ? { apikey: supabaseApiKey } : undefined,
+    },
     timeoutMs,
     async (response) => {
       const body = await response.text();
@@ -368,6 +371,11 @@ export function createMonitor({
   fetchImpl = globalThis.fetch,
   env = process.env,
   supabaseUrl = env.SUPABASE_URL,
+  supabaseApiKey =
+    env.SUPABASE_PUBLISHABLE_KEY ||
+    env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    env.SUPABASE_ANON_KEY ||
+    env.VITE_SUPABASE_ANON_KEY,
   timeoutMs = REQUEST_TIMEOUT_MS,
 } = {}) {
   if (typeof fetchImpl !== 'function') {
@@ -381,7 +389,10 @@ export function createMonitor({
       [ENDPOINTS.home, () => checkHome(fetchImpl, timeoutMs)],
       [ENDPOINTS.blog, () => checkBlog(fetchImpl, timeoutMs)],
       [ENDPOINTS.retiredProfessional, () => checkRetiredProfessional(fetchImpl, timeoutMs)],
-      [ENDPOINTS.supabaseAuth, () => checkSupabaseAuth(fetchImpl, timeoutMs, supabaseUrl)],
+      [
+        ENDPOINTS.supabaseAuth,
+        () => checkSupabaseAuth(fetchImpl, timeoutMs, supabaseUrl, supabaseApiKey),
+      ],
     ];
     const records = [];
 

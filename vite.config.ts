@@ -66,9 +66,6 @@ export default defineConfig(({ mode }) => ({
             return 'vendor';
           }
 
-          // 2. Gráficos & Visualização
-          if (id.includes('recharts') || id.includes('d3-') || id.includes('victory-vendor')) return 'charts';
-
           // 3. PDFs, Excel & Documentos pesados
           if (id.includes('jspdf') || id.includes('html2canvas') || id.includes('xlsx') || id.includes('pdfmake') || id.includes('canvg')) {
             return 'pdf-excel';
@@ -105,7 +102,6 @@ export default defineConfig(({ mode }) => ({
           if (id.includes('@hookform') || id.includes('react-hook-form') || id.includes('zod')) return 'forms';
           if (id.includes('embla-carousel')) return 'carousel';
 
-          return 'vendor';
         },
       },
     },

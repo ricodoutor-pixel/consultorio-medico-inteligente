@@ -1,5 +1,22 @@
 [
  {
+  "path": "/blog",
+  "title": "Blog de Cannabis Medicinal | Planta y Raiz",
+  "description": "Artigos, notícias regulatórias e conteúdo clínico sobre cannabis medicinal, CBD, THC e novidades da ANVISA revisados pela equipe técnica.",
+  "h1": "Blog de Cannabis Medicinal",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Blog de Cannabis Medicinal",
+    "path": "/blog"
+   }
+  ]
+ },
+ {
   "path": "/como-funciona",
   "title": "Como Funciona o Atendimento | Planta y Raiz",
   "description": "Passo a passo do atendimento: triagem com a Enfª Brisa, orientação técnica por R$30, teleconsulta e receita com assinatura digital.",

@@ -322,8 +322,9 @@ const ProfessionalDetail = ({ id, professionals }: { id: string; professionals: 
                   size="lg"
                   className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black rounded-xl gap-2 text-sm h-11 shadow-md shadow-primary/20"
                   onClick={() => navigate(`/agendamento?pro=${pro.id}`)}
+                  disabled={pro.awaitingApproval}
                 >
-                  <Calendar className="w-4 h-4" /> Agendar Consulta
+                  <Calendar className="w-4 h-4" /> {pro.awaitingApproval ? "Cadastro em análise" : "Agendar Consulta"}
                 </Button>
                 <WhatsAppContactButton name={pro.name} />
               </div>
@@ -336,7 +337,9 @@ const ProfessionalDetail = ({ id, professionals }: { id: string; professionals: 
           <Card className="border-border">
             <CardContent className="p-6">
               <h2 className="text-lg font-display font-black text-foreground mb-4 flex items-center gap-2">💳 Serviços & Valores</h2>
-              <DoctorServiceMenu doctorName={pro.name} doctorId={pro.dbId ?? undefined} premiumPrice={pro.premiumPrice} proId={pro.id} />
+              {pro.awaitingApproval ? (
+                <p className="text-sm text-muted-foreground">Atendimento aguardando aprovação cadastral, documental e contratual. Ainda não há contratação disponível para esta médica.</p>
+              ) : <DoctorServiceMenu doctorName={pro.name} doctorId={pro.dbId ?? undefined} premiumPrice={pro.premiumPrice} proId={pro.id} />}
               <DoctorRelatedLinks proId={pro.id} />
             </CardContent>
           </Card>
@@ -346,7 +349,7 @@ const ProfessionalDetail = ({ id, professionals }: { id: string; professionals: 
               <h2 className="text-lg font-display font-black text-foreground mb-4 flex items-center gap-2">
                 <Clock size={18} className="text-primary" /> Agenda Disponível (Horário de Brasília)
               </h2>
-              <NextRealSlots doctorId={pro.dbId ?? null} proId={pro.id} />
+              {pro.awaitingApproval ? <p className="text-sm text-muted-foreground">Agenda indisponível enquanto o cadastro está em análise.</p> : <NextRealSlots doctorId={pro.dbId ?? null} proId={pro.id} />}
             </CardContent>
           </Card>
 
@@ -676,13 +679,14 @@ const Profissionais = () => {
                         </div>
 
                         <Button
+                          disabled={p.awaitingApproval}
                           onClick={(e) => {
                             e.stopPropagation();
                             navigate(`/agendamento?pro=${p.id}`);
                           }}
                           className="mt-3 w-full bg-green-600 hover:bg-green-700 text-white font-black rounded-xl gap-2 text-sm h-10 shadow-md shadow-green-600/20"
                         >
-                          <Calendar size={14} /> Agendar Consulta
+                          <Calendar size={14} /> {p.awaitingApproval ? "Cadastro em análise" : "Agendar Consulta"}
                         </Button>
                         {/* Contato com a Enfª Brisa via WhatsApp (separado) */}
                         <Button

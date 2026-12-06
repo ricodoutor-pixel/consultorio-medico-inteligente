@@ -1,5 +1,11 @@
 # Roadmap
 
+## Dra. Rafaella Morais Santana — 06/12/2026
+- [x] Criar card no padrão atual com foto fornecida, CRM regular e sem RQE inventado
+- [ ] Confirmar boas-vindas no WhatsApp — provedor respondeu HTTP 500; resultado desconhecido, sem reenvio automático
+- [ ] Liberar atendimento — documentos e aprovação ainda pendentes, contrato não assinado; preservar conferência humana
+- [x] Executar regressões (25 testes), verificar card no celular e registrar resultado do envio
+
 ## Ajustes após teste real da Orientação — 01/12/2026
 - [ ] Preservar a posição de leitura no chat e compactar controles no celular
 - [ ] Mostrar avaliação ao abrir relatório, gerar somente após encerramento e revisar chamada para consulta

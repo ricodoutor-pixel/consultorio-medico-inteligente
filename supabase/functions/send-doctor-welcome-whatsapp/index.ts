@@ -2,6 +2,8 @@ import { getCallerUserId, isAdmin } from "../_shared/admin-auth.ts";
 import { requireServiceAuth } from "../_shared/service-auth.ts";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { doctorPlan, DOCTOR_PRO_TOOLS, proToolsForPlan } from "../_shared/doctor-plans.ts";
+import { notifyRecipientOnce } from "../_shared/payment-notify.ts";
+import { buildStandardDoctorWelcome } from "./standard-welcome.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
@@ -42,6 +44,7 @@ serve(async (req) => {
 
   try {
     const payload = await req.json();
+    let welcomeUserId = payload.doctorUserId;
     let { phone, fullName, email, crm, planTier = "vip", actionType = "welcome_vip", renewalLink } = payload;
     // Only service/admin callers may choose recipient/action; a signed-in doctor gets only their own welcome.
     const managedCron = Boolean(Deno.env.get("LOVABLE_CRON_SECRET")) && authenticateCronRequest(req) === null;
@@ -62,7 +65,8 @@ serve(async (req) => {
           return new Response(JSON.stringify({ ok: true, skipped: "already_sent" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
         }
         phone = prof.phone; fullName = prof.full_name || fullName; crm = doc.crm; email = undefined;
-        actionType = "welcome_vip"; planTier = doc?.plan_tier || "vip"; renewalLink = undefined;
+        actionType = "welcome_standard"; planTier = doc?.plan_tier || "vip"; renewalLink = undefined;
+        welcomeUserId = uid;
       }
     }
 
@@ -72,12 +76,6 @@ serve(async (req) => {
       const { data: prof } = await svc.from("profiles").select("phone, full_name").eq("id", payload.doctorUserId).maybeSingle();
       const { data: doc } = await svc.from("doctors").select("crm").eq("user_id", payload.doctorUserId).maybeSingle();
       phone = prof?.phone; fullName = prof?.full_name || fullName; crm = doc?.crm || crm;
-      if (actionType === "welcome_standard") {
-        const { data: once } = await svc.rpc("check_edge_rate_limit", { p_bucket: "doctor-welcome-standard", p_key: payload.doctorUserId, p_max_hits: 1, p_window_seconds: 604800 });
-        if (once === false) {
-          return new Response(JSON.stringify({ ok: true, skipped: "already_sent" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-        }
-      }
     }
 
     const { formatDoctorAddressing } = await import("../_shared/whatsapp-outreach-guard.mjs");
@@ -101,32 +99,34 @@ serve(async (req) => {
     let adminMsg = "";
 
     if (actionType === "welcome_standard") {
-      doctorMsg = `🌿 *Seja bem-vindo(a) à Planta y Raiz, ${doctorSalutation}!*
-
-Agora você faz parte da nossa plataforma de telemedicina e medicina integrativa.
-
-📋 *Para começar a atender, falta pouco:*
-1. ✍️ Cadastrar sua *assinatura digital gov.br* (sem ela não é possível emitir receitas).
-2. 📄 Assinar o *contrato da plataforma* no Consultório.
-3. ✅ Aguardar a aprovação final do seu cadastro pela nossa equipe.
-
-Assim que aprovado(a), é só ligar o botão *ON* no Consultório para receber pacientes:
-👉 https://www.plantayraiz.com.br/consultorio
-
-⭐ *Plano Médico VIP opcional (R$ 99/mês):*
-• prioridade no rodízio de consultas (assinantes online têm prioridade);
-• acesso ao Copiloto Clínico com PubMed, Assistente Jurídico e Escriba de consulta;
-• repasse de 93% de cada consulta via PIX (taxa fixa de 7% em todos os planos).
-👉 https://www.plantayraiz.com.br/precos
-
-Qualquer dúvida, responda esta mensagem. Se não quiser mais avisos, responda SAIR. 💚
-
-Enfª Brisa (assistente virtual) | Relacionamento Médico
-Planta y Raiz`;
-      adminMsg = `🩺 *Boas-vindas enviada*
-Médico(a): ${doctorSalutation}
-CRM: ${crm || "N/A"}
-Plano: normal (sem VIP grátis). Pendências: assinatura gov.br, contrato, aprovação.`;
+      if (typeof welcomeUserId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(welcomeUserId)) {
+        return new Response(JSON.stringify({ error: "Informe doctorUserId válido para boas-vindas." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      const url = Deno.env.get("SUPABASE_URL");
+      const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+      if (!url || !key) throw new Error("Serviço indisponível");
+      const svc = createClient(url, key);
+      const { data: profile, error: profileError } = await svc.from("profiles").select("full_name, phone").eq("id", welcomeUserId).maybeSingle();
+      const { data: doctor, error: doctorError } = await svc.from("doctors").select("id, crm, crm_state").eq("user_id", welcomeUserId).maybeSingle();
+      if (profileError || doctorError || !profile?.phone || !doctor) {
+        return new Response(JSON.stringify({ error: "Cadastro profissional ou WhatsApp indisponível." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      const target = formatDoctorAddressing({ name: profile.full_name || "", crm: doctor.crm, crmState: doctor.crm_state || "", councilType: "CRM" });
+      if (!target.allowed) return new Response(JSON.stringify({ error: "Cadastro não elegível." }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      const text = buildStandardDoctorWelcome(target.salutation || target.cleanName || "Colega", doctor.id);
+      const noticeKey = `doctor-standard-welcome:${doctor.id}`;
+      const doctorNotified = await notifyRecipientOnce(svc, { key: noticeKey, phone: profile.phone, text, service: "doctor_onboarding" });
+      const { data: notice } = await svc.from("payment_notify_log").select("status").eq("external_reference", noticeKey).maybeSingle();
+      const confirmed = doctorNotified || notice?.status === "sent";
+      // In-app onboarding is independent of WhatsApp acceptance; never claim delivery in its text.
+      if (notice) {
+        const { data: existing, error: readError } = await svc.from("notifications").select("id").eq("user_id", welcomeUserId).eq("title", "Boas-vindas à Planta y Raiz").limit(1);
+        if (!readError && existing?.length === 0) {
+          const { error: notificationError } = await svc.from("notifications").insert({ user_id: welcomeUserId, type: "info", title: "Boas-vindas à Planta y Raiz", message: text, action_url: "/consultorio" });
+          if (notificationError) console.error("[doctor-welcome] Falha ao registrar aviso interno", notificationError.code);
+        }
+      }
+      return new Response(JSON.stringify({ success: confirmed, actionType, doctorNotified: confirmed, skipped: confirmed && !doctorNotified ? "already_sent" : undefined, noticeStatus: notice?.status || "unavailable" }), { status: confirmed ? 200 : 502, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     } else if (actionType === "vip_expired") {
       doctorMsg = `Olá, ${doctorSalutation}!
 

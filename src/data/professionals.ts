@@ -1,4 +1,7 @@
 import draMarianaAlvesImg from "@/assets/dra-mariana-alves.jpg";
+import draRafaellaMoraisImg from "@/assets/dra-rafaella-morais-santana.png.asset.json";
+import cfmRafaellaMorais from "@/assets/cfm-rafaella-morais-santana.png.asset.json";
+import { SERVICES } from "@/lib/pricing";
 import cfmDrAmirHayelAli from "@/assets/cfm-dr-amir-hayel-ali.png.asset.json";
 import cfmMarianaAlves from "@/assets/cfm_prints/cfm-dra-mariana-alves.png";
 import drVictorFonsecaImg from "@/assets/dr-victor-fonseca.jpg";
@@ -87,6 +90,8 @@ export type Professional = {
   plan_tier?: string;
   /** Texto conferido pela plataforma: a apresentação escrita no cadastro não o substitui. */
   bioLocked?: boolean;
+  requiresApproval?: boolean;
+  awaitingApproval?: boolean;
   /** Quantidade de avaliações reais (doctor_public_ratings). */
   ratingCount?: number;
   /** true = nota/avaliações deste cadastro-base são de demonstração (não vieram de pacientes reais). */
@@ -280,6 +285,37 @@ export const STANDARD_DOCTOR_SERVICES = [
 ];
 
 const baseProfessionals: Professional[] = [
+  {
+    id: "med-rafaella-morais-santana",
+    dbId: "4822b4e4-b357-4b10-8e52-9aa147e037bb",
+    name: "Dra. Rafaella Morais Santana",
+    requiresApproval: true,
+    awaitingApproval: true,
+    category: "Médicos Prescritores",
+    councilLabel: "CRM",
+    bio: "Médica com CRM 40659/GO em situação regular no CFM, graduada pela Faculdade Morgana Potrich em 2026. Sem especialidade registrada no Conselho. A disponibilização de atendimento depende da aprovação cadastral e documental pela plataforma.",
+    bioLocked: true,
+    experience: "Graduação em 2026",
+    tags: ["Atendimento médico geral"],
+    price: `R$ ${SERVICES.consulta_video.price.toFixed(2).replace(".", ",")}`,
+    priceValue: SERVICES.consulta_video.price,
+    whatsapp: "5511991363154",
+    rating: null,
+    consults: 0,
+    avatar: "RM",
+    imageUrl: draRafaellaMoraisImg.url,
+    online: false,
+    crm: "40659/GO",
+    cfmPrintUrl: cfmRafaellaMorais.url,
+    paymentLink: "/pagar/consulta-video?pro=4822b4e4-b357-4b10-8e52-9aa147e037bb",
+    services: [SERVICES.consulta_chat, SERVICES.consulta_video, SERVICES.retorno_consulta].map((service) => ({
+      name: service.name,
+      price: `R$ ${service.price.toFixed(2).replace(".", ",")}`,
+      desc: service.description,
+    })),
+    slots: [],
+    reviews: [],
+  },
   {
     id: "dent-jorge-luiz",
     dbId: "d8df4daa-5109-4794-b287-23e6c0d30528",

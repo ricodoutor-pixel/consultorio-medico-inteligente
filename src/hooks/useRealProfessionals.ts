@@ -18,6 +18,7 @@ import { isPublicProfessionalVisible } from "@/lib/public-professional-visibilit
 import { evaluateDoctorPresence } from "@/lib/doctor-presence";
 import { PUBLIC_DOCTOR_FIELDS } from "@/lib/public-doctor-fields";
 import { SERVICES } from "@/lib/pricing";
+import { doctorCardAwaitingApproval } from "@/lib/doctor-card-approval";
 
 const OFFICIAL_VIDEO_PRICE = SERVICES.consulta_video.price;
 
@@ -73,6 +74,9 @@ const TREATED_AVATAR_FALLBACKS: Array<[string, string]> = [
 export function resolveDoctorAvatar(name: string, crm: string, currentAvatar?: string | null): string {
   const n = (name || "").toLowerCase();
   const c = (crm || "").toLowerCase();
+  if (n.includes("rafaella morais santana") || c === "40659" || c === "40659/go") {
+    return baseProfessionals.find((p) => p.id === "med-rafaella-morais-santana")?.imageUrl || currentAvatar || "";
+  }
 
   // 1. Prioridade ABSOLUTA para os 18 médicos oficiais com foto tratada (jaleco + esteto + fundo branco)
   if (n.includes("edilson") || c.includes("10963")) return "/avatars/dr-edilson-bezerra.jpg";
@@ -312,6 +316,7 @@ export function useRealProfessionals(): { professionals: Professional[]; realCou
         // Vitrine nunca mostra médico como online se não estiver logado com presença ativa no banco
         return {
           ...base,
+          awaitingApproval: doctorCardAwaitingApproval(base.requiresApproval, undefined),
           directoryBadge: null,
           documentsCount: 0,
           online: false,
@@ -341,6 +346,7 @@ export function useRealProfessionals(): { professionals: Professional[]; realCou
       // Enriquece com informações em tempo real do banco de dados
       return {
         ...base,
+        awaitingApproval: doctorCardAwaitingApproval(base.requiresApproval, matchedDb.is_approved),
         directoryBadge: directoryBadge(matchedDb.directoryFacts),
         directoryRank: matchedDb.directoryFacts?.directory_rank,
         dbId: matchedDb.id,

@@ -35,7 +35,7 @@ describe("perfis fora da vitrine não são divulgados", () => {
     expect(nginxRuleIds("301")).toContain("med-olivia-zimeri");
     expect(nginxRuleIds("301")).toContain("mock-olivia");
     expect(nginx).toContain("location ~* ^/profissionais/med-0/?$");
-    expect(nginx).toContain("location ~* ^/profissionais/(med-caio-bonfa|");
+    expect(nginx).toContain("location ~* ^/profissionais/(mock-suelen)");
     expect(htaccess).toMatch(/RewriteRule \^profissionais\/med-0\/\?\$ \/orientacao-tecnica \[R=301,L\]/);
   });
 

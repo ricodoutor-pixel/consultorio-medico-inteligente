@@ -30,8 +30,7 @@ d2("showcase pauses (28/10/2026)", () => {
     e2(vis({ crm: "35632/PR (Regular)" })).toBe(false);
     e2(vis({ crm: "35632", crm_state: "PR" })).toBe(false);
     e2(vis({ id: "db-outro", name: "Dr. Gustavo Outro Sobrenome", crm: "99999/RO" })).toBe(true);
-    // 03/12/2026: Dr. Gustavo Simoes aguarda aprovação no admin.
-    e2(vis({ id: "med-gustavo-simoes", name: "Dr. Gustavo Simoes Llivi Ibanez", crm: "7684/RO" })).toBe(false);
+    e2(vis({ id: "med-gustavo-simoes", name: "Dr. Gustavo Simoes Llivi Ibanez", crm: "7684/RO" })).toBe(true);
     e2(vis({ crm: "35632/SP" })).toBe(true);
   });
 });

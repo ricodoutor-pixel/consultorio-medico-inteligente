@@ -22,7 +22,7 @@ describe("lista de profissionais que robôs, chats e Orientação podem citar", 
 
   it("não inclui retirados nem quem aguarda aprovação", () => {
     const names = PUBLIC_PROFESSIONALS.map((p) => p.name).join(" | ");
-    for (const n of ["Victor", "Ana Paula", "Olivia", "Gustavo Nobre", "Caio", "Alessandra", "Stella", "Lucas Ferreira", "Frederico", "Suelen", "Edilson"]) {
+    for (const n of ["Victor Henrique", "Victor Fonseca", "Ana Paula", "Olivia", "Gustavo Nobre", "Frederico", "Suelen", "Edilson"]) {
       expect(names).not.toContain(n);
     }
   });
@@ -53,7 +53,7 @@ describe("lista de profissionais que robôs, chats e Orientação podem citar", 
 
   it("prompt traz a regra e só a lista; lista vazia proíbe citar médico", () => {
     expect(referralPromptBlock()).toMatch(/NUNCA invente nome/);
-    expect(referralPromptBlock()).not.toMatch(/Victor|Genaro/);
+    expect(referralPromptBlock()).not.toMatch(/Victor Fonseca|Victor Henrique|Genaro/);
     expect(referralPromptBlock([])).toMatch(/não cite nenhum médico/);
   });
 });

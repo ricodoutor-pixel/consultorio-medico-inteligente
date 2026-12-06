@@ -18,26 +18,13 @@ const withdrawals = [
   { id: "med-victor-fonseca", name: "victor henrique bueno da fonseca", number: "206873", state: "SP" },
   // Paused at the doctor’s own request (2026-11-19); remove this line to publish the card again.
   { id: "med-gustavo-nobre", name: "gustavo nobre damiani pereira", number: "35632", state: "PR" },
-  // 03/12/2026 — critério do Dr. Edilson: só "aprovado" no painel do admin aparece em qualquer divulgação
-  // (vitrine, sitemap, robô, chats, Orientação). Aguardando aprovação; remova a linha quando aprovar.
-  { id: "med-caio-bonfa", name: "caio victor lopes bonfa", number: "222711", state: "SP" },
-  { id: "med-alessandra-adami", name: "alessandra adami", number: "184252", state: "SP" },
-  { id: "nutri-stella-martinelli", name: "stella martinelli fonseca", number: "", state: "" },
-  { id: "fisio-lucas-ferreira", name: "lucas ferreira", number: "", state: "" },
-  { id: "med-adeonis-oliveira", name: "adeonis oliveira lima", number: "9060", state: "SE" },
-  { id: "med-alexandre-stramandinoli", name: "alexandre stramandinoli correa da silva", number: "17266", state: "PB" },
-  { id: "med-guilherme-campos", name: "guilherme campos silva", number: "49694", state: "PR" },
-  { id: "med-gustavo-simoes", name: "gustavo simoes llivi ibanez", number: "7684", state: "RO" },
-  { id: "med-jose-roberto", name: "jose roberto silva coutinho", number: "", state: "" },
-  { id: "med-marianna", name: "marianna coimbra arzamendia", number: "12110", state: "MS" },
-  { id: "med-angela-beatriz", name: "angela beatriz mercado acevedo", number: "", state: "" },
-  { id: "med-eduardo-correa", name: "eduardo migueis correa", number: "19333", state: "SP" },
+  // 06/12/2026 — Dr. Edilson: todo card pronto e conferido (print do conselho) volta à vitrine;
+  // ficam fora só pausados, retirados e cadastros sem card conferido.
   // Supervisora técnica da Orientação (continua citada como supervisora); cartão de médica aguarda aprovação.
   { id: "mock-suelen", name: "suelen naves rodrigues", number: "49354", state: "PR" },
   { id: "db-frederico-menezes", name: "frederico menezes", number: "54892", state: "" },
   { id: "db-divina", name: "divina eterna damacena", number: "", state: "" },
   { id: "db-silmara", name: "silmara fernanda ayres kamla", number: "", state: "" },
-  { id: "db-luiz-henrique-tavares", name: "luiz henrique merlugo tavares", number: "", state: "" },
   // Dr. Albert Tenório: fica a conta da PB (CRM 16118); a conta da PE (34660) sai da divulgação, sem apagar.
   { id: "db-albert-pe", name: "__somente-pelo-crm-pe__", number: "34660", state: "PE" },
 ];

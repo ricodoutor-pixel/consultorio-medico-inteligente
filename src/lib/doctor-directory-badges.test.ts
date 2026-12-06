@@ -31,4 +31,38 @@ describe("directory badges", () => {
   it("keeps server ordering without exposing private attachment counts", () => {
     expect(compareDirectoryDoctors({ name: "A", directoryBadge: null, directoryRank: 3 }, { name: "B", directoryBadge: null, directoryRank: 2 })).toBeGreaterThan(0);
   });
+  it("promotes any online doctor immediately after subscribers and restores original position when offline", () => {
+    const base = [
+      { name: "Assinante", directoryBadge: "premium" as const, directoryRank: 1, online: false },
+      { name: "VIP Offline", directoryBadge: "vip" as const, directoryRank: 2, online: false },
+      { name: "Normal Topo", directoryBadge: null, directoryRank: 3, online: false },
+      { name: "Ultimo da Fila", directoryBadge: null, directoryRank: 34, online: false },
+    ];
+
+    // Todos offline: ordem original
+    expect([...base].sort(compareDirectoryDoctors).map((d) => d.name)).toEqual([
+      "Assinante",
+      "VIP Offline",
+      "Normal Topo",
+      "Ultimo da Fila",
+    ]);
+
+    // Último da fila fica online: sobe imediatamente para 1º depois dos assinantes
+    const withOnline = base.map((d) => (d.name === "Ultimo da Fila" ? { ...d, online: true } : d));
+    expect([...withOnline].sort(compareDirectoryDoctors).map((d) => d.name)).toEqual([
+      "Assinante",
+      "Ultimo da Fila",
+      "VIP Offline",
+      "Normal Topo",
+    ]);
+
+    // Ficou offline novamente: retorna exatamente à sua posição original
+    const backOffline = withOnline.map((d) => (d.name === "Ultimo da Fila" ? { ...d, online: false } : d));
+    expect([...backOffline].sort(compareDirectoryDoctors).map((d) => d.name)).toEqual([
+      "Assinante",
+      "VIP Offline",
+      "Normal Topo",
+      "Ultimo da Fila",
+    ]);
+  });
 });

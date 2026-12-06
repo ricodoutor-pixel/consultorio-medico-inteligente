@@ -1,5 +1,4 @@
 import draMarianaAlvesImg from "@/assets/dra-mariana-alves.jpg";
-import draRafaellaMoraisImg from "@/assets/dra-rafaella-morais-santana.png.asset.json";
 import cfmRafaellaMorais from "@/assets/cfm-rafaella-morais-santana.png.asset.json";
 import { SERVICES } from "@/lib/pricing";
 import cfmDrAmirHayelAli from "@/assets/cfm-dr-amir-hayel-ali.png.asset.json";
@@ -303,7 +302,7 @@ const baseProfessionals: Professional[] = [
     rating: null,
     consults: 0,
     avatar: "RM",
-    imageUrl: draRafaellaMoraisImg.url,
+    imageUrl: "https://wodtrijccrliolbsvtyk.supabase.co/storage/v1/object/public/avatars/dra-rafaella-morais-santana-20261206.png",
     online: false,
     crm: "40659/GO",
     cfmPrintUrl: cfmRafaellaMorais.url,

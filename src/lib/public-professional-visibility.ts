@@ -24,7 +24,8 @@ const withdrawals = [
   { id: "mock-suelen", name: "suelen naves rodrigues", number: "49354", state: "PR" },
   { id: "db-frederico-menezes", name: "frederico menezes", number: "54892", state: "" },
   { id: "db-divina", name: "divina eterna damacena", number: "", state: "" },
-  { id: "db-silmara", name: "silmara fernanda ayres kamla", number: "", state: "" },
+  // Pré-cadastro duplicado antigo (18/10/2026) com CRM inexistente 61420/MG (anexos eram do Dr. Gustavo Nobre CRM 35632/PR).
+  { id: "db-gustavo-pereira-dup", name: "gustavo pereira", number: "61420", state: "MG" },
   // Dr. Albert Tenório: fica a conta da PB (CRM 16118); a conta da PE (34660) sai da divulgação, sem apagar.
   { id: "db-albert-pe", name: "__somente-pelo-crm-pe__", number: "34660", state: "PE" },
 ];

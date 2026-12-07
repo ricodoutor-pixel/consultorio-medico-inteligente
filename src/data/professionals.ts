@@ -1632,7 +1632,7 @@ const baseProfessionals: Professional[] = [
     rating: null,
     consults: 0,
     avatar: "SK",
-    imageUrl: "/avatars/psic-silmara-kamla.jpg?v=2",
+    imageUrl: "/avatars/psic-silmara-kamla.jpg?v=3",
     online: false,
     paymentLink: "/pagar/consulta-video?pro=68a3ab19-9a94-49b8-bc14-9e4b53032a70",
     services: [

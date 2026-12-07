@@ -94,7 +94,7 @@ export function resolveDoctorAvatar(name: string, crm: string, currentAvatar?: s
   if ((n.includes("leonardo") && n.includes("magalh")) || c.includes("2281")) return "/avatars/vet-leonardo-magalhaes.jpg";
   if (n.includes("franceane") || n.includes("castanheira") || c.includes("25238")) return "/avatars/dent-franceane-castanheira.jpg";
   if (n.includes("peterson") || c.includes("142840")) return "/avatars/psic-peterson-tavares.jpg";
-  if (n.includes("silmara") || n.includes("kamla") || c.includes("219220")) return "/avatars/psic-silmara-kamla.jpg?v=2";
+  if (n.includes("silmara") || n.includes("kamla") || c.includes("219220")) return "/avatars/psic-silmara-kamla.jpg?v=3";
   if ((n.includes("alexandre") && (n.includes("ribeiro") || n.includes("castro"))) || c.includes("17099")) return "/avatars/dr-alexandre-castro.jpg";
   if ((n.includes("alexandre") && (n.includes("stramandinoli") || n.includes("corrêa") || n.includes("correa"))) || c.includes("17266")) return "/avatars/dr-alexandre-stramandinoli.jpg";
   if (n.includes("daniel") && (n.includes("kobayashi") || c.includes("5460") || c.includes("10346"))) return "/avatars/dr-daniel-kobayashi.jpg";

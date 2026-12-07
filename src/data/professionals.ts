@@ -386,7 +386,7 @@ const baseProfessionals: Professional[] = [
     rating: null,
     consults: 0,
     avatar: "IA",
-    imageUrl: "",
+    imageUrl: "/avatars/dent-isabella-araujo.jpg?v=1",
     online: false,
     cfmPrintUrl: "/cfm_prints/cro-dra-isabella-araujo.jpg",
     paymentLink: "https://link.mercadopago.com.br/plantayraiz",

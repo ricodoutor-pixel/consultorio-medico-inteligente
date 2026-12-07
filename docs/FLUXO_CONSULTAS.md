@@ -110,3 +110,23 @@ A função `consultation-guardian` roda pelo cron a cada 5 minutos (migração 0
 | Saque Pix "em processamento" há mais de 1 h | Alerta crítico: conferir no painel do Mercado Pago antes de devolver o saldo (evita pagar duas vezes). |
 
 O guardião não altera dinheiro, receitas nem dados clínicos sozinho. Correções automáticas se limitam a casos seguros e ficam registradas para auditoria.
+
+## 10. Modelo Canônico de Parceria e Onboarding Profissional (B2B/SaaS)
+
+Formalizado pelo Dr. Edilson Bezerra (CNPJ 30.740.319/0001-14). Carta institucional completa em `docs/CARTA_BOAS_VINDAS_PROFISSIONAIS.md`.
+
+1. **Posicionamento Institucional (B2B/SaaS):**
+   - A Planta y Raíz presta serviços de infraestrutura tecnológica de telemedicina exclusivamente para **médicos e profissionais da saúde**, não atuando como clínica ou intermediadora que vende consultas diretamente a pacientes.
+   - O modelo protege a autonomia clínica e a relação direta profissional-paciente, sob compliance LGPD e CFM.
+
+2. **Consultório Digital Gratuito (sem taxa de adesão):**
+   - Todo cadastro profissional deferido recebe gratuitamente: **Consultório Virtual completo** (sala de vídeo criptografada, prontuário, histórico e documentos digitais), **card público indexado** na vitrine e **link personalizado exclusivo** para divulgação nas próprias redes sociais, bio do Instagram e WhatsApp.
+
+3. **Regra de Conversão e Repasse (taxa operacional única de 7%):**
+   - O profissional traz seus próprios pacientes pelo link personalizado; a plataforma realiza o checkout seguro (Pix ou cartão) com confirmação bancária automática.
+   - A plataforma retém **7% de taxa operacional/tecnológica** por consulta concluída (em todos os planos, sem promessa de "taxa zero") e repassa **93% integralmente** ao profissional.
+
+4. **Algoritmo de Roteamento de Pacientes Remanescentes e Destaque Online:**
+   - Tráfego espontâneo do portal (sem indicação direta) é direcionado **prioritariamente aos médicos assinantes** do plano mensalista.
+   - Profissionais do **plano gratuito** participam por **transbordo condicional**: recebem consultas espontâneas quando estiverem com o botão **Online** ativo no Consultório Virtual (presença real no servidor) no momento da busca e não houver assinante disponível.
+   - Na vitrine pública (`src/lib/doctor-directory-badges.ts`), qualquer profissional que ligar o botão **Online** sobe imediatamente para a **1ª posição logo após os assinantes**, retornando automaticamente à posição original ao ficar offline.

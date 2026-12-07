@@ -75,8 +75,10 @@ export function DoctorShareLinks({ doctorId, userId }: Props) {
           <h3 className="font-bold text-foreground">Meus links personalizados</h3>
         </div>
         <p className="text-xs text-muted-foreground">
-          Envie aos seus pacientes: a consulta já abre com você escolhido. Se você não puder atender na hora, o paciente
-          segue na fila oficial (assinantes → plantão online → sala de espera).
+          Compartilhe seu link exclusivo com seus pacientes nas redes sociais e WhatsApp: o checkout seguro já abre com
+          você selecionado (repasse de <strong>93%</strong> por consulta concluída; taxa operacional de <strong>7%</strong>).
+          Se você não puder atender na hora, o paciente segue na fila oficial (assinantes → profissionais online no plano
+          gratuito → sala de espera).
         </p>
 
         {error && <p className="text-sm text-red-600">Não foi possível carregar seus links agora. Recarregue a página.</p>}

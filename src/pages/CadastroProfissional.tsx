@@ -1292,10 +1292,15 @@ const CadastroProfissional = () => {
                   <div className="space-y-2">
                     <Label htmlFor="plano" className="text-xs font-bold text-muted-foreground">{t.plan}</Label>
                     {/* Todo cadastro começa no Gratuito (trigger do banco); o plano pago é assinado no Consultório. */}
-                    <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground space-y-1">
-                      <p className="font-bold text-foreground">Você começa no plano Gratuito (paga só a taxa por consulta).</p>
+                    <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground space-y-1.5">
+                      <p className="font-bold text-foreground">
+                        Cadastro Gratuito — Consultório Virtual, Card Público e Link Personalizado (repasse de 93%, taxa operacional de 7% por consulta concluída).
+                      </p>
                       <p>
-                        Depois da aprovação, assine no seu Consultório:{" "}
+                        A Planta y Raíz oferece infraestrutura tecnológica para você atender seus próprios pacientes pelo seu link exclusivo. Pacientes espontâneos do portal seguem prioridade para assinantes e, em transbordo, para profissionais do plano gratuito que estiverem <strong>online</strong> no Consultório.
+                      </p>
+                      <p>
+                        Depois da aprovação, você pode assinar no seu Consultório:{" "}
                         {DOCTOR_PLANS.filter((p) => p.sku).map((p) => `${p.name} R$ ${p.priceBrl.toLocaleString("pt-BR")}`).join(" · ")} por mês.
                       </p>
                     </div>

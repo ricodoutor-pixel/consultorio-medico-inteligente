@@ -18,7 +18,7 @@ describe("mapa de profissionais do robô do WhatsApp", () => {
   });
 
   it("não cita retirados, pendentes nem nomes trocados", () => {
-    expect(mapText).not.toMatch(/Victor|Frederico|Edna Menta|Verônica Urban|Ana Paula|Olivia|Gustavo Nobre/);
+    expect(mapText).not.toMatch(/Victor Henrique|Victor Fonseca|Frederico|Edna Menta|Verônica Urban|Ana Paula|Olivia|Gustavo Nobre/);
     expect(src).not.toMatch(/#1 VIP/);
   });
 

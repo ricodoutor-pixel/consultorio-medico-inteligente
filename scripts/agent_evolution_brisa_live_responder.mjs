@@ -435,7 +435,7 @@ function saveBlacklist(set) {
 const PREPOSITIONS = new Set(['da', 'de', 'do', 'dos', 'das', 'e', 'del', 'd', 'von', 'van']);
 
 
-// 📋 MAPA DE PROFISSIONAIS (03/12/2026, Dr. Edilson): só APROVADOS no admin e VISÍVEIS na vitrine,
+// 📋 MAPA DE PROFISSIONAIS (sincronizado em 07/12/2026): só APROVADOS no admin e VISÍVEIS na vitrine,
 // gerado de supabase/functions/_shared/vitrine-doctors-data.ts (nome, conselho e áreas do cadastro).
 // Palavras-chave = nome e registro; tema de saúde nunca aponta para um médico. Teste: src/lib/robot-doctor-map.test.ts
 const DOCTOR_ADS_MAP = [
@@ -630,6 +630,96 @@ const DOCTOR_ADS_MAP = [
     name: 'Psic. Peterson Merlugo Tavares',
     area: 'Psicólogo(a), Terapia Cognitivo-Comportamental (TCC), Terapia Sexual, Saúde Mental',
     keywords: ['peterson merlugo tavares', 'peterson tavares', 'tavares', '142840']
+  },
+  {
+    id: 'med-rafaella-morais-santana',
+    name: 'Dra. Rafaella Morais Santana',
+    area: 'Médico(a), Atendimento médico geral',
+    keywords: ['rafaella morais santana', 'rafaella santana', '40659']
+  },
+  {
+    id: 'med-caio-bonfa',
+    name: 'Dr. Caio Victor Lopes Bonfa',
+    area: 'Médico(a), Clínica Geral, Prescritor',
+    keywords: ['caio victor lopes bonfa', 'caio bonfa', '222711']
+  },
+  {
+    id: 'med-alessandra-adami',
+    name: 'Dra. Alessandra Adami',
+    area: 'Médico(a), Medicina de Família e Comunidade, Medicina Canabinoide, Prescritor',
+    keywords: ['alessandra adami', '184252', '119789']
+  },
+  {
+    id: 'med-adeonis-oliveira',
+    name: 'Dr. Adeonis Oliveira Lima',
+    area: 'Médico(a), Clínica Geral, Cannabis Medicinal, Saúde e Bem-estar',
+    keywords: ['adeonis oliveira lima', 'adeonis lima', '9060']
+  },
+  {
+    id: 'med-alexandre-stramandinoli',
+    name: 'Dr. Alexandre Stramandinoli Correa da Silva',
+    area: 'Médico(a), Clínica Geral, Cannabis Medicinal, Saúde e Bem-estar',
+    keywords: ['alexandre stramandinoli correa da silva', 'alexandre stramandinoli', 'stramandinoli', '17266']
+  },
+  {
+    id: 'med-guilherme-campos',
+    name: 'Dr. Guilherme Campos Silva',
+    area: 'Médico(a), Medicina de Família, Cannabis Medicinal, Dor Crônica',
+    keywords: ['guilherme campos silva', 'guilherme campos', '49694', '37782']
+  },
+  {
+    id: 'med-gustavo-simoes',
+    name: 'Dr. Gustavo Simoes Llivi Ibanez',
+    area: 'Médico(a), Clínica Geral, Cannabis Medicinal, Saúde Integral',
+    keywords: ['gustavo simoes llivi ibanez', 'gustavo simões llivi ibanez', 'gustavo simoes', 'gustavo simões', '7684']
+  },
+  {
+    id: 'med-jose-roberto',
+    name: 'Dr. José Roberto Silva Coutinho',
+    area: 'Médico(a), Psiquiatria, Cannabis Medicinal, Saúde Mental',
+    keywords: ['jose roberto silva coutinho', 'josé roberto silva coutinho', 'jose roberto coutinho', 'josé roberto coutinho', '5266864', '19693']
+  },
+  {
+    id: 'med-angela-beatriz',
+    name: 'Dra. Angela Beatriz Mercado Acevedo',
+    area: 'Médico(a), Psiquiatria, Medicina de Família, Cannabis Medicinal',
+    keywords: ['angela beatriz mercado acevedo', 'angela beatriz', '5258084', '5874', '24753']
+  },
+  {
+    id: 'med-marianna',
+    name: 'Dra. Marianna Coimbra Arzamendia',
+    area: 'Médico(a), Clínica Médica, Medicina do Tráfego, Cannabis Medicinal',
+    keywords: ['marianna coimbra arzamendia', 'marianna arzamendia', 'arzamendia', '12110']
+  },
+  {
+    id: 'med-eduardo-correa',
+    name: 'Dr. Eduardo Migueis Correa',
+    area: 'Médico(a)-veterinário(a), Medicina Veterinária, Canabinoides Veterinários, Bem-estar Animal',
+    keywords: ['eduardo migueis correa', 'eduardo migueis corrêa', 'eduardo correa veterinario', '19333']
+  },
+  {
+    id: 'nutri-stella-martinelli',
+    name: 'Dra. Stella Martinelli Fonseca',
+    area: 'Nutricionista, Nutrição Clínica, Bariátrica, Transtornos Alimentares',
+    keywords: ['stella martinelli fonseca', 'stella martinelli', '21102111']
+  },
+  {
+    id: 'psi-luiz-henrique-merlugo-tavares',
+    name: 'Psic. Luiz Henrique Merlugo Tavares',
+    area: 'Psicólogo(a), Terapia Cognitivo-Comportamental (TCC), Saúde Mental',
+    keywords: ['luiz henrique merlugo tavares', 'luiz henrique tavares', '138068']
+  },
+  {
+    id: 'psi-silmara-kamla',
+    name: 'Psic. Silmara Fernanda Ayres Kamla',
+    area: 'Psicólogo(a), Psicologia Junguiana, Psicoterapia Breve, Saúde Mental',
+    keywords: ['silmara fernanda ayres kamla', 'silmara kamla', '219220']
+  },
+  {
+    id: 'fisio-lucas-ferreira',
+    name: 'Dr. Lucas Ferreira',
+    area: 'Fisioterapeuta, Fisioterapia na Dor, Reabilitação Ortopédica, Fibromialgia',
+    keywords: ['lucas ferreira fisioterapeuta', 'lucas ferreira fisio', '189423']
   }
 ];
 

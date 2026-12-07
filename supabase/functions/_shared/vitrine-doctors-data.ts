@@ -1,4 +1,4 @@
-// Profissionais APROVADOS no painel do admin e VISÍVEIS na vitrine (gerado em 03/12/2026).
+// Profissionais APROVADOS no painel do admin e VISÍVEIS na vitrine (sincronizado em 07/12/2026).
 // Fonte: src/data/professionals.ts + src/lib/public-professional-visibility.ts.
 // src/lib/vitrine-doctors.test.ts falha se esta lista se separar da vitrine.
 // registry = números de registro no conselho (sem zeros à esquerda), para conferir cadastros do banco.
@@ -50,5 +50,6 @@ export const PUBLIC_PROFESSIONALS_DATA: PublicProfessional[] = [
   {id: "nutri-stella-martinelli",name: "Dra. Stella Martinelli Fonseca",council: "CRN",registry: ["21102111"],areas: ["Nutrição Clínica","Bariátrica","Transtornos Alimentares"]},
   {id: "psi-peterson-tavares",name: "Psic. Peterson Merlugo Tavares",council: "CRP",registry: ["142840"],areas: ["Terapia Cognitivo-Comportamental (TCC)","Terapia Sexual","Saúde Mental"]},
   {id: "psi-luiz-henrique-merlugo-tavares",name: "Psic. Luiz Henrique Merlugo Tavares",council: "CRP",registry: ["138068"],areas: ["Terapia Cognitivo-Comportamental (TCC)","Saúde Mental"]},
+  {id: "psi-silmara-kamla",name: "Psic. Silmara Fernanda Ayres Kamla",council: "CRP",registry: ["219220"],areas: ["Psicologia Junguiana","Psicoterapia Breve","Saúde Mental"]},
   {id: "fisio-lucas-ferreira",name: "Dr. Lucas Ferreira",council: "CREFITO",registry: ["189423"],areas: ["Fisioterapia na Dor","Reabilitação Ortopédica","Fibromialgia"]},
 ];

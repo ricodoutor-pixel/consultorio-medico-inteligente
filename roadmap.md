@@ -1,5 +1,11 @@
 # Roadmap
 
+## Prioridade online e próxima conferência CFM — 07/12/2026
+- [x] Confirmar a regra: assinantes primeiro, médicos com presença ON logo depois e retorno à posição documental ao ficar OFF
+- [x] Sincronizar Brisa e robô do WhatsApp com os 47 cards visíveis, incluindo Psic. Silmara e os profissionais restaurados
+- [x] Executar 28 regressões da prioridade, vitrine, robô e jornada do paciente; compilação da prévia OK
+- [x] Cruzar o catálogo público oficial com os cards e identificar Dr. Frederico Menezes (CRM 54892/MG) como próximo médico sem card para conferência; CRM 61420/MG permanece descartado como duplicado inválido
+
 ## Dra. Rafaella Morais Santana — 06/12/2026
 - [x] Criar card no padrão atual com foto fornecida, CRM regular e sem RQE inventado
 - [ ] Confirmar boas-vindas no WhatsApp — provedor respondeu HTTP 500; resultado desconhecido, sem reenvio automático

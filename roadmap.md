@@ -1,5 +1,10 @@
 # Roadmap
 
+## Documentação e onboarding B2B/SaaS — 07/12/2026
+- [x] Conferir o prompt enviado contra o commit `8d223055`: fluxo, carta de boas-vindas, cadastro e links já contêm consultório gratuito, 93/7, assinantes e transbordo online
+- [x] Corrigir a liberação para depois da conferência e do deferimento, preservando aprovação profissional manual
+- [x] Revisar o diff sem alterar credenciais, checkout ou webhooks; 31 regressões aprovadas e compilação da prévia OK
+
 ## Prioridade online e próxima conferência CFM — 07/12/2026
 - [x] Confirmar a regra: assinantes primeiro, médicos com presença ON logo depois e retorno à posição documental ao ficar OFF
 - [x] Sincronizar Brisa e robô do WhatsApp com os 47 cards visíveis, incluindo Psic. Silmara e os profissionais restaurados

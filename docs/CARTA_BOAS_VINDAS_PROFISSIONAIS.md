@@ -14,7 +14,7 @@ Diferente de intermediadoras tradicionais que realizam captação e direcionamen
 
 ## 1. O que você recebe no Cadastro Gratuito
 
-Ao realizar o seu cadastro na plataforma, sem qualquer taxa de adesão ou mensalidade inicial, você passa a ter acesso imediato a:
+Após a conferência e o deferimento do seu cadastro, sem taxa de adesão ou mensalidade obrigatória no plano gratuito, você passa a ter acesso a:
 
 - **Consultório Virtual Completo:** Ambiente integrado com sala de teleconsulta por vídeo criptografada, gestão de prontuário, histórico de atendimentos e emissão de orientações.
 - **Card Público com Exposição Institucional:** Uma página pública de perfil profissional, indexada nos motores de busca, contendo sua biografia, registro no conselho profissional (CRM/CRO/CRP/CRMV/CRN/CREFITO), áreas de atuação e qualificações.

@@ -1294,7 +1294,7 @@ const CadastroProfissional = () => {
                     {/* Todo cadastro começa no Gratuito (trigger do banco); o plano pago é assinado no Consultório. */}
                     <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground space-y-1.5">
                       <p className="font-bold text-foreground">
-                        Cadastro Gratuito — Consultório Virtual, Card Público e Link Personalizado (repasse de 93%, taxa operacional de 7% por consulta concluída).
+                        Cadastro Gratuito — após o deferimento, Consultório Virtual, Card Público e Link Personalizado (repasse de 93%, taxa operacional de 7% por consulta concluída).
                       </p>
                       <p>
                         A Planta y Raíz oferece infraestrutura tecnológica para você atender seus próprios pacientes pelo seu link exclusivo. Pacientes espontâneos do portal seguem prioridade para assinantes e, em transbordo, para profissionais do plano gratuito que estiverem <strong>online</strong> no Consultório.

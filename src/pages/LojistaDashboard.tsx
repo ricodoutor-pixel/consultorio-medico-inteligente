@@ -22,6 +22,7 @@ import { useLojista } from "@/hooks/useLojista";
 import { RastreioPedidoModal } from "@/components/delivery/RastreioPedidoModal";
 import { MedicamentoSatelliteTracker } from "@/components/delivery/MedicamentoSatelliteTracker";
 import PharmacyKycDocViewer from "@/components/admin/PharmacyKycDocViewer";
+import { PharmacyStep2Checklist } from "@/components/pharmacy/PharmacyStep2Checklist";
 import { PHARMACY_KYC_LABELS, type PharmacyKycKind, TEST_PHARMACY_DATA } from "@/lib/pharmacy-kyc-docs";
 
 export interface PrescriptionInboxItem {
@@ -92,7 +93,7 @@ const DEFAULT_INBOX: PrescriptionInboxItem[] = [
 
 export default function LojistaDashboard() {
   const { toast } = useToast();
-  const { profile, metrics, loading, authError, kycDocs, uploadKycDoc, addProduct, refreshData } = useLojista();
+  const { profile, metrics, loading, authError, kycDocs, uploadKycDoc, saveStep2Details, addProduct, refreshData } = useLojista();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const [isRastreioOpen, setIsRastreioOpen] = useState(false);
@@ -355,6 +356,14 @@ export default function LojistaDashboard() {
              <Link to="/cadastro-farmacia"><FileSignature size={18} className="mr-2" /> Atualizar KYC</Link>
           </Button>
         </div>
+
+        {/* ETAPA 2 — PROGRESSO E ENVIO DE DOCUMENTOS PARA APROVAÇÃO */}
+        <PharmacyStep2Checklist
+          profile={profile}
+          kycDocs={kycDocs}
+          uploadKycDoc={uploadKycDoc}
+          saveStep2Details={saveStep2Details}
+        />
 
         {/* BANNER DE COMPLIANCE & STATUS KYC */}
         <div className={`p-4 rounded-2xl border flex flex-col md:flex-row items-start md:items-center justify-between gap-4 ${

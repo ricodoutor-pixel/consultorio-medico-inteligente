@@ -61,7 +61,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
   "/presencial/1cor-umcor-barueri-alphaville": {
     title: `Clínica 1Cor (UMCOR) Barueri: exames do coração | ${BRAND}`,
     description:
-      "Clínica 1Cor (UMCOR) em Barueri: ECG R$ 75, teste ergométrico e MAPA R$ 175, ao lado da estação da CPTM. Em breve: consulta com médico prescritor.",
+      "Clínica 1Cor (UMCOR) em Barueri: ECG R$ 75, teste ergométrico, Holter e MAPA R$ 175, ao lado da estação da CPTM. Sábados até 13h.",
     keywords: "Clínica 1Cor, 1Cor Barueri, UMCOR Barueri, Clínica Um Cor, médico prescritor Barueri, médico prescritor Alphaville, cannabis medicinal Barueri, clínica Alphaville, cardiologia Barueri, holter Barueri, teste ergométrico Barueri, consulta presencial",
     canonical: `${BASE}/presencial/1cor-umcor-barueri-alphaville`,
     h1: "Clínica 1Cor (UMCOR) em Barueri e Alphaville",
@@ -73,6 +73,38 @@ export const routeSEOMap: Record<string, PageSEO> = {
     keywords: "médico prescritor em Barueri, médico prescritor Alphaville SP, cannabis medicinal Alphaville, Clínica 1Cor, Clínica UMCOR, Clínica Um Cor, teste ergométrico Barueri, avaliação cardiológica Barueri, saúde do atleta Barueri, vacinas Barueri Alphaville",
     canonical: `${BASE}/presencial`,
     h1: "Exames do coração em Barueri e Alphaville, na Clínica 1Cor (UMCOR)",
+  },
+  "/presencial/barueri/canabidiol": {
+    title: `Canabidiol em Barueri e Alphaville | ${BRAND}`,
+    description:
+      "Canabidiol em Barueri: como funciona a consulta, o que a ciência já sabe e os cuidados. Em breve, consulta presencial; on-line, já disponível.",
+    keywords: "canabidiol Barueri, cannabis medicinal Barueri, médico prescritor Alphaville",
+    canonical: `${BASE}/presencial/barueri/canabidiol`,
+    h1: "Canabidiol em Barueri e Alphaville",
+  },
+  "/presencial/barueri/teste-ergometrico": {
+    title: `Teste ergométrico em Barueri: R$ 175 | ${BRAND}`,
+    description:
+      "Teste ergométrico em Barueri por R$ 175, na Clínica 1Cor (UMCOR), ao lado da estação Barueri da CPTM. Veja o preparo e reserve pela internet.",
+    keywords: "teste ergométrico Barueri, teste de esforço Alphaville, ergoespirometria Barueri",
+    canonical: `${BASE}/presencial/barueri/teste-ergometrico`,
+    h1: "Teste ergométrico em Barueri",
+  },
+  "/presencial/barueri/holter-mapa": {
+    title: `Holter e MAPA 24h em Barueri: R$ 175 | ${BRAND}`,
+    description:
+      "Holter 24h e MAPA 24h em Barueri por R$ 175 cada, na Clínica 1Cor (UMCOR), ao lado da estação da CPTM. Veja o preparo e reserve pela internet.",
+    keywords: "holter 24h Barueri, MAPA 24h Barueri, holter Alphaville",
+    canonical: `${BASE}/presencial/barueri/holter-mapa`,
+    h1: "Holter e MAPA 24h em Barueri",
+  },
+  "/presencial/barueri/reabilitacao-cardiaca": {
+    title: `Reabilitação cardíaca em Barueri | ${BRAND}`,
+    description:
+      "Programa de reabilitação cardíaca em Barueri, na Clínica 1Cor (UMCOR): exercícios individualizados com equipe completa. Valor do programa: R$ 3.060.",
+    keywords: "reabilitação cardíaca Barueri, reabilitação cardiológica Alphaville",
+    canonical: `${BASE}/presencial/barueri/reabilitacao-cardiaca`,
+    h1: "Reabilitação cardíaca em Barueri",
   },
   "/medico-presencial": {
     title: `Médico: atenda presencialmente | ${BRAND}`,
@@ -197,6 +229,14 @@ export const routeSEOMap: Record<string, PageSEO> = {
       "Cadastro gratuito para médicos atenderem por chat ou vídeo. Verificação manual do CRM, receita digital ICP-Brasil e taxa de 7% por consulta.",
     keywords: "cadastro médico grátis, médico prescritor cannabis, telemedicina para médicos, atender online",
     canonical: `${BASE}/medico-cadastro-gratis`,
+  },
+  "/farmacias-parceiras": {
+    title: `Farmácias Parceiras — Cadastro Gratuito | ${BRAND}`,
+    description:
+      "Cadastre sua farmácia grátis na Planta y Raiz: apareça para pacientes com receita da região, no mapa e no catálogo para profissionais (RDC 327/660).",
+    keywords: "farmácias parceiras cannabis, cadastro farmácia cannabis medicinal, RDC 327, RDC 660, farmácia canabidiol",
+    canonical: `${BASE}/farmacias-parceiras`,
+    h1: "Conecte sua farmácia a pacientes com receita médica",
   },
   "/orientacao-tecnica": {
     title: `Orientação Técnica com a Enfª Brisa por R$30 | ${BRAND}`,

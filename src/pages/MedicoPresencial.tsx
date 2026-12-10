@@ -114,7 +114,7 @@ export default function MedicoPresencial() {
         <header className="space-y-3">
           <h1 className="text-balance text-3xl font-black tracking-tight text-foreground md:text-4xl">Atenda presencialmente pela Planta y Raiz</h1>
           <p className="text-lg text-muted-foreground">Para médicos com CRM ativo. Você atende 1 ou 2 dias por semana em clínicas parceiras, quando a agenda mínima estiver formada. Cada consulta paga é dividida em 60% médico, 20% clínica e 20% Planta y Raíz.</p>
-          <p className="font-semibold text-foreground">O cadastro é gratuito. <Link to="/planos" className="text-primary underline">Ver os planos opcionais</Link></p>
+          <p className="font-semibold text-foreground">O cadastro é gratuito. <Link to="/planos" className="text-primary underline">Ver os planos opcionais</Link> · <Link to="/farmacias-parceiras" className="text-primary underline">Sou farmácia</Link></p>
           {!loading && !user && (
             <div className="flex flex-wrap gap-3 pt-2">
               <Button asChild className="h-12 px-7 font-bold"><Link to="/cadastro?redirect=%2Fmedico-presencial">Fazer meu cadastro</Link></Button>

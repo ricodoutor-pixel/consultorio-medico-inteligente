@@ -43,10 +43,40 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://plantayraiz.com.br/farmacias-parceiras</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://plantayraiz.com.br/presencial/1cor-umcor-barueri-alphaville</loc>
     <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://plantayraiz.com.br/presencial/barueri/canabidiol</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://plantayraiz.com.br/presencial/barueri/teste-ergometrico</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://plantayraiz.com.br/presencial/barueri/holter-mapa</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://plantayraiz.com.br/presencial/barueri/reabilitacao-cardiaca</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://plantayraiz.com.br/medico-presencial</loc>

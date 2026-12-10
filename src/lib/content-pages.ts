@@ -112,6 +112,7 @@ export const CONTENT_PAGES: ContentPage[] = [
     ],
     actions: [
       { label: "Cadastrar grátis", to: "/cadastro-profissional" },
+      { label: "Sou farmácia", to: "/farmacias-parceiras" },
       { label: "Perguntas frequentes", to: "/perguntas-frequentes" },
     ],
   },

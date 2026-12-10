@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LogIn, Plus, Stethoscope } from "lucide-react";
+import { Building2, LogIn, Plus, Stethoscope } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
@@ -46,6 +46,7 @@ export default function Presencial() {
             <Button onClick={() => setPartnerOpen(true)} className="gap-2 font-black shadow-xl"><Plus size={18} /> Cadastre sua clínica</Button>
             <Button asChild variant="outline" className="gap-2 bg-background font-bold text-foreground shadow-xl"><Link to="/clinica/painel"><LogIn size={18} /> Já tenho cadastro</Link></Button>
             <Button asChild variant="secondary" className="gap-2 font-bold shadow-xl"><Link to="/medico-presencial"><Stethoscope size={18} /> Sou médico</Link></Button>
+            <Button asChild variant="outline" className="gap-2 bg-background font-bold text-foreground shadow-xl"><Link to="/farmacias-parceiras"><Building2 size={18} /> Sou farmácia</Link></Button>
           </div>
         </div>
         <PresencialGuia />

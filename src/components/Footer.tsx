@@ -176,6 +176,8 @@ export const Footer = () => {
             <span>·</span>
             <Link to="/medico-cadastro-gratis" className="hover:text-primary transition-colors">Médico: cadastro grátis</Link>
             <span>·</span>
+            <Link to="/farmacias-parceiras" className="hover:text-primary transition-colors">Sou farmácia</Link>
+            <span>·</span>
             <Link to="/profissionais" className="hover:text-primary transition-colors">Lista de médicos prescritores</Link>
             <span>·</span>
             <Link to="/medicos-canabidiol" className="hover:text-primary transition-colors">Médicos por cidade</Link>

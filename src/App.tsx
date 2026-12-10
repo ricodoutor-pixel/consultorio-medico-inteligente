@@ -93,6 +93,7 @@ const Unsubscribe = lazyWithRecovery(() => import("./pages/Unsubscribe"), { sour
 const MeusExames = lazyWithRecovery(() => import("./pages/MeusExames"), { sourceRef: "/meus-exames" });
 const Telemedicina = lazyWithRecovery(() => import("./pages/Telemedicina"), { sourceRef: "/telemedicina" });
 const PresencialClinica = lazyWithRecovery(() => import("./pages/PresencialClinica"), { sourceRef: "/presencial/:slug" });
+const PresencialTema = lazyWithRecovery(() => import("./pages/PresencialTema"), { sourceRef: "/presencial/barueri/:tema" });
 const AdminRedePresencial = lazyWithRecovery(() => import("./pages/admin/AdminRedePresencial"), { sourceRef: "/admin/rede-presencial" });
 const AdminClinicsKyc = lazyWithRecovery(() => import("./pages/admin/AdminClinicsKyc"), { sourceRef: "/admin/kyc-clinicas" });
 const MedicoPresencial = lazyWithRecovery(() => import("./pages/MedicoPresencial"), { sourceRef: "/medico-presencial" });
@@ -182,6 +183,7 @@ const AfiliadosGamificado = lazyWithRecovery(() => import("./pages/AfiliadosGami
 const AdminAfiliados = lazyWithRecovery(() => import("./pages/admin/AdminAfiliados"), { sourceRef: "/admin/afiliados" });
 // Lojistas & Farmácias
 const CadastroFarmacia = lazyWithRecovery(() => import("./pages/CadastroFarmacia"), { sourceRef: "/cadastro-farmacia" });
+const FarmaciasParceiras = lazyWithRecovery(() => import("./pages/FarmaciasParceiras"), { sourceRef: "/farmacias-parceiras" });
 const LojistaDashboard = lazyWithRecovery(() => import("./pages/LojistaDashboard"), { sourceRef: "/lojistas" });
 const EntregadorGPS = lazyWithRecovery(() => import("./pages/EntregadorGPS"), { sourceRef: "/entregador" });
 const ConviteMedico = lazyWithRecovery(() => import("./pages/ConviteMedico"), { sourceRef: "/convite-medico" });
@@ -392,6 +394,7 @@ const App = () => (
                 <Route path="/carteira" element={<PrivateRoute><Carteira /></PrivateRoute>} />
                 <Route path="/cadastro-profissional" element={<CadastroProfissional />} />
                 <Route path="/cadastro-farmacia" element={<CadastroFarmacia />} />
+            <Route path="/farmacias-parceiras" element={<FarmaciasParceiras />} />
                 <Route path="/cadastro" element={<Cadastro />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/login-farmacia" element={<Navigate to="/login?type=farmacia&redirect=/lojistas" replace />} />
@@ -402,6 +405,8 @@ const App = () => (
                 <Route path="/telemedicina" element={<Telemedicina />} />
                 <Route path="/clinica/painel" element={<PrivateRoute><ClinicaPainel /></PrivateRoute>} />
                 <Route path="/presencial" element={<Presencial />} />
+                <Route path="/presencial/barueri" element={<Navigate to="/presencial/1cor-umcor-barueri-alphaville" replace />} />
+                <Route path="/presencial/barueri/:tema" element={<PresencialTema />} />
                 <Route path="/presencial/:slug" element={<PresencialClinica />} />
                 <Route path="/medico-presencial" element={<MedicoPresencial />} />
                 <Route path="/admin/kyc-clinicas" element={<AdminRoute><AdminClinicsKyc /></AdminRoute>} />

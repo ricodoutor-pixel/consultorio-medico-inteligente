@@ -557,7 +557,15 @@ Deno.serve(async (req) => {
           .update({ status: "failed", updated_at: new Date().toISOString() })
           .eq("external_reference", externalReference);
       }
-      return json({ error: "Erro ao criar pagamento no Mercado Pago" }, 502);
+      return json({
+        error: "Erro ao criar pagamento no Mercado Pago",
+        mp_status: mpResponse.status,
+        mp_code: mpError.error ?? null,
+        mp_message: mpError.message ?? null,
+        mp_causes: Array.isArray(mpError.cause)
+          ? mpError.cause.map((c: any) => ({ code: c.code, description: c.description }))
+          : [],
+      }, 502);
     }
 
     const mpData = await mpResponse.json();

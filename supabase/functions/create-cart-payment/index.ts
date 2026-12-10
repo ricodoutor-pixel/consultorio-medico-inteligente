@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const siteUrl = "https://consultorio-medico-inteligente.lovable.app";
+    const siteUrl = "https://www.plantayraiz.com.br";
 
     // SECURITY: every item MUST reference a real catalog product_id (vendor_products
     // do Shopping ou o catálogo estático `club_*` do Club). Preços vêm sempre do servidor.
@@ -100,7 +100,10 @@ Deno.serve(async (req) => {
       const price = Number(product.price);
       const qty = Math.max(1, Math.floor(item.quantity || 1));
 
-      mpItems.push(mpItem(String(item.product_id), formatPaymentName(product.name), price, qty));
+      mpItems.push(mpItem(String(item.product_id), formatPaymentName(product.name), price, qty, {
+        category_id: "others",
+        description: "Produto comercializado na Loja Planta y Raiz.",
+      }));
       validatedTotal += price * qty;
     }
 

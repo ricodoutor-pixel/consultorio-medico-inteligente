@@ -1,4 +1,5 @@
 import { useEffect, useState, lazy, Suspense } from "react";
+import { PIX_RECEIVER_NOTICE } from "../../supabase/functions/_shared/payment-catalog";
 
 const WidgetMonitorRapido = lazy(() => import("@/components/WidgetMonitorRapido"));
 import { Helmet } from "react-helmet-async";
@@ -210,7 +211,8 @@ export default function MeuCartao() {
 
             {pix?.qr_base64 && (
               <div className="mt-5 text-center">
-                <p className="text-xs text-emerald-300 mb-2">Pague o PIX para ativar:</p>
+                <p className="text-xs text-emerald-300 mb-1">Pague o PIX para ativar:</p>
+                <p className="text-[11px] text-emerald-200/80 mb-2 max-w-sm mx-auto">{PIX_RECEIVER_NOTICE}</p>
                 <img src={`data:image/png;base64,${pix.qr_base64}`} alt="QR Pix" className="mx-auto h-48 w-48 rounded bg-white p-1" />
                 <button onClick={() => copyPix(pix.qr_code)} className="mt-2 text-xs text-emerald-300 inline-flex items-center gap-1">
                   <Copy className="h-3 w-3" /> Copiar código PIX

@@ -74,8 +74,7 @@ Deno.serve(async (req) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const mercadoPagoToken =
-    Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN") ?? Deno.env.get("MERCADOPAGO_ACCESS_TOKEN");
+  const mercadoPagoToken = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN");
   if (!supabaseUrl || !serviceRoleKey || !mercadoPagoToken) {
     return json({ error: "Recovery service is not configured" }, 503, corsHeaders);
   }

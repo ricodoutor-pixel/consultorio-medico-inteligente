@@ -54,10 +54,11 @@ export const config = {
   metaAppSecret: pick("META_APP_SECRET", "FACEBOOK_APP_SECRET"),
   metaVerifyToken: pick("META_VERIFY_TOKEN", "META_WEBHOOK_VERIFY_TOKEN"),
 
-  // 6. Payments (Mercado Pago — canonical name first)
-  mercadoPagoAccessToken: pick("MERCADO_PAGO_ACCESS_TOKEN", "MERCADOPAGO_ACCESS_TOKEN"),
+  // 6. Payments (Mercado Pago — conta nova estrita para cobranças; antiga apenas para leitura/webhook legado)
+  mercadoPagoAccessToken: pick("MERCADO_PAGO_ACCESS_TOKEN"),
+  mercadoPagoLegacyAccessToken: pick("MERCADOPAGO_ACCESS_TOKEN"),
   mercadoPagoPublicKey: pick("MERCADO_PAGO_PUBLIC_KEY"),
-  mercadoPagoWebhookSecret: pick("MERCADO_PAGO_WEBHOOK_SECRET", "MERCADOPAGO_WEBHOOK_SECRET"),
+  mercadoPagoWebhookSecret: pick("MERCADOPAGO_WEBHOOK_SECRET", "MERCADO_PAGO_WEBHOOK_SECRET"),
 
   // 7. Crawlers & data enrichment
   apifyToken: pick("APIFY_API_TOKEN"),

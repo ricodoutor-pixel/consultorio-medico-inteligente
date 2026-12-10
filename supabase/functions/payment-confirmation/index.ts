@@ -28,9 +28,18 @@ Deno.serve(async req => {
     const endpoint = paymentId
       ? `https://api.mercadopago.com/v1/payments/${paymentId}`
       : `https://api.mercadopago.com/v1/payments/search?external_reference=${encodeURIComponent(ref)}&sort=date_created&criteria=desc&limit=5`;
-    const result = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10000) });
-    if (!result.ok) return reply({ error: "Não foi possível conferir o pagamento" }, result.status === 404 ? 404 : 503);
-    const payload = await result.json();
+    let result = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10000) });
+    const legacyToken = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN");
+    let payload = result.ok ? await result.json() : null;
+    const isEmptySearch = !paymentId && payload && (!Array.isArray(payload.results) || payload.results.length === 0);
+    if ((result.status === 404 || isEmptySearch) && legacyToken && legacyToken !== token) {
+      const legacyRes = await fetch(endpoint, { headers: { Authorization: `Bearer ${legacyToken}` }, signal: AbortSignal.timeout(10000) });
+      if (legacyRes.ok) {
+        result = legacyRes;
+        payload = await legacyRes.json();
+      }
+    }
+    if (!result.ok || !payload) return reply({ error: "Não foi possível conferir o pagamento" }, result.status === 404 ? 404 : 503);
     const payments: Record<string, unknown>[] = paymentId ? [payload] : (Array.isArray(payload.results) ? payload.results : []);
     const owned = payments.filter(payment => ownsProviderPayment(payment, data.user.id) && (!ref || payment.external_reference === ref));
     if (!owned.length) return reply({ status: "unconfirmed" });

@@ -377,8 +377,14 @@ Deno.serve(async (req) => {
     const isSellerEmail = typeof authData.user.email === "string" && authData.user.email.toLowerCase().includes("plantayraiz");
     const payerEmail = (!isSellerEmail && authData.user.email) ? authData.user.email : undefined;
 
+    const itemCategoryId = (type === "marketplace_order" || type === "prescription_cart") ? "others" : "services";
+    const itemCode = String(sku ?? (type === "consultation" ? "consulta_video" : type));
+    const itemDescription = (type === "marketplace_order" || type === "prescription_cart")
+      ? "Produto comercializado na Loja Planta y Raiz."
+      : catalog[itemCode]?.description;
+
     const preference = {
-      items: [mpItem(String(sku ?? type), title, amount)],
+      items: [mpItem(itemCode, title, amount, 1, { category_id: itemCategoryId, description: itemDescription })],
       payer: payerEmail ? { email: payerEmail } : {},
       back_urls: {
         success,
@@ -393,6 +399,7 @@ Deno.serve(async (req) => {
         type,
         user_id: userId,
         sku: sku ?? null,
+        appointment_id: appointmentId ?? null,
         order_id: orderId ?? null,
         cart_token: cartToken ?? null,
         ref_code: typeof refCode === "string" ? refCode : null,
@@ -425,7 +432,7 @@ Deno.serve(async (req) => {
       bodyData = {
         transaction_amount: Number(amount.toFixed(2)),
         description: title,
-        ...pixServiceInfo(String(sku ?? type), title, amount, descriptor),
+        ...pixServiceInfo(itemCode, title, amount, descriptor, { category_id: itemCategoryId, description: itemDescription }),
         payment_method_id: "pix",
         date_of_expiration: pixExpirationIso(),
         payer: {
@@ -439,6 +446,7 @@ Deno.serve(async (req) => {
           type,
           user_id: userId,
           sku: sku ?? null,
+          appointment_id: appointmentId ?? null,
           order_id: orderId ?? null,
         },
       };

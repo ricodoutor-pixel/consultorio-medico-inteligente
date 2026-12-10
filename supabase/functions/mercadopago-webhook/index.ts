@@ -71,68 +71,163 @@ Deno.serve(async (req) => {
 
     // Verify MercadoPago webhook signature (skipped on admin replay)
     const mpWebhookSecret = getFirstEnv("MERCADOPAGO_WEBHOOK_SECRET", "MERCADO_PAGO_WEBHOOK_SECRET");
+    const newMpToken = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN") || null;
+    const legacyMpToken = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN") || null;
+    const hasDistinctLegacyToken = Boolean(legacyMpToken && legacyMpToken !== newMpToken);
     const xSignature = req.headers.get("x-signature");
     const xRequestId = req.headers.get("x-request-id");
 
+    let signatureVerified = isAdminReplay;
     if (!isAdminReplay) {
+      if (!mpWebhookSecret) {
+        console.error("MERCADOPAGO_WEBHOOK_SECRET not configured — refusing webhook");
+        return new Response(JSON.stringify({ error: "Webhook secret not configured" }), {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      if (xSignature) {
+        const parts = xSignature.split(",");
+        const tsPart = parts.find((p: string) => p.trim().startsWith("ts="));
+        const v1Part = parts.find((p: string) => p.trim().startsWith("v1="));
+        const ts = tsPart?.split("=")?.[1];
+        const v1 = v1Part?.split("=")?.[1];
 
-    if (!mpWebhookSecret) {
-      console.error("MERCADOPAGO_WEBHOOK_SECRET not configured — refusing webhook");
-      return new Response(JSON.stringify({ error: "Webhook secret not configured" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    if (!xSignature) {
-      return new Response(JSON.stringify({ error: "Missing signature" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    {
-      const parts = xSignature.split(",");
-      const tsPart = parts.find((p: string) => p.trim().startsWith("ts="));
-      const v1Part = parts.find((p: string) => p.trim().startsWith("v1="));
-      const ts = tsPart?.split("=")?.[1];
-      const v1 = v1Part?.split("=")?.[1];
+        if (ts && v1) {
+          const manifest = `id:${paymentId};request-id:${xRequestId};ts:${ts};`;
+          const key = await crypto.subtle.importKey(
+            "raw",
+            new TextEncoder().encode(mpWebhookSecret),
+            { name: "HMAC", hash: "SHA-256" },
+            false,
+            ["sign"]
+          );
+          const sigBuf = await crypto.subtle.sign(
+            "HMAC",
+            key,
+            new TextEncoder().encode(manifest)
+          );
+          const expected = Array.from(new Uint8Array(sigBuf))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
 
-      if (ts && v1) {
-        const manifest = `id:${paymentId};request-id:${xRequestId};ts:${ts};`;
-        const key = await crypto.subtle.importKey(
-          "raw",
-          new TextEncoder().encode(mpWebhookSecret),
-          { name: "HMAC", hash: "SHA-256" },
-          false,
-          ["sign"]
-        );
-        const sigBuf = await crypto.subtle.sign(
-          "HMAC",
-          key,
-          new TextEncoder().encode(manifest)
-        );
-        const expected = Array.from(new Uint8Array(sigBuf))
-          .map((b) => b.toString(16).padStart(2, "0"))
-          .join("");
-
-        if (expected !== v1) {
-          console.error("Invalid webhook signature");
-          return new Response(JSON.stringify({ error: "Invalid signature" }), {
-            status: 401,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
+          if (expected === v1) {
+            signatureVerified = true;
+            console.log("Webhook signature verified successfully");
+          }
         }
-        console.log("Webhook signature verified successfully");
-      } else {
-        return new Response(JSON.stringify({ error: "Malformed signature" }), {
+      }
+
+      if (!signatureVerified && !hasDistinctLegacyToken) {
+        console.error("Invalid or missing webhook signature");
+        return new Response(JSON.stringify({ error: "Invalid signature" }), {
           status: 401,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
     }
 
-    } // end !isAdminReplay (signature check)
+    if (!newMpToken && !legacyMpToken) {
+      console.error("MERCADO_PAGO_ACCESS_TOKEN not configured");
+      return new Response(JSON.stringify({ status: "received", warning: "MP token not configured" }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
-    // === IDEMPOTENCY GUARD ===
+    // Consulta a API do Mercado Pago:
+    // - Se a assinatura bate com a conta nova (ou admin replay): consulta conta nova primeiro,
+    //   e em caso de 404 consulta a conta antiga (MERCADOPAGO_ACCESS_TOKEN) para assinaturas/Pix legados.
+    // - Se a assinatura NÃO bate (webhook vindo da conta antiga após troca do segredo):
+    //   consulta EXCLUSIVAMENTE a API da conta antiga; só aceita se a API confirmar 200 OK.
+    const fetchMpWithAccount = async (url: string): Promise<{ resp: Response; account: "new" | "legacy" } | null> => {
+      if (signatureVerified) {
+        if (newMpToken) {
+          const rNew = await fetch(url, { headers: { Authorization: `Bearer ${newMpToken}` } });
+          if (rNew.ok) return { resp: rNew, account: "new" };
+          if (rNew.status !== 404 || !hasDistinctLegacyToken) {
+            return { resp: rNew, account: "new" };
+          }
+        }
+        if (legacyMpToken) {
+          const rOld = await fetch(url, { headers: { Authorization: `Bearer ${legacyMpToken}` } });
+          return { resp: rOld, account: "legacy" };
+        }
+        return null;
+      }
+      // Assinatura não validou na conta nova: exige confirmação direta na API da conta antiga.
+      if (!legacyMpToken) return null;
+      const rOld = await fetch(url, { headers: { Authorization: `Bearer ${legacyMpToken}` } });
+      return { resp: rOld, account: "legacy" };
+    };
+
+    // Assinaturas recorrentes (preapproval): os avisos chegam com IDs que não são de pagamento.
+    // subscription_authorized_payment → resolve o pagamento real da cobrança mensal.
+    // subscription_preapproval → apenas status da assinatura (sem valor a registrar).
+    const topic = String(body.topic || type || "");
+    let resolvedPaymentId = String(paymentId);
+    if (topic === "subscription_preapproval" || topic === "preapproval") {
+      if (!signatureVerified) {
+        const preCheck = await fetchMpWithAccount(`https://api.mercadopago.com/preapproval/${encodeURIComponent(String(paymentId))}`);
+        if (!preCheck?.resp.ok) {
+          console.error("[preapproval] Invalid signature and not confirmed on legacy account");
+          return new Response(JSON.stringify({ error: "Invalid signature" }), {
+            status: 401,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
+      console.log(`[preapproval] status update for ${paymentId} — sem pagamento a registrar`);
+      return new Response(JSON.stringify({ status: "received", module: "preapproval" }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (topic === "subscription_authorized_payment" || topic === "authorized_payment") {
+      const apLookup = await fetchMpWithAccount(`https://api.mercadopago.com/authorized_payments/${encodeURIComponent(String(paymentId))}`);
+      if (!signatureVerified && !apLookup?.resp.ok) {
+        console.error("[authorized_payment] Invalid signature and not confirmed on legacy account");
+        return new Response(JSON.stringify({ error: "Invalid signature" }), {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      const ap = apLookup?.resp.ok ? await apLookup.resp.json() : null;
+      const realId = ap?.payment?.id;
+      if (!realId) {
+        console.log(`[authorized_payment] ${paymentId} ainda sem pagamento vinculado (status ${ap?.status ?? apLookup?.resp.status})`);
+        return new Response(JSON.stringify({ status: "received", module: "authorized_payment" }), {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      resolvedPaymentId = String(realId);
+    }
+
+    const mpLookup = await fetchMpWithAccount(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(resolvedPaymentId)}`);
+    if (!mpLookup || !mpLookup.resp.ok) {
+      if (!signatureVerified) {
+        console.error("Invalid webhook signature and payment not confirmed on legacy MP API");
+        return new Response(JSON.stringify({ error: "Invalid signature" }), {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      console.error("MP API error:", mpLookup?.resp.status ?? "no_token");
+      return new Response(JSON.stringify({ status: "received", error: "MP API error" }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const payment = await mpLookup.resp.json();
+    if (!signatureVerified) {
+      console.log(`[webhook] Legacy account API confirmed payment ${payment.id} (status=${payment.status})`);
+    } else if (mpLookup.account === "legacy") {
+      console.log(`[webhook] Resolved payment ${payment.id} via legacy account fallback`);
+    }
+
+    // === IDEMPOTENCY GUARD (após autenticação/confirmação na API do MP) ===
     // Use x-request-id when present (MP retries reuse it). Fallback: paymentId+action.
     const eventKey = xRequestId || `${paymentId}:${action || "unknown"}`;
     const { error: idempErr } = await supabase
@@ -155,58 +250,6 @@ Deno.serve(async (req) => {
       }
       console.error("[idempotency] Insert error (non-fatal):", idempErr);
     }
-
-    // Fetch payment details from Mercado Pago API
-    const mpAccessToken = getFirstEnv("MERCADO_PAGO_ACCESS_TOKEN", "MERCADOPAGO_ACCESS_TOKEN", "MERCADO_PAGO_API_KEY");
-    if (!mpAccessToken) {
-      console.error("MERCADO_PAGO_ACCESS_TOKEN not configured");
-      return new Response(JSON.stringify({ status: "received", warning: "MP token not configured" }), {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    // Assinaturas recorrentes (preapproval): os avisos chegam com IDs que não são de pagamento.
-    // subscription_authorized_payment → resolve o pagamento real da cobrança mensal.
-    // subscription_preapproval → apenas status da assinatura (sem valor a registrar).
-    const topic = String(body.topic || type || "");
-    let resolvedPaymentId = String(paymentId);
-    if (topic === "subscription_preapproval" || topic === "preapproval") {
-      console.log(`[preapproval] status update for ${paymentId} — sem pagamento a registrar`);
-      return new Response(JSON.stringify({ status: "received", module: "preapproval" }), {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    if (topic === "subscription_authorized_payment" || topic === "authorized_payment") {
-      const apResp = await fetch(`https://api.mercadopago.com/authorized_payments/${paymentId}`, {
-        headers: { Authorization: `Bearer ${mpAccessToken}` },
-      });
-      const ap = apResp.ok ? await apResp.json() : null;
-      const realId = ap?.payment?.id;
-      if (!realId) {
-        console.log(`[authorized_payment] ${paymentId} ainda sem pagamento vinculado (status ${ap?.status ?? apResp.status})`);
-        return new Response(JSON.stringify({ status: "received", module: "authorized_payment" }), {
-          status: 200,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      resolvedPaymentId = String(realId);
-    }
-
-    const mpResponse = await fetch(`https://api.mercadopago.com/v1/payments/${resolvedPaymentId}`, {
-      headers: { Authorization: `Bearer ${mpAccessToken}` },
-    });
-
-    if (!mpResponse.ok) {
-      console.error("MP API error:", mpResponse.status);
-      return new Response(JSON.stringify({ status: "received", error: "MP API error" }), {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const payment = await mpResponse.json();
     console.log("Payment details:", JSON.stringify({
       id: payment.id,
       status: payment.status,

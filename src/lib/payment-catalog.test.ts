@@ -74,19 +74,28 @@ describe("payment-catalog — nome que aparece no pagamento", () => {
 });
 
 describe("nome do serviço em todo pagamento", () => {
-  it("item do MP usa o nome exato do serviço como título e descrição", () => {
+  it("item do MP usa o nome exato do serviço, descrição clara e categoria services", () => {
     const name = FALLBACK_SERVICES.orientacao_tecnica.display_name;
     expect(mpItem("orientacao_tecnica", name, 30)).toEqual({
-      id: "orientacao_tecnica", title: "Orientação Técnica — Planta y Raiz", description: "Orientação Técnica — Planta y Raiz",
-      quantity: 1, unit_price: 30, currency_id: "BRL",
+      id: "orientacao_tecnica",
+      title: "Orientação Técnica — Planta y Raiz",
+      description: "Orientação inicial com a Enfª Brisa, assistente virtual, sob supervisão técnica. Não substitui consulta médica.",
+      category_id: "services",
+      quantity: 1,
+      unit_price: 30,
+      currency_id: "BRL",
     });
   });
   it("Pix direto leva descritor PLANTAYRAIZ e o item em additional_info", () => {
     const info = pixServiceInfo("consulta_video", FALLBACK_SERVICES.consulta_video.display_name, 150);
     expect(info.statement_descriptor).toBe("PLANTAYRAIZ");
     expect(info.additional_info.items).toEqual([{
-      id: "consulta_video", title: "Consulta por Vídeo — Planta y Raiz", description: "Consulta por Vídeo — Planta y Raiz",
-      quantity: 1, unit_price: 150,
+      id: "consulta_video",
+      title: "Consulta por Vídeo — Planta y Raiz",
+      description: "Consulta médica online por vídeo com profissional verificado.",
+      category_id: "services",
+      quantity: 1,
+      unit_price: 150,
     }]);
   });
 });

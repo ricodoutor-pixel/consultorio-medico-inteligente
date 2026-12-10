@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { getCorsHeaders, corsHeaders } from "../_shared/cors.ts";
-import { formatPaymentName, getPaymentServices, resolveDisplayName } from "../_shared/payment-catalog.ts";
+import { formatPaymentName, getPaymentServices, mpItem, resolveDisplayName } from "../_shared/payment-catalog.ts";
 
 /**
  * TABELA DE PREÇOS OFICIAIS SERVER-SIDE (IMUTÁVEL)
@@ -142,12 +142,13 @@ Deno.serve(async (req) => {
 
     const preference = {
       items: [
-        {
+        mpItem(
+          String(service_id || sku || planSlug || (appointmentId ? "consulta_video" : "servico")),
           title,
-          quantity: 1,
-          unit_price: amount,
-          currency_id: "BRL",
-        },
+          amount,
+          1,
+          { category_id: "services" },
+        ),
       ],
       payer: {
         email: patientEmail || authData.user.email || "paciente@plantayraiz.com.br",

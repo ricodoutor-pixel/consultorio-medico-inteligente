@@ -217,12 +217,17 @@ Deno.serve(async (req) => {
       const { data: order } = await query.maybeSingle();
       if (!order) return json({ state: "none" });
       if (order.status === "pending" && order.mp_payment_id) {
-        // Reconciliação: consulta o Mercado Pago diretamente caso o webhook não tenha chegado.
-        const token = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN") || Deno.env.get("MERCADOPAGO_ACCESS_TOKEN");
-        if (token) {
+        // Reconciliação: consulta a conta nova primeiro e, se 404, a conta antiga (Pix legado pendente).
+        const newToken = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN");
+        const legacyToken = Deno.env.get("MERCADOPAGO_ACCESS_TOKEN");
+        if (newToken || legacyToken) {
           try {
-            const r = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(order.mp_payment_id)}`, { headers: { Authorization: `Bearer ${token}` } });
-            if (r.ok) {
+            const url = `https://api.mercadopago.com/v1/payments/${encodeURIComponent(order.mp_payment_id)}`;
+            let r = newToken ? await fetch(url, { headers: { Authorization: `Bearer ${newToken}` } }) : null;
+            if ((!r || r.status === 404) && legacyToken && legacyToken !== newToken) {
+              r = await fetch(url, { headers: { Authorization: `Bearer ${legacyToken}` } });
+            }
+            if (r?.ok) {
               const p = await r.json();
               const amt = Number(p.transaction_amount);
               const refOk = !p.external_reference || p.external_reference === order.external_reference;

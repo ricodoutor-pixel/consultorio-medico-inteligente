@@ -18,7 +18,9 @@ const TZ = "America/Sao_Paulo";
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: TZ, weekday: "short", day: "2-digit", month: "2-digit" });
 const hourOf = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
 
-export const isBookable = (s: ClinicService) => Boolean(s.kind && s.price);
+/** Consulta só abre com médico aprovado e CRM na unidade (o banco também confere). */
+export const isSoon = (s: ClinicService, c: PartnerClinic) => s.kind === "consulta" && !(c.doctor_name && c.doctor_crm);
+export const isBookable = (s: ClinicService, c: PartnerClinic) => Boolean(s.kind && s.price) && !isSoon(s, c);
 
 const CREATE_ERRORS: Record<string, string> = {
   slot_taken: "Esse horário acabou de ser ocupado. Escolha outro.",
@@ -42,7 +44,7 @@ interface Props {
 
 export function ClinicBooking({ clinic, serviceId, onService }: Props) {
   const { user, fullName } = useAccount();
-  const services = clinic.services.filter(isBookable);
+  const services = clinic.services.filter((s) => isBookable(s, clinic));
   const service = services.find((s) => s.id === serviceId) ?? services[0];
 
   // null = carregando; "error" = agenda indisponível (cai no WhatsApp).
@@ -126,8 +128,8 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
 
   if (!service) return <p className="text-muted-foreground">Agendamento online em breve nesta unidade.</p>;
 
-  // Exame paga na clínica; consulta só é cobrada com médico e CRM (a regra de verdade está no banco).
-  const payNow = service.kind === "consulta" && Boolean(clinic.doctor_name && clinic.doctor_crm);
+  // Exame paga na clínica; consulta paga com Pix (a regra de verdade está no banco).
+  const payNow = service.kind === "consulta";
 
   const submit = async () => {
     if (busy || !at) return;

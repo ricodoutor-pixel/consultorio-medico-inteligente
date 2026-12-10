@@ -2,10 +2,10 @@
 export const CLINIC_PATH = "/presencial/1cor-umcor-barueri-alphaville";
 
 export const GUIA = {
-  h1: "Médico prescritor em Barueri e Alphaville, com atendimento presencial",
+  h1: "Exames do coração em Barueri e Alphaville, na Clínica 1Cor (UMCOR)",
   intro:
     "A Clínica 1Cor (UMCOR, também procurada como Clínica Um Cor) fica ao lado da estação Barueri da CPTM. O paciente escolhe o horário pela internet e é atendido com hora marcada.",
-  cta: "Consulta presencial com médico prescritor de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. Valor: R$ 450,00.",
+  cta: "Em breve: consulta com médico prescritor.",
 
   coracaoSecao: "Conteúdo: vida após a cirurgia cardíaca",
   coracaoTitulo: "Como será minha vida depois da cirurgia cardíaca? Conheça a reabilitação cardiológica na 1Cor (UMCOR)",
@@ -21,7 +21,7 @@ export const GUIA = {
 
   servicosTitulo: "Exames e especialidades em Barueri",
   servicos: [
-    "Consulta com médico prescritor e avaliação para cannabis medicinal: R$ 450", "Avaliação cardiológica e reabilitação cardíaca", "Teste ergométrico: R$ 175", "Ergoespirometria: R$ 580",
+    "Consulta com médico prescritor: em breve", "Avaliação cardiológica e reabilitação cardíaca", "Teste ergométrico: R$ 175", "Ergoespirometria: R$ 580",
     "Holter 24h: sob consulta", "MAPA 24h: R$ 175", "Eletrocardiograma (ECG): R$ 75", "Ecocardiograma transtorácico e pediátrico: sob consulta", "Saúde do atleta e cardiologia esportiva", "Vacinas e imunização",
   ],
   bairrosTitulo: "Perto de você em Barueri e Alphaville",
@@ -30,21 +30,19 @@ export const GUIA = {
   faqTitulo: "Perguntas frequentes",
   faq: [
     { q: "Como será minha vida depois da cirurgia cardíaca?", a: "A maioria das pessoas volta às atividades aos poucos, com acompanhamento do cardiologista, reabilitação supervisionada e controle de pressão, colesterol e diabetes. O tempo varia conforme a cirurgia e cada paciente." },
-    { q: "Quanto custa a consulta presencial em Barueri?", a: "A consulta presencial com médico prescritor custa R$ 450,00. O horário é reservado pela página da clínica." },
-    { q: "Qual é o horário de atendimento?", a: "Consultas com hora marcada de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. A clínica não atende de 21/12/2026 a 04/01/2027." },
+    { q: "Já posso marcar consulta presencial com médico prescritor?", a: "Ainda não. A consulta com médico prescritor em Barueri começa em breve. Os exames já podem ser agendados pela página da clínica." },
+    { q: "Qual é o horário de atendimento?", a: "Exames com hora marcada, pela página da clínica. A clínica não atende de 21/12/2026 a 04/01/2027." },
     { q: "A clínica atende quem mora em Alphaville e Tamboré?", a: "Sim. A 1Cor fica na Av. Henriqueta Mendes Guerra, 616, ao lado da estação Barueri da CPTM, e recebe pacientes de Alphaville, Tamboré e região." },
-    { q: "A consulta garante receita de cannabis medicinal?", a: "Não. A receita depende da avaliação do médico. Quando indicada, vale em todo o Brasil." },
   ],
 };
 
 /** Perguntas da página da 1Cor: aparecem na tela e nos dados estruturados. */
 export const CLINIC_FAQ = [
   { q: "Onde fica a Clínica 1Cor (UMCOR) em Barueri?", a: "Na Av. Henriqueta Mendes Guerra, 616, Vila São João, Barueri, SP, CEP 06402-215, ao lado da estação Barueri da CPTM e perto de Alphaville e Tamboré." },
-  { q: "Quanto custa a consulta com médico prescritor em Barueri?", a: "R$ 450,00, de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. Você reserva o horário nesta página e a equipe confirma pelo WhatsApp." },
+  { q: "Já posso marcar consulta com médico prescritor em Barueri?", a: "Ainda não. Em breve: consulta com médico prescritor. Enquanto isso, você pode agendar exames nesta página ou consultar on-line." },
   { q: "Quais exames posso agendar e quanto custam?", a: "Eletrocardiograma R$ 75, teste ergométrico R$ 175, MAPA 24h R$ 175 e ergoespirometria R$ 580. O exame é reservado pela internet e pago na clínica, no dia." },
   { q: "A 1Cor aceita plano de saúde?", a: "O atendimento é particular." },
   { q: "Qual é o telefone da Clínica 1Cor?", a: "Telefone (11) 4208-7343 e WhatsApp (11) 98015-2762." },
-  { q: "A consulta garante receita de cannabis medicinal?", a: "Não. A receita depende da avaliação do médico. Quando indicada, vale em todo o Brasil." },
 ];
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -90,10 +88,6 @@ export function clinicJsonLd(site: string): Record<string, unknown> {
         geo: { "@type": "GeoCoordinates", latitude: -23.5113, longitude: -46.8763 },
         openingHoursSpecification: [hours(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "08:30", "18:00"), hours(["Saturday"], "08:30", "13:00")],
         areaServed: GUIA.bairros.map((name) => ({ "@type": "Place", name })),
-      },
-      {
-        "@type": "Offer", name: "Consulta presencial com médico prescritor", price: "450.00", priceCurrency: "BRL", validFrom: "2027-01-05", availability: "https://schema.org/PreOrder",
-        url: `${site}${CLINIC_PATH}`, offeredBy: { "@id": clinic },
       },
       ...([["Eletrocardiograma (ECG)", 75], ["Teste ergométrico", 175], ["MAPA 24h", 175], ["Ergoespirometria", 580]] as const).map(([name, price]) => ({
         "@type": "Offer", price: price.toFixed(2), priceCurrency: "BRL", url: `${site}${CLINIC_PATH}`, offeredBy: { "@id": clinic }, itemOffered: { "@type": "MedicalTest", name },

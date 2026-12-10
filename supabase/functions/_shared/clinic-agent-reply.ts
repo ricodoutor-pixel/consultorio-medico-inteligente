@@ -5,7 +5,7 @@ export const CLINIC_SITE = "https://www.plantayraiz.com.br";
 
 export interface AgentClinic {
   name: string; slug: string; address: string | null; city: string | null; state: string | null; landmark: string | null;
-  opening_hours: string | null; consultation_hours: string | null; closed_from: string | null; closed_until: string | null;
+  doctor_crm?: string | null; opening_hours: string | null; consultation_hours: string | null; closed_from: string | null; closed_until: string | null;
   services: { name: string; price?: number | null; from?: string | null; kind?: string | null }[];
 }
 export interface AgentIdentity { agent_name: string; system_instructions: string | null }
@@ -45,10 +45,10 @@ export function clinicFacts(c: AgentClinic): string {
     `Clínica: ${c.name}`,
     `Endereço: ${[c.address, c.city, c.state].filter(Boolean).join(", ")}${c.landmark ? ` (${c.landmark})` : ""}`,
     c.opening_hours && `Funcionamento: ${c.opening_hours}`,
-    c.consultation_hours && `Atendimento com horário marcado: ${c.consultation_hours}`,
+    c.doctor_crm && c.consultation_hours && `Atendimento com horário marcado: ${c.consultation_hours}`,
     c.closed_from && c.closed_until && `Recesso: ${br(c.closed_from)} a ${br(c.closed_until)}`,
     "Serviços:",
-    ...c.services.map((s) => `- ${s.name}: ${Number(s.price) > 0 ? money(Number(s.price)) : "valor sob consulta"}${s.from ? `, a partir de ${br(s.from)}` : ""}`),
+    ...c.services.map((s) => s.kind === "consulta" && !c.doctor_crm ? `- ${s.name}: em breve, ainda sem agendamento` : `- ${s.name}: ${Number(s.price) > 0 ? money(Number(s.price)) : "valor sob consulta"}${s.from ? `, a partir de ${br(s.from)}` : ""}`),
     "Exame: reserva pela página e paga na clínica, no dia. Consulta: a página mostra se é só reserva ou se paga com Pix.",
     `Agendar e ver a rota: ${clinicLink(c)}`,
   ].filter(Boolean).join("\n");

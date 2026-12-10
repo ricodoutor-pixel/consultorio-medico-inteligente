@@ -30,7 +30,7 @@
 - [Como funciona](https://plantayraiz.com.br/como-funciona): passo a passo do atendimento.
 - [Telemedicina](https://plantayraiz.com.br/telemedicina): consultas por chat e vídeo.
 - [Atendimento presencial](https://plantayraiz.com.br/presencial): mapa das clínicas parceiras.
-- [Clínica 1Cor (UMCOR), Barueri/Alphaville](https://plantayraiz.com.br/presencial/1cor-umcor-barueri-alphaville): unidade parceira, consulta com médico prescritor R$ 450, segunda a sexta, 10h às 17h, a partir de 05/01/2027, e exames do coração.
+- [Clínica 1Cor (UMCOR), Barueri/Alphaville](https://plantayraiz.com.br/presencial/1cor-umcor-barueri-alphaville): unidade parceira com exames do coração. Em breve: consulta com médico prescritor.
 - [Tratamentos](https://plantayraiz.com.br/tratamentos): informações gerais sobre condições clínicas.
 - [Cadastro de médicos](https://plantayraiz.com.br/cadastro-profissional): cadastro gratuito.
 - [Biblioteca científica](https://plantayraiz.com.br/biblioteca): referências de estudos.

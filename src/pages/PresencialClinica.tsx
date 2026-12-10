@@ -3,7 +3,7 @@ import { ArrowLeft, Camera, Clock, Mail, MapPin, MessageCircle, Phone, Stethosco
 import { Link, useLocation, useParams } from "react-router-dom";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
-import { ClinicBooking, isBookable } from "@/components/presencial/ClinicBooking";
+import { ClinicBooking, isBookable, isSoon } from "@/components/presencial/ClinicBooking";
 import { ClinicRoutePlanner } from "@/components/presencial/ClinicRoutePlanner";
 import { MyClinicVisit } from "@/components/presencial/MyClinicVisit";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,7 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
 
 function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: PartnerClinic[] }) {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
-  const bookable = clinic.services.filter(isBookable);
+  const bookable = clinic.services.filter((s) => isBookable(s, clinic));
   const consult = bookable.find((s) => s.kind === "consulta");
   const [serviceId, setServiceId] = useState(() => (consult ?? bookable[0])?.id ?? "");
   const notice = closureNotice(clinic);
@@ -88,7 +88,7 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
           )}
         </div>
         <dl className="grid gap-x-8 gap-y-5 border-y border-border py-6 sm:grid-cols-3">
-          {([[MapPin, "Endereço", clinicFullAddress(clinic)], [TrainFront, "Referência", clinic.landmark], [Clock, "Atendimento", clinic.consultation_hours || clinic.opening_hours]] as const)
+          {([[MapPin, "Endereço", clinicFullAddress(clinic)], [TrainFront, "Referência", clinic.landmark], [Clock, "Atendimento", (consult && clinic.consultation_hours) || clinic.opening_hours]] as const)
             .filter(([, , v]) => v).map(([Icon, label, v]) => (
               <div key={label} className="flex gap-3">
                 <Icon size={22} className="mt-0.5 shrink-0 text-primary" aria-hidden />
@@ -136,11 +136,11 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
             <li key={s.id} className="flex items-center justify-between gap-4 py-3">
               <div>
                 <p className="font-semibold text-foreground">{s.name}</p>
-                {s.from && s.from > today && <p className="text-sm text-primary">A partir de {br(s.from)}</p>}
+                {s.from && s.from > today && !isSoon(s, clinic) && <p className="text-sm text-primary">A partir de {br(s.from)}</p>}
               </div>
               <div className="flex shrink-0 items-center gap-4">
-                <span className="tabular-nums text-foreground">{s.price ? formatBRL(Number(s.price)) : "Sob consulta"}</span>
-                {isBookable(s) && <Button size="sm" variant="outline" onClick={() => book(s.id)} aria-label={`Agendar ${s.name}`}>Agendar</Button>}
+                <span className="tabular-nums text-foreground">{isSoon(s, clinic) ? "Em breve" : s.price ? formatBRL(Number(s.price)) : "Sob consulta"}</span>
+                {isBookable(s, clinic) && <Button size="sm" variant="outline" onClick={() => book(s.id)} aria-label={`Agendar ${s.name}`}>Agendar</Button>}
               </div>
             </li>
           ))}

@@ -40,7 +40,7 @@ export interface PartnerClinic {
   photos: string[];
   services: ClinicService[];
   partner_pharmacies: ClinicPharmacy[];
-  /** Sem CRM, o médico não aparece e a consulta não é cobrada. */
+  /** Sem CRM, o médico não aparece e a consulta fica "Em breve". */
   doctor_name: string | null;
   doctor_crm: string | null;
   doctor_photo: string | null;
@@ -64,7 +64,7 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
     unit_label: "Primeira unidade parceira de atendimento presencial.",
     public_contact: {"phone":"(11) 4208-7343","whatsapp":"(11) 98015-2762","email":"recepcao@umcor.com.br","payment":"Atendimento particular (não aceita planos).","director":"Dr. Joezer Duarte Carvalho, CRM-SP 137467"},
     specialty: "Cardiologia clínica e esportiva",
-    description: "Médico prescritor presencial em Barueri/Alphaville, além de cardiologia e exames do coração no mesmo endereço.",
+    description: "Cardiologia e exames do coração em Barueri e Alphaville. Em breve: consulta com médico prescritor.",
     address: "Av. Henriqueta Mendes Guerra, 616",
     landmark: "Ao lado da estação Barueri da CPTM",
     neighborhood: "Vila São João",
@@ -91,7 +91,7 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
     ],
     partner_pharmacies: [],
     doctor_name: "Dr. Pedro Moreira",
-    // CRM-SP em transferência: enquanto vazio, a consulta é só reserva, sem cobrança.
+    // Enquanto o CRM estiver vazio, a consulta aparece como "Em breve", sem agendamento.
     doctor_crm: null,
     doctor_photo: "/clinicas/dr-pedro-moreira.webp",
     doctor_areas: "clínica geral e medicina integrativa",

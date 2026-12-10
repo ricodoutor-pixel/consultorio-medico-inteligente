@@ -59,20 +59,20 @@ export const routeSEOMap: Record<string, PageSEO> = {
     h1: "Cannabis Medicinal em São Paulo e Brasil — Médicos Prescritores Especialistas",
   },
   "/presencial/1cor-umcor-barueri-alphaville": {
-    title: `Clínica 1Cor (UMCOR) Barueri: consulta e exames | ${BRAND}`,
+    title: `Clínica 1Cor (UMCOR) Barueri: exames do coração | ${BRAND}`,
     description:
-      "Clínica 1Cor (UMCOR) em Barueri e Alphaville: médico prescritor R$ 450, seg. a sex. das 10h às 17h, ECG e teste ergométrico. Veja como chegar e agende.",
+      "Clínica 1Cor (UMCOR) em Barueri: ECG R$ 75, teste ergométrico e MAPA R$ 175, ao lado da estação da CPTM. Em breve: consulta com médico prescritor.",
     keywords: "Clínica 1Cor, 1Cor Barueri, UMCOR Barueri, Clínica Um Cor, médico prescritor Barueri, médico prescritor Alphaville, cannabis medicinal Barueri, clínica Alphaville, cardiologia Barueri, holter Barueri, teste ergométrico Barueri, consulta presencial",
     canonical: `${BASE}/presencial/1cor-umcor-barueri-alphaville`,
     h1: "Clínica 1Cor (UMCOR) em Barueri e Alphaville",
   },
   "/presencial": {
-    title: "Médico Prescritor em Barueri e Alphaville | Clínica 1Cor (UMCOR) — Atendimento Presencial",
+    title: "Exames do coração em Barueri e Alphaville | Clínica 1Cor (UMCOR) — Atendimento Presencial",
     description:
-      "Consulta com médico prescritor em Barueri e Alphaville (R$ 450), teste ergométrico, avaliação cardiológica, saúde do atleta e vacinas na Clínica 1Cor (UMCOR).",
+      "Teste ergométrico, ECG, MAPA, avaliação cardiológica e vacinas em Barueri, na Clínica 1Cor (UMCOR). Em breve: consulta com médico prescritor.",
     keywords: "médico prescritor em Barueri, médico prescritor Alphaville SP, cannabis medicinal Alphaville, Clínica 1Cor, Clínica UMCOR, Clínica Um Cor, teste ergométrico Barueri, avaliação cardiológica Barueri, saúde do atleta Barueri, vacinas Barueri Alphaville",
     canonical: `${BASE}/presencial`,
-    h1: "Médico prescritor em Barueri e Alphaville, com atendimento presencial",
+    h1: "Exames do coração em Barueri e Alphaville, na Clínica 1Cor (UMCOR)",
   },
   "/medico-presencial": {
     title: `Médico: atenda presencialmente | ${BRAND}`,

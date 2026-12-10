@@ -1,3 +1,4 @@
+import { hasPaidOrientationSession } from "../_shared/orientation-session.ts";
 import { decidePixReuse } from "../_shared/pix-reuse.ts";
 import { canGenerateOrientationReport } from "../_shared/orientation-completion.ts";
 // 🌿 Planta y Raíz — Orientação Técnica no site (Enfª Brisa)
@@ -147,7 +148,7 @@ Deno.serve(async (req) => {
       const row = data as SessionRow;
 
       const { data: order } = await sb.from("orientacao_tecnica_orders")
-        .select("id, status, triagem, ai_analysis, flow_status")
+        .select("id, status, triagem, ai_analysis, flow_status, user_id, external_reference, mp_payment_id, amount")
         .eq("external_reference", row.external_reference).eq("user_id", uid).maybeSingle();
       let triage = order?.triagem || {};
       if (!Object.keys(triage).length && order?.ai_analysis) {
@@ -155,7 +156,7 @@ Deno.serve(async (req) => {
       }
       // Sala já existente foi aberta por um gate anterior: não revalidar o formato
       // de respostas antigas (ex.: "45 anos"); exigir apenas pagamento aprovado e ausência de emergência.
-      const paid = ["approved", "completed", "dispatched"].includes(order?.status ?? "");
+      const paid = hasPaidOrientationSession(order, row);
       if (!order || !paid || hasEmergency(triage as Record<string, unknown>)) return null;
       row.attendance_code = orientationCode(order.id);
 
@@ -617,6 +618,7 @@ Deno.serve(async (req) => {
         `- Código do atendimento: ${attendanceCode}\n` +
         `- Data e hora: ${quando} (São Paulo)\n\n` +
         `REDACÃO: use sempre "você", inclusive nas perguntas ao médico: "Quais alternativas terapêuticas seguras você recomenda?". NUNCA use "senhor(a)", "senhor", "senhora", "o você", "a você" ou tratamento com barra de gênero.\n\n` +
+        `LINGUAGEM NEUTRA: não deduza gênero pelo nome ou pela conversa. Use "Mantenha uma boa hidratação", "procure apoio" e "você", sem adjetivos de gênero dirigidos ao paciente.\n` +
         `DIRETRIZES LEGAIS RIGOROSAS:\n` +
         `- NÃO diagnostique, NÃO prescreva medicamentos, NÃO indique marcas comerciais nem doses/posologias.\n` +
         `- Estruture o relatório em markdown elegante:\n` +

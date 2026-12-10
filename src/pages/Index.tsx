@@ -339,18 +339,18 @@ const Index = () => {
                 <span className="text-gradient-green">Enfª Brisa</span>
               </h2>
               <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-                Triagem e educação em saúde sobre a sua necessidade antes da consulta real. Quem conduz a sala é a <strong>Enfª Brisa, assistente virtual</strong>, com <strong>supervisão técnica da Dra. Suelen Naves Rodrigues (CRM 49354/PR)</strong>. A equipe humana acompanha a conversa e pode pausar e intervir a qualquer momento. As orientações se apoiam em evidências científicas publicadas e terminam com um encaminhamento ao médico prescritor mais indicado da nossa vitrine.
+                Triagem e educação em saúde sobre a sua necessidade antes da consulta real. Quem conduz a sala é a <strong>Enfª Brisa, assistente virtual</strong>, com <strong>supervisão técnica da Dra. Suelen Naves Rodrigues (CRM 49354/PR)</strong>. A revisão médica do relatório é feita em seguida. As orientações se apoiam em evidências científicas publicadas e terminam com um encaminhamento ao médico prescritor mais indicado da nossa vitrine.
               </p>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-start gap-2"><Leaf size={16} className="text-primary mt-0.5 shrink-0" /> Triagem individual personalizada com Enfª Brisa</li>
                 <li className="flex items-start gap-2"><Leaf size={16} className="text-primary mt-0.5 shrink-0" /> Pagamento seguro via Pix com confirmação automática</li>
                 <li className="flex items-start gap-2"><Leaf size={16} className="text-primary mt-0.5 shrink-0" /> 30 minutos de orientação educativa baseada em evidências</li>
                 <li className="flex items-start gap-2"><Leaf size={16} className="text-primary mt-0.5 shrink-0" /> Encaminhamento ao médico prescritor mais indicado por especialidade e patologia</li>
-                <li className="flex items-start gap-2"><Leaf size={16} className="text-primary mt-0.5 shrink-0" /> Relatório individual em PDF revisado pelo Dr. Edilson</li>
+                <li className="flex items-start gap-2"><Leaf size={16} className="text-primary mt-0.5 shrink-0" /> Relatório educativo em PDF ao final, com revisão médica em seguida</li>
                 <li className="flex items-start gap-2"><Leaf size={16} className="text-primary mt-0.5 shrink-0" /> Esclarecimentos sobre os trâmites legais de importação pela RDC 660/2022 da ANVISA</li>
               </ul>
               <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] leading-relaxed text-amber-100/90">
-                ⚖️ <strong>Aviso Legal:</strong> A Orientação Técnica <strong>não é consulta</strong>: não emite receitas, não prescreve nem indica medicamentos ou doses e não fornece diagnósticos. O serviço consiste exclusivamente em <strong>triagem e orientação técnica educativa</strong>, com entrega de <strong>relatório individual em PDF revisado e aprovado pelo Dr. Edilson Bezerra</strong>. Para prescrições, o paciente é encaminhado a profissional habilitado.
+                ⚖️ <strong>Aviso Legal:</strong> A Orientação Técnica <strong>não é consulta</strong>: não emite receitas, não prescreve nem indica medicamentos ou doses e não fornece diagnósticos. O serviço consiste exclusivamente em <strong>triagem e orientação técnica educativa</strong>, com entrega de <strong>relatório educativo disponível ao final; a revisão médica é feita em seguida</strong>. Para prescrições, o paciente é encaminhado a profissional habilitado.
               </div>
               {/* Ordem oficial: Triagem (Enfª Brisa) → Pagamento (Pix Seguro) → Sala Dr. Edilson ON */}
               <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-background/40 border border-primary/20">

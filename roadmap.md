@@ -356,3 +356,10 @@
 - [ ] Triagem de 5 perguntas abrir sozinha depois do pagamento da consulta
 - [x] Termos/tour grande demais no celular
 - [x] Painel separado por tipo de conta (médico→/consultorio, farmácia→/lojistas, paciente→/dashboard)
+
+## Teste real Orientação — 10/12/2026
+- [x] Auditar Pix, WhatsApp e sessão antiga sem excluir registros.
+- [x] Corrigir promessa educativa, supervisão e razão social sem mudança visual.
+- [x] Corrigir indicadores pagos do paciente e linguagem de novos relatórios.
+- [ ] Impedir reabertura por webhook repetido e validar regressões/publicação.
+- [ ] Identificar situação do resumo das 19h e registrar evidências.

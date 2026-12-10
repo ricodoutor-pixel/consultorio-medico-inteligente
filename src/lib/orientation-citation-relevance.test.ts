@@ -10,6 +10,11 @@ import {
 const question = "Quais ensaios clínicos randomizados avaliaram canabidiol em transtorno de ansiedade?";
 
 describe("orientation test 6", () => {
+  it("não presume gênero na recomendação de hidratação", () => {
+    expect(normalizeReportAddress("Mantenha-se hidratada.")).toBe("Mantenha uma boa hidratação.");
+    expect(normalizeReportAddress("Mantenha-se hidratado.")).toBe("Mantenha uma boa hidratação.");
+    expect(normalizeReportAddress("Mantenha uma boa hidratação.")).toBe("Mantenha uma boa hidratação.");
+  });
   it("requires both cannabidiol and anxiety, not just one keyword", () => {
     expect(matchesCitationTopic({ title: "Cannabidiol for pain", abstract: "" }, question)).toBe(false);
     expect(matchesCitationTopic({ title: "Anxiety after trauma", abstract: "" }, question)).toBe(false);

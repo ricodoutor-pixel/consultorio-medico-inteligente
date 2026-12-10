@@ -1,0 +1,1 @@
+- Orientation session creation ignores existing external references; repeated payment notifications preserve completed rooms and original timers. Session access matches the patient, exact order, payment ID and official amount to prevent cross-order payment reuse.

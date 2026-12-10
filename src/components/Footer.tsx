@@ -52,7 +52,7 @@ export const Footer = () => {
               <li><Link to="/reembolso" className="text-muted-foreground hover:text-primary transition-colors">Política de Reembolso</Link></li>
             </ul>
             <div className="pt-2 text-[10px] text-muted-foreground/70 leading-relaxed space-y-1">
-              <p>Razão Social: Bezerra Med Soluções Integradas Ltda.</p>
+              <p>Razão Social: 30.740.319 EDILSON BEZERRA DA SILVA</p>
               <p>CNPJ: 30.740.319/0001-14</p>
               <p>Nome fantasia: Planta y Raiz — Mega Clínica Digital</p>
               <p>CNAE 6209-1/00 — Intermediação digital em saúde.</p>
@@ -123,7 +123,7 @@ export const Footer = () => {
             <p className="text-[11px] leading-relaxed text-muted-foreground/80">
               <strong className="text-foreground">Transparência Legal — SaaS e Intermediação Tecnológica:</strong>{" "}
               A Planta y Raiz oferece infraestrutura de software em nuvem para prontuário eletrônico, agendamento e consultas por vídeo e chat, além de intermediação em saúde digital.
-              A <strong>Bezerra Med Soluções Integradas Ltda.</strong> (CNPJ: 30.740.319/0001-14),
+              A <strong>30.740.319 EDILSON BEZERRA DA SILVA</strong> (CNPJ: 30.740.319/0001-14),
               operando sob o nome fantasia <strong>Planta y Raiz</strong>, não realiza venda direta nem detém posse de medicamentos.
               Toda a responsabilidade técnica pelo ato médico é do profissional prescritor habilitado
               (supervisão técnica médica: Dra. Suelen Naves Rodrigues — CRM 49354/PR).
@@ -145,7 +145,7 @@ export const Footer = () => {
             >
               <Heart size={12} className="inline-block" fill="currentColor" />
             </Link>
-            <span className="opacity-70">© {new Date().getFullYear()} Bezerra Med Soluções Integradas Ltda - CNPJ: 30.740.319/0001-14. Todos os direitos reservados.</span>
+            <span className="opacity-70">© {new Date().getFullYear()} 30.740.319 EDILSON BEZERRA DA SILVA - CNPJ: 30.740.319/0001-14. Todos os direitos reservados.</span>
           </div>
           <div className="flex items-center gap-3 order-1 sm:order-2 flex-wrap justify-center">
             {canInstall && !isInstalled && (

@@ -9,7 +9,9 @@ export function normalizeReportAddress(text: string): string {
     .replace(/(?<!\p{L})senhor(?:a)?(?!\p{L})/giu, "você")
     .replace(/(?<!\p{L})(?:o\s+você\s*\/\s*a\s+você|a\s+você\s*\/\s*o\s+você)(?!\p{L})/giu, "você")
     .replace(/(?<!\p{L})você\s*\/\s*você(?!\p{L})/giu, "você")
-    .replace(/(?<!\p{L})[oa]\s+você(?!\p{L})/giu, "você");
+    .replace(/(?<!\p{L})[oa]\s+você(?!\p{L})/giu, "você")
+    .replace(/mantenha-se\s+(?:bem\s+)?hidratad[oa]/giu, "Mantenha uma boa hidratação")
+    .replace(/você\s+(está|esteja)\s+hidratad[oa]/giu, "você $1 com boa hidratação");
 
   // Safeguard: separa qualquer palavra indevidamente colada em 'você' (ex.: coagulaçãvocê -> coagulação você)
   res = res.replace(/(\p{L})(você)(?!\p{L})/giu, "$1 $2");

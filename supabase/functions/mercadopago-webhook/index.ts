@@ -1,3 +1,4 @@
+import { insertOrientationSessionOnce } from "../_shared/orientation-session.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { canEnterOrientation } from "../_shared/orientation-triage.ts";
 import { notifyPaymentConfirmedOnce, notifyRecipientOnce, buildDoctorConsultationMessage } from "../_shared/payment-notify.ts";
@@ -675,7 +676,7 @@ Deno.serve(async (req) => {
       const { data: updatedOrders } = await supabase
         .from("orientacao_tecnica_orders")
         .update({
-          ...(approvedOk ? { paid_at: existingOrder?.paid_at || new Date().toISOString(), flow_status: existingOrder?.flow_status === "aguardando_pagamento" ? "pago" : (existingOrder?.flow_status || "pago") } : {}),
+          ...(approvedOk ? { paid_at: existingOrder?.paid_at || payment.date_approved || new Date().toISOString(), flow_status: existingOrder?.flow_status === "aguardando_pagamento" ? "pago" : (existingOrder?.flow_status || "pago") } : {}),
           status: orderStatus,
           mp_payment_id: String(payment.id),
           amount: totalAmount,
@@ -758,7 +759,7 @@ Deno.serve(async (req) => {
           if (!Object.keys(triageObj).length && (existingOrder as any)?.ai_analysis) {
             try { triageObj = JSON.parse((existingOrder as any).ai_analysis); } catch { /* ignore */ }
           }
-          await supabase.from("ot_web_sessions").upsert({
+          await insertOrientationSessionOnce(supabase, {
             user_id: orientacaoUserId,
             external_reference: externalRef,
             mp_payment_id: String(payment.id),
@@ -767,7 +768,7 @@ Deno.serve(async (req) => {
             messages_count: 0,
             started_at: null,
             expires_at: null,
-          }, { onConflict: "external_reference" });
+          });
         }
 
         // 4b. Registra transação em escrow_transactions para métricas de receita

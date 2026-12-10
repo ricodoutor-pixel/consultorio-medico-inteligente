@@ -961,7 +961,7 @@ export default function OrientacaoTecnicaAgente() {
                       </p>
                       <p className="text-[11px] text-muted-foreground flex items-start gap-1 mt-1">
                         <MapPin size={12} className="shrink-0 mt-0.5" />
-                        Atendimento presencial do supervisor: Edifício Ecodent, 1º Anillo, 13º andar, sala 15 · Santa Cruz de la Sierra, Bolívia
+                        Orientação educativa online — apenas o início do cuidado.
                       </p>
                     </div>
                   </div>
@@ -971,10 +971,10 @@ export default function OrientacaoTecnicaAgente() {
                       <CheckCircle2 className="text-primary" size={18} /> O que é
                     </h2>
                     <ul className="space-y-2 text-sm text-muted-foreground">
-                      <li>• Uma <strong className="text-foreground">triagem com educação em saúde</strong> sobre a sua necessidade ou patologia, para você chegar à consulta real bem informado(a).</li>
-                      <li>• Conduzida pela <strong className="text-foreground">Enfª Brisa</strong>: uma <strong className="text-foreground">assistente virtual</strong>, <strong className="text-foreground">supervisionada em tempo real</strong> pelo Dr. Edilson Bezerra — que acompanha a conversa e pode pausar e intervir pessoalmente.</li>
+                      <li>• Uma <strong className="text-foreground">triagem com educação em saúde</strong> sobre a sua necessidade ou patologia, para você chegar à consulta real com mais informação.</li>
+                      <li>• Conduzida pela <strong className="text-foreground">Enfª Brisa</strong>: uma <strong className="text-foreground">assistente virtual</strong>, com supervisão técnica da <strong className="text-foreground">Dra. Suelen Naves Rodrigues (CRM 49354/PR)</strong>.</li>
                       <li>• Orientações apoiadas em <strong className="text-foreground">evidências científicas publicadas</strong>, com hábitos e próximos passos.</li>
-                      <li>• Ao final, um <strong className="text-foreground">relatório individual</strong> que só é liberado depois de revisado e aprovado por médico da equipe.</li>
+                      <li>• <strong className="text-foreground">Relatório educativo disponível ao final</strong>; a revisão médica é feita em seguida.</li>
                       <li>• <strong className="text-foreground">Encaminhamento</strong> ao médico prescritor mais indicado da nossa vitrine para a consulta.</li>
                     </ul>
                   </div>
@@ -1012,7 +1012,7 @@ export default function OrientacaoTecnicaAgente() {
                       <FileText size={18} className="text-primary shrink-0 mt-0.5" />
                       <div>
                         <p className="text-xs font-bold text-foreground">Relatório em PDF</p>
-                        <p className="text-[11px] text-muted-foreground">Com revisão médica</p>
+                        <p className="text-[11px] text-muted-foreground">Revisão médica posterior</p>
                       </div>
                     </div>
                   </div>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { patientPaidSummary } from "@/lib/patient-paid-summary";
 import { useAccount } from "@/contexts/AccountContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -68,6 +69,7 @@ const DashboardPaciente = () => {
   const [prescriptions, setPrescriptions] = useState<any[]>([]);
   const [triages, setTriages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [paidSummary, setPaidSummary] = useState<ReturnType<typeof patientPaidSummary> | null>(null);
   const [renewModalOpen, setRenewModalOpen] = useState(false);
   const [renewTarget, setRenewTarget] = useState<any>(null);
   const [renewLoading, setRenewLoading] = useState(false);
@@ -122,14 +124,22 @@ const DashboardPaciente = () => {
       if (t === "vendor" || t === "lojista" || t === "pharmacy" || t === "dispensario") { navigate("/lojistas", { replace: true }); return; }
     }
 
-    const [profileRes, apptsRes, notifRes, prescRes, triageRes] = await Promise.all([
+    const [profileRes, apptsRes, notifRes, prescRes, triageRes, orientationRes, paidAppointmentsRes] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", userId).single(),
       supabase.from("appointments").select("*").eq("patient_id", userId).order("scheduled_at", { ascending: false }).limit(20),
       supabase.from("notifications").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(10),
       supabase.from("prescriptions").select("*").eq("patient_id", userId).order("created_at", { ascending: false }).limit(20),
       supabase.from("brisa_triages").select("*").eq("patient_id", userId).order("created_at", { ascending: false }).limit(20),
+      supabase.from("orientacao_tecnica_orders").select("id,status,amount,mp_payment_id").eq("user_id", userId),
+      supabase.from("appointments").select("id,payment_status,amount,payment_id").eq("patient_id", userId),
     ]);
 
+    if (!orientationRes.error && !paidAppointmentsRes.error) {
+      setPaidSummary(patientPaidSummary(orientationRes.data || [], paidAppointmentsRes.data || []));
+    } else {
+      setPaidSummary(null);
+      console.error("Falha ao consultar totais pagos do paciente", orientationRes.error?.code, paidAppointmentsRes.error?.code);
+    }
     if (profileRes.data) setProfile(profileRes.data);
     if (apptsRes.data) setAppointments(apptsRes.data);
     if (notifRes.data) setNotifications(notifRes.data);
@@ -228,7 +238,7 @@ const DashboardPaciente = () => {
   const completedAppts = appointments.filter(a => a.status === "completed");
   const upcomingAppts = appointments.filter(a => a.status === "scheduled" || a.status === "confirmed");
   const awaitingPaymentAppts = appointments.filter(a => a.payment_status === "pending" || a.payment_status === "awaiting_payment");
-  const totalSpent = appointments.reduce((sum, a) => sum + Number(a.amount || 0), 0);
+  const totalSpent = paidSummary?.totalSpent;
 
   const handleCompletePayment = (appointmentId: string) => {
     // Pix dentro da plataforma, na mesma página única da consulta.
@@ -401,10 +411,10 @@ A autorização de importação é solicitada pelo paciente no portal gov.br e d
 
           <motion.div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8" initial="hidden" animate="visible" variants={stagger}>
             {[
-              { label: "Orientações Técnicas", value: String(appointments.length), icon: Stethoscope, color: "primary" },
+              { label: "Orientações Técnicas", value: paidSummary ? String(paidSummary.orientations) : "—", icon: Stethoscope, color: "primary" },
               { label: "Confirmadas", value: String(upcomingAppts.length), icon: Calendar, color: "gold" },
               { label: "Concluídas", value: String(completedAppts.length), icon: CheckCircle2, color: "secondary" },
-              { label: "Total Gasto", value: `R$ ${totalSpent.toFixed(0)}`, icon: Star, color: "primary" },
+              { label: "Total Gasto", value: totalSpent == null ? "—" : `R$ ${totalSpent.toFixed(0)}`, icon: Star, color: "primary" },
             ].map((s, i) => (
               <motion.div key={i} variants={fadeUp}>
                 <Card className="border-border hover:border-primary/20 transition-colors">

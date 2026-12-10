@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Stethoscope } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
@@ -27,9 +27,10 @@ export default function Presencial() {
         </nav>
         <div className="relative isolate z-0 h-[calc(100dvh-var(--site-header-height,72px))] min-h-[420px] pb-16 xl:pb-0">
           <ClinicMap clinics={clinics} selected={null} route={null} onSelect={(c) => navigate(`/presencial/${c.slug}`)} scrollZoom={false} />
-          <Button onClick={() => setPartnerOpen(true)} className="absolute right-3 top-3 z-[1000] gap-2 font-black shadow-xl">
-            <Plus size={18} /> Cadastre sua clínica
-          </Button>
+          <div className="absolute right-3 top-3 z-[1000] flex flex-col items-end gap-2">
+            <Button onClick={() => setPartnerOpen(true)} className="gap-2 font-black shadow-xl"><Plus size={18} /> Cadastre sua clínica</Button>
+            <Button asChild variant="secondary" className="gap-2 font-bold shadow-xl"><Link to="/medico-presencial"><Stethoscope size={18} /> Sou médico</Link></Button>
+          </div>
         </div>
         <PresencialGuia />
       </div>

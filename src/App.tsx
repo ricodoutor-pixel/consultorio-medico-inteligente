@@ -94,6 +94,8 @@ const MeusExames = lazyWithRecovery(() => import("./pages/MeusExames"), { source
 const Telemedicina = lazyWithRecovery(() => import("./pages/Telemedicina"), { sourceRef: "/telemedicina" });
 const PresencialClinica = lazyWithRecovery(() => import("./pages/PresencialClinica"), { sourceRef: "/presencial/:slug" });
 const AdminRedePresencial = lazyWithRecovery(() => import("./pages/admin/AdminRedePresencial"), { sourceRef: "/admin/rede-presencial" });
+const AdminClinicsKyc = lazyWithRecovery(() => import("./pages/admin/AdminClinicsKyc"), { sourceRef: "/admin/kyc-clinicas" });
+const MedicoPresencial = lazyWithRecovery(() => import("./pages/MedicoPresencial"), { sourceRef: "/medico-presencial" });
 const ClinicaPainel = lazyWithRecovery(() => import("./pages/ClinicaPainel"), { sourceRef: "/clinica/painel" });
 const Presencial = lazyWithRecovery(() => import("./pages/Presencial"), { sourceRef: "/presencial" });
 const Cadastro = lazyWithRecovery(() => import("./pages/Cadastro"), { sourceRef: "/cadastro" });
@@ -401,6 +403,8 @@ const App = () => (
                 <Route path="/clinica/painel" element={<PrivateRoute><ClinicaPainel /></PrivateRoute>} />
                 <Route path="/presencial" element={<Presencial />} />
                 <Route path="/presencial/:slug" element={<PresencialClinica />} />
+                <Route path="/medico-presencial" element={<PrivateRoute><MedicoPresencial /></PrivateRoute>} />
+                <Route path="/admin/kyc-clinicas" element={<AdminRoute><AdminClinicsKyc /></AdminRoute>} />
                 <Route path="/admin/rede-presencial" element={<AdminRoute><AdminRedePresencial /></AdminRoute>} />
                 <Route path="/rodizio" element={<RodizioMedicos />} />
                 <Route path="/brisa-orientacao" element={<OrientationEntryRedirect />} />

@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import type { ClinicService } from "@/data/partner-clinics";
 import { supabase } from "@/integrations/supabase/client";
-import { geocodeBrazil } from "@/lib/clinic-route";
+import { geocodeBrazil, slugify } from "@/lib/clinic-route";
 import { formatBRL } from "@/lib/pricing";
 
 const db = supabase as any;
@@ -29,7 +29,6 @@ const BOOKING_STATUS: Record<string, string> = {
 const PAID = ["paid", "done", "paid_conflict"];
 
 const when = (iso: string) => new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
-const slugify = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
 const waLink = (p: string) => `https://wa.me/${p.length <= 11 ? `55${p}` : p}`;
 
 function Bookings() {
@@ -249,7 +248,8 @@ function ClinicEditor({ row, onClose }: { row: any; onClose: () => void }) {
       </form>
 
       <div className="flex flex-wrap gap-3 border-t border-border pt-5">
-        <Button disabled={busy} onClick={() => void save("active")} className="font-black">{busy ? <Loader2 className="animate-spin" size={16} /> : row.status === "active" ? "Salvar" : "Aprovar e publicar no mapa"}</Button>
+        {row.kyc_status && row.kyc_status !== "approved" && <p className="w-full text-sm text-muted-foreground">Para publicar no mapa, aprove a clínica em <Link to="/admin/kyc-clinicas" className="text-primary underline">KYC Clínicas</Link>.</p>}
+        {(!row.kyc_status || row.kyc_status === "approved") && <Button disabled={busy} onClick={() => void save("active")} className="font-black">{busy ? <Loader2 className="animate-spin" size={16} /> : row.status === "active" ? "Salvar" : "Publicar no mapa"}</Button>}
         {row.status !== "active" && <Button variant="outline" disabled={busy} onClick={() => void save(row.status)}>Salvar sem publicar</Button>}
         {row.status === "active" && <Button variant="outline" disabled={busy} onClick={() => void save("inactive")}>Tirar do mapa</Button>}
       </div>
@@ -297,7 +297,7 @@ export default function AdminRedePresencial() {
       <Navbar />
       <section className="container mx-auto max-w-5xl space-y-6 px-4 pb-24 pt-24">
         <Link to="/admin" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"><ArrowLeft size={16} /> Painel</Link>
-        <h1 className="text-3xl font-black text-foreground">Rede presencial</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl font-black text-foreground">Rede presencial</h1><Button asChild variant="outline"><Link to="/admin/kyc-clinicas">KYC Clínicas</Link></Button></div>
         <Tabs defaultValue="agendamentos" className="space-y-6">
           <TabsList><TabsTrigger value="agendamentos">Agendamentos e pagamentos</TabsTrigger><TabsTrigger value="clinicas">Clínicas</TabsTrigger></TabsList>
           <TabsContent value="agendamentos"><Bookings /></TabsContent>

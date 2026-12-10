@@ -48,9 +48,9 @@ async function loadLive(): Promise<Live> {
   const unread: string[] = [];
 
   const q = {
-    otPaid: supabase.from("orientacao_tecnica_orders").select("amount,amount_brl,platform_fee,paid_at").eq("is_test", false).not("paid_at", "is", null).gte("paid_at", d30).limit(5000),
+    otPaid: supabase.from("orientacao_tecnica_orders").select("amount,amount_brl,platform_fee,paid_at,mp_payment_id").eq("is_test", false).not("paid_at", "is", null).gte("paid_at", d30).limit(5000),
     ot24: supabase.from("orientacao_tecnica_orders").select("paid_at").gte("created_at", d24).limit(2000),
-    brisa: supabase.from("brisa_orientacao_payments").select("amount,created_at").eq("status", "approved").gte("created_at", d30).limit(5000),
+    brisa: supabase.from("brisa_orientacao_payments").select("amount,created_at,payment_id").eq("status", "approved").gte("created_at", d30).limit(5000),
     consult: supabase.from("appointments").select("amount,created_at").eq("payment_status", "paid").gte("created_at", d30).limit(5000),
     live: supabase.from("appointments").select("status,created_at,updated_at").in("status", ["in_progress", "waiting"]).limit(500),
     queue: supabase.from("consultation_queue").select("created_at").eq("status", "waiting").order("created_at", { ascending: true }).limit(200),
@@ -103,7 +103,8 @@ async function loadLive(): Promise<Live> {
   const snap: LiveSnapshot = {
     nowMs,
     otPaid: rows("otPaid").map((r) => ({ amount: Number(r.amount_brl ?? r.amount ?? 0), at: r.paid_at, platformFee: r.platform_fee })),
-    brisaPaid: rows("brisa").map((r) => ({ amount: Number(r.amount ?? 0), at: r.created_at })),
+    // O mesmo Pix fica nas duas tabelas: conta uma vez só.
+    brisaPaid: rows("brisa").filter((r) => !rows("otPaid").some((o) => o.mp_payment_id === r.payment_id)).map((r) => ({ amount: Number(r.amount ?? 0), at: r.created_at })),
     consultPaid: rows("consult").map((r) => ({ amount: Number(r.amount ?? 0), at: r.created_at })),
     activeSubscriptions: subs.map((s) => ({ amount: Number(s.amount ?? 0), planTier: String(s.plan_tier ?? "") })),
     otPending24h: ot24.filter((r) => !r.paid_at).length,

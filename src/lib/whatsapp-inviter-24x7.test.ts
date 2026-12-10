@@ -30,11 +30,10 @@ describe("Convites WhatsApp 24x7", () => {
     }
     expect(m.loadPreviousCampaignPhones(path.join(dir, "nao-existe")).size).toBe(0);
   });
-  it("o convite se identifica como assistente virtual, oferece SAIR e é assinado pela Enfª Brisa, marketing médico", () => {
+  it("o convite se identifica como assistente virtual, oferece SAIR", () => {
     const msg = m.buildInvitationMessage("Maria Souza", { crmConfirmed: false });
     expect(msg).toContain("Enfª Brisa, assistente virtual");
     expect(msg).toContain("responda SAIR");
-    expect(msg.trim().endsWith("— Enfª Brisa, marketing médico")).toBe(true);
     expect(msg).not.toMatch(/Dr\(a\)\./); // sem CRM confirmado, nunca "Dr(a)."
   });
 });

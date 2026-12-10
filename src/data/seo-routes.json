@@ -3360,6 +3360,27 @@
   ]
  },
  {
+  "path": "/profissionais/psi-silmara-kamla",
+  "title": "Psic. Silmara Fernanda Ayres Kamla | Planta y Raiz",
+  "description": "Psic. Silmara Fernanda Ayres Kamla (CRP-SP 06/219220) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Psic. Silmara Fernanda Ayres Kamla",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Psic. Silmara Fernanda Ayres Kamla",
+    "path": "/profissionais/psi-silmara-kamla"
+   }
+  ]
+ },
+ {
   "path": "/profissionais/psi-luiz-henrique-merlugo-tavares",
   "title": "Psic. Luiz Henrique Merlugo Tavares | Planta y Raiz",
   "description": "Psic. Luiz Henrique Merlugo Tavares (CRP-SP 06/138068) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",

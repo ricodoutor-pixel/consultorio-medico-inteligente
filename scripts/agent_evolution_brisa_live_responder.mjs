@@ -646,7 +646,7 @@ const DOCTOR_ADS_MAP = [
   {
     id: 'med-alessandra-adami',
     name: 'Dra. Alessandra Adami',
-    area: 'Médico(a), Medicina de Família e Comunidade, Medicina Canabinoide, Prescritor',
+    area: 'Médico(a), Medicina de Família e Comunidade, Cannabis Medicinal, Prescritor',
     keywords: ['alessandra adami', '184252', '119789']
   },
   {

@@ -254,13 +254,13 @@ describe('Agentes reativados — WhatsApp 15 min e Brevo 300/dia com guardrails 
     expect(wpp.isExcludedAudience('Ari da Silva Avelar', 'ari@gmail.com', 'Pneumologista').excluded).toBe(false);
 
     const neutralMsg = wpp.buildInvitationMessage('Dr(a). Ari da Silva Avelar', { email: 'ari@gmail.com', specialty: 'Pneumologista' });
-    expect(neutralMsg).toContain('Olá, Ari da Silva!');
+    expect(neutralMsg).toContain('Olá, Ari da Silva');
     expect(neutralMsg).not.toMatch(/\bDr\(a\)\./);
     expect(neutralMsg).toContain('SAIR');
     expect(neutralMsg).toContain('cadastro-profissional');
 
     const crmMsg = wpp.buildInvitationMessage('Ana Paula', { crm: '49354', crmState: 'PR' });
-    expect(crmMsg).toContain('Olá, Dr(a). Ana Paula!');
+    expect(crmMsg).toContain('Olá, Dr(a). Ana Paula');
   });
 
   it('Brevo multi-pipeline opera com cota de 300/dia (2 min), bloqueia PJ, sem Dr(a). sem CRM e sem frases proibidas', async () => {

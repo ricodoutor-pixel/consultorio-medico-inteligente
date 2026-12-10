@@ -185,7 +185,7 @@ Seu consultório digital está pronto para operar hoje mesmo, logo após o seu c
 ${BRISA_CONFIG.URLS.cadastroProfissional}
 
 Atenciosamente,
-*Equipe Técnica e Médica — Planta y Raíz*
+*Enfª Brisa, assistente virtual — Planta y Raíz*
 Plataforma de Infraestrutura e Tecnologia em Saúde · plantayraiz.com.br
 
 _(Para não receber novos avisos, responda SAIR)_`;

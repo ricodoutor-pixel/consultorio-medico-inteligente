@@ -48,7 +48,7 @@ async function loadLive(): Promise<Live> {
   const unread: string[] = [];
 
   const q = {
-    otPaid: supabase.from("orientacao_tecnica_orders").select("amount,amount_brl,platform_fee,paid_at").not("paid_at", "is", null).gte("paid_at", d30).limit(5000),
+    otPaid: supabase.from("orientacao_tecnica_orders").select("amount,amount_brl,platform_fee,paid_at").eq("is_test", false).not("paid_at", "is", null).gte("paid_at", d30).limit(5000),
     ot24: supabase.from("orientacao_tecnica_orders").select("paid_at").gte("created_at", d24).limit(2000),
     brisa: supabase.from("brisa_orientacao_payments").select("amount,created_at").eq("status", "approved").gte("created_at", d30).limit(5000),
     consult: supabase.from("appointments").select("amount,created_at").eq("payment_status", "paid").gte("created_at", d30).limit(5000),

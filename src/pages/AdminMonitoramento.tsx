@@ -151,8 +151,8 @@ const AdminMonitoramento = () => {
         supabase.from("leads_contatos").select("origem,created_at"),
         supabase.from("leads_contatos").select("id,origem,created_at").gte("created_at", since24h),
         supabase.from("whatsapp_brisa_log").select("phone,direction,created_at").gte("created_at", since24h),
-        supabase.from("orientacao_tecnica_orders").select("status,amount,created_at"),
-        supabase.from("orientacao_tecnica_orders").select("status,amount,created_at,paid_at").gte("created_at", since30d),
+        supabase.from("orientacao_tecnica_orders").select("status,amount,created_at").eq("is_test", false),
+        supabase.from("orientacao_tecnica_orders").select("status,amount,created_at,paid_at").eq("is_test", false).gte("created_at", since30d),
         supabase.from("consultation_queue").select("status,created_at,completed_at"),
         supabase.from("nps_responses").select("score,created_at").gte("created_at", since24h),
       ]);

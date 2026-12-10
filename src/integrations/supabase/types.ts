@@ -6227,6 +6227,7 @@ export type Database = {
           flow_status: string
           google_review_requested_at: string | null
           id: string
+          is_test: boolean
           mp_payment_id: string | null
           mp_preference_id: string | null
           paid_at: string | null
@@ -6267,6 +6268,7 @@ export type Database = {
           flow_status?: string
           google_review_requested_at?: string | null
           id?: string
+          is_test?: boolean
           mp_payment_id?: string | null
           mp_preference_id?: string | null
           paid_at?: string | null
@@ -6307,6 +6309,7 @@ export type Database = {
           flow_status?: string
           google_review_requested_at?: string | null
           id?: string
+          is_test?: boolean
           mp_payment_id?: string | null
           mp_preference_id?: string | null
           paid_at?: string | null

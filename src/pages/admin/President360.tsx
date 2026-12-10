@@ -56,9 +56,9 @@ const President360 = () => {
     const todayISO = startDay.toISOString();
     try {
       const [otAll, ordersAll, otHoje, ordersHoje, pac, doc, appHoje, fila, leads24, errs, alerts24, ph] = await Promise.all([
-        supabase.from("orientacao_tecnica_orders").select("amount,created_at").gte("created_at", d30d),
+        supabase.from("orientacao_tecnica_orders").select("amount,created_at").eq("is_test", false).gte("created_at", d30d),
         supabase.from("orders").select("total,created_at").gte("created_at", d30d),
-        supabase.from("orientacao_tecnica_orders").select("amount").gte("created_at", todayISO),
+        supabase.from("orientacao_tecnica_orders").select("amount").eq("is_test", false).gte("created_at", todayISO),
         supabase.from("orders").select("total").gte("created_at", todayISO),
         supabase.from("profiles").select("id", { count: "exact", head: true }),
         supabase.from("doctors").select("id", { count: "exact", head: true }),

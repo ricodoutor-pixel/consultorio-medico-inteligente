@@ -21,7 +21,7 @@ const FILE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "
 const SELECT = "h-10 w-full rounded-md border border-input bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm";
 
 const SUMMARY = [
-  ["Cadastro", "Gratuito. O médico não paga para se cadastrar."],
+  ["Cadastro", "Gratuito. O médico não paga para se cadastrar nem para sacar."],
   ["Planos", "Opcionais, com os mesmos valores e benefícios dos médicos da vitrine."],
   ["Dias", "Em geral 1 ou 2 por semana, combinados por escrito e só com agenda mínima formada."],
   ["Cidades", "As que você informar no cadastro."],

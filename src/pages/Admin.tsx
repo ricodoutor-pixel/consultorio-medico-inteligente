@@ -130,8 +130,8 @@ const Admin = () => {
         errosR, auditR, otRecentes, leadsRec, auditRec, growthRec, paymentR, notifsR, funnel30d,
       ] = await Promise.all([
         // Receita = somente pagamentos confirmados (Orientação com paid_at, consulta paga). Pedido pendente não é receita.
-        supabase.from("orientacao_tecnica_orders").select("amount,amount_brl,paid_at").not("paid_at", "is", null).gte("paid_at", d30d),
-        supabase.from("orientacao_tecnica_orders").select("amount,amount_brl").not("paid_at", "is", null).gte("paid_at", todayISO),
+        supabase.from("orientacao_tecnica_orders").select("amount,amount_brl,paid_at").eq("is_test", false).not("paid_at", "is", null).gte("paid_at", d30d),
+        supabase.from("orientacao_tecnica_orders").select("amount,amount_brl").eq("is_test", false).not("paid_at", "is", null).gte("paid_at", todayISO),
         supabase.from("appointments").select("amount,created_at").eq("payment_status", "paid").gte("created_at", d30d),
         supabase.from("appointments").select("amount").eq("payment_status", "paid").gte("created_at", todayISO),
         supabase.from("appointments").select("id", { count: "exact", head: true }).gte("created_at", todayISO),

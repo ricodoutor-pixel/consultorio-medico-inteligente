@@ -74,6 +74,14 @@ export const routeSEOMap: Record<string, PageSEO> = {
     canonical: `${BASE}/presencial`,
     h1: "Médico prescritor em Barueri e Alphaville, com atendimento presencial",
   },
+  "/medico-presencial": {
+    title: `Médico: atenda presencialmente | ${BRAND}`,
+    description:
+      "Médico com CRM ativo: atenda 1 ou 2 dias por semana em clínicas parceiras da Planta y Raiz. Cadastro gratuito e contrato on-line.",
+    keywords: "médico atendimento presencial, vaga médico prescritor Barueri, clínica parceira médico",
+    canonical: `${BASE}/medico-presencial`,
+    h1: "Atenda presencialmente pela Planta y Raiz",
+  },
   "/telemedicina": {
     title: `Telemedicina Canabinoide 24/7 | ${BRAND}`,
     description:

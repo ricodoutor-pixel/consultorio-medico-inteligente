@@ -47,6 +47,9 @@
   <FilesMatch "^(sitemap.*\.xml|robots\.txt)$">
     Header set Cache-Control "public, max-age=3600"
   </FilesMatch>
+  <FilesMatch "^(robots|llms)\.txt$">
+    Header set Content-Type "text/plain; charset=utf-8"
+  </FilesMatch>
 
   # Security headers
   Header set X-Frame-Options "SAMEORIGIN"

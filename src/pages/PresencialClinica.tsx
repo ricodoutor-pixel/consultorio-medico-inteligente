@@ -80,7 +80,7 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
           {photos.length ? (
             <div className="grid grid-cols-2 gap-2">
               {photos.map((p, i) => (
-                <img key={p} src={p} alt={`${clinic.name}, foto ${i + 1}`} className={`w-full rounded-xl object-cover ${i === 0 ? "col-span-2 aspect-[16/9]" : photos.length === 2 ? "col-span-2 aspect-[16/9]" : "aspect-[4/3]"}`} />
+                <img key={p} src={p} alt={CLINIC_PATH.endsWith(`/${clinic.slug}`) ? `${i === 1 ? "Placa" : "Fachada"} da clínica 1Cor (UMCOR) em Barueri, ao lado da estação da CPTM, foto ${i + 1}` : `${clinic.name}, foto ${i + 1}`} className={`w-full rounded-xl object-cover ${i === 0 ? "col-span-2 aspect-[16/9]" : photos.length === 2 ? "col-span-2 aspect-[16/9]" : "aspect-[4/3]"}`} />
               ))}
             </div>
           ) : (

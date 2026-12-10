@@ -85,7 +85,7 @@ export function clinicJsonLd(site: string): Record<string, unknown> {
     "@graph": [
       {
         "@type": "MedicalClinic", "@id": clinic, name: "Clínica 1Cor (UMCOR) Barueri / Alphaville", telephone: "+55 11 4208-7343", sameAs: ["https://umcorsaude.com.br/"], alternateName: ["Clínica 1Cor", "Clínica UMCOR", "Clínica Um Cor"],
-        url: `${site}${CLINIC_PATH}`, image: `${site}/clinicas/1cor-barueri-1.webp`, medicalSpecialty: "Cardiovascular",
+        priceRange: "R$ 75–580", url: `${site}${CLINIC_PATH}`, image: `${site}/clinicas/1cor-barueri-1.webp`, medicalSpecialty: "Cardiovascular",
         address: { "@type": "PostalAddress", streetAddress: "Av. Henriqueta Mendes Guerra, 616, Vila São João", addressLocality: "Barueri", addressRegion: "SP", postalCode: "06402-215", addressCountry: "BR" },
         geo: { "@type": "GeoCoordinates", latitude: -23.5113, longitude: -46.8763 },
         openingHoursSpecification: [hours(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "08:30", "18:00"), hours(["Saturday"], "08:30", "13:00")],
@@ -95,6 +95,9 @@ export function clinicJsonLd(site: string): Record<string, unknown> {
         "@type": "Offer", name: "Consulta presencial com médico prescritor", price: "450.00", priceCurrency: "BRL", validFrom: "2027-01-05", availability: "https://schema.org/PreOrder",
         url: `${site}${CLINIC_PATH}`, offeredBy: { "@id": clinic },
       },
+      ...([["Eletrocardiograma (ECG)", 75], ["Teste ergométrico", 175], ["MAPA 24h", 175], ["Ergoespirometria", 580]] as const).map(([name, price]) => ({
+        "@type": "Offer", price: price.toFixed(2), priceCurrency: "BRL", url: `${site}${CLINIC_PATH}`, offeredBy: { "@id": clinic }, itemOffered: { "@type": "MedicalTest", name },
+      })),
       faqLd(CLINIC_FAQ),
     ],
   };

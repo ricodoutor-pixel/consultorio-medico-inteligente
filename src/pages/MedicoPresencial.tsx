@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Clock, Loader2, XCircle } from "lucide-react";
 import { Footer } from "@/components/Footer";
@@ -20,6 +21,8 @@ const FILE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "
 const SELECT = "h-10 w-full rounded-md border border-input bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm";
 
 const SUMMARY = [
+  ["Cadastro", "Gratuito. O médico não paga para se cadastrar."],
+  ["Planos", "Opcionais, com os mesmos valores e benefícios dos médicos da vitrine."],
   ["Dias", "Em geral 1 ou 2 por semana, combinados por escrito e só com agenda mínima formada."],
   ["Cidades", "As que você informar no cadastro."],
   ["Divisão", "Consultas: 60% médico, 20% clínica e 20% Planta y Raíz. Exames: 20% para quem executar ou laudar. Quem apenas solicita não recebe."],
@@ -35,7 +38,7 @@ const STATUS = {
 
 export default function MedicoPresencial() {
   useLightPage();
-  const { user } = useAccount();
+  const { user, loading } = useAccount();
   const cache = useQueryClient();
   const [form, setForm] = useState(EMPTY);
   const [file, setFile] = useState<File | null>(null);
@@ -111,9 +114,16 @@ export default function MedicoPresencial() {
         <header className="space-y-3">
           <h1 className="text-balance text-3xl font-black tracking-tight text-foreground md:text-4xl">Atenda presencialmente pela Planta y Raiz</h1>
           <p className="text-lg text-muted-foreground">Para médicos com CRM ativo. Você atende 1 ou 2 dias por semana em clínicas parceiras, quando a agenda mínima estiver formada. Cada consulta paga é dividida em 60% médico, 20% clínica e 20% Planta y Raíz.</p>
+          <p className="font-semibold text-foreground">O cadastro é gratuito. <Link to="/planos" className="text-primary underline">Ver os planos opcionais</Link></p>
+          {!loading && !user && (
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Button asChild className="h-12 px-7 font-bold"><Link to="/cadastro?redirect=%2Fmedico-presencial">Fazer meu cadastro</Link></Button>
+              <Button asChild variant="outline" className="h-12 px-7 font-bold"><Link to="/login?redirect=%2Fmedico-presencial">Já tenho conta</Link></Button>
+            </div>
+          )}
         </header>
 
-        {mine.isPending && <p className="text-muted-foreground">Carregando</p>}
+        {(loading || (user && mine.isPending)) && <p className="text-muted-foreground">Carregando</p>}
         {mine.isError && <p role="alert" className="text-destructive">Não conseguimos abrir seu cadastro agora. Atualize a página em instantes.</p>}
 
         {st && (
@@ -127,9 +137,9 @@ export default function MedicoPresencial() {
         {contractQuery.data && !contract && <p role="alert" className="rounded-2xl bg-muted p-5 font-semibold text-foreground">O cadastro de médicos abre em breve.</p>}
         {contractQuery.isError && <p role="alert" className="text-destructive">Não conseguimos carregar o contrato. Atualize a página em instantes.</p>}
 
-        {mine.isSuccess && showForm && contract && (
+        {(!user || mine.isSuccess) && showForm && contract && (
           <section aria-labelledby="resumo-t" className="space-y-4 rounded-2xl bg-muted p-5">
-            <h2 id="resumo-t" className="text-xl font-black text-foreground">Resumo antes de assinar</h2>
+            <h2 id="resumo-t" className="text-xl font-black text-foreground">{user ? "Resumo antes de assinar" : "Como funciona"}</h2>
             <dl className="space-y-3">
               {SUMMARY.map(([t, d]) => <div key={t} className="grid gap-x-4 sm:grid-cols-[9rem_1fr]"><dt className="font-bold text-foreground">{t}</dt><dd className="text-muted-foreground">{d}</dd></div>)}
             </dl>

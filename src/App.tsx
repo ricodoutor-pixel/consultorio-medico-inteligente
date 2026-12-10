@@ -403,7 +403,7 @@ const App = () => (
                 <Route path="/clinica/painel" element={<PrivateRoute><ClinicaPainel /></PrivateRoute>} />
                 <Route path="/presencial" element={<Presencial />} />
                 <Route path="/presencial/:slug" element={<PresencialClinica />} />
-                <Route path="/medico-presencial" element={<PrivateRoute><MedicoPresencial /></PrivateRoute>} />
+                <Route path="/medico-presencial" element={<MedicoPresencial />} />
                 <Route path="/admin/kyc-clinicas" element={<AdminRoute><AdminClinicsKyc /></AdminRoute>} />
                 <Route path="/admin/rede-presencial" element={<AdminRoute><AdminRedePresencial /></AdminRoute>} />
                 <Route path="/rodizio" element={<RodizioMedicos />} />

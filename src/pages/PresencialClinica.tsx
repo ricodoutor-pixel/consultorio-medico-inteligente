@@ -60,6 +60,7 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
         <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-12">
           <div className="space-y-6">
             <h1 className="text-balance text-4xl font-black tracking-tight text-foreground md:text-5xl">{clinic.name}</h1>
+            {clinic.unit_label && <p className="max-w-prose font-semibold text-primary">{clinic.unit_label}</p>}
             <p className="max-w-prose text-lg text-muted-foreground">{clinic.description || clinic.specialty}</p>
             <div className="flex flex-wrap gap-3">
               <Button onClick={() => scrollTo("agendar")} className="h-12 px-7 text-base font-bold">Agendar agora</Button>

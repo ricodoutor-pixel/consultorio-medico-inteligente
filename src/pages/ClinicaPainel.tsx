@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Navbar } from "@/components/Navbar";
 import { ClinicAgentPanel, useClinicAgent } from "@/components/presencial/ClinicAgentPanel";
 import { ClinicBrisa } from "@/components/presencial/ClinicBrisa";
+import { ClinicFinance } from "@/components/presencial/ClinicFinance";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -25,7 +26,7 @@ const dayLabel = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateStrin
 const slotIso = (ymd: string, h: number) => new Date(`${ymd}T${String(h).padStart(2, "0")}:00:00-03:00`).toISOString();
 const waLink = (p: string) => `https://wa.me/${p.length <= 11 ? `55${p}` : p}`;
 
-interface Clinic { id: string; name: string; slug: string; slot_hours: number[]; closed_from: string | null; closed_until: string | null }
+interface Clinic { id: string; name: string; slug: string; unit_label: string | null; slot_hours: number[]; closed_from: string | null; closed_until: string | null }
 interface Booking {
   id: string; code: string; patient_name: string; patient_whatsapp: string; service_name: string; kind: string; amount: number;
   scheduled_at: string; status: string; attendance: string | null; paid: boolean;
@@ -137,7 +138,8 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-balance text-3xl font-black tracking-tight text-foreground">{clinic.name}</h1>
-          <p className="text-muted-foreground">Painel da recepção</p>
+          <p className="text-lg font-semibold text-primary">Escritório virtual</p>
+          {clinic.unit_label && <p className="max-w-2xl text-muted-foreground">{clinic.unit_label}</p>}
         </div>
         <Button variant="outline" asChild className="gap-2"><Link to={`/presencial/${clinic.slug}`}><ExternalLink size={16} /> Ver a página da clínica</Link></Button>
       </header>
@@ -149,7 +151,7 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
       </dl>
 
       <Tabs defaultValue="hoje" className="space-y-4">
-        <TabsList><TabsTrigger value="hoje">Hoje</TabsTrigger><TabsTrigger value="agenda">Agenda</TabsTrigger><TabsTrigger value="assistente">Assistente</TabsTrigger></TabsList>
+        <TabsList><TabsTrigger value="hoje">Hoje</TabsTrigger><TabsTrigger value="agenda">Agenda</TabsTrigger><TabsTrigger value="financeiro">Financeiro</TabsTrigger><TabsTrigger value="assistente">WhatsApp</TabsTrigger></TabsList>
 
         <TabsContent value="hoje">
           {todayQ.isPending ? <p className="text-muted-foreground">Carregando</p>
@@ -192,6 +194,7 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
             </div>
           )}
         </TabsContent>
+        <TabsContent value="financeiro"><ClinicFinance clinicId={clinic.id} /></TabsContent>
         <TabsContent value="assistente"><ClinicAgentPanel clinicId={clinic.id} /></TabsContent>
       </Tabs>
       <ClinicBrisa clinicId={clinic.id} clinicName={clinic.name} agentName={agentQ.data?.agent_name} />
@@ -210,7 +213,7 @@ export default function ClinicaPainel() {
     enabled: Boolean(user),
     queryFn: async () => {
       const { data, error } = await db.from("clinic_members")
-        .select("partner_clinics(id, name, slug, slot_hours, closed_from, closed_until)").eq("user_id", user!.id);
+        .select("partner_clinics(id, name, slug, unit_label, slot_hours, closed_from, closed_until)").eq("user_id", user!.id);
       if (error) throw error;
       return (data as any[]).map((r) => r.partner_clinics).filter(Boolean) as Clinic[];
     },

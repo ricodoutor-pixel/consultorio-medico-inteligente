@@ -102,7 +102,7 @@ export default function MedicoPresencial() {
       <main className="container mx-auto max-w-3xl space-y-8 px-4 pb-28 pt-24 md:pt-28">
         <header className="space-y-3">
           <h1 className="text-balance text-3xl font-black tracking-tight text-foreground md:text-4xl">Atenda presencialmente pela Planta y Raiz</h1>
-          <p className="text-lg text-muted-foreground">Para médicos com CRM ativo. Você atende 1 ou 2 dias por semana em clínicas parceiras, quando a agenda mínima estiver formada. Cada consulta paga é dividida em 60% médico, 20% clínica e 20% Planta y Raíz.</p>
+          <p className="text-lg text-muted-foreground">Para médicos com CRM ativo. Você atende 1 ou 2 dias por semana em clínicas parceiras, quando a agenda mínima estiver formada. Cada consulta paga é dividida em 60% médico, 20% clínica e 20% Planta y Raíz. Nos exames que você executar ou laudar: 20% médico, 60% clínica e 20% Planta y Raíz.</p>
         </header>
 
         {mine.isPending && <p className="text-muted-foreground">Carregando</p>}
@@ -138,7 +138,7 @@ export default function MedicoPresencial() {
             <div className="space-y-1.5 sm:col-span-2"><Label htmlFor="mp-notes">Melhores dias e horários (opcional)</Label><Textarea id="mp-notes" maxLength={600} value={form.notes} onChange={(e) => set("notes", e.target.value)} /></div>
             <div className="space-y-4 sm:col-span-2">
               <ContractAccept contract={contract} accepted={accepted} onChange={setAccepted}
-                declaration="Li e aceito o contrato, declaro que meu CRM está ativo e concordo com a divisão de 60% médico, 20% clínica e 20% Planta y Raíz." />
+                declaration="Li e aceito o contrato, declaro que meu CRM está ativo e concordo com a divisão de 60% médico, 20% clínica e 20% Planta y Raíz nas consultas, e 20%, 60% e 20% nos exames." />
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
               <Button type="submit" disabled={busy} className="h-12 w-full font-black">{busy ? <Loader2 className="animate-spin" size={18} aria-label="Enviando" /> : "Aceitar contrato e enviar"}</Button>
             </div>

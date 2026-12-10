@@ -153,25 +153,25 @@ function Payouts({ rows, onDone }: { rows: any[]; onDone: () => void }) {
     toast.success("Repasse marcado.");
     onDone();
   };
-  if (!rows.length) return <p className="text-muted-foreground">Nenhuma consulta presencial paga ainda.</p>;
+  if (!rows.length) return <p className="text-muted-foreground">Nenhum atendimento presencial pago ainda.</p>;
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">O sistema só calcula. Faça o Pix e depois marque como repassado.</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[44rem] text-left text-sm">
-          <thead className="text-muted-foreground"><tr>{["Consulta", "Unidade", "Valor", "Médico", "Clínica", "Planta y Raíz", "Repasse"].map((h) => <th key={h} className="py-2 pr-4 font-semibold">{h}</th>)}</tr></thead>
+          <thead className="text-muted-foreground"><tr>{["Atendimento", "Unidade", "Valor", "Médico", "Clínica", "Planta y Raíz", "Repasse"].map((h) => <th key={h} className="py-2 pr-4 font-semibold">{h}</th>)}</tr></thead>
           <tbody className="divide-y divide-border text-foreground">
             {rows.map((r) => {
               const b = one(r.clinic_bookings);
               return (
                 <tr key={r.booking_id}>
-                  <td className="py-3 pr-4">{b.code}{b.scheduled_at && `, ${when(b.scheduled_at)}`}</td>
+                  <td className="py-3 pr-4">{b.service_name}. {b.code}{b.scheduled_at && `, ${when(b.scheduled_at)}`}</td>
                   <td className="py-3 pr-4">{one(b.partner_clinics).name}</td>
                   {[r.gross, r.doctor_amount, r.clinic_amount, r.platform_amount].map((v, i) => <td key={i} className="py-3 pr-4 tabular-nums">{formatBRL(Number(v))}</td>)}
                   <td className="py-3">
                     {r.status !== "a_repassar" ? <span className="text-muted-foreground">{r.status === "repassado" ? "Repassado" : "Cancelado"}</span>
                       : b.status === "done" ? <Button size="sm" variant="outline" onClick={() => void mark(r.booking_id)}>Marcar repassado</Button>
-                      : <span className="text-muted-foreground">Aguarda a consulta</span>}
+                      : <span className="text-muted-foreground">Aguarda o atendimento</span>}
                   </td>
                 </tr>
               );
@@ -199,7 +199,7 @@ export default function AdminClinicsKyc() {
         db.from("prescriber_in_person_applications").select("*").order("created_at", { ascending: false }).limit(1000),
         db.from("b2b_contract_acceptances").select("*").order("accepted_at", { ascending: false }).limit(1000),
         db.from("clinic_prescriber_schedule").select("*"),
-        db.from("clinic_booking_splits").select("*, clinic_bookings(code, scheduled_at, status, partner_clinics(name))").order("created_at", { ascending: false }).limit(500),
+        db.from("clinic_booking_splits").select("*, clinic_bookings(code, service_name, scheduled_at, status, partner_clinics(name))").order("created_at", { ascending: false }).limit(500),
       ]);
       const failed = res.find((r) => r.error);
       if (failed) throw failed.error;
@@ -299,7 +299,7 @@ export default function AdminClinicsKyc() {
                           <>
                             <p>{r.specialty}. {r.address}, {r.city}/{r.state}{r.zip_code && `, CEP ${r.zip_code}`}</p>
                             {r.contact.cnpj && <p>CNPJ {formatCNPJ(r.contact.cnpj)} · <a href={RECEITA} target="_blank" rel="noopener noreferrer" className="text-primary underline">Consultar na Receita</a> · {r.contact.responsible_name}{r.contact.email && ` · ${r.contact.email}`}</p>}
-                            <p>{r.has_own_prescriber ? "Já tem médico prescritor" : `Quer receber médico ${r.requested_weekly_days}x por semana`}{r.contact.split_doctor_pct != null && `. Divisão ${r.contact.split_doctor_pct}/${r.contact.split_clinic_pct}/${r.contact.split_platform_pct}`}</p>
+                            <p>{r.has_own_prescriber ? "Já tem médico prescritor" : `Quer receber médico ${r.requested_weekly_days}x por semana`}{r.contact.split_doctor_pct != null && `. Divisão da consulta ${r.contact.split_doctor_pct}/${r.contact.split_clinic_pct}/${r.contact.split_platform_pct}`}</p>
                           </>
                         ) : (
                           <>

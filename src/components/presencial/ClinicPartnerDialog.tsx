@@ -16,7 +16,7 @@ const SELECT = "h-10 w-full rounded-md border border-input bg-background px-3 te
 
 const BENEFITS = [
   { icon: MapPin, title: "Sua clínica no mapa do Brasil", text: "Ponto no mapa da Planta y Raiz, página da unidade, rota até a clínica e agendamento online." },
-  { icon: Stethoscope, title: "Médico prescritor sob demanda", text: "Se a sua clínica não tem, enviamos um médico 1 ou 2 vezes por semana, quando a agenda mínima estiver formada. Cada consulta paga é dividida em 60% médico, 20% clínica e 20% Planta y Raíz." },
+  { icon: Stethoscope, title: "Médico prescritor sob demanda", text: "Se a sua clínica não tem, enviamos um médico 1 ou 2 vezes por semana, quando a agenda mínima estiver formada. Cada consulta paga é dividida em 60% médico, 20% clínica e 20% Planta y Raíz. Nos exames, inverte: 60% clínica, 20% médico e 20% Planta y Raíz." },
   { icon: MonitorSmartphone, title: "Gestão digital opcional: R$ 3.500/mês", text: "Instagram, Facebook e Google Perfil da Empresa, com 2 postagens por semana em cada um (arte e texto), página de agendamento e agente de IA no WhatsApp." },
 ];
 
@@ -157,7 +157,7 @@ export function ClinicPartnerDialog({ open, onOpenChange }: { open: boolean; onO
               <div className="min-w-0 space-y-4 sm:col-span-2">
                 {contract && (
                   <ContractAccept contract={contract} accepted={accepted} onChange={setAccepted}
-                    declaration="Li e aceito o contrato, tenho poderes para representar a clínica e concordo com a divisão de 60% médico, 20% clínica e 20% Planta y Raíz." />
+                    declaration="Li e aceito o contrato, tenho poderes para representar a clínica e concordo com a divisão: consultas 60% médico, 20% clínica e 20% Planta y Raíz; exames 60% clínica, 20% médico e 20% Planta y Raíz." />
                 )}
                 {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
                 {offerWhatsApp && (

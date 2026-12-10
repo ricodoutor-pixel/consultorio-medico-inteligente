@@ -23,6 +23,8 @@ export interface PartnerClinic {
   specialty: string;
   description: string;
   address: string;
+  /** Papel da unidade na rede. */
+  unit_label: string | null;
   /** Ponto de referência. */
   landmark: string | null;
   neighborhood: string;
@@ -49,13 +51,14 @@ export interface PartnerClinic {
 }
 
 export const CLINIC_COLUMNS =
-  "id,name,slug,specialty,description,address,landmark,neighborhood,city,state,zip_code,latitude,longitude,opening_hours,photos,services,partner_pharmacies,doctor_name,doctor_crm,doctor_photo,doctor_areas,consultation_hours,consultation_price,closed_from,closed_until";
+  "id,name,slug,unit_label,specialty,description,address,landmark,neighborhood,city,state,zip_code,latitude,longitude,opening_hours,photos,services,partner_pharmacies,doctor_name,doctor_crm,doctor_photo,doctor_areas,consultation_hours,consultation_price,closed_from,closed_until";
 
 export const FALLBACK_CLINICS: PartnerClinic[] = [
   {
     id: "1cor-barueri",
     name: "1Cor (UMCOR) — Unidade Barueri / Alphaville",
     slug: "1cor-umcor-barueri-alphaville",
+    unit_label: "Primeira unidade parceira de atendimento presencial. Sede matriz Planta y Raiz em Alphaville, São Paulo.",
     specialty: "Cardiologia clínica e esportiva",
     description: "Médico prescritor presencial em Barueri/Alphaville, além de cardiologia e exames do coração no mesmo endereço.",
     address: "Av. Henriqueta Mendes Guerra, 616",
@@ -107,6 +110,7 @@ export function normalizeClinics(rows: unknown): PartnerClinic[] {
       id: String(r.id),
       name: String(r.name),
       slug: r.slug ?? String(r.id),
+      unit_label: r.unit_label || null,
       specialty: r.specialty ?? "",
       description: r.description ?? "",
       address: r.address ?? "",

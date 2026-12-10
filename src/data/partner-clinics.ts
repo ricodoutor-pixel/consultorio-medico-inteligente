@@ -16,6 +16,8 @@ export interface ClinicPharmacy {
   phone?: string;
 }
 
+export interface ClinicContact { phone?: string; whatsapp?: string; email?: string; payment?: string; director?: string }
+
 export interface PartnerClinic {
   id: string;
   name: string;
@@ -25,6 +27,7 @@ export interface PartnerClinic {
   address: string;
   /** Papel da unidade na rede. */
   unit_label: string | null;
+  public_contact: ClinicContact;
   /** Ponto de referência. */
   landmark: string | null;
   neighborhood: string;
@@ -37,7 +40,7 @@ export interface PartnerClinic {
   photos: string[];
   services: ClinicService[];
   partner_pharmacies: ClinicPharmacy[];
-  /** Sem CRM, o médico aparece mas a consulta não é cobrada. */
+  /** Sem CRM, o médico não aparece e a consulta não é cobrada. */
   doctor_name: string | null;
   doctor_crm: string | null;
   doctor_photo: string | null;
@@ -51,14 +54,15 @@ export interface PartnerClinic {
 }
 
 export const CLINIC_COLUMNS =
-  "id,name,slug,unit_label,specialty,description,address,landmark,neighborhood,city,state,zip_code,latitude,longitude,opening_hours,photos,services,partner_pharmacies,doctor_name,doctor_crm,doctor_photo,doctor_areas,consultation_hours,consultation_price,closed_from,closed_until";
+  "id,name,slug,unit_label,public_contact,specialty,description,address,landmark,neighborhood,city,state,zip_code,latitude,longitude,opening_hours,photos,services,partner_pharmacies,doctor_name,doctor_crm,doctor_photo,doctor_areas,consultation_hours,consultation_price,closed_from,closed_until";
 
 export const FALLBACK_CLINICS: PartnerClinic[] = [
   {
     id: "1cor-barueri",
     name: "1Cor (UMCOR) — Unidade Barueri / Alphaville",
     slug: "1cor-umcor-barueri-alphaville",
-    unit_label: "Primeira unidade parceira de atendimento presencial. Sede matriz Planta y Raiz em Alphaville, São Paulo.",
+    unit_label: "Primeira unidade parceira de atendimento presencial.",
+    public_contact: {"phone":"(11) 4208-7343","whatsapp":"(11) 98015-2762","email":"recepcao@umcor.com.br","payment":"Atendimento particular (não aceita planos).","director":"Dr. Joezer Duarte Carvalho, CRM-SP 137467"},
     specialty: "Cardiologia clínica e esportiva",
     description: "Médico prescritor presencial em Barueri/Alphaville, além de cardiologia e exames do coração no mesmo endereço.",
     address: "Av. Henriqueta Mendes Guerra, 616",
@@ -75,20 +79,22 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
       { id: "consulta", name: "Consulta presencial com médico prescritor", price: 450, kind: "consulta", from: "2027-01-05" },
       { id: "ecg", name: "Eletrocardiograma (ECG)", price: 75, kind: "exame" },
       { id: "ergometrico", name: "Teste Ergométrico", price: 175, kind: "exame" },
-      { id: "holter", name: "Holter 24h", price: 175, kind: "exame" },
+      { id: "holter", name: "Holter 24h", kind: "exame" },
       { id: "mapa", name: "MAPA 24h", price: 175, kind: "exame" },
       { id: "ergoespirometria", name: "Ergoespirometria", price: 580, kind: "exame" },
       { id: "cardiologia", name: "Cardiologia clínica e esportiva" },
       { id: "reabilitacao", name: "Reabilitação cardíaca" },
       { id: "atleta", name: "Saúde do atleta" },
       { id: "vacinas", name: "Vacinas e imunização" },
+      { id: "eco-transtoracico", name: "Ecocardiograma transtorácico" },
+      { id: "eco-pediatrico", name: "Ecocardiograma pediátrico" },
     ],
     partner_pharmacies: [],
     doctor_name: "Dr. Pedro Moreira",
     // CRM-SP em transferência: enquanto vazio, a consulta é só reserva, sem cobrança.
     doctor_crm: null,
     doctor_photo: "/clinicas/dr-pedro-moreira.webp",
-    doctor_areas: "Clínica geral, medicina integrativa e medicina de família",
+    doctor_areas: "clínica geral e medicina integrativa",
     consultation_hours: "Segunda a sexta, das 10h às 17h, com 1 hora de almoço",
     consultation_price: 450,
     closed_from: "2026-12-21",
@@ -111,6 +117,7 @@ export function normalizeClinics(rows: unknown): PartnerClinic[] {
       name: String(r.name),
       slug: r.slug ?? String(r.id),
       unit_label: r.unit_label || null,
+      public_contact: r.public_contact && typeof r.public_contact === "object" ? r.public_contact : {},
       specialty: r.specialty ?? "",
       description: r.description ?? "",
       address: r.address ?? "",

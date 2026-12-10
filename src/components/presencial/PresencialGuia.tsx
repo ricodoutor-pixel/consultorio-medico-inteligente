@@ -13,17 +13,6 @@ export function PresencialGuia() {
         <Button asChild className="h-12 px-7 text-base font-bold"><Link to={CLINIC_PATH}>Agende agora</Link></Button>
       </header>
 
-      <section className="space-y-8">
-        <h2 className="max-w-3xl text-balance text-3xl font-black tracking-tight text-foreground">{g.coracaoTitulo}</h2>
-        <div className="grid gap-x-12 gap-y-8 md:grid-cols-2">
-          {g.coracao.map((x) => (
-            <div key={x.t} className="space-y-2"><h3 className="text-xl font-bold text-foreground">{x.t}</h3><p className="text-muted-foreground">{x.p}</p></div>
-          ))}
-        </div>
-        <p className="rounded-2xl bg-muted p-5 font-semibold text-foreground">{g.alerta}</p>
-        <p className="text-sm text-muted-foreground">{g.aviso}</p>
-      </section>
-
       <div className="grid gap-12 md:grid-cols-2">
         <section className="space-y-4">
           <h2 className="text-2xl font-black tracking-tight text-foreground">{g.servicosTitulo}</h2>
@@ -38,6 +27,16 @@ export function PresencialGuia() {
       <section className="max-w-3xl space-y-6">
         <h2 className="text-2xl font-black tracking-tight text-foreground">{g.faqTitulo}</h2>
         {g.faq.map((x) => <div key={x.q} className="space-y-1"><h3 className="text-lg font-bold text-foreground">{x.q}</h3><p className="text-muted-foreground">{x.a}</p></div>)}
+      </section>
+      <section id="vida-apos-cirurgia" className="scroll-mt-40 space-y-8 border-t border-border pt-16">
+        <div className="max-w-3xl space-y-3"><h2 className="text-2xl font-black tracking-tight text-foreground">{g.coracaoSecao}</h2><p className="text-lg text-muted-foreground">{g.coracaoTitulo}</p></div>
+        <div className="grid gap-x-12 gap-y-8 md:grid-cols-2">
+          {g.coracao.map((x) => (
+            <div key={x.t} className="space-y-2"><h3 className="text-xl font-bold text-foreground">{x.t}</h3><p className="text-muted-foreground">{x.p}</p></div>
+          ))}
+        </div>
+        <p className="rounded-2xl bg-muted p-5 font-semibold text-foreground">{g.alerta}</p>
+        <p className="text-sm text-muted-foreground">{g.aviso}</p>
       </section>
     </div>
   );

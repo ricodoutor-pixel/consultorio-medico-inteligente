@@ -4,9 +4,10 @@ export const CLINIC_PATH = "/presencial/1cor-umcor-barueri-alphaville";
 export const GUIA = {
   h1: "Médico prescritor em Barueri e Alphaville, com atendimento presencial",
   intro:
-    "A Clínica 1Cor (UMCOR, também procurada como Clínica Um Cor) fica ao lado da estação Barueri da CPTM. O paciente agenda pela internet, paga com Pix e é atendido com hora marcada.",
+    "A Clínica 1Cor (UMCOR, também procurada como Clínica Um Cor) fica ao lado da estação Barueri da CPTM. O paciente escolhe o horário pela internet e é atendido com hora marcada.",
   cta: "Consulta presencial com médico prescritor de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. Valor: R$ 450,00.",
 
+  coracaoSecao: "Conteúdo: vida após a cirurgia cardíaca",
   coracaoTitulo: "Como será minha vida depois da cirurgia cardíaca? Conheça a reabilitação cardiológica na 1Cor (UMCOR)",
   coracao: [
     { t: "As primeiras semanas", p: "O corpo se recupera da operação e o cansaço é comum. Caminhadas curtas, sono e alimentação leve costumam ajudar. Quem teve o osso do peito aberto precisa evitar peso e esforço com os braços pelo tempo que o cirurgião definir." },
@@ -21,7 +22,7 @@ export const GUIA = {
   servicosTitulo: "Exames e especialidades em Barueri",
   servicos: [
     "Consulta com médico prescritor e avaliação para cannabis medicinal: R$ 450", "Avaliação cardiológica e reabilitação cardíaca", "Teste ergométrico: R$ 175", "Ergoespirometria: R$ 580",
-    "Holter 24h: R$ 175", "MAPA 24h: R$ 175", "Eletrocardiograma (ECG): R$ 75", "Saúde do atleta e cardiologia esportiva", "Vacinas e imunização",
+    "Holter 24h: sob consulta", "MAPA 24h: R$ 175", "Eletrocardiograma (ECG): R$ 75", "Ecocardiograma transtorácico e pediátrico: sob consulta", "Saúde do atleta e cardiologia esportiva", "Vacinas e imunização",
   ],
   bairrosTitulo: "Perto de você em Barueri e Alphaville",
   bairros: ["Alphaville", "Tamboré", "Vila São João", "Centro de Barueri", "Bethaville", "Aldeia de Barueri", "Jardim Belval", "Jardim Silveira", "Parque Imperial", "Boa Vista"],
@@ -29,12 +30,22 @@ export const GUIA = {
   faqTitulo: "Perguntas frequentes",
   faq: [
     { q: "Como será minha vida depois da cirurgia cardíaca?", a: "A maioria das pessoas volta às atividades aos poucos, com acompanhamento do cardiologista, reabilitação supervisionada e controle de pressão, colesterol e diabetes. O tempo varia conforme a cirurgia e cada paciente." },
-    { q: "Quanto custa a consulta presencial em Barueri?", a: "A consulta presencial com médico prescritor custa R$ 450,00, com agendamento e pagamento antecipado pela página da clínica." },
+    { q: "Quanto custa a consulta presencial em Barueri?", a: "A consulta presencial com médico prescritor custa R$ 450,00. O horário é reservado pela página da clínica." },
     { q: "Qual é o horário de atendimento?", a: "Consultas com hora marcada de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. A clínica não atende de 21/12/2026 a 04/01/2027." },
     { q: "A clínica atende quem mora em Alphaville e Tamboré?", a: "Sim. A 1Cor fica na Av. Henriqueta Mendes Guerra, 616, ao lado da estação Barueri da CPTM, e recebe pacientes de Alphaville, Tamboré e região." },
     { q: "A consulta garante receita de cannabis medicinal?", a: "Não. A receita depende da avaliação do médico. Quando indicada, vale em todo o Brasil." },
   ],
 };
+
+/** Perguntas da página da 1Cor: aparecem na tela e nos dados estruturados. */
+export const CLINIC_FAQ = [
+  { q: "Onde fica a Clínica 1Cor (UMCOR) em Barueri?", a: "Na Av. Henriqueta Mendes Guerra, 616, Vila São João, Barueri, SP, CEP 06402-215, ao lado da estação Barueri da CPTM e perto de Alphaville e Tamboré." },
+  { q: "Quanto custa a consulta com médico prescritor em Barueri?", a: "R$ 450,00, de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. Você reserva o horário nesta página e a equipe confirma pelo WhatsApp." },
+  { q: "Quais exames posso agendar e quanto custam?", a: "Eletrocardiograma R$ 75, teste ergométrico R$ 175, MAPA 24h R$ 175 e ergoespirometria R$ 580. O exame é reservado pela internet e pago na clínica, no dia." },
+  { q: "A 1Cor aceita plano de saúde?", a: "O atendimento é particular." },
+  { q: "Qual é o telefone da Clínica 1Cor?", a: "Telefone (11) 4208-7343 e WhatsApp (11) 98015-2762." },
+  { q: "A consulta garante receita de cannabis medicinal?", a: "Não. A receita depende da avaliação do médico. Quando indicada, vale em todo o Brasil." },
+];
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -42,20 +53,38 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export function guiaStaticHtml(): string {
   const g = GUIA;
   return `<noscript><main><nav><a href="/">Início</a> › <a href="/presencial">Presencial</a></nav><h1>${esc(g.h1)}</h1><p>${esc(g.intro)}</p><p>${esc(g.cta)} <a href="${CLINIC_PATH}">Agende agora</a></p>` +
-    `<section><h2>${esc(g.coracaoTitulo)}</h2>${g.coracao.map((x) => `<h3>${esc(x.t)}</h3><p>${esc(x.p)}</p>`).join("")}<p>${esc(g.alerta)}</p><p>${esc(g.aviso)}</p></section>` +
     `<section><h2>${esc(g.servicosTitulo)}</h2><ul>${g.servicos.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` +
     `<section><h2>${esc(g.bairrosTitulo)}</h2><ul>${g.bairros.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` +
-    `<section><h2>${esc(g.faqTitulo)}</h2>${g.faq.map((x) => `<h3>${esc(x.q)}</h3><p>${esc(x.a)}</p>`).join("")}</section></main></noscript>`;
+    `<section><h2>${esc(g.faqTitulo)}</h2>${g.faq.map((x) => `<h3>${esc(x.q)}</h3><p>${esc(x.a)}</p>`).join("")}</section>` +
+    `<section><h2>${esc(g.coracaoSecao)}</h2><h3>${esc(g.coracaoTitulo)}</h3>${g.coracao.map((x) => `<h4>${esc(x.t)}</h4><p>${esc(x.p)}</p>`).join("")}<p>${esc(g.alerta)}</p><p>${esc(g.aviso)}</p></section></main></noscript>`;
 }
 
-export function guiaJsonLd(site: string): Record<string, unknown> {
+/** HTML da página da 1Cor para buscadores. */
+export function clinicStaticHtml(h1: string): string {
+  return `<noscript><main><nav><a href="/">Início</a> › <a href="/presencial">Presencial</a> › 1Cor (UMCOR)</nav><h1>${esc(h1)}</h1><p>${esc(GUIA.cta)} A unidade parceira fica ao lado da estação Barueri da CPTM, com cardiologia e exames do coração no mesmo endereço.</p>` +
+    `<h2>Serviços e valores</h2><ul>${GUIA.servicos.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><h2>${esc(GUIA.faqTitulo)}</h2>${CLINIC_FAQ.map((x) => `<h3>${esc(x.q)}</h3><p>${esc(x.a)}</p>`).join("")}` +
+    `<p><a href="/presencial">Mapa da rede presencial</a> · <a href="/medicos-canabidiol/sao-paulo">Médicos em São Paulo</a></p></main></noscript>`;
+}
+
+const faqLd = (faq: { q: string; a: string }[]) => ({ "@type": "FAQPage", mainEntity: faq.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) });
+
+/** /presencial: só as perguntas da própria página; os dados da clínica ficam na página dela. */
+export const guiaJsonLd = (site: string): Record<string, unknown> => ({
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "CollectionPage", name: GUIA.h1, url: `${site}/presencial`, about: { "@id": `${site}${CLINIC_PATH}#clinica` } },
+    faqLd(GUIA.faq),
+  ],
+});
+
+export function clinicJsonLd(site: string): Record<string, unknown> {
   const hours = (days: string[], opens: string, closes: string) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: days, opens, closes });
   const clinic = `${site}${CLINIC_PATH}#clinica`;
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "MedicalClinic", "@id": clinic, name: "1Cor (UMCOR) Barueri / Alphaville", alternateName: ["Clínica 1Cor", "Clínica UMCOR", "Clínica Um Cor"],
+        "@type": "MedicalClinic", "@id": clinic, name: "Clínica 1Cor (UMCOR) Barueri / Alphaville", telephone: "+55 11 4208-7343", sameAs: ["https://umcorsaude.com.br/"], alternateName: ["Clínica 1Cor", "Clínica UMCOR", "Clínica Um Cor"],
         url: `${site}${CLINIC_PATH}`, image: `${site}/clinicas/1cor-barueri-1.webp`, medicalSpecialty: "Cardiovascular",
         address: { "@type": "PostalAddress", streetAddress: "Av. Henriqueta Mendes Guerra, 616, Vila São João", addressLocality: "Barueri", addressRegion: "SP", postalCode: "06402-215", addressCountry: "BR" },
         geo: { "@type": "GeoCoordinates", latitude: -23.5113, longitude: -46.8763 },
@@ -63,10 +92,10 @@ export function guiaJsonLd(site: string): Record<string, unknown> {
         areaServed: GUIA.bairros.map((name) => ({ "@type": "Place", name })),
       },
       {
-        "@type": "Offer", name: "Consulta presencial com médico prescritor", price: "450.00", priceCurrency: "BRL", validFrom: "2027-01-05",
+        "@type": "Offer", name: "Consulta presencial com médico prescritor", price: "450.00", priceCurrency: "BRL", validFrom: "2027-01-05", availability: "https://schema.org/PreOrder",
         url: `${site}${CLINIC_PATH}`, offeredBy: { "@id": clinic },
       },
-      { "@type": "FAQPage", mainEntity: GUIA.faq.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) },
+      faqLd(CLINIC_FAQ),
     ],
   };
 }

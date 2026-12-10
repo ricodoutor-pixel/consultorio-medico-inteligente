@@ -104,9 +104,93 @@
    "@context": "https://schema.org",
    "@graph": [
     {
+     "@type": "CollectionPage",
+     "name": "Médico prescritor em Barueri e Alphaville, com atendimento presencial",
+     "url": "https://plantayraiz.com.br/presencial",
+     "about": {
+      "@id": "https://plantayraiz.com.br/presencial/1cor-umcor-barueri-alphaville#clinica"
+     }
+    },
+    {
+     "@type": "FAQPage",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Como será minha vida depois da cirurgia cardíaca?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A maioria das pessoas volta às atividades aos poucos, com acompanhamento do cardiologista, reabilitação supervisionada e controle de pressão, colesterol e diabetes. O tempo varia conforme a cirurgia e cada paciente."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Quanto custa a consulta presencial em Barueri?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A consulta presencial com médico prescritor custa R$ 450,00. O horário é reservado pela página da clínica."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Qual é o horário de atendimento?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Consultas com hora marcada de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. A clínica não atende de 21/12/2026 a 04/01/2027."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "A clínica atende quem mora em Alphaville e Tamboré?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sim. A 1Cor fica na Av. Henriqueta Mendes Guerra, 616, ao lado da estação Barueri da CPTM, e recebe pacientes de Alphaville, Tamboré e região."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "A consulta garante receita de cannabis medicinal?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Não. A receita depende da avaliação do médico. Quando indicada, vale em todo o Brasil."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/presencial\">Presencial</a></nav><h1>Médico prescritor em Barueri e Alphaville, com atendimento presencial</h1><p>A Clínica 1Cor (UMCOR, também procurada como Clínica Um Cor) fica ao lado da estação Barueri da CPTM. O paciente escolhe o horário pela internet e é atendido com hora marcada.</p><p>Consulta presencial com médico prescritor de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. Valor: R$ 450,00. <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Agende agora</a></p><section><h2>Exames e especialidades em Barueri</h2><ul><li>Consulta com médico prescritor e avaliação para cannabis medicinal: R$ 450</li><li>Avaliação cardiológica e reabilitação cardíaca</li><li>Teste ergométrico: R$ 175</li><li>Ergoespirometria: R$ 580</li><li>Holter 24h: sob consulta</li><li>MAPA 24h: R$ 175</li><li>Eletrocardiograma (ECG): R$ 75</li><li>Ecocardiograma transtorácico e pediátrico: sob consulta</li><li>Saúde do atleta e cardiologia esportiva</li><li>Vacinas e imunização</li></ul></section><section><h2>Perto de você em Barueri e Alphaville</h2><ul><li>Alphaville</li><li>Tamboré</li><li>Vila São João</li><li>Centro de Barueri</li><li>Bethaville</li><li>Aldeia de Barueri</li><li>Jardim Belval</li><li>Jardim Silveira</li><li>Parque Imperial</li><li>Boa Vista</li></ul></section><section><h2>Perguntas frequentes</h2><h3>Como será minha vida depois da cirurgia cardíaca?</h3><p>A maioria das pessoas volta às atividades aos poucos, com acompanhamento do cardiologista, reabilitação supervisionada e controle de pressão, colesterol e diabetes. O tempo varia conforme a cirurgia e cada paciente.</p><h3>Quanto custa a consulta presencial em Barueri?</h3><p>A consulta presencial com médico prescritor custa R$ 450,00. O horário é reservado pela página da clínica.</p><h3>Qual é o horário de atendimento?</h3><p>Consultas com hora marcada de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. A clínica não atende de 21/12/2026 a 04/01/2027.</p><h3>A clínica atende quem mora em Alphaville e Tamboré?</h3><p>Sim. A 1Cor fica na Av. Henriqueta Mendes Guerra, 616, ao lado da estação Barueri da CPTM, e recebe pacientes de Alphaville, Tamboré e região.</p><h3>A consulta garante receita de cannabis medicinal?</h3><p>Não. A receita depende da avaliação do médico. Quando indicada, vale em todo o Brasil.</p></section><section><h2>Conteúdo: vida após a cirurgia cardíaca</h2><h3>Como será minha vida depois da cirurgia cardíaca? Conheça a reabilitação cardiológica na 1Cor (UMCOR)</h3><h4>As primeiras semanas</h4><p>O corpo se recupera da operação e o cansaço é comum. Caminhadas curtas, sono e alimentação leve costumam ajudar. Quem teve o osso do peito aberto precisa evitar peso e esforço com os braços pelo tempo que o cirurgião definir.</p><h4>Reabilitação supervisionada</h4><p>Com a liberação do cardiologista, o exercício volta aos poucos, com pressão, batimentos e sintomas acompanhados. O teste ergométrico ou a ergoespirometria ajudam a definir uma intensidade segura para cada pessoa.</p><h4>Trabalho, direção, viagens e vida íntima</h4><p>Cada atividade tem seu tempo, que depende da cirurgia, do trabalho e da recuperação. A volta é gradual e combinada com o médico.</p><h4>Cuidar do coração todos os dias</h4><p>Controlar pressão, colesterol e diabetes, não fumar, tomar os remédios como foram receitados e cuidar do sono e do humor. Tristeza e medo depois da cirurgia são frequentes e também merecem tratamento.</p><h4>Acompanhamento individual</h4><p>O cardiologista segue responsável pelo tratamento do coração. O médico prescritor avalia queixas como dor e insônia. Cannabis medicinal, quando indicada, pode interagir com remédios do coração, por isso nunca deve ser iniciada por conta própria.</p><p>Dor no peito, falta de ar, desmaio, febre ou secreção na cicatriz: ligue 192 ou vá ao pronto-socorro.</p><p>Conteúdo educativo. Não substitui a consulta nem as orientações do seu cirurgião.</p></section></main></noscript>"
+ },
+ {
+  "path": "/presencial/1cor-umcor-barueri-alphaville",
+  "title": "Clínica 1Cor (UMCOR) Barueri: consulta e exames | Planta y Raiz",
+  "description": "Clínica 1Cor (UMCOR) em Barueri e Alphaville: médico prescritor R$ 450, seg. a sex. das 10h às 17h, ECG e teste ergométrico. Veja como chegar e agende.",
+  "h1": "Clínica 1Cor (UMCOR) em Barueri e Alphaville",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Presencial",
+    "path": "/presencial"
+   },
+   {
+    "name": "Clínica 1Cor (UMCOR) em Barueri e Alphaville",
+    "path": "/presencial/1cor-umcor-barueri-alphaville"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
      "@type": "MedicalClinic",
      "@id": "https://plantayraiz.com.br/presencial/1cor-umcor-barueri-alphaville#clinica",
-     "name": "1Cor (UMCOR) Barueri / Alphaville",
+     "name": "Clínica 1Cor (UMCOR) Barueri / Alphaville",
+     "telephone": "+55 11 4208-7343",
+     "sameAs": [
+      "https://umcorsaude.com.br/"
+     ],
      "alternateName": [
       "Clínica 1Cor",
       "Clínica UMCOR",
@@ -199,6 +283,7 @@
      "price": "450.00",
      "priceCurrency": "BRL",
      "validFrom": "2027-01-05",
+     "availability": "https://schema.org/PreOrder",
      "url": "https://plantayraiz.com.br/presencial/1cor-umcor-barueri-alphaville",
      "offeredBy": {
       "@id": "https://plantayraiz.com.br/presencial/1cor-umcor-barueri-alphaville#clinica"
@@ -209,34 +294,42 @@
      "mainEntity": [
       {
        "@type": "Question",
-       "name": "Como será minha vida depois da cirurgia cardíaca?",
+       "name": "Onde fica a Clínica 1Cor (UMCOR) em Barueri?",
        "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A maioria das pessoas volta às atividades aos poucos, com acompanhamento do cardiologista, reabilitação supervisionada e controle de pressão, colesterol e diabetes. O tempo varia conforme a cirurgia e cada paciente."
+        "text": "Na Av. Henriqueta Mendes Guerra, 616, Vila São João, Barueri, SP, CEP 06402-215, ao lado da estação Barueri da CPTM e perto de Alphaville e Tamboré."
        }
       },
       {
        "@type": "Question",
-       "name": "Quanto custa a consulta presencial em Barueri?",
+       "name": "Quanto custa a consulta com médico prescritor em Barueri?",
        "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A consulta presencial com médico prescritor custa R$ 450,00, com agendamento e pagamento antecipado pela página da clínica."
+        "text": "R$ 450,00, de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. Você reserva o horário nesta página e a equipe confirma pelo WhatsApp."
        }
       },
       {
        "@type": "Question",
-       "name": "Qual é o horário de atendimento?",
+       "name": "Quais exames posso agendar e quanto custam?",
        "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Consultas com hora marcada de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. A clínica não atende de 21/12/2026 a 04/01/2027."
+        "text": "Eletrocardiograma R$ 75, teste ergométrico R$ 175, MAPA 24h R$ 175 e ergoespirometria R$ 580. O exame é reservado pela internet e pago na clínica, no dia."
        }
       },
       {
        "@type": "Question",
-       "name": "A clínica atende quem mora em Alphaville e Tamboré?",
+       "name": "A 1Cor aceita plano de saúde?",
        "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Sim. A 1Cor fica na Av. Henriqueta Mendes Guerra, 616, ao lado da estação Barueri da CPTM, e recebe pacientes de Alphaville, Tamboré e região."
+        "text": "O atendimento é particular."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Qual é o telefone da Clínica 1Cor?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Telefone (11) 4208-7343 e WhatsApp (11) 98015-2762."
        }
       },
       {
@@ -251,28 +344,7 @@
     }
    ]
   },
-  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/presencial\">Presencial</a></nav><h1>Médico prescritor em Barueri e Alphaville, com atendimento presencial</h1><p>A Clínica 1Cor (UMCOR, também procurada como Clínica Um Cor) fica ao lado da estação Barueri da CPTM. O paciente agenda pela internet, paga com Pix e é atendido com hora marcada.</p><p>Consulta presencial com médico prescritor de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. Valor: R$ 450,00. <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Agende agora</a></p><section><h2>Como será minha vida depois da cirurgia cardíaca? Conheça a reabilitação cardiológica na 1Cor (UMCOR)</h2><h3>As primeiras semanas</h3><p>O corpo se recupera da operação e o cansaço é comum. Caminhadas curtas, sono e alimentação leve costumam ajudar. Quem teve o osso do peito aberto precisa evitar peso e esforço com os braços pelo tempo que o cirurgião definir.</p><h3>Reabilitação supervisionada</h3><p>Com a liberação do cardiologista, o exercício volta aos poucos, com pressão, batimentos e sintomas acompanhados. O teste ergométrico ou a ergoespirometria ajudam a definir uma intensidade segura para cada pessoa.</p><h3>Trabalho, direção, viagens e vida íntima</h3><p>Cada atividade tem seu tempo, que depende da cirurgia, do trabalho e da recuperação. A volta é gradual e combinada com o médico.</p><h3>Cuidar do coração todos os dias</h3><p>Controlar pressão, colesterol e diabetes, não fumar, tomar os remédios como foram receitados e cuidar do sono e do humor. Tristeza e medo depois da cirurgia são frequentes e também merecem tratamento.</p><h3>Acompanhamento individual</h3><p>O cardiologista segue responsável pelo tratamento do coração. O médico prescritor avalia queixas como dor e insônia. Cannabis medicinal, quando indicada, pode interagir com remédios do coração, por isso nunca deve ser iniciada por conta própria.</p><p>Dor no peito, falta de ar, desmaio, febre ou secreção na cicatriz: ligue 192 ou vá ao pronto-socorro.</p><p>Conteúdo educativo. Não substitui a consulta nem as orientações do seu cirurgião.</p></section><section><h2>Exames e especialidades em Barueri</h2><ul><li>Consulta com médico prescritor e avaliação para cannabis medicinal: R$ 450</li><li>Avaliação cardiológica e reabilitação cardíaca</li><li>Teste ergométrico: R$ 175</li><li>Ergoespirometria: R$ 580</li><li>Holter 24h: R$ 175</li><li>MAPA 24h: R$ 175</li><li>Eletrocardiograma (ECG): R$ 75</li><li>Saúde do atleta e cardiologia esportiva</li><li>Vacinas e imunização</li></ul></section><section><h2>Perto de você em Barueri e Alphaville</h2><ul><li>Alphaville</li><li>Tamboré</li><li>Vila São João</li><li>Centro de Barueri</li><li>Bethaville</li><li>Aldeia de Barueri</li><li>Jardim Belval</li><li>Jardim Silveira</li><li>Parque Imperial</li><li>Boa Vista</li></ul></section><section><h2>Perguntas frequentes</h2><h3>Como será minha vida depois da cirurgia cardíaca?</h3><p>A maioria das pessoas volta às atividades aos poucos, com acompanhamento do cardiologista, reabilitação supervisionada e controle de pressão, colesterol e diabetes. O tempo varia conforme a cirurgia e cada paciente.</p><h3>Quanto custa a consulta presencial em Barueri?</h3><p>A consulta presencial com médico prescritor custa R$ 450,00, com agendamento e pagamento antecipado pela página da clínica.</p><h3>Qual é o horário de atendimento?</h3><p>Consultas com hora marcada de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. A clínica não atende de 21/12/2026 a 04/01/2027.</p><h3>A clínica atende quem mora em Alphaville e Tamboré?</h3><p>Sim. A 1Cor fica na Av. Henriqueta Mendes Guerra, 616, ao lado da estação Barueri da CPTM, e recebe pacientes de Alphaville, Tamboré e região.</p><h3>A consulta garante receita de cannabis medicinal?</h3><p>Não. A receita depende da avaliação do médico. Quando indicada, vale em todo o Brasil.</p></section></main></noscript>"
- },
- {
-  "path": "/presencial/1cor-umcor-barueri-alphaville",
-  "title": "Clínica 1Cor em Barueri/Alphaville | Planta y Raiz",
-  "description": "Exames do coração e consulta presencial na 1Cor, ao lado da estação Barueri da CPTM. Veja valores, como chegar e agende com Pix.",
-  "h1": "1Cor (UMCOR) — Unidade Barueri / Alphaville",
-  "ogType": "website",
-  "breadcrumbs": [
-   {
-    "name": "Início",
-    "path": "/"
-   },
-   {
-    "name": "Presencial",
-    "path": "/presencial"
-   },
-   {
-    "name": "Clínica 1Cor em Barueri/Alphaville",
-    "path": "/presencial/1cor-umcor-barueri-alphaville"
-   }
-  ]
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/presencial\">Presencial</a> › 1Cor (UMCOR)</nav><h1>Clínica 1Cor (UMCOR) em Barueri e Alphaville</h1><p>Consulta presencial com médico prescritor de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. Valor: R$ 450,00. A unidade parceira fica ao lado da estação Barueri da CPTM, com cardiologia e exames do coração no mesmo endereço.</p><h2>Serviços e valores</h2><ul><li>Consulta com médico prescritor e avaliação para cannabis medicinal: R$ 450</li><li>Avaliação cardiológica e reabilitação cardíaca</li><li>Teste ergométrico: R$ 175</li><li>Ergoespirometria: R$ 580</li><li>Holter 24h: sob consulta</li><li>MAPA 24h: R$ 175</li><li>Eletrocardiograma (ECG): R$ 75</li><li>Ecocardiograma transtorácico e pediátrico: sob consulta</li><li>Saúde do atleta e cardiologia esportiva</li><li>Vacinas e imunização</li></ul><h2>Perguntas frequentes</h2><h3>Onde fica a Clínica 1Cor (UMCOR) em Barueri?</h3><p>Na Av. Henriqueta Mendes Guerra, 616, Vila São João, Barueri, SP, CEP 06402-215, ao lado da estação Barueri da CPTM e perto de Alphaville e Tamboré.</p><h3>Quanto custa a consulta com médico prescritor em Barueri?</h3><p>R$ 450,00, de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. Você reserva o horário nesta página e a equipe confirma pelo WhatsApp.</p><h3>Quais exames posso agendar e quanto custam?</h3><p>Eletrocardiograma R$ 75, teste ergométrico R$ 175, MAPA 24h R$ 175 e ergoespirometria R$ 580. O exame é reservado pela internet e pago na clínica, no dia.</p><h3>A 1Cor aceita plano de saúde?</h3><p>O atendimento é particular.</p><h3>Qual é o telefone da Clínica 1Cor?</h3><p>Telefone (11) 4208-7343 e WhatsApp (11) 98015-2762.</p><h3>A consulta garante receita de cannabis medicinal?</h3><p>Não. A receita depende da avaliação do médico. Quando indicada, vale em todo o Brasil.</p><p><a href=\"/presencial\">Mapa da rede presencial</a> · <a href=\"/medicos-canabidiol/sao-paulo\">Médicos em São Paulo</a></p></main></noscript>"
  },
  {
   "path": "/planos",

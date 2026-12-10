@@ -31,7 +31,7 @@ interface Pix { qr_code: string; qr_code_base64: string; amount: number; code: s
 type Step =
   | { name: "form" }
   | { name: "pix"; bookingId: string; pix: Pix }
-  | { name: "done"; paid: boolean; code: string }
+  | { name: "done"; paid: boolean; code: string; exam?: boolean }
   | { name: "problem"; text: string };
 
 interface Props {
@@ -57,6 +57,14 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
   const [step, setStep] = useState<Step>({ name: "form" });
 
   useEffect(() => { if (fullName) setName((n) => n || fullName); }, [fullName]);
+  useEffect(() => {
+    if (!user?.id) return;
+    let alive = true;
+    void supabase.from("profiles").select("phone").eq("id", user.id).maybeSingle().then(({ data }) => {
+      if (alive && data?.phone) setPhone((p) => p || String(data.phone));
+    });
+    return () => { alive = false; };
+  }, [user?.id]);
 
   useEffect(() => {
     if (!service) return;
@@ -78,7 +86,7 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
       return false;
     }
     setStep(data.reserved
-      ? { name: "done", paid: false, code: String(data.code) }
+      ? { name: "done", paid: false, code: String(data.code), exam: service?.kind === "exame" }
       : { name: "pix", bookingId, pix: data as Pix });
     return true;
   };
@@ -118,8 +126,8 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
 
   if (!service) return <p className="text-muted-foreground">Agendamento online em breve nesta unidade.</p>;
 
-  // Consulta só é cobrada quando a clínica já tem médico com CRM (a regra de verdade está no banco).
-  const payNow = service.kind === "exame" || Boolean(clinic.doctor_name && clinic.doctor_crm);
+  // Exame paga na clínica; consulta só é cobrada com médico e CRM (a regra de verdade está no banco).
+  const payNow = service.kind === "consulta" && Boolean(clinic.doctor_name && clinic.doctor_crm);
 
   const submit = async () => {
     if (busy || !at) return;
@@ -167,7 +175,9 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
             ? step.text
             : step.paid
               ? `Seu horário está garantido. Apresente o código ${step.code} na recepção.`
-              : `Nada foi cobrado. A equipe confirma com você pelo WhatsApp. Código ${step.code}.`}
+              : step.exam
+                ? `Nada foi cobrado agora. O exame é pago na clínica, no dia. Código ${step.code}.`
+                : `Nada foi cobrado. A equipe confirma com você pelo WhatsApp. Código ${step.code}.`}
         </p>
         <Button variant="outline" onClick={() => { setStep({ name: "form" }); setReload((n) => n + 1); }}>Fazer outro agendamento</Button>
       </div>
@@ -244,7 +254,7 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
                 <Input id="booking-phone" required type="tel" maxLength={20} autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="text-base md:text-sm" />
               </div>
               <Button type="submit" disabled={busy} className="h-12 font-black sm:col-span-2">
-                {busy ? <Loader2 className="animate-spin" size={18} aria-label="Agendando" /> : payNow ? `Agendar e pagar ${formatBRL(Number(service.price))} com Pix` : "Reservar horário sem pagar agora"}
+                {busy ? <Loader2 className="animate-spin" size={18} aria-label="Agendando" /> : payNow ? `Agendar e pagar ${formatBRL(Number(service.price))} com Pix` : service.kind === "exame" ? "Reservar e pagar na clínica" : "Reservar horário sem pagar agora"}
               </Button>
             </form>
           ) : (

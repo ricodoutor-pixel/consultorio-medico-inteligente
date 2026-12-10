@@ -1,21 +1,12 @@
 import https from 'https';
+import { readFileSync } from 'node:fs';
 
 const key = '4a8f9b2d3c1e7a5b6d9e0f1a2b3c4d5e';
 const host = 'plantayraiz.com.br';
 const keyLocation = `https://${host}/${key}.txt`;
 
-const urlList = [
-  `https://${host}/`,
-  `https://${host}/triagem`,
-  `https://${host}/profissionais`,
-  `https://${host}/medicos/ativar`,
-  `https://${host}/saude-verde`,
-  `https://${host}/como-funciona`,
-  `https://${host}/shopping`,
-  `https://${host}/cadastro`,
-  `https://${host}/planos`,
-  `https://${host}/telemedicina`
-];
+// Todas as páginas públicas, na ordem do sitemap.
+const urlList = [...readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 
 const payload = JSON.stringify({
   host,

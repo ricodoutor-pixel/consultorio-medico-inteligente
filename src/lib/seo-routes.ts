@@ -3,7 +3,7 @@
 // O manifesto src/data/seo-routes.json é conferido por src/lib/seo-routes.test.ts.
 import { routeSEOMap } from "@/lib/seo-config";
 import { CITY_PAGES } from "@/data/cidades";
-import { GUIA, guiaJsonLd, guiaStaticHtml } from "@/data/presencial-guia";
+import { CLINIC_PATH, GUIA, clinicJsonLd, clinicStaticHtml, guiaJsonLd, guiaStaticHtml } from "@/data/presencial-guia";
 import { CONDITIONS } from "@/data/condicoes";
 import { professionals } from "@/data/professionals";
 import { publicPracticeAreas } from "@/lib/practice-areas";
@@ -97,6 +97,11 @@ export function buildSeoRoutes(paths: string[]): SeoRoute[] {
     if (!seo) continue;
     if (path === "/presencial") {
       out.push({ path, title: clean(seo.title), description: clean(seo.description), h1: GUIA.h1, ogType: "website", breadcrumbs: crumbs(path, "Presencial"), jsonLd: guiaJsonLd(SITE), staticBody: guiaStaticHtml() });
+      continue;
+    }
+    if (path === CLINIC_PATH) {
+      const h1 = clean(seo.h1!);
+      out.push({ path, title: clean(seo.title), description: clean(seo.description), h1, ogType: "website", breadcrumbs: crumbs(path, h1), jsonLd: clinicJsonLd(SITE), staticBody: clinicStaticHtml(h1) });
       continue;
     }
     const h1 = path === "/profissionais" ? "Lista de médicos prescritores de cannabis medicinal" : clean(seo.h1 || beforeBar(seo.title));

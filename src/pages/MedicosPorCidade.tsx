@@ -109,6 +109,11 @@ const MedicosPorCidade = () => {
               ))}
             </ul>
 
+            {page.slug === "sao-paulo" && (
+              <p className="text-muted-foreground leading-relaxed mb-4">
+                Prefere atendimento presencial? Conheça a <Link to="/presencial/1cor-umcor-barueri-alphaville" className="font-semibold text-primary hover:underline">Clínica 1Cor (UMCOR), em Barueri e Alphaville</Link>.
+              </p>
+            )}
             <p className="text-muted-foreground leading-relaxed">
               A indicação de qualquer tratamento, inclusive com canabidiol, depende de avaliação médica individual. O médico pode indicar, não indicar ou sugerir outras opções.
             </p>

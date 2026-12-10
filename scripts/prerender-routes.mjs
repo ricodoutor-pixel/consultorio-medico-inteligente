@@ -167,7 +167,7 @@ function render(r) {
   html = html.replace(/<\/head>/i, `    ${ld}\n  </head>`);
 
   const nav = r.breadcrumbs.map((b) => `<a href="${esc(b.path)}">${esc(b.name)}</a>`).join(" › ");
-  const noscript = r.staticBody || `<noscript><main><nav>${nav}</nav><h1>${esc(r.h1)}</h1><p>${d}</p><p><a href="/profissionais">Lista de médicos</a> · <a href="/tratamentos">Tratamentos</a> · <a href="/perguntas-frequentes">Perguntas frequentes</a></p></main></noscript>`;
+  const noscript = r.staticBody || `<noscript><main><nav>${nav}</nav><h1>${esc(r.h1)}</h1><p>${d}</p><p><a href="/profissionais">Lista de médicos</a> · <a href="/tratamentos">Tratamentos</a> · <a href="/perguntas-frequentes">Perguntas frequentes</a> · <a href="/presencial/1cor-umcor-barueri-alphaville">Clínica 1Cor (UMCOR) em Barueri</a></p></main></noscript>`;
   html = html.replace(/<body([^>]*)>/i, `<body$1>\n    ${noscript}`);
   return html;
 }

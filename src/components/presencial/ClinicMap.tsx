@@ -26,7 +26,7 @@ const originIcon = L.divIcon({
   html: '<span class="block h-[18px] w-[18px] rounded-full border-[3px] border-white bg-sky-500 shadow-lg"></span>',
 });
 
-function Camera({ selected, route }: { selected: PartnerClinic | null; route: ClinicRoute | null }) {
+function Camera({ selected, route, home }: { selected: PartnerClinic | null; route: ClinicRoute | null; home?: PartnerClinic }) {
   const map = useMap();
 
   useEffect(() => {
@@ -39,8 +39,9 @@ function Camera({ selected, route }: { selected: PartnerClinic | null; route: Cl
     const animate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (route && route.line.length > 1) map.fitBounds(L.latLngBounds(route.line), { padding: [48, 48], animate });
     else if (selected) map.flyTo([selected.latitude, selected.longitude], 17, { animate, duration: 1.5 });
+    else if (home) map.setView([home.latitude, home.longitude], 13, { animate: false });
     else map.fitBounds(BRAZIL, { animate });
-  }, [map, selected, route]);
+  }, [map, selected, route, home]);
 
   return null;
 }
@@ -50,12 +51,14 @@ interface Props {
   selected: PartnerClinic | null;
   route: ClinicRoute | null;
   onSelect: (c: PartnerClinic) => void;
+  /** Clínica em que o mapa abre, com zoom de cidade; sem ela, abre no Brasil inteiro. */
+  home?: PartnerClinic;
   /** Falso dentro de página rolável, para a roda do mouse não prender no mapa. */
   scrollZoom?: boolean;
 }
 
 // Mesmas camadas de satélite do mapa de /profissionais (Esri).
-export default function ClinicMap({ clinics, selected, route, onSelect, scrollZoom = true }: Props) {
+export default function ClinicMap({ clinics, selected, route, onSelect, home, scrollZoom = true }: Props) {
   return (
     <MapContainer scrollWheelZoom={scrollZoom} bounds={BRAZIL} zoomControl={false} minZoom={3} maxZoom={18} className="h-full w-full" style={{ background: "#0a0f14" }}>
       <ZoomControl position="topleft" />
@@ -67,7 +70,7 @@ export default function ClinicMap({ clinics, selected, route, onSelect, scrollZo
         url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
         opacity={0.85}
       />
-      <Camera selected={selected} route={route} />
+      <Camera selected={selected} route={route} home={home} />
       {route && (
         <>
           <Polyline positions={route.line} pathOptions={{ color: "#052e16", weight: 10, opacity: 0.6 }} />

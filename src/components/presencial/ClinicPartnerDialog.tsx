@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { CheckCircle2, Loader2, MapPin, MessageCircle, MonitorSmartphone, Stethoscope } from "lucide-react";
+import { CheckCircle2, Loader2, MapPin, MessageCircle, Stethoscope } from "lucide-react";
 import { ContractAccept } from "@/components/presencial/ContractAccept";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,13 +12,17 @@ import { UFS } from "@/lib/clinic-route";
 import { formatCNPJ, validateCNPJ } from "@/lib/validators";
 import { BRISA_WHATSAPP } from "@/lib/whatsapp-brisa";
 
-const SLA = "nossa equipe entrará em contato em menos de 12 horas para conferir os documentos.";
+const STEPS = [
+  { title: "Cadastro", text: "Você preenche os dados e aceita o contrato." },
+  { title: "Análise do administrador", text: "Entramos em contato em até 12 horas para conferir os documentos." },
+  { title: "Contrato em vigor", text: "O contrato começa a valer quando o cadastro é aprovado." },
+  { title: "Clínica no mapa", text: "Sua página e sua agenda ficam abertas aos pacientes." },
+];
 const SELECT = "h-10 w-full rounded-md border border-input bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm";
 
 const BENEFITS = [
   { icon: MapPin, title: "Sua clínica no mapa do Brasil", text: "Ponto no mapa da Planta y Raiz, página da unidade, rota até a clínica e agendamento online." },
-  { icon: Stethoscope, title: "Médico prescritor sob demanda", text: "Se a sua clínica não tem, enviamos um médico 1 ou 2 vezes por semana, quando a agenda mínima estiver formada. Cada consulta paga é dividida em 60% médico, 20% clínica e 20% Planta y Raíz. Nos exames, inverte: 60% clínica, 20% médico e 20% Planta y Raíz." },
-  { icon: MonitorSmartphone, title: "Gestão digital opcional: R$ 3.500/mês", text: "Instagram, Facebook e Google Perfil da Empresa, com 2 postagens por semana em cada um (arte e texto), página de agendamento e agente de IA no WhatsApp." },
+  { icon: Stethoscope, title: "Médico prescritor sob demanda", text: "Se a sua clínica não tem, enviamos um médico 1 ou 2 vezes por semana, quando a agenda mínima estiver formada. Cada consulta paga é dividida em 60% médico, 20% clínica e 20% Planta y Raíz. Nos exames: 60% para a clínica, 20% para o médico que executar ou laudar o exame e 20% para a Planta y Raíz. Quem apenas solicita o exame não recebe." },
 ];
 
 const EMPTY = { name: "", cnpj: "", responsible: "", role: "", whatsapp: "", email: "", zip_code: "", address: "", specialty: "", city: "", state: "", prescriber: "", weekly_days: "1" };
@@ -36,9 +41,23 @@ const FIELDS: { key: Exclude<keyof Form, "state" | "prescriber" | "weekly_days">
   { key: "city", label: "Cidade", min: 2, max: 80, autoComplete: "address-level2" },
 ];
 
+function Steps({ current }: { current: number }) {
+  return (
+    <ol className="grid gap-4 rounded-2xl bg-muted p-4 text-left sm:grid-cols-2">
+      {STEPS.map((s, i) => (
+        <li key={s.title} aria-current={i === current ? "step" : undefined} className="flex gap-3">
+          <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${i <= current ? "bg-primary text-primary-foreground" : "bg-background text-foreground"}`}>{i + 1}</span>
+          <div><p className="font-bold text-foreground">{s.title}</p><p className="text-sm text-muted-foreground">{s.text}</p></div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function ClinicPartnerDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const [form, setForm] = useState<Form>(EMPTY);
   const [accepted, setAccepted] = useState(false);
+  const [digital, setDigital] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
   const [offerWhatsApp, setOfferWhatsApp] = useState(false);
@@ -65,7 +84,7 @@ export function ClinicPartnerDialog({ open, onOpenChange }: { open: boolean; onO
     setError(null);
     setStatus("sending");
     const { data, error: rpcError } = contract ? await supabase.rpc("submit_clinic_application" as any, {
-      _data: { ...form, whatsapp: phone, has_own_prescriber: form.prescriber === "sim" }, _version: contract.version, _accepted: accepted,
+      _data: { ...form, wants_digital: digital, whatsapp: phone, has_own_prescriber: form.prescriber === "sim" }, _version: contract.version, _accepted: accepted,
     } as any) : await supabase.rpc("submit_partner_clinic" as any, {
       _name: form.name, _cnpj: form.cnpj, _responsible: form.responsible, _whatsapp: phone,
       _city: form.city, _state: form.state, _address: `${form.address}, CEP ${form.zip_code}`.slice(0, 240), _specialty: form.specialty,
@@ -73,11 +92,12 @@ export function ClinicPartnerDialog({ open, onOpenChange }: { open: boolean; onO
     if (rpcError || !data) return fail("Não conseguimos salvar o cadastro agora.");
     setForm(EMPTY);
     setAccepted(false);
+    setDigital(false);
     setStatus("done");
   };
 
   const whatsappLink = `https://wa.me/${BRISA_WHATSAPP}?text=${encodeURIComponent(
-    `Olá! Quero cadastrar minha clínica na rede presencial da Planta y Raiz.\nClínica: ${form.name}\nCNPJ: ${form.cnpj}\nResponsável: ${form.responsible}\nEndereço: ${form.address}, ${form.city}/${form.state}, CEP ${form.zip_code}\nEspecialidade: ${form.specialty}`,
+    `Olá! Quero cadastrar minha clínica na rede presencial da Planta y Raiz.\nClínica: ${form.name}\nCNPJ: ${form.cnpj}\nResponsável: ${form.responsible}\nEndereço: ${form.address}, ${form.city}/${form.state}, CEP ${form.zip_code}\nEspecialidade: ${form.specialty}${digital ? "\nQuero conhecer a gestão digital." : ""}`,
   )}`;
 
   const toggle = (o: boolean) => {
@@ -100,7 +120,8 @@ export function ClinicPartnerDialog({ open, onOpenChange }: { open: boolean; onO
           <div className="space-y-4 py-6 text-center" role="status">
             <CheckCircle2 size={48} className="mx-auto text-primary" />
             <p className="text-lg font-bold text-foreground">Cadastro recebido</p>
-            <p className="text-muted-foreground">Agora {SLA} A clínica aparece no mapa depois da aprovação.</p>
+            <p className="text-muted-foreground">O próximo passo é a análise. Entramos em contato em até 12 horas, pelo WhatsApp ou e-mail informado, para conferir os documentos. A clínica aparece no mapa depois da aprovação.</p>
+            <Steps current={1} />
             <Button onClick={() => toggle(false)}>Voltar ao mapa</Button>
           </div>
         ) : (
@@ -116,6 +137,7 @@ export function ClinicPartnerDialog({ open, onOpenChange }: { open: boolean; onO
                 </li>
               ))}
             </ul>
+            <Steps current={0} />
             <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
               {FIELDS.map((f) => (
                 <div key={f.key} className="space-y-1.5">
@@ -154,10 +176,18 @@ export function ClinicPartnerDialog({ open, onOpenChange }: { open: boolean; onO
                   </select>
                 </div>
               )}
+              <div className="space-y-2 rounded-2xl border border-border p-4 sm:col-span-2">
+                <p className="font-bold text-foreground">Serviço opcional, separado da parceria</p>
+                <div className="flex items-start gap-3">
+                  <Checkbox id="clinic-digital" checked={digital} onCheckedChange={(v) => setDigital(v === true)} className="mt-0.5" />
+                  <Label htmlFor="clinic-digital" className="leading-snug">Quero conhecer a gestão digital (R$ 3.500/mês)</Label>
+                </div>
+                <p className="text-sm text-muted-foreground">Instagram, Facebook e Google Perfil da Empresa, com 2 postagens por semana em cada um, e assistente virtual no WhatsApp. Você não precisa contratar para ser parceiro, e marcar aqui não gera cobrança.</p>
+              </div>
               <div className="min-w-0 space-y-4 sm:col-span-2">
                 {contract && (
                   <ContractAccept contract={contract} accepted={accepted} onChange={setAccepted}
-                    declaration="Li e aceito o contrato, tenho poderes para representar a clínica e concordo com a divisão: consultas 60% médico, 20% clínica e 20% Planta y Raíz; exames 60% clínica, 20% médico e 20% Planta y Raíz." />
+                    declaration="Li e aceito o contrato, tenho poderes para representar a clínica e concordo com a divisão: consultas 60% médico, 20% clínica e 20% Planta y Raíz; exames 60% clínica, 20% médico que executar ou laudar e 20% Planta y Raíz." />
                 )}
                 {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
                 {offerWhatsApp && (

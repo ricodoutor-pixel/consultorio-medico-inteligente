@@ -141,10 +141,10 @@ describe("Nenhum texto ativo do agente contém frase proibida", () => {
     expect(rel).toMatch(/IDENTITY_CHANGE_AT = new Date\("2026-11-25/);
     expect(rel).toContain("Supervisão técnica: {TECH_SUPERVISOR}");
   });
-  it("somente brevo-whatsapp-inviter (15 min) e brevo-multi-pipeline (300/dia) ficam ativos; legados continuam fora do PM2 e do vigia", async () => {
+  it("brevo-multi-pipeline (300/dia) fica ativo; brevo-whatsapp-inviter pausado pelo dono em 10/12/2026; legados continuam fora do PM2 e do vigia", async () => {
     const eco = await import("../../ecosystem.config.cjs");
     const names: string[] = (eco.default ?? eco).apps.map((a: { name: string }) => a.name);
-    expect(names).toContain("brevo-whatsapp-inviter");
+    expect(names).not.toContain("brevo-whatsapp-inviter");
     expect(names).toContain("brevo-multi-pipeline");
     for (const off of [
       "growth-engine",
@@ -163,7 +163,7 @@ describe("Nenhum texto ativo do agente contém frase proibida", () => {
     }
     const watchdog = fs.readFileSync("scripts/sysadmin_watchdog_supervisor.mjs", "utf8");
     const expected = watchdog.slice(watchdog.indexOf("EXPECTED_SERVICES"), watchdog.indexOf("];", watchdog.indexOf("EXPECTED_SERVICES")));
-    expect(expected).toContain("brevo-whatsapp-inviter");
+    expect(expected).not.toContain("brevo-whatsapp-inviter");
     expect(expected).toContain("brevo-multi-pipeline");
     expect(expected).not.toMatch(/cadence|growth-engine|lead-harvesters|patient-traffic|anvisa-rdc660|whatsapp-bot|wpp-crm|hostinger-email|instagram-direct|cannabis-young/);
   });

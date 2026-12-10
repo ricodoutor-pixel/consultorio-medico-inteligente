@@ -50,6 +50,8 @@ export const Footer = () => {
               <li><Link to="/termos" className="text-muted-foreground hover:text-primary transition-colors">Termos de Uso</Link></li>
               <li><Link to="/privacidade" className="text-muted-foreground hover:text-primary transition-colors">Política de Privacidade</Link></li>
               <li><Link to="/reembolso" className="text-muted-foreground hover:text-primary transition-colors">Política de Reembolso</Link></li>
+              <li><Link to="/presencial" className="text-muted-foreground hover:text-primary transition-colors">Atendimento presencial</Link></li>
+              <li><Link to="/presencial/1cor-umcor-barueri-alphaville" className="text-muted-foreground hover:text-primary transition-colors">Clínica 1Cor (UMCOR) em Barueri</Link></li>
             </ul>
             <div className="pt-2 text-[10px] text-muted-foreground/70 leading-relaxed space-y-1">
               <p>Razão Social: 30.740.319 EDILSON BEZERRA DA SILVA</p>

@@ -489,7 +489,7 @@ const Profissionais = () => {
               Lista de <span className="text-gradient-green">médicos prescritores</span> de cannabis medicinal
             </h1>
             <p className="text-sm md:text-lg max-w-3xl font-medium leading-relaxed text-muted-foreground">
-              Todos os médicos desta lista têm registro ativo no conselho e cadastro aprovado pela nossa equipe. A consulta é online, de qualquer lugar do Brasil: por vídeo (R$ 150) ou por chat (R$ 100), com pagamento por Pix ou cartão. Escolha o médico, veja os horários e agende. A indicação de qualquer tratamento depende da avaliação médica individual.
+              Todos os profissionais desta lista têm registro ativo no seu conselho e cadastro aprovado pela nossa equipe. A consulta é online, de qualquer lugar do Brasil: por vídeo (R$ 150) ou por chat (R$ 100), com pagamento por Pix ou cartão. Escolha o médico, veja os horários e agende. A indicação de qualquer tratamento depende da avaliação médica individual.
             </p>
           </motion.div>
 
@@ -537,7 +537,8 @@ const Profissionais = () => {
           {/* Tabs - scroll horizontal no mobile */}
 
           <div className="flex gap-1.5 md:gap-2 mb-6 md:mb-10 overflow-x-auto pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:flex-wrap scrollbar-hide">
-            {categories.map((cat) => {
+            {/* Categorias sem profissionais ficam escondidas (10/12/2026); o cadastro continua. */}
+            {categories.filter((cat) => cat !== "Jardineiros & Cultivo").map((cat) => {
               const count = professionals.filter(p => p.category === cat).length;
               return (
                 <button
@@ -556,7 +557,6 @@ const Profissionais = () => {
                 </button>
               );
             })}
-            <Button variant={activeCategory === "Advogados" ? "default" : "outline"} className="shrink-0" onClick={() => { setActiveCategory("Advogados"); setSearchQuery(""); }}>Advogados · Habeas corpus</Button>
           </div>
 
           {/* Cards - grid responsivo ou estado vazio */}

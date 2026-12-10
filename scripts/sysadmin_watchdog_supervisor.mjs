@@ -19,7 +19,6 @@ const EXPECTED_SERVICES = [
   'partner-meeting-scheduler',
   'organic-analytics-reporter',
   'email-bounce-guardian',
-  'brevo-whatsapp-inviter',
   'brevo-multi-pipeline'
 ];
 

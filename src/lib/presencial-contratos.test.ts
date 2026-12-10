@@ -18,6 +18,16 @@ describe("contratos da rede presencial", () => {
     }
   });
 
+  it("o contrato vigente usa a razão social do CNPJ e guarda os anteriores", () => {
+    const v3 = readFileSync("supabase/migrations/20261212120000_presencial_ajustes_cfm.sql", "utf8");
+    expect(v3).toContain("30.740.319 EDILSON BEZERRA DA SILVA, nome fantasia PLANTA Y RAIZ");
+    expect(v3).not.toMatch(/delete from|truncate|drop table/i);
+  });
+
+  it("quem apenas solicita exame não recebe, nas duas telas", () => {
+    for (const s of screens) expect(s).toMatch(/Quem apenas solicita/);
+  });
+
   it("as telas não prometem renda nem citam a divisão antiga", () => {
     for (const s of screens) {
       expect(s).toContain("60% médico, 20% clínica e 20% Planta y Raíz");

@@ -150,13 +150,13 @@ function Payouts({ rows, onDone }: { rows: any[]; onDone: () => void }) {
   const mark = async (id: string) => {
     const { data, error } = await db.from("clinic_booking_splits").update({ status: "repassado", updated_at: new Date().toISOString() }).eq("booking_id", id).select("booking_id");
     if (error || !data?.length) return void toast.error("Não foi possível salvar.");
-    toast.success("Repasse marcado.");
+    toast.success("Acerto marcado.");
     onDone();
   };
-  if (!rows.length) return <p className="text-muted-foreground">Nenhum atendimento presencial pago ainda.</p>;
+  if (!rows.length) return <p className="text-muted-foreground">Nenhum atendimento presencial para acertar ainda.</p>;
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">O sistema só calcula. Faça o Pix e depois marque como repassado.</p>
+      <p className="text-sm text-muted-foreground">O sistema só calcula. Faça o Pix e depois marque como repassado. Exame pago na clínica: ela fica com a parte dela e repassa a do médico e a da Planta y Raíz.</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[44rem] text-left text-sm">
           <thead className="text-muted-foreground"><tr>{["Atendimento", "Unidade", "Valor", "Médico", "Clínica", "Planta y Raíz", "Repasse"].map((h) => <th key={h} className="py-2 pr-4 font-semibold">{h}</th>)}</tr></thead>
@@ -169,7 +169,8 @@ function Payouts({ rows, onDone }: { rows: any[]; onDone: () => void }) {
                   <td className="py-3 pr-4">{one(b.partner_clinics).name}</td>
                   {[r.gross, r.doctor_amount, r.clinic_amount, r.platform_amount].map((v, i) => <td key={i} className="py-3 pr-4 tabular-nums">{formatBRL(Number(v))}</td>)}
                   <td className="py-3">
-                    {r.status !== "a_repassar" ? <span className="text-muted-foreground">{r.status === "repassado" ? "Repassado" : "Cancelado"}</span>
+                    {r.status === "a_cobrar" ? <Button size="sm" variant="outline" onClick={() => void mark(r.booking_id)}>Cobrar da clínica: marcar acertado</Button>
+                      : r.status !== "a_repassar" ? <span className="text-muted-foreground">{r.status === "repassado" ? "Repassado" : "Cancelado"}</span>
                       : b.status === "done" ? <Button size="sm" variant="outline" onClick={() => void mark(r.booking_id)}>Marcar repassado</Button>
                       : <span className="text-muted-foreground">Aguarda o atendimento</span>}
                   </td>
@@ -299,7 +300,7 @@ export default function AdminClinicsKyc() {
                           <>
                             <p>{r.specialty}. {r.address}, {r.city}/{r.state}{r.zip_code && `, CEP ${r.zip_code}`}</p>
                             {r.contact.cnpj && <p>CNPJ {formatCNPJ(r.contact.cnpj)} · <a href={RECEITA} target="_blank" rel="noopener noreferrer" className="text-primary underline">Consultar na Receita</a> · {r.contact.responsible_name}{r.contact.email && ` · ${r.contact.email}`}</p>}
-                            <p>{r.has_own_prescriber ? "Já tem médico prescritor" : `Quer receber médico ${r.requested_weekly_days}x por semana`}{r.contact.split_doctor_pct != null && `. Divisão da consulta ${r.contact.split_doctor_pct}/${r.contact.split_clinic_pct}/${r.contact.split_platform_pct}`}</p>
+                            <p>{r.has_own_prescriber ? "Já tem médico prescritor" : `Quer receber médico ${r.requested_weekly_days}x por semana`}{r.contact.wants_digital_management && ". Quer conhecer a gestão digital"}{r.contact.split_doctor_pct != null && `. Divisão da consulta ${r.contact.split_doctor_pct}/${r.contact.split_clinic_pct}/${r.contact.split_platform_pct}`}</p>
                           </>
                         ) : (
                           <>
@@ -307,7 +308,7 @@ export default function AdminClinicsKyc() {
                             <p>{r.cities_states.join(", ")}. {r.preferred_days_per_week}x por semana{r.availability_notes && `. ${r.availability_notes}`}</p>
                           </>
                         )}
-                        <p>Cadastro em {when(r.created_at)}. {r.contract ? `Contrato aceito em ${when(r.contract.accepted_at)}.` : "Sem contrato aceito."}</p>
+                        <p>Cadastro em {when(r.created_at)}. {r.contract ? `Contrato ${r.contract.contract_version} aceito em ${when(r.contract.accepted_at)}.` : "Sem contrato aceito."}</p>
                         {r.notes && <p className="text-foreground">Observação: {r.notes}</p>}
                       </div>
                       <div className="flex shrink-0 flex-wrap content-start gap-2 lg:max-w-sm lg:justify-end">

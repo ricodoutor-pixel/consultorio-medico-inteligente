@@ -26,6 +26,13 @@ const dayLabel = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateStrin
 const slotIso = (ymd: string, h: number) => new Date(`${ymd}T${String(h).padStart(2, "0")}:00:00-03:00`).toISOString();
 const waLink = (p: string) => `https://wa.me/${p.length <= 11 ? `55${p}` : p}`;
 
+const APPLICATION: Record<string, string> = {
+  pending_kyc: "cadastro em análise. Entramos em contato em até 12 horas para conferir os documentos.",
+  approved: "cadastro aprovado. A equipe está liberando o seu acesso ao painel.",
+  rejected: "cadastro não aprovado. Fale com a equipe para entender o motivo.",
+  suspended: "cadastro suspenso. Fale com a equipe.",
+};
+
 interface Clinic { id: string; name: string; slug: string; unit_label: string | null; slot_hours: number[]; closed_from: string | null; closed_until: string | null }
 interface Booking {
   id: string; code: string; patient_name: string; patient_whatsapp: string; service_name: string; kind: string; amount: number;
@@ -218,6 +225,15 @@ export default function ClinicaPainel() {
       return (data as any[]).map((r) => r.partner_clinics).filter(Boolean) as Clinic[];
     },
   });
+  const pending = useQuery({
+    queryKey: ["my-clinic-application", user?.id],
+    enabled: Boolean(user) && q.isSuccess && !q.data?.length,
+    queryFn: async () => {
+      const { data, error } = await db.rpc("my_clinic_application");
+      if (error) throw error;
+      return ((data ?? [])[0] ?? null) as { name: string; kyc_status: string } | null;
+    },
+  });
   const clinic = q.data?.find((c) => c.id === picked) ?? q.data?.[0];
 
   return (
@@ -231,7 +247,14 @@ export default function ClinicaPainel() {
           <div className="space-y-3 py-16 text-center">
             <h1 className="text-2xl font-black text-foreground">{q.isPending ? "Carregando o painel" : q.isError ? "O painel não respondeu" : "Esta conta não tem clínica vinculada"}</h1>
             {q.isError && <Button onClick={() => void q.refetch()}>Tentar de novo</Button>}
-            {q.isSuccess && <p className="text-muted-foreground">Cadastre sua clínica no <Link to="/presencial" className="font-semibold text-primary underline">mapa</Link> ou fale com a equipe.</p>}
+            {q.isSuccess && (pending.data ? (
+              <p className="mx-auto max-w-lg text-lg text-muted-foreground"><strong className="text-foreground">{pending.data.name}</strong>: {APPLICATION[pending.data.kyc_status] ?? APPLICATION.pending_kyc}</p>
+            ) : (
+              <>
+                <p className="text-muted-foreground">Se você trabalha em uma clínica parceira, peça à equipe para liberar o seu acesso.</p>
+                <Button asChild className="h-12 px-7 font-bold"><Link to="/presencial?cadastro=clinica">Cadastrar minha clínica</Link></Button>
+              </>
+            ))}
           </div>
         )}
       </div></div>

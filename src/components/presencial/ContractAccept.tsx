@@ -22,7 +22,7 @@ export function ContractAccept({ contract, accepted, onChange, declaration }: {
         <Checkbox id={id} checked={accepted} onCheckedChange={(v) => onChange(v === true)} className="mt-0.5" />
         <Label htmlFor={id} className="leading-snug">{declaration}</Label>
       </div>
-      <p className="text-xs text-muted-foreground">Versão {contract.version}. Guardamos nome, data, hora e uma cópia do texto aceito.</p>
+      <p className="text-xs text-muted-foreground">Versão {contract.version}. Ao enviar, gravamos seu nome, a data, a hora e uma cópia do texto aceito.</p>
     </section>
   );
 }

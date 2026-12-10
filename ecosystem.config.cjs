@@ -274,6 +274,7 @@ module.exports = {
 // Todos os demais robôs legados (loop de 10 min, SMTP Hostinger, Instagram frio, captação e quebrados)
 // permanecem em DESLIGADOS e nunca são religados pelo pm2 nem pelo sysadmin-watchdog.
 const DESLIGADOS = [
+  'brevo-whatsapp-inviter',        // PAUSADO pelo dono em 10/12/2026 (WhatsApp bloqueado); religar só a pedido dele
   'patient-traffic-booster',       // arquivo não existe
   'growth-engine',                 // motor legado de captação até 500 médicos
   'lead-harvesters-master',        // arquivo não existe (captação de leads)

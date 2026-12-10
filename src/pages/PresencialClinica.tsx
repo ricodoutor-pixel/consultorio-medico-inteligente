@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Camera, Clock, MapPin, TrainFront } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, Camera, Clock, Mail, MapPin, MessageCircle, Phone, Stethoscope, TrainFront, Wallet } from "lucide-react";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { ClinicBooking, isBookable } from "@/components/presencial/ClinicBooking";
@@ -8,6 +8,7 @@ import { ClinicRoutePlanner } from "@/components/presencial/ClinicRoutePlanner";
 import { MyClinicVisit } from "@/components/presencial/MyClinicVisit";
 import { Button } from "@/components/ui/button";
 import { clinicFullAddress, type PartnerClinic } from "@/data/partner-clinics";
+import { CLINIC_FAQ, CLINIC_PATH } from "@/data/presencial-guia";
 import { useLightPage } from "@/hooks/useLightPage";
 import { usePartnerClinics } from "@/hooks/usePartnerClinics";
 import { formatBRL, SERVICES } from "@/lib/pricing";
@@ -34,8 +35,8 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ b
 function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: PartnerClinic[] }) {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
   const bookable = clinic.services.filter(isBookable);
-  // Começa pelo que dá para fazer primeiro (hoje, os exames; a consulta abre em 5 de janeiro).
-  const [serviceId, setServiceId] = useState(() => (bookable.find((s) => !s.from || s.from <= today) ?? bookable[0])?.id ?? "");
+  const consult = bookable.find((s) => s.kind === "consulta");
+  const [serviceId, setServiceId] = useState(() => (consult ?? bookable[0])?.id ?? "");
   const notice = closureNotice(clinic);
 
   useEffect(() => {
@@ -43,13 +44,22 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
     document.title = known.canonical.endsWith(clinic.slug) ? known.title : `${clinic.name} | Planta y Raiz`;
   }, [clinic]);
 
+  // Veio do botão "Agendar" do mapa: desce até o agendamento depois que a página abre no topo.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash !== "#agendar") return;
+    const t = setTimeout(() => scrollTo("agendar"), 400);
+    return () => clearTimeout(t);
+  }, [hash]);
+
   const book = (id: string) => {
     setServiceId(id);
     scrollTo("agendar");
   };
 
   const photos = clinic.photos.slice(0, 3);
-  const consult = bookable.find((s) => s.kind === "consulta");
+  const contact = clinic.public_contact;
+  const digits = (p?: string) => (p ?? "").replace(/\D/g, "");
   const starts = consult?.from && consult.from > today ? consult.from : null;
 
   return (
@@ -85,6 +95,14 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
                 <div><dt className="font-bold text-foreground">{label}</dt><dd className="text-muted-foreground">{v}</dd></div>
               </div>
             ))}
+          {([[Phone, "Telefone", contact.phone, `tel:+55${digits(contact.phone)}`], [MessageCircle, "WhatsApp da clínica", contact.whatsapp, `https://wa.me/55${digits(contact.whatsapp)}`],
+            [Mail, "E-mail", contact.email, `mailto:${contact.email}`], [Wallet, "Pagamento", contact.payment, ""], [Stethoscope, "Responsável técnico da clínica", contact.director, ""]] as const)
+            .filter(([, , v]) => v).map(([Icon, label, v, href]) => (
+              <div key={label} className="flex min-w-0 gap-3">
+                <Icon size={22} className="mt-0.5 shrink-0 text-primary" aria-hidden />
+                <div className="min-w-0"><dt className="font-bold text-foreground">{label}</dt><dd className="break-words text-muted-foreground">{href ? <a href={href} target={href.startsWith("https") ? "_blank" : undefined} rel="noopener noreferrer" className="inline-block py-1 underline">{v}</a> : v}</dd></div>
+              </div>
+            ))}
         </dl>
       </header>
 
@@ -98,13 +116,13 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
         </div>
       </section>
 
-      {clinic.doctor_name && (
+      {clinic.doctor_name && clinic.doctor_crm && (
         <section aria-labelledby="medico-t" className="grid gap-8 rounded-3xl bg-muted p-5 sm:grid-cols-[14rem_1fr] sm:items-center md:p-8">
           {clinic.doctor_photo && <img src={clinic.doctor_photo} alt={clinic.doctor_name} loading="lazy" className="aspect-square w-56 rounded-2xl object-cover" />}
           <div className="space-y-4">
             <h2 id="medico-t" className="text-3xl font-black tracking-tight text-foreground">{clinic.doctor_name}</h2>
-            {clinic.doctor_crm && <p className="font-semibold text-foreground">{clinic.doctor_crm}</p>}
-            {clinic.doctor_areas && <p className="max-w-prose text-lg text-muted-foreground">Áreas de atuação: {clinic.doctor_areas}.</p>}
+            <p className="font-semibold text-foreground">{clinic.doctor_crm}</p>
+            {clinic.doctor_areas && <p className="max-w-prose text-lg text-muted-foreground">Atua em {clinic.doctor_areas}.</p>}
             <p className="max-w-prose text-muted-foreground">Consulta presencial com acompanhamento humanizado{starts ? `, a partir de ${br(starts)}` : ""}. {clinic.consultation_hours}.</p>
             {consult && <Button onClick={() => book(consult.id)} className="h-12 px-7 text-base font-bold">Agendar consulta, {formatBRL(Number(consult.price))}</Button>}
           </div>
@@ -152,6 +170,13 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
         <h2 id="chegar-t" className="text-3xl font-black tracking-tight text-foreground">Como chegar</h2>
         <ClinicRoutePlanner clinic={clinic} clinics={clinics} />
       </section>
+
+      {CLINIC_PATH.endsWith(`/${clinic.slug}`) && (
+        <section aria-labelledby="faq-t" className="max-w-3xl space-y-6">
+          <h2 id="faq-t" className="text-3xl font-black tracking-tight text-foreground">Perguntas frequentes</h2>
+          {CLINIC_FAQ.map((x) => <div key={x.q} className="space-y-1"><h3 className="text-lg font-bold text-foreground">{x.q}</h3><p className="text-muted-foreground">{x.a}</p></div>)}
+        </section>
+      )}
 
       {clinic.partner_pharmacies.length > 0 && (
         <section aria-labelledby="farmacias-t" className="space-y-4">

@@ -314,6 +314,7 @@ const Admin = () => {
   const quickLinks = [
     { label: "🌍 Mapa Global", path: "/admin/global-ops", icon: Globe },
     { label: "Clínicas", path: "/admin/clinicas", icon: Globe },
+    { label: "Rede Presencial", path: "/admin/rede-presencial", icon: Building2 },
     { label: "Financeiro", path: "/admin/financeiro", icon: DollarSign },
     { label: "BI Avançado", path: "/admin/bi", icon: BarChart3 },
     { label: "Auditoria", path: "/admin/audit-log", icon: Shield },

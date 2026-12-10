@@ -58,6 +58,22 @@ export const routeSEOMap: Record<string, PageSEO> = {
     canonical: `${BASE}/profissionais`,
     h1: "Cannabis Medicinal em São Paulo e Brasil — Médicos Prescritores Especialistas",
   },
+  "/presencial/1cor-umcor-barueri-alphaville": {
+    title: `Clínica 1Cor em Barueri/Alphaville | ${BRAND}`,
+    description:
+      "Exames do coração e consulta presencial na 1Cor, ao lado da estação Barueri da CPTM. Veja valores, como chegar e agende com Pix.",
+    keywords: "1Cor Barueri, clínica Alphaville, cardiologia Barueri, holter Barueri, teste ergométrico Barueri, consulta presencial",
+    canonical: `${BASE}/presencial/1cor-umcor-barueri-alphaville`,
+    h1: "1Cor (UMCOR) — Unidade Barueri / Alphaville",
+  },
+  "/presencial": {
+    title: "Médico Prescritor em Barueri e Alphaville | Clínica 1Cor (UMCOR) — Atendimento Presencial",
+    description:
+      "Consulta com médico prescritor em Barueri e Alphaville (R$ 450), teste ergométrico, avaliação cardiológica, saúde do atleta e vacinas na Clínica 1Cor (UMCOR).",
+    keywords: "médico prescritor em Barueri, médico prescritor Alphaville SP, cannabis medicinal Alphaville, Clínica 1Cor, Clínica UMCOR, Clínica Um Cor, teste ergométrico Barueri, avaliação cardiológica Barueri, saúde do atleta Barueri, vacinas Barueri Alphaville",
+    canonical: `${BASE}/presencial`,
+    h1: "Médico prescritor em Barueri e Alphaville, com atendimento presencial",
+  },
   "/telemedicina": {
     title: `Telemedicina Canabinoide 24/7 | ${BRAND}`,
     description:

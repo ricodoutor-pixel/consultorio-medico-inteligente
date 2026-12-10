@@ -92,6 +92,10 @@ const Indicacoes = lazyWithRecovery(() => import("./pages/Indicacoes"), { source
 const Unsubscribe = lazyWithRecovery(() => import("./pages/Unsubscribe"), { sourceRef: "/unsubscribe" });
 const MeusExames = lazyWithRecovery(() => import("./pages/MeusExames"), { sourceRef: "/meus-exames" });
 const Telemedicina = lazyWithRecovery(() => import("./pages/Telemedicina"), { sourceRef: "/telemedicina" });
+const PresencialClinica = lazyWithRecovery(() => import("./pages/PresencialClinica"), { sourceRef: "/presencial/:slug" });
+const AdminRedePresencial = lazyWithRecovery(() => import("./pages/admin/AdminRedePresencial"), { sourceRef: "/admin/rede-presencial" });
+const ClinicaPainel = lazyWithRecovery(() => import("./pages/ClinicaPainel"), { sourceRef: "/clinica/painel" });
+const Presencial = lazyWithRecovery(() => import("./pages/Presencial"), { sourceRef: "/presencial" });
 const Cadastro = lazyWithRecovery(() => import("./pages/Cadastro"), { sourceRef: "/cadastro" });
 const ConfiguracoesMedico = lazyWithRecovery(() => import("./pages/ConfiguracoesMedico"), { sourceRef: "/configuracoes-medico" });
 const AtualizarDocumentosMedico = lazyWithRecovery(() => import("./pages/AtualizarDocumentosMedico"), { sourceRef: "/atualizar-documentos-medico" });
@@ -394,6 +398,10 @@ const App = () => (
                 <Route path="/redefinir-senha" element={<ResetPassword />} />
                 <Route path="/falar-com-especialista" element={<FalarComEspecialista />} />
                 <Route path="/telemedicina" element={<Telemedicina />} />
+                <Route path="/clinica/painel" element={<PrivateRoute><ClinicaPainel /></PrivateRoute>} />
+                <Route path="/presencial" element={<Presencial />} />
+                <Route path="/presencial/:slug" element={<PresencialClinica />} />
+                <Route path="/admin/rede-presencial" element={<AdminRoute><AdminRedePresencial /></AdminRoute>} />
                 <Route path="/rodizio" element={<RodizioMedicos />} />
                 <Route path="/brisa-orientacao" element={<OrientationEntryRedirect />} />
                 <Route path="/triagem" element={<OrientationEntryRedirect />} />

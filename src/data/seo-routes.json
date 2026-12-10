@@ -85,6 +85,196 @@
   ]
  },
  {
+  "path": "/presencial",
+  "title": "Médico Prescritor em Barueri e Alphaville | Clínica 1Cor (UMCOR) — Atendimento Presencial",
+  "description": "Consulta com médico prescritor em Barueri e Alphaville (R$ 450), teste ergométrico, avaliação cardiológica, saúde do atleta e vacinas na Clínica 1Cor (UMCOR).",
+  "h1": "Médico prescritor em Barueri e Alphaville, com atendimento presencial",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Presencial",
+    "path": "/presencial"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "MedicalClinic",
+     "@id": "https://plantayraiz.com.br/presencial/1cor-umcor-barueri-alphaville#clinica",
+     "name": "1Cor (UMCOR) Barueri / Alphaville",
+     "alternateName": [
+      "Clínica 1Cor",
+      "Clínica UMCOR",
+      "Clínica Um Cor"
+     ],
+     "url": "https://plantayraiz.com.br/presencial/1cor-umcor-barueri-alphaville",
+     "image": "https://plantayraiz.com.br/clinicas/1cor-barueri-1.webp",
+     "medicalSpecialty": "Cardiovascular",
+     "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Av. Henriqueta Mendes Guerra, 616, Vila São João",
+      "addressLocality": "Barueri",
+      "addressRegion": "SP",
+      "postalCode": "06402-215",
+      "addressCountry": "BR"
+     },
+     "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": -23.5113,
+      "longitude": -46.8763
+     },
+     "openingHoursSpecification": [
+      {
+       "@type": "OpeningHoursSpecification",
+       "dayOfWeek": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+       ],
+       "opens": "08:30",
+       "closes": "18:00"
+      },
+      {
+       "@type": "OpeningHoursSpecification",
+       "dayOfWeek": [
+        "Saturday"
+       ],
+       "opens": "08:30",
+       "closes": "13:00"
+      }
+     ],
+     "areaServed": [
+      {
+       "@type": "Place",
+       "name": "Alphaville"
+      },
+      {
+       "@type": "Place",
+       "name": "Tamboré"
+      },
+      {
+       "@type": "Place",
+       "name": "Vila São João"
+      },
+      {
+       "@type": "Place",
+       "name": "Centro de Barueri"
+      },
+      {
+       "@type": "Place",
+       "name": "Bethaville"
+      },
+      {
+       "@type": "Place",
+       "name": "Aldeia de Barueri"
+      },
+      {
+       "@type": "Place",
+       "name": "Jardim Belval"
+      },
+      {
+       "@type": "Place",
+       "name": "Jardim Silveira"
+      },
+      {
+       "@type": "Place",
+       "name": "Parque Imperial"
+      },
+      {
+       "@type": "Place",
+       "name": "Boa Vista"
+      }
+     ]
+    },
+    {
+     "@type": "Offer",
+     "name": "Consulta presencial com médico prescritor",
+     "price": "450.00",
+     "priceCurrency": "BRL",
+     "validFrom": "2027-01-05",
+     "url": "https://plantayraiz.com.br/presencial/1cor-umcor-barueri-alphaville",
+     "offeredBy": {
+      "@id": "https://plantayraiz.com.br/presencial/1cor-umcor-barueri-alphaville#clinica"
+     }
+    },
+    {
+     "@type": "FAQPage",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Como será minha vida depois da cirurgia cardíaca?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A maioria das pessoas volta às atividades aos poucos, com acompanhamento do cardiologista, reabilitação supervisionada e controle de pressão, colesterol e diabetes. O tempo varia conforme a cirurgia e cada paciente."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Quanto custa a consulta presencial em Barueri?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A consulta presencial com médico prescritor custa R$ 450,00, com agendamento e pagamento antecipado pela página da clínica."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Qual é o horário de atendimento?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Consultas com hora marcada de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. A clínica não atende de 21/12/2026 a 04/01/2027."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "A clínica atende quem mora em Alphaville e Tamboré?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Sim. A 1Cor fica na Av. Henriqueta Mendes Guerra, 616, ao lado da estação Barueri da CPTM, e recebe pacientes de Alphaville, Tamboré e região."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "A consulta garante receita de cannabis medicinal?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Não. A receita depende da avaliação do médico. Quando indicada, vale em todo o Brasil."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/presencial\">Presencial</a></nav><h1>Médico prescritor em Barueri e Alphaville, com atendimento presencial</h1><p>A Clínica 1Cor (UMCOR, também procurada como Clínica Um Cor) fica ao lado da estação Barueri da CPTM. O paciente agenda pela internet, paga com Pix e é atendido com hora marcada.</p><p>Consulta presencial com médico prescritor de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. Valor: R$ 450,00. <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Agende agora</a></p><section><h2>Como será minha vida depois da cirurgia cardíaca? Conheça a reabilitação cardiológica na 1Cor (UMCOR)</h2><h3>As primeiras semanas</h3><p>O corpo se recupera da operação e o cansaço é comum. Caminhadas curtas, sono e alimentação leve costumam ajudar. Quem teve o osso do peito aberto precisa evitar peso e esforço com os braços pelo tempo que o cirurgião definir.</p><h3>Reabilitação supervisionada</h3><p>Com a liberação do cardiologista, o exercício volta aos poucos, com pressão, batimentos e sintomas acompanhados. O teste ergométrico ou a ergoespirometria ajudam a definir uma intensidade segura para cada pessoa.</p><h3>Trabalho, direção, viagens e vida íntima</h3><p>Cada atividade tem seu tempo, que depende da cirurgia, do trabalho e da recuperação. A volta é gradual e combinada com o médico.</p><h3>Cuidar do coração todos os dias</h3><p>Controlar pressão, colesterol e diabetes, não fumar, tomar os remédios como foram receitados e cuidar do sono e do humor. Tristeza e medo depois da cirurgia são frequentes e também merecem tratamento.</p><h3>Acompanhamento individual</h3><p>O cardiologista segue responsável pelo tratamento do coração. O médico prescritor avalia queixas como dor e insônia. Cannabis medicinal, quando indicada, pode interagir com remédios do coração, por isso nunca deve ser iniciada por conta própria.</p><p>Dor no peito, falta de ar, desmaio, febre ou secreção na cicatriz: ligue 192 ou vá ao pronto-socorro.</p><p>Conteúdo educativo. Não substitui a consulta nem as orientações do seu cirurgião.</p></section><section><h2>Exames e especialidades em Barueri</h2><ul><li>Consulta com médico prescritor e avaliação para cannabis medicinal: R$ 450</li><li>Avaliação cardiológica e reabilitação cardíaca</li><li>Teste ergométrico: R$ 175</li><li>Ergoespirometria: R$ 580</li><li>Holter 24h: R$ 175</li><li>MAPA 24h: R$ 175</li><li>Eletrocardiograma (ECG): R$ 75</li><li>Saúde do atleta e cardiologia esportiva</li><li>Vacinas e imunização</li></ul></section><section><h2>Perto de você em Barueri e Alphaville</h2><ul><li>Alphaville</li><li>Tamboré</li><li>Vila São João</li><li>Centro de Barueri</li><li>Bethaville</li><li>Aldeia de Barueri</li><li>Jardim Belval</li><li>Jardim Silveira</li><li>Parque Imperial</li><li>Boa Vista</li></ul></section><section><h2>Perguntas frequentes</h2><h3>Como será minha vida depois da cirurgia cardíaca?</h3><p>A maioria das pessoas volta às atividades aos poucos, com acompanhamento do cardiologista, reabilitação supervisionada e controle de pressão, colesterol e diabetes. O tempo varia conforme a cirurgia e cada paciente.</p><h3>Quanto custa a consulta presencial em Barueri?</h3><p>A consulta presencial com médico prescritor custa R$ 450,00, com agendamento e pagamento antecipado pela página da clínica.</p><h3>Qual é o horário de atendimento?</h3><p>Consultas com hora marcada de segunda a sexta, das 10h às 17h, a partir de 05/01/2027. A clínica não atende de 21/12/2026 a 04/01/2027.</p><h3>A clínica atende quem mora em Alphaville e Tamboré?</h3><p>Sim. A 1Cor fica na Av. Henriqueta Mendes Guerra, 616, ao lado da estação Barueri da CPTM, e recebe pacientes de Alphaville, Tamboré e região.</p><h3>A consulta garante receita de cannabis medicinal?</h3><p>Não. A receita depende da avaliação do médico. Quando indicada, vale em todo o Brasil.</p></section></main></noscript>"
+ },
+ {
+  "path": "/presencial/1cor-umcor-barueri-alphaville",
+  "title": "Clínica 1Cor em Barueri/Alphaville | Planta y Raiz",
+  "description": "Exames do coração e consulta presencial na 1Cor, ao lado da estação Barueri da CPTM. Veja valores, como chegar e agende com Pix.",
+  "h1": "1Cor (UMCOR) — Unidade Barueri / Alphaville",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Presencial",
+    "path": "/presencial"
+   },
+   {
+    "name": "Clínica 1Cor em Barueri/Alphaville",
+    "path": "/presencial/1cor-umcor-barueri-alphaville"
+   }
+  ]
+ },
+ {
   "path": "/planos",
   "title": "Planos e Assinaturas R$99/mês | Planta y Raiz",
   "description": "Três planos universais de R$99/mês para pacientes, médicos e lojistas, com benefícios de acompanhamento e vantagens na plataforma.",
@@ -2540,6 +2730,560 @@
    {
     "name": "Psic. Peterson Merlugo Tavares",
     "path": "/profissionais/psi-peterson-tavares"
+   }
+  ]
+ },
+ {
+  "path": "/profissionais/med-rafaella-morais-santana",
+  "title": "Dra. Rafaella Morais Santana | Telemedicina Planta y Raiz",
+  "description": "Dra. Rafaella Morais Santana (CRM-GO 40659) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Rafaella Morais Santana",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Rafaella Morais Santana",
+    "path": "/profissionais/med-rafaella-morais-santana"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-rafaella-morais-santana#profile",
+   "name": "Dra. Rafaella Morais Santana",
+   "url": "https://plantayraiz.com.br/profissionais/med-rafaella-morais-santana",
+   "medicalSpecialty": "Atendimento médico geral",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-GO 40659"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-caio-bonfa",
+  "title": "Dr. Caio Victor Lopes Bonfa | Telemedicina Planta y Raiz",
+  "description": "Dr. Caio Victor Lopes Bonfa (CRM-SP 222711) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Caio Victor Lopes Bonfa",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Caio Victor Lopes Bonfa",
+    "path": "/profissionais/med-caio-bonfa"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-caio-bonfa#profile",
+   "name": "Dr. Caio Victor Lopes Bonfa",
+   "url": "https://plantayraiz.com.br/profissionais/med-caio-bonfa",
+   "medicalSpecialty": "Clínica Geral",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-SP 222711"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-alessandra-adami",
+  "title": "Dra. Alessandra Adami | Telemedicina Planta y Raiz",
+  "description": "Dra. Alessandra Adami (CRM-SP 184252) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Alessandra Adami",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Alessandra Adami",
+    "path": "/profissionais/med-alessandra-adami"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-alessandra-adami#profile",
+   "name": "Dra. Alessandra Adami",
+   "url": "https://plantayraiz.com.br/profissionais/med-alessandra-adami",
+   "medicalSpecialty": "Medicina de Família e Comunidade",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-SP 184252"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-adeonis-oliveira",
+  "title": "Dr. Adeonis Oliveira Lima | Telemedicina Planta y Raiz",
+  "description": "Dr. Adeonis Oliveira Lima (CRM-SE 9060) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Adeonis Oliveira Lima",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Adeonis Oliveira Lima",
+    "path": "/profissionais/med-adeonis-oliveira"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-adeonis-oliveira#profile",
+   "name": "Dr. Adeonis Oliveira Lima",
+   "url": "https://plantayraiz.com.br/profissionais/med-adeonis-oliveira",
+   "medicalSpecialty": "Clínica Geral",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-SE 9060"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-alexandre-stramandinoli",
+  "title": "Dr. Alexandre Stramandinoli Correa da Silva | Planta y Raiz",
+  "description": "Dr. Alexandre Stramandinoli Correa da Silva (CRM-PB 17266) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Dr. Alexandre Stramandinoli Correa da Silva",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Alexandre Stramandinoli Correa da Silva",
+    "path": "/profissionais/med-alexandre-stramandinoli"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-alexandre-stramandinoli#profile",
+   "name": "Dr. Alexandre Stramandinoli Correa da Silva",
+   "url": "https://plantayraiz.com.br/profissionais/med-alexandre-stramandinoli",
+   "medicalSpecialty": "Clínica Geral",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-PB 17266"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-guilherme-campos",
+  "title": "Dr. Guilherme Campos Silva | Telemedicina Planta y Raiz",
+  "description": "Dr. Guilherme Campos Silva (CRM-PR 49694) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Guilherme Campos Silva",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Guilherme Campos Silva",
+    "path": "/profissionais/med-guilherme-campos"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-guilherme-campos#profile",
+   "name": "Dr. Guilherme Campos Silva",
+   "url": "https://plantayraiz.com.br/profissionais/med-guilherme-campos",
+   "medicalSpecialty": "Medicina de Família",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-PR 49694"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-gustavo-simoes",
+  "title": "Dr. Gustavo Simoes Llivi Ibanez | Telemedicina Planta y Raiz",
+  "description": "Dr. Gustavo Simoes Llivi Ibanez (CRM-RO 7684) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Gustavo Simoes Llivi Ibanez",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Gustavo Simoes Llivi Ibanez",
+    "path": "/profissionais/med-gustavo-simoes"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-gustavo-simoes#profile",
+   "name": "Dr. Gustavo Simoes Llivi Ibanez",
+   "url": "https://plantayraiz.com.br/profissionais/med-gustavo-simoes",
+   "medicalSpecialty": "Clínica Geral",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-RO 7684"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-jose-roberto",
+  "title": "Dr. José Roberto Silva Coutinho | Telemedicina Planta y Raiz",
+  "description": "Dr. José Roberto Silva Coutinho (CRM-RJ 5266864-8) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. José Roberto Silva Coutinho",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. José Roberto Silva Coutinho",
+    "path": "/profissionais/med-jose-roberto"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-jose-roberto#profile",
+   "name": "Dr. José Roberto Silva Coutinho",
+   "url": "https://plantayraiz.com.br/profissionais/med-jose-roberto",
+   "medicalSpecialty": "Psiquiatria",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-RJ 5266864-8"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-angela-beatriz",
+  "title": "Dra. Angela Beatriz Mercado Acevedo | Planta y Raiz",
+  "description": "Dra. Angela Beatriz Mercado Acevedo (CRM-RJ 5258084-6) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Angela Beatriz Mercado Acevedo",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Angela Beatriz Mercado Acevedo",
+    "path": "/profissionais/med-angela-beatriz"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-angela-beatriz#profile",
+   "name": "Dra. Angela Beatriz Mercado Acevedo",
+   "url": "https://plantayraiz.com.br/profissionais/med-angela-beatriz",
+   "medicalSpecialty": "Psiquiatria",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-RJ 5258084-6"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-marianna",
+  "title": "Dra. Marianna Coimbra Arzamendia | Planta y Raiz",
+  "description": "Dra. Marianna Coimbra Arzamendia (CRM-MS 12110) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Marianna Coimbra Arzamendia",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Marianna Coimbra Arzamendia",
+    "path": "/profissionais/med-marianna"
+   }
+  ],
+  "jsonLd": {
+   "@context": "https://schema.org",
+   "@type": "Physician",
+   "@id": "https://plantayraiz.com.br/profissionais/med-marianna#profile",
+   "name": "Dra. Marianna Coimbra Arzamendia",
+   "url": "https://plantayraiz.com.br/profissionais/med-marianna",
+   "medicalSpecialty": "Clínica Médica",
+   "identifier": {
+    "@type": "PropertyValue",
+    "name": "CRM",
+    "value": "CRM-MS 12110"
+   },
+   "priceRange": "R$ 100–150",
+   "availableService": {
+    "@type": "MedicalProcedure",
+    "name": "Consulta online"
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "BR"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "BR"
+   }
+  }
+ },
+ {
+  "path": "/profissionais/med-eduardo-correa",
+  "title": "Dr. Eduardo Migueis Correa | Telemedicina Planta y Raiz",
+  "description": "Dr. Eduardo Migueis Correa (CRMV CRMV-SP 19333) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Eduardo Migueis Correa",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Eduardo Migueis Correa",
+    "path": "/profissionais/med-eduardo-correa"
+   }
+  ]
+ },
+ {
+  "path": "/profissionais/nutri-stella-martinelli",
+  "title": "Dra. Stella Martinelli Fonseca | Telemedicina Planta y Raiz",
+  "description": "Dra. Stella Martinelli Fonseca (CRN-RJ CRN-4 21102111) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dra. Stella Martinelli Fonseca",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dra. Stella Martinelli Fonseca",
+    "path": "/profissionais/nutri-stella-martinelli"
+   }
+  ]
+ },
+ {
+  "path": "/profissionais/psi-luiz-henrique-merlugo-tavares",
+  "title": "Psic. Luiz Henrique Merlugo Tavares | Planta y Raiz",
+  "description": "Psic. Luiz Henrique Merlugo Tavares (CRP-SP 06/138068) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Psic. Luiz Henrique Merlugo Tavares",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Psic. Luiz Henrique Merlugo Tavares",
+    "path": "/profissionais/psi-luiz-henrique-merlugo-tavares"
+   }
+  ]
+ },
+ {
+  "path": "/profissionais/fisio-lucas-ferreira",
+  "title": "Dr. Lucas Ferreira | Telemedicina Planta y Raiz",
+  "description": "Dr. Lucas Ferreira (CREFITO-SP CREFITO-3 189423-F) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
+  "h1": "Dr. Lucas Ferreira",
+  "ogType": "profile",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Médicos",
+    "path": "/profissionais"
+   },
+   {
+    "name": "Dr. Lucas Ferreira",
+    "path": "/profissionais/fisio-lucas-ferreira"
    }
   ]
  }

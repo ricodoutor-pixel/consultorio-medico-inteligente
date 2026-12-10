@@ -1,4 +1,5 @@
 import { decidePixReuse, fetchMpPayment, pixExpirationIso, PIX_MAX_REUSE_AGE_MS } from "../_shared/pix-reuse.ts";
+import { checkoutClinicBooking } from "../_shared/clinic-booking.ts";
 import { safeOrigin, safeReturnUrl } from "../_shared/safe-return.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
@@ -118,6 +119,7 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
+    const requestBody = await req.json();
     const {
       sku: rawSku,
       cartToken,
@@ -135,7 +137,20 @@ Deno.serve(async (req) => {
       triage,
       payment_method: requestedPaymentMethod,
       attribution: rawAttribution,
-    } = await req.json();
+    } = requestBody;
+
+    // Rede presencial: fluxo próprio, fora de appointments (que aciona a fila de telemedicina).
+    if (typeof requestBody.clinicBookingId === "string") {
+      const r = await checkoutClinicBooking(supabase, {
+        bookingId: requestBody.clinicBookingId,
+        userId,
+        email: authData.user.email,
+        token: MP_ACCESS_TOKEN,
+        supabaseUrl: Deno.env.get("SUPABASE_URL")!,
+      });
+      return json(r.body, r.status, req);
+    }
+
     const attribution: Record<string, string> = {};
     if (rawAttribution && typeof rawAttribution === "object") {
       for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "origem", "indicacao", "pro"]) {

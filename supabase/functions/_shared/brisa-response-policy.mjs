@@ -383,6 +383,17 @@ export function quickResponse({
     };
   }
 
+  // 13b. Rede presencial (clínicas parceiras)
+  if (/relatorio.*clinica|desempenho.*clinica|(painel|agenda) da (minha )?clinica/.test(q)) {
+    return { answer: T.clinicReport, model: 'clinic-report' };
+  }
+  if (/(cadastr|credenci|parceri|incluir).{0,30}\bclinica|(ser|virar) (uma )?clinica parceira/.test(q)) {
+    return { answer: T.clinicPartner, model: 'clinic-partner' };
+  }
+  if (role !== 'doctor' && !isColdContact && /\b(presencial|presencialmente|clinica fisica|1 ?cor|umcor)\b|\b(atend\w*|consult\w*|clinica|unidade|exames?)\b.*\b(barueri|alphaville|alfaville)\b/.test(q)) {
+    return { answer: T.presencial, model: 'presencial' };
+  }
+
   // 14. Patient clinical/commercial boundaries (never pitch OT to doctors or cold contacts)
   if (role !== 'doctor' && !isColdContact && /\b(comprar|vender|voces vendem|onde compro|entrega.*(oleo|cbd|canabidiol|cannabis|produto|medicamento)|vender.*(oleo|cbd|canabidiol|cannabis|produto|medicamento))\b/.test(q)) {
     return {

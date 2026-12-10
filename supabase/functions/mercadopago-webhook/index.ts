@@ -2,6 +2,7 @@ import { insertOrientationSessionOnce } from "../_shared/orientation-session.ts"
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { canEnterOrientation } from "../_shared/orientation-triage.ts";
 import { notifyPaymentConfirmedOnce, notifyRecipientOnce, buildDoctorConsultationMessage } from "../_shared/payment-notify.ts";
+import { CLINIC_REF, settleClinicPayment } from "../_shared/clinic-booking.ts";
 import { corsHeaders, getCorsHeaders } from "../_shared/cors.ts";
 import { getPaymentServices } from "../_shared/payment-catalog.ts";
 import { paymentCoversConsultation } from "../_shared/consultation-price.ts";
@@ -379,6 +380,24 @@ Deno.serve(async (req) => {
 
 
     const externalRef = payment.external_reference || "";
+
+    // === REDE PRESENCIAL (clinic_bookings) — encerra aqui; nunca chega à fila de telemedicina ===
+    if (externalRef.startsWith(CLINIC_REF)) {
+      try {
+        const outcome = await settleClinicPayment(supabase, payment);
+        return new Response(JSON.stringify({ status: outcome, module: "clinic_booking" }), {
+          status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      } catch (e) {
+        // Libera o evento para o Mercado Pago tentar de novo; senão um paciente pago ficaria sem confirmação.
+        console.error("[clinic-booking]", (e as Error).message);
+        await supabase.from("webhook_events").delete().eq("gateway", "mercadopago").eq("event_id", eventKey);
+        return new Response(JSON.stringify({ error: "retry" }), {
+          status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     // Aceita os dois formatos usados pelos checkouts: `cart-<id>` (create-cart-payment)
     // e `cart:<id>` (mp-checkout / carrinho de prescrição).
     const isCartPayment = externalRef.startsWith("cart-") || externalRef.startsWith("cart:");

@@ -153,6 +153,14 @@ export default function Login() {
           return;
         }
 
+        // Recepção de clínica parceira: vai direto ao painel da clínica.
+        const { data: clinicMember } = await (supabase.from("clinic_members" as any) as any)
+          .select("clinic_id").eq("user_id", data.user.id).limit(1).maybeSingle();
+        if (!isAdmin && clinicMember) {
+          navigate(safeRedirect || "/clinica/painel");
+          return;
+        }
+
         // Se o usuário selecionou um portal e tem permissão para ele:
         if (selectedPortal === "medico") {
           if (isDoctor) {

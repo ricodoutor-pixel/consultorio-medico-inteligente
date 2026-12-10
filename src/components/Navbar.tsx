@@ -66,6 +66,7 @@ export const Navbar = () => {
     { to: "/", label: "Início" },
     { to: "/profissionais", label: "Profissionais" },
     { to: "/telemedicina", label: "Telemedicina" },
+    { to: "/presencial", label: "Presencial" },
     { to: "/monitoramento-saude", label: "Monitoramento" },
     { to: "/shopping", label: "Produtos" },
     { to: "/planos", label: "Planos" },

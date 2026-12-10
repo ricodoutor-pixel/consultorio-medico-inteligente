@@ -3,6 +3,7 @@
 // Ações: status | qr | webhook | restart
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { handleClinicAgent } from "../_shared/clinic-agent.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -123,6 +124,10 @@ async function evolutionState(): Promise<string | null> {
 
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+
+  // Agente de WhatsApp das clínicas parceiras: acesso próprio (clínica vinculada ou segredo do webhook).
+  const clinic = await handleClinicAgent(req, cors);
+  if (clinic) return clinic;
 
   const denied = await requireAdmin(req);
   if (denied) return denied;

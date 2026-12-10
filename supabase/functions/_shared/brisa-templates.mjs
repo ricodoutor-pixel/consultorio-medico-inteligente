@@ -11,6 +11,9 @@ import { formatDoctorAddressing } from './whatsapp-outreach-guard.mjs';
 export const SITE = 'https://www.plantayraiz.com.br';
 export const PATIENT_PAY_LINK = `${SITE}/pagar/orientacao-tecnica?utm_source=whatsapp`;
 export const DOCTOR_SIGNUP_LINK = `${SITE}/cadastro-profissional`;
+export const CLINIC_PAGE_LINK = `${SITE}/presencial/1cor-umcor-barueri-alphaville`;
+export const CLINIC_MAP_LINK = `${SITE}/presencial`;
+export const CLINIC_PANEL_LINK = `${SITE}/clinica/painel`;
 export const DOCTORS_LIST_LINK = `${SITE}/profissionais`;
 
 export const BRISA_IDENTITY = 'Enfª Brisa, assistente virtual';
@@ -53,6 +56,13 @@ export const T = {
     `A Planta y Raiz não vende nem entrega medicamentos ou produtos derivados de cannabis. Você pode começar pela Orientação Técnica educativa (${OT_PRICE_LABEL}): ${PATIENT_PAY_LINK}`,
   medicalBoundary:
     `Quem avalia isso é o médico na consulta; não fazemos diagnóstico nem indicamos medicamento ou dose por aqui. Para começar pela Orientação Técnica educativa (${OT_PRICE_LABEL}): ${PATIENT_PAY_LINK}`,
+  presencial:
+    'Temos atendimento presencial na clínica parceira 1Cor, em Barueri/Alphaville (SP), ao lado da estação Barueri da CPTM. ' +
+    `Consulta R$ 450 (a partir de 05/01/2027) e exames do coração. Dias, valores, rota e agendamento: ${CLINIC_PAGE_LINK}`,
+  clinicPartner:
+    `Para incluir sua clínica na nossa rede presencial, abra ${CLINIC_MAP_LINK} e toque em "Cadastre sua clínica". A equipe responde em até 12 horas.`,
+  clinicReport:
+    `Os relatórios e a agenda da clínica ficam no painel, com o login da clínica: ${CLINIC_PANEL_LINK}. Por segurança, não envio esses dados por aqui.`,
   otExplained: OT_DESCRIPTION + ` Para começar: ${PATIENT_PAY_LINK}`,
   /** Profissional (fisioterapeuta etc.) perguntando se paga algo: verdade sobre custo, sem promessa. */
   professionalCost:

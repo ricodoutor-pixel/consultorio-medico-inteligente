@@ -32,7 +32,7 @@ export function clinicLinksFor(question: string, answer: string, clinic: Partner
   // O que a pessoa pediu vem antes do que a Brisa citou.
   for (const text of [q, both]) {
     for (const s of bookable) {
-      if (out.length < 2 && serviceRule(s).test(text) && !out.some((l) => l.to.includes(`servico=${s.id}`))) {
+      if (out.length < 2 && (text === q || s.id !== "consulta" ? serviceRule(s) : /consulta/).test(text) && !out.some((l) => l.to.includes(`servico=${s.id}`))) {
         out.push({ to: `${base}?servico=${s.id}#agendar`, label: s.kind === "consulta" && s.prebook && !clinic.doctor_crm ? "Reservar a consulta" : `Agendar ${shortName(s.name)}` });
       }
     }

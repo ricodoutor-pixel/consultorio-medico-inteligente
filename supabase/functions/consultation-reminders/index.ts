@@ -66,11 +66,13 @@ Deno.serve(async (req) => {
   if (!allowed) return json({ error: "Unauthorized" }, 401);
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey);
-  let optOutJids: string[];
+  const clinicOnly = new URL(req.url).searchParams.get("scope") === "clinic";
+  let optOutJids: string[] | null = null;
   try {
     optOutJids = await listWhatsAppOptOutJids(sb);
   } catch {
-    return json({ error: "Unable to verify WhatsApp suppression" }, 503);
+    // Sem a lista de quem pediu SAIR, nada vai por WhatsApp; o lembrete da clínica segue só por e-mail.
+    if (!clinicOnly) return json({ error: "Unable to verify WhatsApp suppression" }, 503);
   }
 
   const preferences = new Map<string, {
@@ -95,7 +97,7 @@ Deno.serve(async (req) => {
     preferences.set(phone, value);
     return value;
   };
-  const isSuppressed = (phone: string) => isPhoneOptedOut(phone, optOutJids);
+  const isSuppressed = (phone: string) => optOutJids === null || isPhoneOptedOut(phone, optOutJids);
   const now = new Date();
   const errors: string[] = [];
 
@@ -106,8 +108,8 @@ Deno.serve(async (req) => {
   } catch (e) {
     errors.push((e as Error).message);
   }
-  if (new URL(req.url).searchParams.get("scope") === "clinic") {
-    return json({ ok: errors.length === 0, checked_at: now.toISOString(), clinic_sent: clinicSent, errors });
+  if (clinicOnly) {
+    return json({ whatsapp: optOutJids ? "ok" : "sem_lista_de_saida", ok: errors.length === 0, checked_at: now.toISOString(), clinic_sent: clinicSent, errors });
   }
 
   const due: { appt: Appt; kind: ReminderKind }[] = [];

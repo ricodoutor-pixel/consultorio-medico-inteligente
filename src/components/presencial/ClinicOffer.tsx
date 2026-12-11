@@ -1,4 +1,5 @@
 import { Banknote, CalendarCheck, Dumbbell, FileCheck2, FileSignature, HeartPulse, Leaf, Megaphone, MessageCircle, Stethoscope, Users } from "lucide-react";
+import { ClinicMarket } from "@/components/presencial/ClinicMarket";
 import { Button } from "@/components/ui/button";
 import { CLINIC_OFFER as o } from "@/data/clinic-offer";
 
@@ -16,6 +17,8 @@ export function ClinicOffer({ onJoin }: { onJoin: () => void }) {
           <p className="text-base text-muted-foreground md:text-lg">{o.intro}</p>
           <Button onClick={onJoin} className="h-12 w-full px-7 text-base font-bold sm:w-auto">{o.cta}</Button>
         </header>
+
+        <ClinicMarket />
 
         <div className="space-y-5">
           <h3 className={H2}>{o.servicesTitle}</h3>

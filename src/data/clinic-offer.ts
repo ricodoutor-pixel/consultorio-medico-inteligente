@@ -2,6 +2,14 @@
 export const CLINIC_OFFER = {
   title: "Para clínicas: leve o atendimento presencial da Planta y Raiz até você",
   intro: "Sua clínica entra com o espaço. Nós cuidamos da divulgação, do agendamento, do pagamento e, se precisar, do médico.",
+  marketTitle: "Um mercado que cresce todos os anos",
+  marketText: "A cannabis medicinal no Brasil passou de R$ 62 milhões em 2020 para R$ 1,14 bilhão em 2026 e pode chegar a R$ 1,8 bilhão em 2030.",
+  marketStats: [
+    { value: "18 vezes maior", label: "Mercado de 2026 em relação a 2020" },
+    { value: "1,1 milhão", label: "Pacientes em tratamento em 2026" },
+    { value: "+17%", label: "Crescimento do mercado em 2026" },
+  ],
+  marketNote: "São números do mercado nacional, sem promessa de faturamento. O resultado da sua clínica depende dos atendimentos feitos.",
   audienceTitle: "Quem atendemos",
   audiences: [
     { t: "Atletas e academias", p: "Academias de ginástica, times de futebol e atletas de todas as modalidades, com avaliação do coração antes e durante os treinos." },

@@ -77,13 +77,13 @@ const CannabisMarketChart = () => {
     marco:
       p.year === currentYear
         ? `Hoje: ${(stats?.users_total ?? 0).toLocaleString("pt-BR")} cadastrados (real) · fim do ano no ritmo atual`
-        : `Projeção: ritmo real atual + 15% a.a. · ${formatBrlCompact(p.revenueBrl)} no ano · ${p.marketSharePct.toLocaleString("pt-BR")}% dos pacientes do país`,
+        : `Projeção: ritmo real atual + 12% a.a. · ${formatBrlCompact(p.revenueBrl)} no ano · ${p.marketSharePct.toLocaleString("pt-BR")}% dos pacientes do país`,
   }));
   const mercadoData: ChartPoint[] = market.map((m) => ({
     year: String(m.year),
     value: m.revenueMi,
-    pacientes: m.patients,
-    marco: m.projected ? "Projeção do setor: +15% ao ano (Kaya Mind)" : "Dado real do Anuário Kaya Mind",
+    pacientes: m.patients ?? undefined,
+    marco: m.projected ? "Projeção: Kaya Mind até 2028; depois, o mesmo ritmo" : "Estimativa do Anuário Kaya Mind",
   }));
 
   const data = mode === "planta" ? plantaData : mercadoData;
@@ -91,12 +91,12 @@ const CannabisMarketChart = () => {
   const gradientId = mode === "planta" ? "gradPlanta" : "gradMercado";
   const last = projection[projection.length - 1];
   const signupRate = stats ? Math.round(recentMonthlyRate(stats.monthly, "signups")) : 0;
-  const market2025 = market.find((m) => m.year === 2025)!;
+  const market2026 = market.find((m) => m.year === 2026)!;
   const market2030 = market[market.length - 1];
 
   const legendText = mode === "planta"
-    ? "Números reais do banco de dados, atualizados a cada minuto. A projeção parte do total de hoje, segue o ritmo real de cadastros e faturamento dos últimos 3 meses (ou do mês atual, quando é o primeiro com vendas) e cresce 15% ao ano, junto com o mercado."
-    : "Mercado brasileiro de cannabis medicinal (Anuário Kaya Mind): dados reais de 2024 e 2025 e projeção do setor de 15% ao ano.";
+    ? "Números reais do banco de dados, atualizados a cada minuto. A projeção parte do total de hoje, segue o ritmo real de cadastros e faturamento dos últimos 3 meses (ou do mês atual, quando é o primeiro com vendas) e cresce 12% ao ano, junto com o mercado."
+    : "Mercado brasileiro de cannabis medicinal (Anuário Kaya Mind): estimativas de 2020 a 2026, projeção até 2028 e, depois, o mesmo ritmo.";
 
   return (
     <section className="py-20 md:py-32 bg-background relative overflow-hidden">
@@ -281,9 +281,9 @@ const CannabisMarketChart = () => {
                 {mode === "mercado" && (
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
                     {[
-                      { label: "Mercado 2025 (real)", value: `R$ ${market2025.revenueMi.toLocaleString("pt-BR")} mi`, icon: "📊" },
-                      { label: "Pacientes 2025 (real)", value: market2025.patients.toLocaleString("pt-BR"), icon: "👥" },
-                      { label: "Crescimento do setor", value: "15% a.a.", icon: "📈" },
+                      { label: "Mercado em 2026", value: `R$ ${market2026.revenueMi.toLocaleString("pt-BR")} mi`, icon: "📊" },
+                      { label: "Pacientes em 2026", value: market2026.patients?.toLocaleString("pt-BR"), icon: "👥" },
+                      { label: "Crescimento do setor", value: "12% a.a.", icon: "📈" },
                       { label: "Mercado 2030 (proj.)", value: `R$ ${Math.round(market2030.revenueMi).toLocaleString("pt-BR")} mi`, icon: "🏆" },
                     ].map((s, i) => (
                       <div key={i} className="text-center p-3 rounded-xl bg-muted/20 border border-border">

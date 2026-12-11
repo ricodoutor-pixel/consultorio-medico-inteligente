@@ -17,12 +17,13 @@ const stats: PlatformStats = {
 };
 
 describe("Projeção de crescimento com dados reais", () => {
-  it("mercado parte dos números da Kaya Mind e cresce 15% ao ano", () => {
+  it("mercado parte dos números da Kaya Mind, de 2020 a 2030", () => {
     const m = marketSeries();
-    expect(m[0]).toMatchObject({ year: 2024, revenueMi: 852.6, projected: false });
-    expect(m[1]).toMatchObject({ year: 2025, patients: 873_000, projected: false });
+    expect(m[0]).toMatchObject({ year: 2020, revenueMi: 62.2, projected: false });
+    expect(m.find((x) => x.year === 2026)).toMatchObject({ revenueMi: 1139.3, patients: 1_110_542, projected: false });
+    expect(m.find((x) => x.year === 2028)).toMatchObject({ revenueMi: 1450, projected: true });
     expect(m.at(-1)!.year).toBe(2030);
-    expect(m.at(-1)!.revenueMi).toBeCloseTo(970.9 * Math.pow(1.15, 5), 0);
+    expect(m.at(-1)!.revenueMi).toBeCloseTo(1450 * 1.12 * 1.12, 0);
   });
 
   it("ritmo usa só meses completos", () => {
@@ -34,7 +35,7 @@ describe("Projeção de crescimento com dados reais", () => {
     expect(p[0].year).toBe(2026);
     expect(p[0].users).toBe(1100); // 1000 hoje + 1 mês (dezembro) a 100/mês
     expect(p[0].revenueBrl).toBe(3500 + 1000); // real do ano + dezembro no ritmo atual
-    expect(p[1].users).toBe(Math.round(1100 + 1200 * 1.15));
+    expect(p[1].users).toBe(Math.round(1100 + 1200 * 1.12));
     expect(p.at(-1)!.year).toBe(2030);
     expect(p.at(-1)!.marketSharePct).toBeGreaterThan(0);
   });
@@ -58,7 +59,7 @@ describe("Projeção de crescimento com dados reais", () => {
     const p = platformProjection(real, new Date("2026-11-13T12:00:00-03:00"));
     // 390 em 13 dias → 900/mês; fim de 2026 = 390 + 900 (dezembro)
     expect(p[0].revenueBrl).toBe(1290);
-    expect(p[1].revenueBrl).toBe(Math.round(900 * 12 * 1.15));
+    expect(p[1].revenueBrl).toBe(Math.round(900 * 12 * 1.12));
     expect(p[p.length - 1].revenueBrl).toBeGreaterThan(0);
   });
 });

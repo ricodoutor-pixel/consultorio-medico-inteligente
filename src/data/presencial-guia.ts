@@ -57,6 +57,7 @@ export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 export function guiaStaticHtml(): string {
   return `<noscript><main><nav><a href="/">Início</a> › Presencial</nav><h1>${esc(GUIA_H1)}</h1><ul>${FALLBACK_CLINICS.map((c) => `<li><a href="/presencial/${c.slug}">${esc(c.name)}, ${esc(c.city)}/${c.state}: Agendamento</a></li>`).join("")}</ul>` +
     `<h2>${esc(o.title)}</h2><p>${esc(o.intro)}</p><h3>${esc(o.servicesTitle)}</h3><ul>${o.services.map((s) => `<li>${esc(s.t)}: ${esc(s.p)}${s.extra ? ` (${esc(o.extraLabel)})` : ""}</li>`).join("")}</ul>` +
+    `<h3>${esc(o.marketTitle)}</h3><p>${esc(o.marketText)} ${esc(o.marketNote)}</p>` +
     `<h3>${esc(o.audienceTitle)}</h3><ul>${o.audiences.map((a) => `<li>${esc(a.t)}: ${esc(a.p)}</li>`).join("")}</ul><p>${esc(o.partnersText)} <a href="mailto:contato@plantayraiz.com.br">${esc(o.partnersCta)}</a></p>` +
     `<h3>${esc(o.contractTitle)}</h3><p>${esc(o.contractIntro)}</p><ul>${o.contract.map((c) => `<li>${esc(c.t)}: ${esc(c.p)}</li>`).join("")}</ul>` +
     `<h3>${esc(o.splitTitle)}</h3><table><tr>${o.splitHead.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${o.split.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table><ul>${o.splitNotes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` +

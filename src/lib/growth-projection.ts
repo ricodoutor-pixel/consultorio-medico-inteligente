@@ -21,15 +21,21 @@ export interface PlatformStats {
   monthly: MonthlyStat[];
 }
 
-/** Anuário Kaya Mind: mercado (R$ milhões) e pacientes; projeção do setor de ~15% ao ano. */
+/** Anuário Kaya Mind, 5ª edição (dez/2026): mercado (R$ milhões), pacientes e projeção de 2027 e 2028; depois, o mesmo ritmo (~12% ao ano). */
 export const MARKET_SOURCE = {
   name: "Kaya Mind — Anuário da Cannabis Medicinal",
-  url: "https://kayamind.com/numero-pacientes-cannabis-brasil-2025/",
-  growthPerYear: 0.15,
+  url: "https://forbes.com.br/forbes-agro/2026/12/cannabis-medicinal-chega-a-r-114-bilhao-e-pode-alcancar-r-15-bi-em-2028/",
+  growthPerYear: 0.12,
   history: [
+    { year: 2020, revenueMi: 62.2, patients: null },
+    { year: 2021, revenueMi: 144.3, patients: null },
+    { year: 2022, revenueMi: 363.9, patients: null },
+    { year: 2023, revenueMi: 699.4, patients: 430_000 },
     { year: 2024, revenueMi: 852.6, patients: 672_000 },
     { year: 2025, revenueMi: 970.9, patients: 873_000 },
+    { year: 2026, revenueMi: 1139.3, patients: 1_110_542 },
   ],
+  forecast: [{ year: 2027, revenueMi: 1290 }, { year: 2028, revenueMi: 1450 }],
 } as const;
 
 export const PROJECTION_END_YEAR = 2030;
@@ -37,7 +43,8 @@ export const PROJECTION_END_YEAR = 2030;
 export interface MarketPoint {
   year: number;
   revenueMi: number;
-  patients: number;
+  /** null = sem número publicado. */
+  patients: number | null;
   projected: boolean;
 }
 
@@ -46,7 +53,9 @@ export function marketSeries(endYear = PROJECTION_END_YEAR): MarketPoint[] {
   const last = MARKET_SOURCE.history[MARKET_SOURCE.history.length - 1];
   for (let y = last.year + 1; y <= endYear; y++) {
     const k = Math.pow(1 + MARKET_SOURCE.growthPerYear, y - last.year);
-    out.push({ year: y, revenueMi: round1(last.revenueMi * k), patients: Math.round(last.patients * k), projected: true });
+    const f = MARKET_SOURCE.forecast.find((x) => x.year === y);
+    const prev = out[out.length - 1].revenueMi;
+    out.push({ year: y, revenueMi: f?.revenueMi ?? round1(prev * (1 + MARKET_SOURCE.growthPerYear)), patients: Math.round(last.patients * k), projected: true });
   }
   return out;
 }
@@ -71,7 +80,7 @@ export function recentMonthlyRate(monthly: MonthlyStat[], key: keyof Omit<Monthl
 
 /**
  * Projeta usuários, atendimentos e faturamento por ano até 2030: total real de hoje + ritmo mensal real dos
- * últimos 3 meses, crescendo junto com o mercado (15% a.a.). Faturamento do ano corrente = real do ano + meses
+ * últimos 3 meses, crescendo junto com o mercado (12% a.a.). Faturamento do ano corrente = real do ano + meses
  * restantes no ritmo atual.
  */
 export function platformProjection(stats: PlatformStats, now = new Date(), endYear = PROJECTION_END_YEAR): PlatformPoint[] {

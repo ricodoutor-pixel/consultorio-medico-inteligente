@@ -6,7 +6,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { SaMDBiofeedbackDisclaimer } from "@/components/compliance/SaMDBiofeedbackDisclaimer";
-import { speakBrisa, stopBrisaVoice } from "@/lib/brisa-voice";
+import { preloadHumanVoice, speakHuman as speakBrisa, stopHumanVoice as stopBrisaVoice } from "@/lib/brisa-human-voice";
+
+// Frases fixas desta tela com a voz humana da Enfª Brisa, prontas antes de serem faladas.
+preloadHumanVoice(["Segure o celular com a mão estendida e tente mantê-lo o mais parado possível até o cronômetro zerar.","Calculando as frequências do seu tremor. Só um momento."]);
 
 export const TremorometriaDigital = () => {
   const [isRecording, setIsRecording] = useState(false);

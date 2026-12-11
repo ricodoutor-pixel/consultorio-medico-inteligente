@@ -7,7 +7,7 @@ import {
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
-import { speakBrisa, stopBrisaVoice } from '@/lib/brisa-voice';
+import { speakHuman as speakBrisa, stopHumanVoice as stopBrisaVoice } from "@/lib/brisa-human-voice";
 import {
   analyzeExamImage, attentionToRiskLevel, captureVideoFrame, fileToJpegDataUrl, VisionExamError,
   type VisionAnalysis, type VisionAttention, type VisionExamType,

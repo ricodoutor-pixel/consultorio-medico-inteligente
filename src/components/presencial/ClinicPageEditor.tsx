@@ -122,6 +122,7 @@ export function ClinicPageEditor({ clinicId, draft, onDraft, services, onService
         <div className="space-y-1.5"><Label htmlFor="cp-logo">Logotipo{page.logo ? " (já enviado)" : ""}</Label><Input id="cp-logo" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => void pick("logo")(e)} /></div>
       </div>
       {area("highlights", "Faixa de confiança (uma frase por linha, até 4)", page.highlights, (v) => setPage({ highlights: v.slice(0, 4) }))}
+      {area("agent-notes", "O que a Enfª Brisa sabe a mais (não aparece na página; uma informação por linha, sem telefone nem preço novo)", page.agent_notes, (v) => setPage({ agent_notes: v.slice(0, 40) }))}
       {images("slides", "Fotos do carrossel")}
       {images("gallery", "Galeria")}
 

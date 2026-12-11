@@ -43,6 +43,8 @@ export interface ClinicPageContent {
   units?: ClinicUnit[];
   /** Origem do preparo dos exames. */
   prep_note?: string;
+  /** O que a Enfª Brisa sabe a mais sobre a clínica (não aparece na página). Sem preços novos nem contatos. */
+  agent_notes?: string[];
 }
 
 export interface ClinicPharmacy {

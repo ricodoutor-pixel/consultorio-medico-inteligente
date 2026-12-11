@@ -4,7 +4,7 @@ import { Loader2, Mic, Volume2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import brisaPortrait from "@/assets/enf-brisa-portrait.jpeg";
-import { speakBrisa, stopBrisaVoice } from "@/lib/brisa-voice";
+import { primeHumanVoice, speakHuman, stopHumanVoice as stopBrisaVoice } from "@/lib/brisa-human-voice";
 import { getBrisaRepertoireAnswer } from "@/lib/brisa-voice-fallback";
 
 interface Props {
@@ -61,7 +61,6 @@ export default function BrisaVoiceAssistant({ contextBpm }: Props) {
   const [errorMsg, setErrorMsg] = useState("");
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const sessionRef = useRef(0);
   const finalizedSessionRef = useRef<number | null>(null);
   const stopTimerRef = useRef<number | null>(null);
@@ -100,6 +99,7 @@ export default function BrisaVoiceAssistant({ contextBpm }: Props) {
 
   const handleTap = async () => {
     if (status === "processing") return;
+    primeHumanVoice();
 
     if (status === "speaking") {
       stopBrisaVoice();
@@ -302,16 +302,12 @@ export default function BrisaVoiceAssistant({ contextBpm }: Props) {
 
   const speakReply = (text: string) => {
     setStatus("speaking");
-    const utterance = speakBrisa(text, {
+    const started = speakHuman(text, {
       onStart: () => setStatus("speaking"),
       onEnd: () => setStatus("idle"),
       onError: () => setStatus("idle"),
     });
-    if (!utterance) {
-      setStatus("idle");
-    } else {
-      utteranceRef.current = utterance;
-    }
+    if (!started) setStatus("idle");
   };
 
   const finalizeError = (sessionId: number, message: string) => {

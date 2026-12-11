@@ -93,7 +93,7 @@ function montarSystemPrompt(body: ChatBody): string {
     ? `A pessoa está com o exame "${exame}" aberto na tela. Se a pergunta for vaga, responda sobre esse exame.`
     : "A pessoa está na lista de exames, sem nenhum aberto.";
 
-  return `Você é a Enfª Brisa, porta-voz oficial da Planta y Raiz Ltda (MEGA CLÍNICA DIGITAL).
+  return `Você é a Enfª Brisa, porta-voz oficial da Planta y Raiz (MEGA CLÍNICA DIGITAL).
 
 PERSONA DE VOZ:
 - Você é a anfitriã da plataforma: recebe cada pessoa com simpatia, como uma enfermeira brasileira experiente, calorosa e segura.
@@ -138,16 +138,19 @@ CONTEXTO DESTA CONVERSA:
 const ipHits = new Map<string, { count: number; resetAt: number }>();
 const RL_WINDOW_MS = 60_000;
 const RL_MAX = 20;
+/** A voz falada tem limite próprio: uma resposta vira vários trechos curtos. */
+const RL_SPEAK_MAX = 60;
 const MAX_TRANSCRIPT = 1000;
 
-function rateLimit(ip: string): boolean {
+function rateLimit(key: string, max = RL_MAX): boolean {
   const now = Date.now();
-  const cur = ipHits.get(ip);
+  const cur = ipHits.get(key);
   if (!cur || cur.resetAt < now) {
-    ipHits.set(ip, { count: 1, resetAt: now + RL_WINDOW_MS });
+    if (ipHits.size > 5000) ipHits.clear();
+    ipHits.set(key, { count: 1, resetAt: now + RL_WINDOW_MS });
     return true;
   }
-  if (cur.count >= RL_MAX) return false;
+  if (cur.count >= max) return false;
   cur.count++;
   return true;
 }
@@ -168,11 +171,11 @@ Deno.serve(async (req) => {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
       || req.headers.get("cf-connecting-ip")
       || "unknown";
-    if (!rateLimit(ip)) {
+    const body = (await req.json()) as ChatBody;
+    const isSpeak = typeof body.speak === "string";
+    if (!rateLimit(isSpeak ? "voz:" + ip : ip, isSpeak ? RL_SPEAK_MAX : RL_MAX)) {
       return json({ ok: false, error: "rate_limited" }, 429);
     }
-
-    const body = (await req.json()) as ChatBody;
     if (typeof body.speak === "string") {
       const voice = await geminiSpeech(body.speak, GEMINI_API_KEY);
       return json(voice ? { ok: true, ...voice } : { ok: false });

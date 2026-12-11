@@ -9,7 +9,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { SaMDBiofeedbackDisclaimer } from '@/components/compliance/SaMDBiofeedbackDisclaimer';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import L from 'leaflet';
-import { speakBrisa, stopBrisaVoice } from '@/lib/brisa-voice';
+import { preloadHumanVoice, speakHuman as speakBrisa, stopHumanVoice as stopBrisaVoice } from "@/lib/brisa-human-voice";
+
+// Frases fixas desta tela com a voz humana da Enfª Brisa, prontas antes de serem faladas.
+preloadHumanVoice(["Atividade pausada.","Excelente trabalho! Finalizando o treino e calculando o impacto no seu coração."]);
 
 // Haversine formula to calculate distance between two coordinates in km
 const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {

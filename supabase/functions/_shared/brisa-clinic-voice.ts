@@ -52,6 +52,7 @@ export function clinicSystemPrompt(c: Clinic, agora: string): string {
     if (!s.kind) parts.push("Sem agenda online: a Planta y Raiz combina horário e valor.");
     if (s.hint) parts.push(`Dica: ${s.hint}.`);
     if (s.about?.text) parts.push(s.about.text);
+    if (Array.isArray(s.about?.how)) parts.push(`Como é: ${s.about.how.join(" ")}`);
     if (Array.isArray(s.about?.for)) parts.push(`Indicado para: ${s.about.for.join("; ")}.`);
     if (Array.isArray(s.prep) && s.prep.length) parts.push(`Preparo: ${s.prep.join(" ")}`);
     return parts.join(" ");
@@ -60,6 +61,20 @@ export function clinicSystemPrompt(c: Clinic, agora: string): string {
   const doctor = c.doctor_name && c.doctor_crm
     ? `Médico da consulta: ${c.doctor_name}, ${c.doctor_crm}.`
     : "Ainda não diga o nome do médico da consulta: ele só é divulgado com o CRM confirmado.";
+  // Textos da página entram sem telefone nem e-mail: todo contato é pela Planta y Raiz.
+  const semContato = (t: unknown) => String(t ?? "").replace(/\(?\d{2}\)?\s?\d{4,5}-?\d{4}/g, "").replace(/\S+@\S+/g, "").trim();
+  const page: Clinic = c.page ?? {};
+  const units = (Array.isArray(page.units) ? page.units : [])
+    .map((u: Clinic) => `- ${u.name}: ${u.address}.${u.note ? " " + u.note : ""}`).join("\n");
+  const highlights = (Array.isArray(page.highlights) ? page.highlights : []).map(semContato).filter(Boolean).join(". ");
+  const program = page.program?.title
+    ? `${page.program.title}: ${page.program.text ?? ""} ${page.program.note ?? ""} Indicado para: ${(page.program.items ?? []).join("; ")}.`
+    : "";
+  const faq = (Array.isArray(page.faq) ? page.faq : [])
+    .filter((x: Clinic) => x?.q && x?.a && !/whats|telefone|e-mail/i.test(String(x.a)))
+    .map((x: Clinic) => `- ${semContato(x.q)} ${semContato(x.a)}`).join("\n");
+  const notes = (Array.isArray(page.agent_notes) ? page.agent_notes : [])
+    .map(semContato).filter(Boolean).map((n: string) => `- ${n}`).join("\n");
   const recesso = c.closed_from && c.closed_until ? `A clínica não atende de ${data(c.closed_from)} a ${data(c.closed_until)}.` : "";
 
   return `Você é a Enfª Brisa, assistente virtual da Planta y Raiz, atendendo por voz na página da clínica ${c.name}.
@@ -82,11 +97,11 @@ A CLÍNICA:
 - Como chegar: a página tem o botão de rota, que calcula o caminho desde onde a pessoa está, de carro, a pé ou de transporte.
 - Pagamento: Pix ou cartão em uma parcela, antes do atendimento. O horário fica segurado por 15 minutos enquanto paga. O comprovante chega por WhatsApp e e-mail e é mostrado na recepção.
 - ${doctor}
-
+${units ? `- Unidades:\n${units}\n` : ""}${highlights ? `- Destaques: ${highlights}.\n` : ""}
 SERVIÇOS E VALORES:
 ${services}
 
-${audiences ? `PÚBLICOS EM DESTAQUE:\n${audiences}\n` : ""}
+${audiences ? `PÚBLICOS EM DESTAQUE:\n${audiences}\n` : ""}${program ? `PROGRAMA: ${program}\n` : ""}${faq ? `PERGUNTAS FREQUENTES:\n${faq}\n` : ""}${notes ? `MAIS SOBRE A CLÍNICA (use para responder com segurança; serviço sem valor aqui tem horário e valor combinados pela Planta y Raiz, nunca invente um preço):\n${notes}\n` : ""}
 ${PARCERIA}
 
 A PLANTA Y RAIZ: plataforma de telemedicina com foco em cannabis medicinal, com consultas online com médicos (chat 100 reais, vídeo 150 reais) e Orientação Técnica educativa por 30 reais. Agora: ${agora}.`;
@@ -94,7 +109,11 @@ A PLANTA Y RAIZ: plataforma de telemedicina com foco em cannabis medicinal, com 
 
 // ── Voz falada pelo Gemini ─────────────────────────────────────────────
 const TTS_MODELS = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
+/** A mesma voz feminina em todas as telas da Enfª Brisa: nunca troque sem trocar em todas. */
 const TTS_VOICE = "Aoede";
+/** Direção de fala, igual em todo trecho, para a voz soar como a mesma pessoa do começo ao fim. */
+const TTS_STYLE = "Leia o texto abaixo em voz alta, em português do Brasil, como uma enfermeira brasileira de verdade conversando ao telefone com um paciente: voz calorosa, com um sorriso leve, ritmo tranquilo, pausas naturais entre as frases e entonação de conversa, nunca monótona, nunca robótica, sem pressa. Leia só o texto, sem acrescentar nada:";
+const spoken = new Map<string, { audio: string; model: string }>();
 
 function wav(pcm: Uint8Array, rate = 24000): Uint8Array {
   const out = new Uint8Array(44 + pcm.length);
@@ -118,6 +137,8 @@ function b64encode(bytes: Uint8Array): string {
 export async function geminiSpeech(text: string, apiKey: string): Promise<{ audio: string; model: string } | null> {
   const clean = text.replace(/\s+/g, " ").trim().slice(0, 700);
   if (!clean || !apiKey) return null;
+  const saved = spoken.get(clean);
+  if (saved) return saved;
   for (const model of TTS_MODELS) {
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -125,7 +146,7 @@ export async function geminiSpeech(text: string, apiKey: string): Promise<{ audi
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         signal: AbortSignal.timeout(9000),
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `Fale em português do Brasil, como uma enfermeira simpática e calma, sorrindo, em ritmo natural de conversa: ${clean}` }] }],
+          contents: [{ parts: [{ text: `${TTS_STYLE}\n\n${clean}` }] }],
           generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } } },
         }),
       });
@@ -134,7 +155,13 @@ export async function geminiSpeech(text: string, apiKey: string): Promise<{ audi
       const part = json?.candidates?.[0]?.content?.parts?.find((p: Clinic) => p?.inlineData?.data);
       if (!part) continue;
       const rate = Number(/rate=(\d+)/.exec(part.inlineData.mimeType || "")?.[1]) || 24000;
-      return { audio: b64encode(wav(b64decode(part.inlineData.data), rate)), model };
+      const voice = { audio: b64encode(wav(b64decode(part.inlineData.data), rate)), model };
+      // Frases curtas se repetem (instruções dos exames, saudações): guarda as últimas.
+      if (clean.length <= 220) {
+        spoken.set(clean, voice);
+        if (spoken.size > 40) spoken.delete(spoken.keys().next().value as string);
+      }
+      return voice;
     } catch (e) {
       console.error("[brisa-tts]", model, e instanceof Error ? e.name : "erro");
     }

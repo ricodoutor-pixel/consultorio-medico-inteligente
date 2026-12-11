@@ -657,3 +657,6 @@ html.tema-claro .sticky-header {
   h1, h2, h3 { overflow-wrap: anywhere; }
   img, video, iframe { max-width: 100%; }
 }
+
+/* Frases do botão da Enfª Brisa na página da clínica: aparecem e somem devagar. */
+@keyframes pyr-blink { 0% { opacity: 0; } 18%, 82% { opacity: 1; } 100% { opacity: 0; } }

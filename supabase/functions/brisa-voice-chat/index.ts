@@ -1,7 +1,7 @@
 // 🎙️ Brisa Voice Chat — Gemini no bastidor (porta-voz oficial Planta y Raiz)
 // Mesma persona do fluxo WhatsApp, com consciência de tempo e leitura de BPM.
 
-import { requireUserAuth } from "../_shared/user-auth.ts";
+import { clinicSystemPrompt, geminiSpeech, loadClinic } from "../_shared/brisa-clinic-voice.ts";
 import { processar_triagem_brisa } from "../_shared/brisa-ai.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { GATEWAY_GEMINI_PRIMARY, GATEWAY_NO_REASONING } from "../_shared/gemini.ts";
@@ -16,7 +16,10 @@ const LOVABLE_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const GEMINI_API_KEY = Deno.env.get("GOOGLE_GENERATIVE_AI_API_KEY") || Deno.env.get("GEMINI_API_KEY") || "";
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 /** Limite de cada tentativa rápida antes de passar para a próxima. */
-const FAST_TIMEOUT_MS = 8000;
+const FAST_TIMEOUT_MS = 7000;
+/** Do melhor para o mais estável; modelo que a chave não tem é pulado nas próximas chamadas. */
+const VOICE_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash"];
+const missingModels = new Set<string>();
 
 /** Corta a resposta no fim de uma frase, para a voz nunca parar no meio de uma palavra. */
 function cortarEmFrase(texto: string, max: number): string {
@@ -61,6 +64,10 @@ interface ChatBody {
   now?: { iso?: string; human?: string; timezone?: string };
   /** Exame aberto na tela, quando houver (ex.: "Fundo de Olho"). */
   activeExam?: string;
+  /** Página de clínica da rede presencial (slug). */
+  clinic?: string;
+  /** Pede só a voz falada deste texto. */
+  speak?: string;
 }
 
 function classificarBpm(bpm: number): string {
@@ -130,7 +137,7 @@ CONTEXTO DESTA CONVERSA:
 // Per-IP rate limit: 30 req/min
 const ipHits = new Map<string, { count: number; resetAt: number }>();
 const RL_WINDOW_MS = 60_000;
-const RL_MAX = 30;
+const RL_MAX = 20;
 const MAX_TRANSCRIPT = 1000;
 
 function rateLimit(ip: string): boolean {
@@ -148,8 +155,7 @@ function rateLimit(ip: string): boolean {
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-  const authDenied = await requireUserAuth(req, corsHeaders);
-  if (authDenied) return authDenied;
+  // Aberta a visitantes sem conta (idosos falam sem login); o limite por IP segura o uso.
 
   const json = (body: unknown, status = 200) => {
     return new Response(JSON.stringify(body), {
@@ -167,18 +173,25 @@ Deno.serve(async (req) => {
     }
 
     const body = (await req.json()) as ChatBody;
+    if (typeof body.speak === "string") {
+      const voice = await geminiSpeech(body.speak, GEMINI_API_KEY);
+      return json(voice ? { ok: true, ...voice } : { ok: false });
+    }
     const transcript = (body.transcript || "").trim().slice(0, MAX_TRANSCRIPT);
 
     if (!transcript) {
       return json({ ok: true, transcript: "[silêncio]", reply: "Olá, sou a Enfª Brisa. Em que posso ajudar hoje?" });
     }
 
-    const systemPrompt = montarSystemPrompt(body);
+    const clinic = body.clinic ? await loadClinic(String(body.clinic)) : null;
+    const systemPrompt = clinic
+      ? clinicSystemPrompt(clinic, new Date().toLocaleString("pt-BR", { dateStyle: "full", timeStyle: "short", timeZone: "America/Sao_Paulo" }))
+      : montarSystemPrompt(body);
 
     const history = (Array.isArray(body.history) ? body.history : []).slice(-8)
       .map((h) => ({ role: h?.role === "assistant" ? "assistant" : "user", content: String(h?.content || "").slice(0, MAX_TRANSCRIPT) }));
     const perguntar = (model: string) =>
-      processar_triagem_brisa(transcript, "monitoramento-saude-web", "web_voice", { history, systemPrompt, model, log: false });
+      processar_triagem_brisa(transcript, clinic ? "clinica-web" : "monitoramento-saude-web", "web_voice", { history, systemPrompt, model, log: false });
 
     // Voz precisa de resposta rápida: tentativas únicas, cada uma com limite de tempo, primeiro
     // direto no Google (não depende dos créditos do gateway) e depois no gateway. Só se todas
@@ -193,35 +206,47 @@ Deno.serve(async (req) => {
       });
     }
     if (GEMINI_API_KEY) {
-      tentativas.push({
-        nome: "google/gemini-2.5-flash", url: GEMINI_URL, key: GEMINI_API_KEY, ms: FAST_TIMEOUT_MS,
-        body: { model: "gemini-2.5-flash", messages, temperature: 0.8, top_p: 0.95, max_tokens: 600, reasoning_effort: "none" },
-      });
+      for (const model of VOICE_MODELS.filter((m) => !missingModels.has(m))) {
+        tentativas.push({
+          nome: "google/" + model, url: GEMINI_URL, key: GEMINI_API_KEY, ms: FAST_TIMEOUT_MS,
+          body: { model, messages, temperature: 0.8, top_p: 0.95, max_tokens: clinic ? 400 : 600, reasoning_effort: "none" },
+        });
+      }
     }
 
+    // Os modelos correm juntos e vale a primeira resposta boa: voz não pode esperar o mais lento.
+    const falhas: string[] = [];
+    const stop = new AbortController();
+    const tentar = async (t: (typeof tentativas)[number]) => {
+      const res = await fetch(t.url, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + t.key, "Content-Type": "application/json" },
+        signal: AbortSignal.any([stop.signal, AbortSignal.timeout(t.ms)]),
+        body: JSON.stringify(t.body),
+      });
+      if (!res.ok) {
+        if (res.status === 404) missingModels.add(t.nome.replace("google/", ""));
+        console.error("[brisa-voice-chat]", t.nome, res.status, (await res.text().catch(() => "")).slice(0, 200));
+        throw new Error(t.nome + ":http_" + res.status);
+      }
+      const data = await res.json();
+      const text = String(data?.choices?.[0]?.message?.content || "").trim();
+      if (!text) throw new Error(t.nome + ":empty");
+      return { nome: t.nome, text };
+    };
     let usedModel = "";
     let fastReply = "";
-    const falhas: string[] = [];
-    for (const t of tentativas) {
-      try {
-        const res = await fetch(t.url, {
-          method: "POST",
-          headers: { Authorization: "Bearer " + t.key, "Content-Type": "application/json" },
-          signal: AbortSignal.timeout(t.ms),
-          body: JSON.stringify(t.body),
-        });
-        if (!res.ok) {
-          falhas.push(t.nome + ":http_" + res.status);
-          console.error("[brisa-voice-chat]", t.nome, res.status, (await res.text().catch(() => "")).slice(0, 200));
-          continue;
-        }
-        const data = await res.json();
-        fastReply = String(data?.choices?.[0]?.message?.content || "").trim();
-        if (fastReply) { usedModel = t.nome; break; }
-        falhas.push(t.nome + ":empty");
-      } catch (e) {
-        falhas.push(t.nome + ":" + (e instanceof Error ? e.name : "exception"));
-      }
+    try {
+      const won = await Promise.any(tentativas.map((t) => tentar(t).catch((e) => {
+        falhas.push(e instanceof Error && e.message.includes(":") ? e.message : t.nome + ":" + (e instanceof Error ? e.name : "erro"));
+        throw e;
+      })));
+      usedModel = won.nome;
+      fastReply = won.text;
+    } catch {
+      // todas falharam: segue para o caminho padrão
+    } finally {
+      stop.abort();
     }
 
     let result = { ok: Boolean(fastReply), reply: fastReply };

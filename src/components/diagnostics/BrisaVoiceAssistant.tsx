@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, Square, X, Send, Sparkles, AudioLines, ArrowRight } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { primeBrisaVoice, speakBrisa, stopBrisaVoice } from '@/lib/brisa-voice';
+import { primeHumanVoice as primeBrisaVoice, speakHuman, stopHumanVoice as stopBrisaVoice } from '@/lib/brisa-human-voice';
+import { clinicFallback, clinicLinksFor } from '@/lib/clinic-brisa';
+import type { PartnerClinic } from '@/data/partner-clinics';
 import { brisaLinksFor, type BrisaLink } from '@/lib/brisa-links';
 import { BRISA_VOICE_FALLBACK_CONTEXT, cleanFallbackReply, getBrisaRepertoireAnswer } from '@/lib/brisa-voice-fallback';
 
@@ -18,8 +20,8 @@ const END_OF_SPEECH_MS = 600;
 /** Tempo máximo esperando a pessoa começar a falar. */
 const NO_SPEECH_MS = 7000;
 
-/** Espera máxima pela função de voz antes de usar a resposta instantânea (máx 2.5s). */
-const PRIMARY_TIMEOUT_MS = 2500;
+/** Espera máxima pela função de voz antes de usar a resposta de reserva (a função responde em ~1 s). */
+const PRIMARY_TIMEOUT_MS = 6500;
 /** Cooldown curto em caso de falha de rede. */
 const PRIMARY_COOLDOWN_MS = 15_000;
 let primaryDownUntil = 0;
@@ -41,14 +43,14 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
  * 2. Consultas livres tentam a nuvem com limite rigoroso de 2.5s.
  * 3. Se a nuvem demorar ou falhar, devolve IMEDIATAMENTE o repertório clínico correspondente.
  */
-async function askBrisa(question: string, history: Turn[], activeExam?: string): Promise<string> {
+async function askBrisa(question: string, history: Turn[], activeExam?: string, clinic?: PartnerClinic): Promise<string> {
   const trimmed = question.trim().toLowerCase();
 
   // 1. Dúvidas frequentes de alta precisão têm resposta INSTANTÂNEA (sem fazer o usuário esperar)
   const isDirectSuggestion = SUGGESTIONS.some(s => s.toLowerCase() === trimmed) ||
     /^(como funciona o exame de fundo de olho|como me[cç]o meus batimentos|quais exames eu posso fazer|como marco uma consulta|quero me cadastrar|o que [eé] orienta[cç][aã]o t[eé]cnica)\??$/i.test(trimmed);
 
-  if (isDirectSuggestion) {
+  if (isDirectSuggestion && !clinic) {
     return getBrisaRepertoireAnswer(question, activeExam);
   }
 
@@ -61,6 +63,7 @@ async function askBrisa(question: string, history: Turn[], activeExam?: string):
             transcript: question,
             history,
             activeExam: activeExam || undefined,
+            clinic: clinic?.slug,
             now: { human: new Date().toLocaleString('pt-BR', { dateStyle: 'full', timeStyle: 'short' }) },
           },
         }),
@@ -76,7 +79,7 @@ async function askBrisa(question: string, history: Turn[], activeExam?: string):
   }
 
   // 3. Devolve IMEDIATAMENTE o repertório clínico correspondente (sem espera)
-  return getBrisaRepertoireAnswer(question, activeExam);
+  return clinic ? clinicFallback(question, clinic) : getBrisaRepertoireAnswer(question, activeExam);
 }
 
 const SUGGESTIONS = [
@@ -155,7 +158,17 @@ function VoiceBars({ phase }: { phase: Phase }) {
   );
 }
 
-export const BrisaVoiceAssistant = ({ activeExam }: { activeExam?: string }) => {
+interface Props {
+  activeExam?: string;
+  /** Página de clínica: respostas com os dados dela e botões de agendamento. */
+  clinic?: PartnerClinic;
+  /** Entrada própria no lugar do cartão; recebe a função que abre a conversa (chamar dentro do toque). */
+  trigger?: (open: () => void) => ReactNode;
+  /** Nome para a saudação. */
+  visitorName?: string;
+}
+
+export const BrisaVoiceAssistant = ({ activeExam, clinic, trigger, visitorName }: Props) => {
   const [open, setOpen] = useState(false);
   const [phase, setPhaseState] = useState<Phase>('idle');
   const [heard, setHeard] = useState('');
@@ -174,6 +187,8 @@ export const BrisaVoiceAssistant = ({ activeExam }: { activeExam?: string }) => 
   const requestRef = useRef(0);
   const activeExamRef = useRef(activeExam);
   activeExamRef.current = activeExam;
+  const clinicRef = useRef(clinic);
+  clinicRef.current = clinic;
 
   const setPhase = useCallback((p: Phase) => {
     phaseRef.current = p;
@@ -210,14 +225,12 @@ export const BrisaVoiceAssistant = ({ activeExam }: { activeExam?: string }) => 
         if (listenAfter) startListeningRef.current();
         else setPhase('idle');
       };
-      const utterance = speakBrisa(text, {
+      speakHuman(text, {
         onEnd: finish,
         onError: () => {
           if (openRef.current && phaseRef.current === 'speaking') setPhase('idle');
         },
       });
-      // Navegador sem voz: a resposta fica só na tela.
-      if (!utterance) setPhase('idle');
     },
     [setPhase],
   );
@@ -236,9 +249,9 @@ export const BrisaVoiceAssistant = ({ activeExam }: { activeExam?: string }) => 
 
       let answer = '';
       try {
-        answer = await askBrisa(q, historyRef.current.slice(-8), activeExamRef.current);
+        answer = await askBrisa(q, historyRef.current.slice(-8), activeExamRef.current, clinicRef.current);
       } catch {
-        answer = getBrisaRepertoireAnswer(q, activeExamRef.current);
+        answer = clinicRef.current ? clinicFallback(q, clinicRef.current) : getBrisaRepertoireAnswer(q, activeExamRef.current);
       }
 
       if (requestId !== requestRef.current || !openRef.current) return;
@@ -250,9 +263,13 @@ export const BrisaVoiceAssistant = ({ activeExam }: { activeExam?: string }) => 
 
       setReply(answer);
       // Atalho para o que a pessoa pediu; visitante sem conta sempre vê o convite ao cadastro.
-      const found = brisaLinksFor(q);
-      const hasSignup = found.some((l) => l.to.startsWith('/cadastro'));
-      setLinks(!signedInRef.current && !hasSignup ? [...found.slice(0, 2), { to: '/cadastro', label: 'Criar meu cadastro grátis' }] : found);
+      if (clinicRef.current) {
+        setLinks(clinicLinksFor(q, answer, clinicRef.current));
+      } else {
+        const found = brisaLinksFor(q);
+        const hasSignup = found.some((l) => l.to.startsWith('/cadastro'));
+        setLinks(!signedInRef.current && !hasSignup ? [...found.slice(0, 2), { to: '/cadastro', label: 'Criar meu cadastro grátis' }] : found);
+      }
       speak(answer, true);
     },
     [setPhase, speak],
@@ -396,8 +413,8 @@ export const BrisaVoiceAssistant = ({ activeExam }: { activeExam?: string }) => 
   const listening = phase === 'listening';
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
-      {/* Cartão de entrada */}
+    <div className={trigger ? undefined : "w-full max-w-4xl mx-auto"}>
+      {trigger ? trigger(() => openWith()) : (
       <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-slate-950 p-5 sm:p-7 shadow-2xl">
         <div className="pointer-events-none absolute -bottom-24 left-0 right-0 h-48 opacity-60" aria-hidden>
           <div className="absolute left-[5%] h-full w-1/3 rounded-full bg-sky-500 blur-[70px]" />
@@ -454,6 +471,8 @@ export const BrisaVoiceAssistant = ({ activeExam }: { activeExam?: string }) => 
           ))}
         </div>
       </div>
+
+      )}
 
       {/* Conversa em tela cheia */}
       {typeof document !== 'undefined' &&
@@ -512,25 +531,35 @@ export const BrisaVoiceAssistant = ({ activeExam }: { activeExam?: string }) => 
                         {reply}
                       </motion.p>
                     )}
-                    {reply && links.length > 0 && (
+                    {reply && (links.length > 0 || clinic) && (
                       <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 pt-1">
                         {links.map((l) => (
                           <Link
                             key={l.to + l.label}
                             to={l.to}
-                            onClick={close}
-                            className="inline-flex items-center justify-between gap-2 rounded-full bg-white px-5 py-3 text-sm font-black text-slate-950 shadow-lg transition-transform hover:scale-[1.03]"
+                            onClick={() => {
+                              close();
+                              const id = l.to.split('#')[1];
+                              if (id) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+                            }}
+                            className={`inline-flex items-center justify-between gap-2 rounded-full px-5 py-3 font-black shadow-lg transition-transform hover:scale-[1.03] ${clinic ? "bg-[hsl(152_80%_38%)] text-base text-white" : "bg-white text-sm text-slate-950"}`}
                           >
                             {l.label} <ArrowRight size={16} />
                           </Link>
                         ))}
+                        {clinic && phase !== 'thinking' && (
+                          <button type="button" onClick={() => { primeBrisaVoice(); void ask('Me explique como funciona, para que serve e como ajuda o médico'); }}
+                            className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/70 px-5 py-3 text-sm font-black text-white transition-colors hover:bg-white/15">
+                            Me explique melhor
+                          </button>
+                        )}
                       </div>
                     )}
                     {!heard && !reply && (
                       <div className="text-center">
-                        <p className="text-2xl sm:text-3xl font-black">Olá! Pode falar.</p>
-                        <p className="mt-2 text-sm text-slate-300">
-                          Pergunte sobre os exames, as consultas ou como a Planta y Raiz funciona.
+                        <p className="text-2xl sm:text-3xl font-black">Olá{visitorName ? `, ${visitorName}` : ''}! Pode falar.</p>
+                        <p className="mt-2 text-base text-slate-300">
+                          {clinic ? 'Pergunte sobre exames, valores, a consulta ou como chegar.' : 'Pergunte sobre os exames, as consultas ou como a Planta y Raiz funciona.'}
                         </p>
                       </div>
                     )}

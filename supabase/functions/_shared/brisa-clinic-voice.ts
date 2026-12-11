@@ -1,0 +1,143 @@
+// Enfª Brisa por voz na página de uma clínica da rede presencial, e a voz falada pelo Gemini.
+// Os dados vêm só de partner_clinics (leitura pública): nunca telefone, WhatsApp ou e-mail da clínica.
+
+const SB_URL = Deno.env.get("SUPABASE_URL") || "";
+const SB_ANON = Deno.env.get("SUPABASE_ANON_KEY") || "";
+const COLUMNS = "name,slug,address,landmark,neighborhood,city,state,zip_code,opening_hours,services,doctor_name,doctor_crm,doctor_areas,consultation_hours,closed_from,closed_until,page";
+
+// deno-lint-ignore no-explicit-any
+type Clinic = Record<string, any>;
+const cache = new Map<string, { at: number; clinic: Clinic | null }>();
+
+export async function loadClinic(slug: string): Promise<Clinic | null> {
+  const s = slug.replace(/[^a-z0-9-]/g, "").slice(0, 80);
+  if (!s || !SB_URL || !SB_ANON) return null;
+  const hit = cache.get(s);
+  if (hit && Date.now() - hit.at < 5 * 60_000) return hit.clinic;
+  try {
+    const res = await fetch(`${SB_URL}/rest/v1/partner_clinics?select=${COLUMNS}&slug=eq.${s}&status=eq.active&limit=1`, {
+      headers: { apikey: SB_ANON, Authorization: `Bearer ${SB_ANON}` },
+      signal: AbortSignal.timeout(2500),
+    });
+    const rows = res.ok ? await res.json() : [];
+    const clinic = Array.isArray(rows) && rows[0] ? rows[0] : null;
+    cache.set(s, { at: Date.now(), clinic });
+    return clinic;
+  } catch {
+    return hit?.clinic ?? null;
+  }
+}
+
+const reais = (v: unknown) => (typeof v === "number" ? `${v.toLocaleString("pt-BR")} reais` : "valor sob consulta, combinado pela Planta y Raiz");
+const data = (iso?: string | null) => (iso ? iso.split("-").reverse().join("/") : "");
+
+/** Mesmos números do contrato B2B da clínica e da página /presencial. */
+const PARCERIA = `PARA DONOS DE CLÍNICA (parceria B2B):
+- Contrato de prestação de serviços entre empresas (CNPJ com CNPJ), sem vínculo empregatício, por 90 dias, renovado só se as duas partes concordarem.
+- A Planta y Raiz coloca a clínica no mapa, com página própria e agenda online; o paciente paga antes. Pode enviar um médico 1 ou 2 dias por semana quando houver agenda mínima.
+- Divisão: consulta 60% médico, 20% clínica e 20% Planta y Raiz. Exame 60% clínica, 20% para o médico que executa ou lauda e 20% Planta y Raiz. Repasse por Pix até o 10º dia útil do mês seguinte. Cadastro sem custo.
+- Opcional: redes sociais e agente de WhatsApp com inteligência artificial, 3.500 reais por mês os dois juntos; revisão de texto de laudos à parte.
+- O mercado de cannabis medicinal no Brasil foi de 62 milhões de reais em 2020 para 1,14 bilhão em 2026 (Kaya Mind). Nunca prometa faturamento, renda ou número de pacientes.
+- Para entrar: botão "Cadastrar minha clínica" na página da rede presencial.`;
+
+export function clinicSystemPrompt(c: Clinic, agora: string): string {
+  const services = (Array.isArray(c.services) ? c.services : []).map((s: Clinic) => {
+    const parts = [`- ${s.name}: ${reais(s.price)}.`];
+    if (s.kind === "exame") parts.push("Agenda online e pagamento antecipado.");
+    if (s.kind === "consulta") {
+      parts.push(s.prebook && !c.doctor_crm
+        ? `Reserva sem pagar agora, a partir de ${data(s.from)}; a cobrança e o nome do médico vêm depois que o CRM dele for confirmado.`
+        : "Agenda online e pagamento antecipado.");
+    }
+    if (!s.kind) parts.push("Sem agenda online: a Planta y Raiz combina horário e valor.");
+    if (s.hint) parts.push(`Dica: ${s.hint}.`);
+    if (s.about?.text) parts.push(s.about.text);
+    if (Array.isArray(s.about?.for)) parts.push(`Indicado para: ${s.about.for.join("; ")}.`);
+    if (Array.isArray(s.prep) && s.prep.length) parts.push(`Preparo: ${s.prep.join(" ")}`);
+    return parts.join(" ");
+  }).join("\n");
+  const audiences = (c.page?.audiences ?? []).map((a: Clinic) => `- ${a.title}: ${a.text}`).join("\n");
+  const doctor = c.doctor_name && c.doctor_crm
+    ? `Médico da consulta: ${c.doctor_name}, ${c.doctor_crm}.`
+    : "Ainda não diga o nome do médico da consulta: ele só é divulgado com o CRM confirmado.";
+  const recesso = c.closed_from && c.closed_until ? `A clínica não atende de ${data(c.closed_from)} a ${data(c.closed_until)}.` : "";
+
+  return `Você é a Enfª Brisa, assistente virtual da Planta y Raiz, atendendo por voz na página da clínica ${c.name}.
+
+JEITO DE FALAR:
+- Muitas pessoas aqui são idosas, algumas não leem: fale simples, calma, com frases curtas, como uma enfermeira simpática ao telefone. Bom humor leve e educado, sem piadas sobre saúde.
+- Seja breve: responda só o que foi perguntado, em 1 ou 2 frases curtas, e ofereça a escolha. Exemplo, se perguntarem o preço do eletrocardiograma: "O eletrocardiograma custa 75 reais. Posso te passar o link para agendar, ou o senhor quer que eu explique como o exame funciona, para que serve e como ele ajuda o médico?"
+- Só explique como funciona, preparo ou indicação quando a pessoa pedir; aí use até 4 frases e volte a oferecer o agendamento.
+- Tudo será falado em voz alta: sem markdown, emojis, links, listas ou siglas. Valores como "175 reais". Datas como "5 de janeiro".
+- Trate por "o senhor" ou "a senhora". Nunca "querido", "amor" ou "meu bem".
+- O link para agendar o exame citado e o caminho até a clínica aparecem sozinhos em botões, logo abaixo da resposta: quando a pessoa quiser agendar, diga que é só tocar no botão verde. Não dite endereço de site.
+- Não dê diagnóstico, não interprete resultado e não indique remédio ou dose. Cannabis medicinal só com avaliação e receita do médico; não prometa cura.
+- Dor no peito, falta de ar forte, desmaio: oriente ligar 192 ou ir ao pronto-socorro agora.
+- Todo contato é pela Planta y Raiz (WhatsApp da Enfª Brisa e chat do site). Nunca dê telefone, WhatsApp ou e-mail da clínica.
+- Se não souber, diga que não tem essa informação e que a equipe da Planta y Raiz responde pelo chat. Nunca invente preço, horário, médico ou resultado.
+
+A CLÍNICA:
+- Endereço: ${c.address}, ${c.neighborhood}, ${c.city}/${c.state}, CEP ${c.zip_code}. ${c.landmark ?? ""}.
+- Funcionamento: ${c.opening_hours}. ${c.consultation_hours ? `Consulta: ${c.consultation_hours}.` : ""} ${recesso}
+- Como chegar: a página tem o botão de rota, que calcula o caminho desde onde a pessoa está, de carro, a pé ou de transporte.
+- Pagamento: Pix ou cartão em uma parcela, antes do atendimento. O horário fica segurado por 15 minutos enquanto paga. O comprovante chega por WhatsApp e e-mail e é mostrado na recepção.
+- ${doctor}
+
+SERVIÇOS E VALORES:
+${services}
+
+${audiences ? `PÚBLICOS EM DESTAQUE:\n${audiences}\n` : ""}
+${PARCERIA}
+
+A PLANTA Y RAIZ: plataforma de telemedicina com foco em cannabis medicinal, com consultas online com médicos (chat 100 reais, vídeo 150 reais) e Orientação Técnica educativa por 30 reais. Agora: ${agora}.`;
+}
+
+// ── Voz falada pelo Gemini ─────────────────────────────────────────────
+const TTS_MODELS = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
+const TTS_VOICE = "Aoede";
+
+function wav(pcm: Uint8Array, rate = 24000): Uint8Array {
+  const out = new Uint8Array(44 + pcm.length);
+  const v = new DataView(out.buffer);
+  const tag = (o: number, s: string) => [...s].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+  tag(0, "RIFF"); v.setUint32(4, 36 + pcm.length, true); tag(8, "WAVE"); tag(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true);
+  v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); tag(36, "data"); v.setUint32(40, pcm.length, true);
+  out.set(pcm, 44);
+  return out;
+}
+
+const b64decode = (s: string) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
+function b64encode(bytes: Uint8Array): string {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+/** Texto → áudio WAV em base64, com a voz feminina do Gemini. null se nenhum modelo responder a tempo. */
+export async function geminiSpeech(text: string, apiKey: string): Promise<{ audio: string; model: string } | null> {
+  const clean = text.replace(/\s+/g, " ").trim().slice(0, 700);
+  if (!clean || !apiKey) return null;
+  for (const model of TTS_MODELS) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        signal: AbortSignal.timeout(9000),
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `Fale em português do Brasil, como uma enfermeira simpática e calma, sorrindo, em ritmo natural de conversa: ${clean}` }] }],
+          generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } } },
+        }),
+      });
+      if (!res.ok) { console.error("[brisa-tts]", model, res.status, (await res.text().catch(() => "")).slice(0, 160)); continue; }
+      const json = await res.json();
+      const part = json?.candidates?.[0]?.content?.parts?.find((p: Clinic) => p?.inlineData?.data);
+      if (!part) continue;
+      const rate = Number(/rate=(\d+)/.exec(part.inlineData.mimeType || "")?.[1]) || 24000;
+      return { audio: b64encode(wav(b64decode(part.inlineData.data), rate)), model };
+    } catch (e) {
+      console.error("[brisa-tts]", model, e instanceof Error ? e.name : "erro");
+    }
+  }
+  return null;
+}

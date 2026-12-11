@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, MessageCircle, Pause, Play, TrainFront } fro
 import { Button } from "@/components/ui/button";
 import type { ClinicImage, PartnerClinic } from "@/data/partner-clinics";
 import { cn } from "@/lib/utils";
+import { ClinicVoiceAgent } from "@/components/presencial/clinica/ClinicVoiceAgent";
 
 const EVERY_MS = 5000;
 
@@ -66,6 +67,7 @@ export function ClinicHero({ clinic, whatsapp, onBook }: Props) {
           <Button onClick={onBook} className="h-12 bg-[hsl(152_80%_45%)] px-2 text-base font-black md:h-14 md:text-lg text-[hsl(158_60%_8%)] hover:bg-[hsl(152_80%_52%)]">Agendar</Button>
           <Button asChild variant="outline" className="h-12 gap-2 border-white bg-transparent px-2 text-base font-bold md:h-14 md:text-lg text-white hover:bg-white hover:text-[hsl(158_60%_8%)]"><a href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={20} /> <span><span className="sr-only">Fale com a Planta y Raiz pelo </span>WhatsApp</span></a></Button>
         </div>
+        <ClinicVoiceAgent clinic={clinic} />
         {slides[at]?.doctor && <p className="font-bold text-white">{clinic.doctor_name} · Médico · {clinic.doctor_crm}</p>}
         {slides.length > 1 && (
           <div className="flex items-center gap-1">

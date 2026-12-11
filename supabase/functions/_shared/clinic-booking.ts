@@ -14,7 +14,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_AGE_TO_CREATE_PIX_MS = 8 * 60_000;
 
 const COLUMNS =
-  "id, code, patient_id, patient_name, patient_whatsapp, kind, amount, scheduled_at, status, payment_id, qr_code, qr_code_base64, created_at, partner_clinics(name, address, city, state)";
+  "id, code, patient_id, patient_name, patient_whatsapp, kind, amount, scheduled_at, status, payment_id, qr_code, qr_code_base64, created_at, partner_clinics(name, address, city, state, slug)";
 
 export type ClinicNotice = "reserved" | "pending_payment" | "paid" | "paid_conflict" | "refunded";
 
@@ -51,6 +51,14 @@ export function buildPatientNotice(b: any): string {
     `Endereço: ${c.address}, ${c.city}/${c.state}\nCódigo: ${b.code}`;
 }
 
+/** Reserva de exame: sem o nome do exame (dado de saúde), só o link do preparo. */
+export function buildPatientReservedNotice(b: any): string {
+  const c = b.partner_clinics ?? {};
+  return `Planta y Raiz: reserva recebida na ${c.name} para ${when(b.scheduled_at)}. Nada foi cobrado: o pagamento é na clínica, no dia.\n` +
+    `Endereço: ${c.address}, ${c.city}/${c.state}\nCódigo: ${b.code}\n` +
+    `Veja como se preparar: https://www.plantayraiz.com.br/presencial/${c.slug}#preparo`;
+}
+
 async function notifyAdmin(sb: Sb, b: any, event: ClinicNotice): Promise<void> {
   await notifyRecipientOnce(sb, {
     key: `${CLINIC_REF}${b.id}:admin:${event}`,
@@ -78,6 +86,10 @@ export async function checkoutClinicBooking(
 
   if (b.status === "reserved") {
     inBackground(notifyAdmin(sb, b, "reserved"));
+    inBackground(notifyRecipientOnce(sb, {
+      key: `${CLINIC_REF}${b.id}:patient:reserved`, phone: brazilPhone(b.patient_whatsapp),
+      text: buildPatientReservedNotice(b), service: "Rede presencial",
+    }));
     return { status: 200, body: { success: true, reserved: true, code: b.code } };
   }
   if (b.status !== "pending_payment") return { status: 409, body: { error: "Este agendamento não está aguardando pagamento." } };

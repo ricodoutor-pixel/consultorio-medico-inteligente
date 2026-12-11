@@ -1,6 +1,14 @@
 /** Texto visível de /presencial e fonte do HTML estático e dos dados estruturados (src/lib/seo-routes.ts). */
 export const CLINIC_PATH = "/presencial/1cor-umcor-barueri-alphaville";
 
+/** Páginas de conteúdo ligadas à unidade de Barueri. */
+export const TEMA_LINKS = [
+  { path: "/presencial/barueri/teste-ergometrico", name: "Teste ergométrico em Barueri" },
+  { path: "/presencial/barueri/holter-mapa", name: "Holter e MAPA 24h em Barueri" },
+  { path: "/presencial/barueri/reabilitacao-cardiaca", name: "Reabilitação cardíaca em Barueri" },
+  { path: "/presencial/barueri/canabidiol", name: "Canabidiol em Barueri" },
+];
+
 export const GUIA = {
   h1: "Exames do coração em Barueri e Alphaville, na Clínica 1Cor (UMCOR)",
   intro:
@@ -21,8 +29,8 @@ export const GUIA = {
 
   servicosTitulo: "Exames e especialidades em Barueri",
   servicos: [
-    "Consulta com médico prescritor: em breve", "Avaliação cardiológica e reabilitação cardíaca", "Teste ergométrico: R$ 175", "Ergoespirometria: R$ 580",
-    "Holter 24h: sob consulta", "MAPA 24h: R$ 175", "Eletrocardiograma (ECG): R$ 75", "Ecocardiograma transtorácico e pediátrico: sob consulta", "Saúde do atleta e cardiologia esportiva", "Vacinas e imunização",
+    "Consulta com médico prescritor: em breve", "Avaliação cardiológica: sob consulta", "Programa de reabilitação cardíaca: R$ 3.060", "Teste ergométrico: R$ 175", "Ergoespirometria: R$ 580",
+    "Holter 24h: R$ 175", "MAPA 24h: R$ 175", "Eletrocardiograma (ECG): R$ 75", "Ecocardiograma transtorácico com Doppler colorido: R$ 250", "Ecocardiograma pediátrico: sob consulta", "Saúde do atleta e cardiologia esportiva", "Vacinas e imunização",
   ],
   bairrosTitulo: "Perto de você em Barueri e Alphaville",
   bairros: ["Alphaville", "Tamboré", "Vila São João", "Centro de Barueri", "Bethaville", "Aldeia de Barueri", "Jardim Belval", "Jardim Silveira", "Parque Imperial", "Boa Vista"],
@@ -31,7 +39,7 @@ export const GUIA = {
   faq: [
     { q: "Como será minha vida depois da cirurgia cardíaca?", a: "A maioria das pessoas volta às atividades aos poucos, com acompanhamento do cardiologista, reabilitação supervisionada e controle de pressão, colesterol e diabetes. O tempo varia conforme a cirurgia e cada paciente." },
     { q: "Já posso marcar consulta presencial com médico prescritor?", a: "Ainda não. A consulta com médico prescritor em Barueri começa em breve. Os exames já podem ser agendados pela página da clínica." },
-    { q: "Qual é o horário de atendimento?", a: "Exames com hora marcada, pela página da clínica. A clínica não atende de 21/12/2026 a 04/01/2027." },
+    { q: "Qual é o horário de atendimento?", a: "Segunda a sexta, das 8h30 às 18h; sábado, das 8h30 às 13h. Exames com hora marcada, pela página da clínica. A clínica não atende de 21/12/2026 a 04/01/2027." },
     { q: "A clínica atende quem mora em Alphaville e Tamboré?", a: "Sim. A 1Cor fica na Av. Henriqueta Mendes Guerra, 616, ao lado da estação Barueri da CPTM, e recebe pacientes de Alphaville, Tamboré e região." },
   ],
 };
@@ -40,12 +48,14 @@ export const GUIA = {
 export const CLINIC_FAQ = [
   { q: "Onde fica a Clínica 1Cor (UMCOR) em Barueri?", a: "Na Av. Henriqueta Mendes Guerra, 616, Vila São João, Barueri, SP, CEP 06402-215, ao lado da estação Barueri da CPTM e perto de Alphaville e Tamboré." },
   { q: "Já posso marcar consulta com médico prescritor em Barueri?", a: "Ainda não. Em breve: consulta com médico prescritor. Enquanto isso, você pode agendar exames nesta página ou consultar on-line." },
-  { q: "Quais exames posso agendar e quanto custam?", a: "Eletrocardiograma R$ 75, teste ergométrico R$ 175, MAPA 24h R$ 175 e ergoespirometria R$ 580. O exame é reservado pela internet e pago na clínica, no dia." },
+  { q: "Quais exames posso agendar e quanto custam?", a: "Eletrocardiograma R$ 75, teste ergométrico R$ 175, Holter 24h R$ 175, MAPA 24h R$ 175, ecocardiograma transtorácico com Doppler R$ 250 e ergoespirometria R$ 580. O exame é reservado pela internet e pago na clínica, no dia." },
+  { q: "A clínica atende aos sábados?", a: "Sim. Segunda a sexta, das 8h30 às 18h; sábado, das 8h30 às 13h." },
+  { q: "A 1Cor tem unidade em Alphaville?", a: "Sim, um consultório na Alameda Madeira, 258, sala 308. Os exames são feitos na unidade da Av. Henriqueta Mendes Guerra, 616." },
   { q: "A 1Cor aceita plano de saúde?", a: "O atendimento é particular." },
   { q: "Qual é o telefone da Clínica 1Cor?", a: "Telefone (11) 4208-7343 e WhatsApp (11) 98015-2762." },
 ];
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Mesmo conteúdo da tela, para quem lê o HTML sem JavaScript (buscadores). */
 export function guiaStaticHtml(): string {
@@ -61,10 +71,10 @@ export function guiaStaticHtml(): string {
 export function clinicStaticHtml(h1: string): string {
   return `<noscript><main><nav><a href="/">Início</a> › <a href="/presencial">Presencial</a> › 1Cor (UMCOR)</nav><h1>${esc(h1)}</h1><p>${esc(GUIA.cta)} A unidade parceira fica ao lado da estação Barueri da CPTM, com cardiologia e exames do coração no mesmo endereço.</p>` +
     `<h2>Serviços e valores</h2><ul>${GUIA.servicos.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><h2>${esc(GUIA.faqTitulo)}</h2>${CLINIC_FAQ.map((x) => `<h3>${esc(x.q)}</h3><p>${esc(x.a)}</p>`).join("")}` +
-    `<p><a href="/presencial">Mapa da rede presencial</a> · <a href="/medicos-canabidiol/sao-paulo">Médicos em São Paulo</a></p></main></noscript>`;
+    `<ul>${TEMA_LINKS.map((t) => `<li><a href="${t.path}">${esc(t.name)}</a></li>`).join("")}</ul><p><a href="/presencial">Mapa da rede presencial</a> · <a href="/medicos-canabidiol/sao-paulo">Médicos em São Paulo</a></p></main></noscript>`;
 }
 
-const faqLd = (faq: { q: string; a: string }[]) => ({ "@type": "FAQPage", mainEntity: faq.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) });
+export const faqLd = (faq: { q: string; a: string }[]) => ({ "@type": "FAQPage", mainEntity: faq.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) });
 
 /** /presencial: só as perguntas da própria página; os dados da clínica ficam na página dela. */
 export const guiaJsonLd = (site: string): Record<string, unknown> => ({
@@ -87,9 +97,10 @@ export function clinicJsonLd(site: string): Record<string, unknown> {
         address: { "@type": "PostalAddress", streetAddress: "Av. Henriqueta Mendes Guerra, 616, Vila São João", addressLocality: "Barueri", addressRegion: "SP", postalCode: "06402-215", addressCountry: "BR" },
         geo: { "@type": "GeoCoordinates", latitude: -23.5113, longitude: -46.8763 },
         openingHoursSpecification: [hours(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "08:30", "18:00"), hours(["Saturday"], "08:30", "13:00")],
+        department: { "@type": "MedicalClinic", "@id": `${site}${CLINIC_PATH}#alphaville`, name: "Clínica 1Cor (UMCOR), Unidade Alphaville (consultório)", telephone: "+55 11 4208-7343", address: { "@type": "PostalAddress", streetAddress: "Alameda Madeira, 258, Sala 308, Alphaville", addressLocality: "Barueri", addressRegion: "SP", postalCode: "06454-010", addressCountry: "BR" } },
         areaServed: GUIA.bairros.map((name) => ({ "@type": "Place", name })),
       },
-      ...([["Eletrocardiograma (ECG)", 75], ["Teste ergométrico", 175], ["MAPA 24h", 175], ["Ergoespirometria", 580]] as const).map(([name, price]) => ({
+      ...([["Eletrocardiograma (ECG)", 75], ["Teste ergométrico", 175], ["Holter 24h", 175], ["MAPA 24h", 175], ["Ecocardiograma transtorácico com Doppler colorido", 250], ["Ergoespirometria", 580]] as const).map(([name, price]) => ({
         "@type": "Offer", price: price.toFixed(2), priceCurrency: "BRL", url: `${site}${CLINIC_PATH}`, offeredBy: { "@id": clinic }, itemOffered: { "@type": "MedicalTest", name },
       })),
       faqLd(CLINIC_FAQ),

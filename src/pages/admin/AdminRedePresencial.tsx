@@ -161,7 +161,7 @@ function ClinicEditor({ row, onClose }: { row: any; onClose: () => void }) {
       let id = base;
       for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
       used.add(id);
-      return { id, name: s.name.trim(), ...(Number(s.price) > 0 ? { price: Number(s.price) } : {}), ...(s.kind ? { kind: s.kind } : {}), ...(s.from ? { from: s.from } : {}) };
+      return { id, name: s.name.trim(), ...(s.prep?.length ? { prep: s.prep } : {}), ...(Number(s.price) > 0 ? { price: Number(s.price) } : {}), ...(s.kind ? { kind: s.kind } : {}), ...(s.from ? { from: s.from } : {}) };
     });
     const text = Object.fromEntries(TEXT_FIELDS.map(([k]) => [k, String(c[k] ?? "").trim() || null]));
     setBusy(true);

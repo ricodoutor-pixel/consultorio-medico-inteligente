@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { CLINIC_PATH, GUIA as g } from "@/data/presencial-guia";
+import { CLINIC_PATH, GUIA as g, TEMA_LINKS } from "@/data/presencial-guia";
 
 /** Conteúdo abaixo do mapa: o que a clínica faz e como é a recuperação do coração. */
 export function PresencialGuia() {
@@ -17,6 +17,7 @@ export function PresencialGuia() {
         <section className="space-y-4">
           <h2 className="text-2xl font-black tracking-tight text-foreground">{g.servicosTitulo}</h2>
           <ul className="divide-y divide-border border-y border-border">{g.servicos.map((x) => <li key={x} className="py-3 text-foreground">{x}</li>)}</ul>
+          <ul className="space-y-1">{TEMA_LINKS.map((t) => <li key={t.path}><Link to={t.path} className="inline-block py-1 font-semibold text-primary hover:underline">{t.name}</Link></li>)}</ul>
         </section>
         <section className="space-y-4">
           <h2 className="text-2xl font-black tracking-tight text-foreground">{g.bairrosTitulo}</h2>

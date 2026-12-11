@@ -23,7 +23,7 @@ const TZ = "America/Sao_Paulo";
 const hour = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
 const dayLabel = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString("pt-BR", { timeZone: "UTC", weekday: "short", day: "2-digit", month: "2-digit" });
 // São Paulo não tem horário de verão desde 2019: sempre -03:00.
-const slotIso = (ymd: string, h: number) => new Date(`${ymd}T${String(h).padStart(2, "0")}:00:00-03:00`).toISOString();
+const slotIso = (ymd: string, hm: string) => new Date(`${ymd}T${hm}:00-03:00`).toISOString();
 const waLink = (p: string) => `https://wa.me/${p.length <= 11 ? `55${p}` : p}`;
 
 const APPLICATION: Record<string, string> = {
@@ -33,7 +33,7 @@ const APPLICATION: Record<string, string> = {
   suspended: "cadastro suspenso. Fale com a equipe.",
 };
 
-interface Clinic { id: string; name: string; slug: string; unit_label: string | null; slot_hours: number[]; closed_from: string | null; closed_until: string | null }
+interface Clinic { id: string; name: string; slug: string; unit_label: string | null; slot_hours: number[]; exam_times: string[] | null; exam_times_saturday: string[]; closed_from: string | null; closed_until: string | null }
 interface Booking {
   id: string; code: string; patient_name: string; patient_whatsapp: string; service_name: string; kind: string; amount: number;
   scheduled_at: string; status: string; attendance: string | null; paid: boolean;
@@ -137,7 +137,9 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
 
   const dayBookings = (weekQ.data ?? []).filter((b) => todaySP(new Date(b.scheduled_at)) === day);
   const closed = Boolean(clinic.closed_from && clinic.closed_until && day >= clinic.closed_from && day <= clinic.closed_until);
-  const weekend = [0, 6].includes(new Date(`${day}T12:00:00Z`).getUTCDay());
+  const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
+  const times = weekday === 0 ? [] : weekday === 6 ? clinic.exam_times_saturday.map((t) => t.slice(0, 5))
+    : [...new Set([...clinic.slot_hours.map((h) => `${String(h).padStart(2, "0")}:00`), ...(clinic.exam_times ?? []).map((t) => t.slice(0, 5))])].sort();
   const moveWeek = (n: number) => { const w = addDays(week, n); setWeek(w); setDay(w); };
 
   return (
@@ -182,17 +184,17 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
           {weekQ.isError && !weekQ.data && <p role="alert" className="text-destructive">Não foi possível ler a agenda.</p>}
           {dayBookings.length > 0 && <ul className="divide-y divide-border border-y border-border">{dayBookings.map((b) => <BookingRow key={b.id} b={b} now={now} busy={busy} onMark={mark} />)}</ul>}
 
-          {closed ? <p className="font-semibold text-primary">Clínica em recesso neste dia.</p> : weekend ? <p className="text-muted-foreground">Sem agendamento online no fim de semana.</p> : (
+          {closed ? <p className="font-semibold text-primary">Clínica em recesso neste dia.</p> : !times.length ? <p className="text-muted-foreground">Sem agendamento online neste dia.</p> : (
             <div className="space-y-3">
               <h2 className="text-lg font-bold text-foreground">Horários online</h2>
               <div className="flex flex-wrap gap-2">
-                {clinic.slot_hours.map((h) => {
+                {times.map((h) => {
                   const at = slotIso(day, h);
                   const off = blocksQ.data?.includes(at) ?? false;
                   return (
                     <Button key={h} variant="outline" disabled={busy || !blocksQ.isSuccess || new Date(at).getTime() < now} aria-pressed={off} onClick={() => block(at, !off)}
                       className={cn("gap-2 tabular-nums", off && "bg-muted text-muted-foreground line-through")}>
-                      {off ? <Lock size={16} /> : <LockOpen size={16} />} {h}:00
+                      {off ? <Lock size={16} /> : <LockOpen size={16} />} {h}
                     </Button>
                   );
                 })}
@@ -220,7 +222,7 @@ export default function ClinicaPainel() {
     enabled: Boolean(user),
     queryFn: async () => {
       const { data, error } = await db.from("clinic_members")
-        .select("partner_clinics(id, name, slug, unit_label, slot_hours, closed_from, closed_until)").eq("user_id", user!.id);
+        .select("partner_clinics(id, name, slug, unit_label, slot_hours, exam_times, exam_times_saturday, closed_from, closed_until)").eq("user_id", user!.id);
       if (error) throw error;
       return (data as any[]).map((r) => r.partner_clinics).filter(Boolean) as Clinic[];
     },

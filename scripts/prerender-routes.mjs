@@ -2,7 +2,7 @@
 // Lê src/data/seo-routes.json (conferido por src/lib/seo-routes.test.ts) e, para cada rota, grava
 // dist/_seo/<rota>.html com title, description, canonical, Open Graph, Twitter Card, BreadcrumbList e um
 // <noscript> com H1 e resumo. O app React continua igual (o <noscript> não aparece quando há JavaScript).
-// O .htaccess entrega dist/_seo/<a>.html em /<a> e dist/_seo/<a>__<b>.html em /<a>/<b>, sem redirecionar.
+// O .htaccess entrega dist/_seo/<a>.html em /<a> e dist/_seo/<a>__<b>[__<c>].html em /<a>/<b>[/<c>], sem redirecionar.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createElement } from "react";
@@ -177,7 +177,7 @@ mkdirSync(OUT, { recursive: true });
 let n = 0;
 for (const r of routes) {
   const parts = r.path.split("/").filter(Boolean);
-  if (!parts.length || parts.length > 2 || parts.some((p) => !/^[a-z0-9-]+$/.test(p))) {
+  if (!parts.length || parts.length > 3 || parts.some((p) => !/^[a-z0-9-]+$/.test(p))) {
     console.warn(`[prerender] rota ignorada (formato): ${r.path}`);
     continue;
   }

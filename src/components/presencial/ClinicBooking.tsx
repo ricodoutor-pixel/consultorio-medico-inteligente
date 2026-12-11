@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ExamPrep } from "@/components/presencial/ExamPrep";
 import { useAccount } from "@/contexts/AccountContext";
 import type { ClinicService, PartnerClinic } from "@/data/partner-clinics";
 import { supabase } from "@/integrations/supabase/client";
@@ -181,6 +182,9 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
                 ? `Nada foi cobrado agora. O exame é pago na clínica, no dia. Código ${step.code}.`
                 : `Nada foi cobrado. A equipe confirma com você pelo WhatsApp. Código ${step.code}.`}
         </p>
+        {step.name === "done" && step.exam && service.prep?.length ? (
+          <div className="mx-auto max-w-md rounded-xl bg-muted p-4"><p className="mb-1 text-left font-bold text-foreground">Como se preparar: {service.name}</p><ExamPrep service={service} note={clinic.page.prep_note} /></div>
+        ) : null}
         <Button variant="outline" onClick={() => { setStep({ name: "form" }); setReload((n) => n + 1); }}>Fazer outro agendamento</Button>
       </div>
     );
@@ -213,6 +217,9 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
         >
           {services.map((s) => <option key={s.id} value={s.id}>{s.name}: {formatBRL(Number(s.price))}</option>)}
         </select>
+        {service.prep?.length ? (
+          <div className="rounded-xl bg-muted p-4"><p className="mb-1 font-bold text-foreground">Preparo do exame</p><ExamPrep service={service} note={clinic.page.prep_note} /></div>
+        ) : null}
         {service.kind === "consulta" && (
           <p className="text-sm text-muted-foreground">Acompanhamento humanizado. Quando o médico indicar o tratamento, a receita é válida em todo o Brasil.</p>
         )}

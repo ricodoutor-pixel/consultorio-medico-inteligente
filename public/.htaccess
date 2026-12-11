@@ -127,6 +127,8 @@
   RewriteRule ^([a-z0-9-]+)/?$ /_seo/$1.html [L]
   RewriteCond %{DOCUMENT_ROOT}/_seo/$1__$2.html -f
   RewriteRule ^([a-z0-9-]+)/([a-z0-9-]+)/?$ /_seo/$1__$2.html [L]
+  RewriteCond %{DOCUMENT_ROOT}/_seo/$1__$2__$3.html -f
+  RewriteRule ^([a-z0-9-]+)/([a-z0-9-]+)/([a-z0-9-]+)/?$ /_seo/$1__$2__$3.html [L]
 
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f

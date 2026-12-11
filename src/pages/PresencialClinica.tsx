@@ -5,12 +5,14 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { ClinicBooking, isBookable, isSoon } from "@/components/presencial/ClinicBooking";
 import { ClinicRoutePlanner } from "@/components/presencial/ClinicRoutePlanner";
+import { ExamPrep } from "@/components/presencial/ExamPrep";
 import { MyClinicVisit } from "@/components/presencial/MyClinicVisit";
 import { Button } from "@/components/ui/button";
-import { clinicFullAddress, type PartnerClinic } from "@/data/partner-clinics";
-import { CLINIC_FAQ, CLINIC_PATH } from "@/data/presencial-guia";
+import { clinicFullAddress, clinicWhatsapp, type PartnerClinic } from "@/data/partner-clinics";
+import { CLINIC_FAQ, CLINIC_PATH, TEMA_LINKS } from "@/data/presencial-guia";
 import { useLightPage } from "@/hooks/useLightPage";
 import { usePartnerClinics } from "@/hooks/usePartnerClinics";
+import { googleMapsLink, wazeLink } from "@/lib/clinic-route";
 import { formatBRL, SERVICES } from "@/lib/pricing";
 import { getPageSEO } from "@/lib/seo-config";
 
@@ -47,8 +49,8 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
   // Veio do botão "Agendar" do mapa: desce até o agendamento depois que a página abre no topo.
   const { hash } = useLocation();
   useEffect(() => {
-    if (hash !== "#agendar") return;
-    const t = setTimeout(() => scrollTo("agendar"), 400);
+    if (hash !== "#agendar" && hash !== "#preparo") return;
+    const t = setTimeout(() => scrollTo(hash.slice(1)), 400);
     return () => clearTimeout(t);
   }, [hash]);
 
@@ -57,6 +59,8 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
     scrollTo("agendar");
   };
 
+  const askClinic = (name: string) => clinicWhatsapp(clinic, `Olá, vim pelo site da Planta y Raiz e quero saber sobre: ${name}.`);
+  const units = clinic.page.units ?? [];
   const photos = clinic.photos.slice(0, 3);
   const contact = clinic.public_contact;
   const digits = (p?: string) => (p ?? "").replace(/\D/g, "");
@@ -133,14 +137,18 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
         <h2 id="valores-t" className="text-3xl font-black tracking-tight text-foreground">Presencial na clínica</h2>
         <ul className="divide-y divide-border border-y border-border">
           {clinic.services.map((s) => (
-            <li key={s.id} className="flex items-center justify-between gap-4 py-3">
+            <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
               <div>
                 <p className="font-semibold text-foreground">{s.name}</p>
+                {!s.kind && Boolean(s.price) && <p className="text-sm text-muted-foreground">Programa completo</p>}
                 {s.from && s.from > today && !isSoon(s, clinic) && <p className="text-sm text-primary">A partir de {br(s.from)}</p>}
               </div>
               <div className="flex shrink-0 items-center gap-4">
                 <span className="tabular-nums text-foreground">{isSoon(s, clinic) ? "Em breve" : s.price ? formatBRL(Number(s.price)) : "Sob consulta"}</span>
                 {isBookable(s, clinic) && <Button size="sm" variant="outline" onClick={() => book(s.id)} aria-label={`Agendar ${s.name}`}>Agendar</Button>}
+                {!isBookable(s, clinic) && !isSoon(s, clinic) && askClinic(s.name) && (
+                  <Button size="sm" variant="outline" asChild><a href={askClinic(s.name)!} target="_blank" rel="noopener noreferrer" aria-label={`${s.price ? "Pedir informações" : "Pedir orçamento"}: ${s.name}, pelo WhatsApp da clínica`}>{s.price ? "Pedir informações" : "Pedir orçamento"}</a></Button>
+                )}
               </div>
             </li>
           ))}
@@ -166,15 +174,45 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
         <Link to="/profissionais" className="inline-block font-semibold text-primary hover:underline">Escolher o médico</Link>
       </section>
 
+      {clinic.services.some((s) => s.prep?.length) && (
+        <section id="preparo" aria-labelledby="preparo-t" className="max-w-3xl scroll-mt-40 space-y-4">
+          <h2 id="preparo-t" className="text-3xl font-black tracking-tight text-foreground">Como se preparar</h2>
+          <div className="divide-y divide-border border-y border-border">
+            {clinic.services.filter((s) => s.prep?.length && s.kind).map((s) => (
+              <details key={s.id} className="py-3">
+                <summary className="cursor-pointer py-1 font-semibold text-foreground">{s.name}</summary>
+                <ExamPrep service={s} note={clinic.page.prep_note} className="pt-2" />
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section id="chegar" aria-labelledby="chegar-t" className="scroll-mt-40 space-y-4">
         <h2 id="chegar-t" className="text-3xl font-black tracking-tight text-foreground">Como chegar</h2>
         <ClinicRoutePlanner clinic={clinic} clinics={clinics} />
+        {units.length > 1 && (
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {units.map((u) => (
+              <li key={u.name} className="space-y-2 rounded-2xl border border-border p-5">
+                <h3 className="text-lg font-bold text-foreground">{u.name}</h3>
+                <p className="text-muted-foreground">{u.address}</p>
+                {u.note && <p className="text-muted-foreground">{u.note}</p>}
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" asChild><a href={googleMapsLink(u.address)} target="_blank" rel="noopener noreferrer" aria-label={`Rota no Google Maps: ${u.name}`}>Google Maps</a></Button>
+                  <Button variant="outline" asChild><a href={wazeLink(u.address)} target="_blank" rel="noopener noreferrer" aria-label={`Rota no Waze: ${u.name}`}>Waze</a></Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {CLINIC_PATH.endsWith(`/${clinic.slug}`) && (
         <section aria-labelledby="faq-t" className="max-w-3xl space-y-6">
           <h2 id="faq-t" className="text-3xl font-black tracking-tight text-foreground">Perguntas frequentes</h2>
           {CLINIC_FAQ.map((x) => <div key={x.q} className="space-y-1"><h3 className="text-lg font-bold text-foreground">{x.q}</h3><p className="text-muted-foreground">{x.a}</p></div>)}
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">{TEMA_LINKS.map((t) => <li key={t.path}><Link to={t.path} className="inline-block py-1 font-semibold text-primary hover:underline">{t.name}</Link></li>)}</ul>
         </section>
       )}
 

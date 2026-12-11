@@ -4,6 +4,7 @@
 import { routeSEOMap } from "@/lib/seo-config";
 import { CITY_PAGES } from "@/data/cidades";
 import { CLINIC_PATH, GUIA, clinicJsonLd, clinicStaticHtml, guiaJsonLd, guiaStaticHtml } from "@/data/presencial-guia";
+import { TEMAS, temaJsonLd, temaStaticHtml } from "@/data/presencial-temas";
 import { CONDITIONS } from "@/data/condicoes";
 import { professionals } from "@/data/professionals";
 import { publicPracticeAreas } from "@/lib/practice-areas";
@@ -37,7 +38,7 @@ const beforeBar = (t: string) => clean(t.split("|")[0]);
 function crumbs(path: string, name: string) {
   const parts = path.split("/").filter(Boolean);
   const list = [{ name: "Início", path: "/" }];
-  if (parts.length === 2 && SECTION[parts[0]]) list.push({ name: SECTION[parts[0]], path: `/${parts[0]}` });
+  if (parts.length >= 2 && SECTION[parts[0]]) list.push({ name: SECTION[parts[0]], path: `/${parts[0]}` });
   list.push({ name, path });
   return list;
 }
@@ -102,6 +103,11 @@ export function buildSeoRoutes(paths: string[]): SeoRoute[] {
     if (path === CLINIC_PATH) {
       const h1 = clean(seo.h1!);
       out.push({ path, title: clean(seo.title), description: clean(seo.description), h1, ogType: "website", breadcrumbs: crumbs(path, h1), jsonLd: clinicJsonLd(SITE), staticBody: clinicStaticHtml(h1) });
+      continue;
+    }
+    const tema = TEMAS.find((t) => t.path === path);
+    if (tema) {
+      out.push({ path, title: clean(seo.title), description: clean(seo.description), h1: tema.h1, ogType: "article", breadcrumbs: crumbs(path, tema.short), jsonLd: temaJsonLd(tema, SITE), staticBody: temaStaticHtml(tema) });
       continue;
     }
     const h1 = path === "/profissionais" ? "Lista de médicos prescritores de cannabis medicinal" : clean(seo.h1 || beforeBar(seo.title));

@@ -63,7 +63,7 @@ export function ClinicHero({ clinic, whatsapp, onBook }: Props) {
           <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-bold text-[hsl(158_85%_20%)] md:px-4 md:py-2"><TrainFront size={18} aria-hidden /> {page.badge || clinic.landmark}</p>
         )}
         <div className="grid max-w-lg grid-cols-2 gap-2 md:gap-3">
-          <Button onClick={onBook} className="h-12 bg-[hsl(152_80%_45%)] px-2 text-base font-black md:h-14 md:text-lg text-[hsl(158_60%_8%)] hover:bg-[hsl(152_80%_52%)]">Agendar exame</Button>
+          <Button onClick={onBook} className="h-12 bg-[hsl(152_80%_45%)] px-2 text-base font-black md:h-14 md:text-lg text-[hsl(158_60%_8%)] hover:bg-[hsl(152_80%_52%)]">Agendar</Button>
           <Button asChild variant="outline" className="h-12 gap-2 border-white bg-transparent px-2 text-base font-bold md:h-14 md:text-lg text-white hover:bg-white hover:text-[hsl(158_60%_8%)]"><a href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={20} /> <span><span className="sr-only">Fale com a Planta y Raiz pelo </span>WhatsApp</span></a></Button>
         </div>
         {slides[at]?.doctor && <p className="font-bold text-white">{clinic.doctor_name} · Médico · {clinic.doctor_crm}</p>}

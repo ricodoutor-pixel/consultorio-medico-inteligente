@@ -25,9 +25,11 @@ const formatCpf = (v: string) =>
   v.replace(/\D/g, "").slice(0, 11).replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
 const hourOf = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
 
-/** Consulta só abre com médico aprovado e CRM na unidade (o banco também confere). */
+/** Consulta só é cobrada com médico aprovado e CRM na unidade (o banco também confere). */
 export const isSoon = (s: ClinicService, c: PartnerClinic) => s.kind === "consulta" && !(c.doctor_name && c.doctor_crm);
-export const isBookable = (s: ClinicService, c: PartnerClinic) => Boolean(s.kind && s.price) && !isSoon(s, c);
+export const isBookable = (s: ClinicService, c: PartnerClinic) => Boolean(s.kind && s.price) && (!isSoon(s, c) || Boolean(s.prebook));
+/** Reserva sem cobrança, até a unidade ter médico com CRM. */
+export const isPrebook = (s: ClinicService, c: PartnerClinic) => isSoon(s, c) && Boolean(s.prebook);
 
 const CREATE_ERRORS: Record<string, string> = {
   slot_taken: "Esse horário acabou de ser ocupado. Escolha outro.",
@@ -43,6 +45,7 @@ type Step =
   // Sem pix = voltou do cartão e aguarda a confirmação do Mercado Pago.
   | { name: "pix"; bookingId: string; code: string; until: number; pix: Pix | null }
   | { name: "done"; bookingId: string; code: string }
+  | { name: "reserved"; code: string }
   | { name: "problem"; text: string };
 
 interface Props {
@@ -103,6 +106,7 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
       setError(await functionErrorMessage(e, "Não foi possível abrir o pagamento agora. Tente de novo."));
       return false;
     }
+    if (data.reserved) { setStep({ name: "reserved", code: String(data.code) }); return true; }
     if (data.init_point) { window.location.assign(String(data.init_point)); return true; }
     setStep({ name: "pix", bookingId, code: String(data.code), until: Date.now() + HOLD_MIN * 60_000, pix: data as Pix });
     return true;
@@ -189,6 +193,17 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
 
   const whatsapp = `https://wa.me/${BRISA_WHATSAPP}?text=${encodeURIComponent(`Olá! Quero agendar um atendimento presencial na ${clinic.name}.`)}`;
 
+  if (step.name === "reserved") {
+    return (
+      <div className="space-y-3 py-6 text-center" role="status">
+        <CalendarCheck2 size={48} className="mx-auto text-primary" />
+        <p className="text-xl font-black text-foreground">Horário reservado</p>
+        <p className="mx-auto max-w-md text-muted-foreground">Nada foi cobrado. Quando o médico for confirmado, a Planta y Raiz envia o pagamento e a confirmação. Código {step.code}.</p>
+        <Button variant="outline" onClick={() => { setStep({ name: "form" }); onService(""); }}>Fazer outro agendamento</Button>
+      </div>
+    );
+  }
+
   if (step.name === "done" || step.name === "problem") {
     return (
       <div className="space-y-3 py-6 text-center" role="status">
@@ -243,8 +258,9 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
   const price = service ? formatBRL(Number(service.price)) : "";
   const summary = [service?.name, day.replace(".,", ""), at && hourOf(at), price].filter(Boolean).join(" · ");
   const loginTo = `/login?redirect=${encodeURIComponent(`/presencial/${clinic.slug}?servico=${service?.id ?? ""}#agendar`)}`;
-  const confirmLabel = "Pagar e confirmar horário";
-  const steps = ["Exame", "Dia", "Horário", "Pagar"];
+  const prebook = Boolean(service && isPrebook(service, clinic));
+  const confirmLabel = prebook ? "Reservar sem pagar" : "Pagar e confirmar horário";
+  const steps = ["Serviço", "Dia", "Horário", prebook ? "Reservar" : "Pagar"];
   const back = [() => onService(""), () => { setDay(""); setAt(""); }, () => setAt("")];
 
   return (
@@ -261,7 +277,7 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
       </ol>
 
       {!service && (
-        <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="Escolha o exame">
+        <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="Escolha o exame ou a consulta">
           {services.map((x) => (
             <button key={x.id} type="button" onClick={() => onService(x.id)} className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-border px-3 py-2 text-left text-[0.95rem] leading-tight md:min-h-12 md:px-4 md:py-3 md:text-base transition-colors hover:border-primary hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
               <span className="font-semibold text-foreground">{x.name}</span><span className="shrink-0 font-bold tabular-nums text-foreground">{formatBRL(Number(x.price))}</span>
@@ -334,7 +350,7 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
                 <Label htmlFor="booking-email">E-mail para o comprovante</Label>
                 <Input id="booking-email" required type="email" maxLength={200} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 text-base" />
               </div>
-              <fieldset className="space-y-1.5 sm:col-span-2">
+              {!prebook && <fieldset className="space-y-1.5 sm:col-span-2">
                 <legend className="text-sm font-medium">Como quer pagar</legend>
                 <div className="grid grid-cols-2 gap-2">
                   {([["pix", "Pix", QrCode], ["card", "Cartão", CreditCard]] as const).map(([id, label, Icon]) => (
@@ -343,10 +359,10 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
                     </label>
                   ))}
                 </div>
-              </fieldset>
+              </fieldset>}
               <div className="space-y-1 rounded-xl bg-accent p-3 text-accent-foreground md:p-4 sm:col-span-2">
                 <p className="font-bold">{summary}</p>
-                <p className="text-sm">O horário fica guardado por {HOLD_MIN} minutos enquanto você paga e só é confirmado com o pagamento aprovado. O comprovante e os lembretes chegam pelo WhatsApp e por e-mail.</p>
+                <p className="text-sm">{prebook ? "Você não paga nada agora. A consulta depende da confirmação do médico. Quando ele for confirmado, enviamos o nome, o CRM e o pagamento." : `O horário fica guardado por ${HOLD_MIN} minutos enquanto você paga e só é confirmado com o pagamento aprovado. O comprovante e os lembretes chegam pelo WhatsApp e por e-mail.`}</p>
               </div>
               <Button type="submit" disabled={busy} className="h-12 font-black sm:col-span-2">
                 {busy ? <Loader2 className="animate-spin" size={18} aria-label="Agendando" /> : confirmLabel}
@@ -366,7 +382,7 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
       {service && Array.isArray(slots) && slots.length > 0 && (
         <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] z-40 flex items-center gap-3 border-t border-border bg-background px-4 py-2 shadow-[0_-8px_24px_-12px_hsl(158_85%_10%/0.35)] xl:hidden">
           <p className="line-clamp-2 min-w-0 flex-1 text-sm font-bold leading-tight text-foreground">{summary}</p>
-          {at && user ? <Button type="submit" form="booking-form" disabled={busy} className="h-12 shrink-0 font-black">{busy ? <Loader2 className="animate-spin" size={18} aria-label="Agendando" /> : "Pagar"}</Button>
+          {at && user ? <Button type="submit" form="booking-form" disabled={busy} className="h-12 shrink-0 font-black">{busy ? <Loader2 className="animate-spin" size={18} aria-label="Agendando" /> : prebook ? "Reservar" : "Pagar"}</Button>
             : at ? <Button asChild className="h-12 shrink-0 font-black"><Link to={loginTo}>Entrar</Link></Button>
             : <Button variant="outline" onClick={() => document.getElementById("agendar")?.scrollIntoView({ behavior: "smooth" })} className="h-12 shrink-0 font-bold">{day ? "Ver horários" : "Ver dias"}</Button>}
         </div>

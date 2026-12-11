@@ -57,9 +57,14 @@ export function buildPatientNotice(b: any, withPdf = false): string {
     (withPdf ? "O comprovante está em anexo: apresente-o na recepção da clínica." : `Apresente o código na recepção. Comprovante: ${SITE}/dashboard#agendamentos`);
 }
 
-/** Reserva de exame: sem o nome do exame (dado de saúde), só o link do preparo. */
+/** Reserva sem cobrança: sem o nome do exame (dado de saúde), só o link do preparo. */
 export function buildPatientReservedNotice(b: any): string {
   const c = b.partner_clinics ?? {};
+  if (b.kind === "consulta") {
+    return `Planta y Raiz: horário reservado na ${c.name} para ${when(b.scheduled_at)}. Nada foi cobrado.\n` +
+      `Quando o médico for confirmado, enviamos o nome, o CRM e o pagamento de R$ ${Number(b.amount).toFixed(2).replace(".", ",")}.\n` +
+      `Endereço: ${clinicAddress(c)}\nCódigo: ${b.code}`;
+  }
   return `Planta y Raiz: reserva recebida na ${c.name} para ${when(b.scheduled_at)}. Nada foi cobrado: o pagamento é na clínica, no dia.\n` +
     `Endereço: ${c.address}, ${c.city}/${c.state}\nCódigo: ${b.code}\n` +
     `Veja como se preparar: https://www.plantayraiz.com.br/presencial/${c.slug}#preparo`;
@@ -211,6 +216,15 @@ export async function checkoutClinicBooking(
     inBackground(notifyRecipientOnce(sb, {
       key: `${CLINIC_REF}${b.id}:patient:reserved`, phone: brazilPhone(b.patient_whatsapp),
       text: buildPatientReservedNotice(b), service: "Rede presencial",
+    }));
+    if (b.patient_email) {
+      inBackground(emailOnce(sb, `${CLINIC_REF}${b.id}:patient:reserved:email`, {
+        to: b.patient_email, subject: `Seu horário está reservado (${b.code})`, lines: buildPatientReservedNotice(b).split("\n"),
+      }));
+    }
+    // O WhatsApp pode estar fora: a plataforma também recebe por e-mail.
+    inBackground(emailOnce(sb, `${CLINIC_REF}${b.id}:admin:reserved:email`, {
+      to: PLATFORM_EMAIL, subject: `Nova reserva presencial (${b.code})`, lines: buildAdminNotice(b, "reserved").split("\n"),
     }));
     return { status: 200, body: { success: true, reserved: true, code: b.code } };
   }

@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { googleMapsLink } from "@/lib/clinic-route";
 import { clinicAddress } from "../../../supabase/functions/_shared/clinic-receipt";
 
-const STATUS: Record<string, string> = { paid: "Pago", done: "Realizado", reserved: "Reservado", paid_conflict: "Remarcar com a equipe", refunded: "Devolvido" };
+const STATUS: Record<string, string> = { paid: "Pago", done: "Realizado", reserved: "Reservado, sem pagamento", paid_conflict: "Remarcar com a equipe", refunded: "Devolvido" };
 
 /** Painel do paciente: atendimentos presenciais, com o comprovante. Some quando não há nenhum. */
 export function MyClinicBookings() {

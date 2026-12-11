@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Activity, Baby, ChevronRight, Dumbbell, Footprints, Gauge, HeartPulse, Medal, Sparkles, Stethoscope, Syringe, Watch, Wind, type LucideIcon } from "lucide-react";
-import { isBookable, isSoon } from "@/components/presencial/ClinicBooking";
+import { isBookable, isPrebook, isSoon } from "@/components/presencial/ClinicBooking";
 import { ExamPrep } from "@/components/presencial/ExamPrep";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -20,7 +20,7 @@ interface Props { clinic: PartnerClinic; onBook: (id: string) => void }
 
 /** Agendar, quando há agenda; senão, falar com a Planta y Raiz. */
 function Action({ s, clinic, onBook }: Props & { s: ClinicService }) {
-  if (isBookable(s, clinic)) return <Button onClick={() => onBook(s.id)} aria-label={`Agendar ${s.name}`} className="relative h-11 w-full font-bold">Agendar</Button>;
+  if (isBookable(s, clinic)) return <Button onClick={() => onBook(s.id)} aria-label={`Agendar ${s.name}`} className="relative h-11 w-full font-bold">{isPrebook(s, clinic) ? "Reservar" : "Agendar"}</Button>;
   return (
     <Button asChild variant="outline" className="relative h-11 w-full px-1 text-sm font-bold">
       <a href={pyrWhatsapp(`Olá, vim pelo site da Planta y Raiz e quero saber sobre: ${s.name}.`)} target="_blank" rel="noopener noreferrer" aria-label={`Falar sobre ${s.name} com a Planta y Raiz, pelo WhatsApp`}>Fale com a gente</a>
@@ -32,7 +32,7 @@ function Action({ s, clinic, onBook }: Props & { s: ClinicService }) {
 function ServiceDialog({ s, clinic, onBook, onClose }: Props & { s: ClinicService | null; onClose: () => void }) {
   if (!s) return null;
   const Icon = iconOf(s.name);
-  const starts = isSoon(s, clinic) && s.from ? `Atendimento a partir de ${day(s.from)}. A agenda online abre depois da conferência do médico.` : null;
+  const starts = isSoon(s, clinic) && s.from ? `Atendimento a partir de ${day(s.from)}. ${isPrebook(s, clinic) ? "Reserve já, sem pagar: a cobrança só vem depois da confirmação do médico." : "A agenda online abre depois da conferência do médico."}` : null;
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[88dvh] max-w-lg overflow-y-auto">
@@ -58,7 +58,7 @@ export function ClinicServices({ clinic, onBook }: Props) {
       <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4 lg:gap-4">
         {services.map((s) => {
           const Icon = iconOf(s.name);
-          const hint = s.hint ?? (s.kind === "consulta" ? clinic.consultation_hours : s.prep?.length ? "Veja o preparo" : "");
+          const hint = s.hint ?? (isPrebook(s, clinic) && s.from ? `A partir de ${day(s.from)}. Reserve sem pagar` : s.kind === "consulta" ? clinic.consultation_hours : s.prep?.length ? "Veja o preparo" : "");
           return (
             <li key={s.id} className="relative flex min-w-0 flex-col gap-1.5 rounded-2xl border border-border bg-card p-3 transition-shadow hover:shadow-md sm:gap-3 sm:p-4">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-primary sm:h-11 sm:w-11"><Icon size={20} aria-hidden /></span>

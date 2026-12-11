@@ -343,7 +343,7 @@ function buildHtmlTemplate(doctorName, crm, missingDocs, activationLink) {
           <tr>
             <td style="padding: 20px 40px; background-color: #080c1d; border-top: 1px solid #17203d; text-align: center; font-size: 11px; color: #64748b;">
               Você está recebendo este e-mail transacional prioritário porque é um médico cadastrado no corpo clínico da Planta y Raíz Ltda.
-              <br>© 2026 Planta y Raíz Ltda — Todos os direitos reservados. CNPJ 58.740.063/0001-08.
+              <br>© 2026 30.740.319 Edilson Bezerra da Silva (Planta y Raíz). Todos os direitos reservados. CNPJ 30.740.319/0001-14.
             </td>
           </tr>
         </table>

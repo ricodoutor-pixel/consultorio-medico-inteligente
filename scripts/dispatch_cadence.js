@@ -308,7 +308,7 @@ function buildPharmacyEmailHtml(pharmacy) {
           <tr>
             <td style="background-color:#0b1120;padding:24px 32px;text-align:center;border-top:1px solid #1e293b;">
               <p style="margin:0 0 6px;font-size:11px;color:#64748b;line-height:1.5;">
-                Planta y Raíz LTDA • CNPJ: 58.283.475/0001-00 • São Paulo/SP<br>
+                30.740.319 Edilson Bezerra da Silva (Planta y Raíz) • CNPJ: 30.740.319/0001-14 • São Paulo/SP<br>
                 Plataforma de Telemedicina e Dispensação Farmacêutica em conformidade com o CFM nº 2.314/2022 e ANVISA RDC nº 327/2019.
               </p>
               <p style="margin:6px 0 0;font-size:10px;color:#475569;">

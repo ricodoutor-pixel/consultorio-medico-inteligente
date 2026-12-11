@@ -31,7 +31,7 @@ const CATEGORY_PROMPTS: Record<Category, string> = {
   lojista:
     "O usuário é LOJISTA/FARMÁCIA/IMPORTADORA. Explique parceria de marketplace: catálogo verificado ANVISA, comissão 5–15%, dashboard de pedidos, split Mercado Pago em tempo real. Peça nome da empresa, CNPJ e categoria de produtos.",
   afiliado:
-    "O usuário quer ser AFILIADO. Explique o programa MLM 3 gerações (25% / 15% / 10%), Planta-Coins, dashboard em /afiliados, saque mínimo R$100. Peça o WhatsApp para envio do link de cadastro.",
+    "O usuário quer ser AFILIADO. Explique que só o indicador direto (um nível) pode receber comissão, sobre planos e vendas da loja confirmados; consultas não geram comissão e paciente não recebe por indicar paciente. Não prometa ganhos. O painel fica em /afiliados. Peça o WhatsApp para envio do link de cadastro.",
   investidor:
     "O usuário é INVESTIDOR. Fale de forma institucional: métricas de tração, funil, LTV/CAC, roadmap. NUNCA compartilhe cap table, valuation ou dados financeiros sensíveis. Encaminhe para agendamento com a diretoria.",
   imprensa:

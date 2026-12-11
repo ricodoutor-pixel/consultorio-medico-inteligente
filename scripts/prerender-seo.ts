@@ -456,12 +456,12 @@ const STATIC_PAGES: StaticPage[] = [
   {
     path: "/afiliados",
     title: "Programa de Afiliados — Planta y Raiz Cannabis Medicinal",
-    description: "Indique pacientes e ganhe comissões recorrentes. Programa de afiliados Planta y Raiz: 3 gerações (25%, 15%, 10%), saque mínimo R$100 via Pix.",
+    description: "Programa de parceiros com comissão só por indicação direta de planos e produtos. Consultas não geram comissão.",
     h1: "Programa de Afiliados Planta y Raiz",
     intro: [
-      "Indique pacientes e parceiros e receba comissões em 3 gerações: 25%, 15% e 10%.",
+      "Só quem indicou diretamente pode receber comissão, sobre planos e vendas da loja confirmados. Consultas não geram comissão e paciente não recebe por indicar paciente.",
       "Dashboard em tempo real, saque mínimo R$100 via Pix e materiais prontos para divulgação.",
-      "Indicado para profissionais de saúde, criadores de conteúdo e pacientes satisfeitos.",
+      "Para criadores de conteúdo e empresas parceiras.",
     ],
   },
   {

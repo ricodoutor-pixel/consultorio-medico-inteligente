@@ -222,7 +222,7 @@ const Indicacoes = () => {
               <div className="grid md:grid-cols-3 gap-6">
                 {[
                   { icon: Share2, title: "1. Link Exclusivo", desc: "No seu painel VIP, você ganha um código único (ex: PRZ-123) para compartilhar." },
-                  { icon: Zap, title: "2. Rastreamento Automático", desc: "Tudo é automatizado. O sistema reconhece quem veio pelo seu link em até 3 gerações." },
+                  { icon: Zap, title: "2. Rastreamento Automático", desc: "Tudo é automatizado. O sistema reconhece quem veio direto pelo seu link." },
                   { icon: DollarSign, title: "3. Saque PIX Rápido", desc: "Acumule RaizCoins no painel. Solicitou o saque? Cai no seu PIX sem burocracia." }
                 ].map((item, i) => (
                   <Card key={i} className="border-border bg-card hover:border-primary/30 transition-colors">
@@ -558,17 +558,14 @@ const Indicacoes = () => {
             <TabsContent value="rede">
               <div className="space-y-6">
                 {[
-                  { level: 1, data: myNetwork.level1, rate: "20%", color: "primary" },
-                  { level: 2, data: myNetwork.level2, rate: "15%", color: "accent-foreground" },
-                  { level: 3, data: myNetwork.level3, rate: "15%", color: "muted-foreground" },
+                  { level: 1, data: myNetwork.level1, color: "primary" },
                 ].map((group) => (
                   <Card key={group.level} className="border-border">
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between mb-3">
                         <h3 className="font-display font-black text-foreground flex items-center gap-2">
                           <Layers size={16} className="text-primary" />
-                          Nível {group.level}
-                          <Badge className="bg-primary/10 text-primary border-primary/20 text-xs font-black">{group.rate}</Badge>
+                          Indicações diretas
                         </h3>
                         <span className="text-xs text-muted-foreground font-bold">{group.data.length} afiliado(s)</span>
                       </div>

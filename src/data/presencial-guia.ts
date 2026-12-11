@@ -17,14 +17,14 @@ export const GUIA = {
     "A Clínica 1Cor (UMCOR, também procurada como Clínica Um Cor) fica ao lado da estação Barueri da CPTM. O paciente escolhe o horário, paga pela internet e é atendido com hora marcada.",
   cta: "Escolha o exame, pague por Pix ou cartão e confirme seu horário.",
 
-  coracaoSecao: "Conteúdo: vida após a cirurgia cardíaca",
-  coracaoTitulo: "Como será minha vida depois da cirurgia cardíaca? Conheça a reabilitação cardiológica na 1Cor (UMCOR)",
+  coracaoSecao: "Reabilitação cardíaca: a vida depois da cirurgia do coração",
+  coracaoTitulo: "Conteúdo de cardiologia para quem operou o coração. A reabilitação é feita na 1Cor (UMCOR), com liberação do cardiologista.",
   coracao: [
     { t: "As primeiras semanas", p: "O corpo se recupera da operação e o cansaço é comum. Caminhadas curtas, sono e alimentação leve costumam ajudar. Quem teve o osso do peito aberto precisa evitar peso e esforço com os braços pelo tempo que o cirurgião definir." },
     { t: "Reabilitação supervisionada", p: "Com a liberação do cardiologista, o exercício volta aos poucos, com pressão, batimentos e sintomas acompanhados. O teste ergométrico ou a ergoespirometria ajudam a definir uma intensidade segura para cada pessoa." },
     { t: "Trabalho, direção, viagens e vida íntima", p: "Cada atividade tem seu tempo, que depende da cirurgia, do trabalho e da recuperação. A volta é gradual e combinada com o médico." },
     { t: "Cuidar do coração todos os dias", p: "Controlar pressão, colesterol e diabetes, não fumar, tomar os remédios como foram receitados e cuidar do sono e do humor. Tristeza e medo depois da cirurgia são frequentes e também merecem tratamento." },
-    { t: "Acompanhamento individual", p: "O cardiologista segue responsável pelo tratamento do coração. O médico prescritor avalia queixas como dor e insônia. Cannabis medicinal, quando indicada, pode interagir com remédios do coração, por isso nunca deve ser iniciada por conta própria." },
+    { t: "Acompanhamento individual", p: "O cardiologista segue responsável pelo tratamento do coração. Não comece, troque nem pare remédios por conta própria e conte ao médico tudo o que você usa." },
   ],
   alerta: "Dor no peito, falta de ar, desmaio, febre ou secreção na cicatriz: ligue 192 ou vá ao pronto-socorro.",
   aviso: "Conteúdo educativo. Não substitui a consulta nem as orientações do seu cirurgião.",
@@ -32,7 +32,7 @@ export const GUIA = {
   servicosTitulo: "Exames e especialidades em Barueri",
   servicos: [
     "Avaliação cardiológica: sob consulta", "Programa de reabilitação cardíaca: R$ 3.060", "Teste ergométrico: R$ 175", "Ergoespirometria: R$ 580",
-    "Holter 24h: R$ 175", "MAPA 24h: R$ 175", "Eletrocardiograma (ECG): R$ 75", "Ecocardiograma transtorácico com Doppler colorido: R$ 250", "Ecocardiograma pediátrico: sob consulta", "Saúde do atleta e cardiologia esportiva", "Vacinas e imunização",
+    "Holter 24h: R$ 175", "MAPA 24h: R$ 175", "Eletrocardiograma (ECG): R$ 75", "Ecocardiograma transtorácico com Doppler colorido: R$ 250", "Ecocardiograma pediátrico: sob consulta", "Saúde do atleta e cardiologia esportiva", "Vacinas, inclusive em empresas e condomínios", "Clínica médica", "Enfermagem", "Estética",
   ],
   bairrosTitulo: "Perto de você em Barueri e Alphaville",
   bairros: ["Alphaville", "Tamboré", "Vila São João", "Centro de Barueri", "Bethaville", "Aldeia de Barueri", "Jardim Belval", "Jardim Silveira", "Parque Imperial", "Boa Vista"],

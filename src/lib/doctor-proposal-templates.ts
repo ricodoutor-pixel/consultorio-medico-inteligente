@@ -91,11 +91,6 @@ export const DOCTOR_FORMAL_PROPOSAL_HTML = (doctorName = 'Doutor(a)') => {
               <td>Sistemas complexos</td>
               <td><strong>Certificação Digital ICP-Brasil / ANVISA RDC 660</strong></td>
             </tr>
-            <tr>
-              <td><strong>Programa de Indicação</strong></td>
-              <td>Inexistente</td>
-              <td><strong>Comissionamento Perpétuo em 3 Gerações</strong></td>
-            </tr>
           </tbody>
         </table>
       </div>
@@ -104,7 +99,6 @@ export const DOCTOR_FORMAL_PROPOSAL_HTML = (doctorName = 'Doutor(a)') => {
       <ul style="padding-left: 20px; color: #cbd5e1; font-size: 14px;">
         <li style="margin-bottom: 8px;"><strong>Acolhimento Inteligente:</strong> A Enfª Brisa IA realiza a pré-triagem do paciente, organizando queixas, sintomas e exames antes da consulta.</li>
         <li style="margin-bottom: 8px;"><strong>Teleconsulta HD Criptografada:</strong> Sala WebRTC com prontuário eletrônico CFM integrado em tela única.</li>
-        <li style="margin-bottom: 8px;"><strong>Assistência Farmacêutica Garantida:</strong> Nossa Farmácia Oficial e Dispensário ANVISA cuidam do suporte e entrega dos fitocanabinoides ao paciente, assegurando adesão terapêutica contínua.</li>
         <li style="margin-bottom: 8px;"><strong>Blindagem Jurídica:</strong> Total conformidade com as Resoluções CFM 2.314/2022, ANVISA RDC 660/2022 e LGPD.</li>
       </ul>
 
@@ -125,9 +119,9 @@ export const DOCTOR_FORMAL_PROPOSAL_HTML = (doctorName = 'Doutor(a)') => {
     </div>
 
     <div class="footer">
-      <p><strong>Planta y Raíz Ltda</strong> · CNPJ: 30.740.319/0001-14</p>
+      <p><strong>30.740.319 Edilson Bezerra da Silva</strong> (Planta y Raíz) · CNPJ: 30.740.319/0001-14</p>
       <p>Supervisão Técnica Médica: Dra. Suelen Naves Rodrigues (CRM-PR 49354)</p>
-      <p>Diretoria Clínica: Dr. Edilson Bezerra da Silva</p>
+      <p>Fundador: Dr. Edilson Bezerra da Silva</p>
       <p>São Paulo / PR · Brasil · <a href="https://plantayraiz.com.br" style="color: #34d399;">plantayraiz.com.br</a></p>
     </div>
   </div>

@@ -1,11 +1,11 @@
-export const PHARMACY_TERM_VERSION = "v2026.1";
+export const PHARMACY_TERM_VERSION = "v2026.2";
 
 export const PHARMACY_TERM_TITLE =
   "Termo de Responsabilidade, Veracidade de Dados e Credenciamento de Farmácia / Dispensário";
 
 export const PHARMACY_TERM_TEXT = `TERMO DE RESPONSABILIDADE, VERACIDADE DE DADOS E CREDENCIAMENTO — ${PHARMACY_TERM_VERSION}
 
-Intermediadora: PLANTA Y RAIZ LTDA — CNPJ 58.283.475/0001-00, plataforma de intermediação tecnológica (CNAE 6209-1/00). A Planta y Raiz NÃO é farmácia, NÃO é clínica e NÃO dispensa, armazena, manipula, importa ou transporta medicamentos.
+Intermediadora: 30.740.319 EDILSON BEZERRA DA SILVA, nome fantasia PLANTA Y RAIZ — CNPJ 30.740.319/0001-14, plataforma de intermediação tecnológica (CNAE 6209-1/00). A Planta y Raiz NÃO é farmácia, NÃO é clínica e NÃO dispensa, armazena, manipula, importa ou transporta medicamentos.
 
 1. VERACIDADE DOS DADOS
 1.1. O CREDENCIADO declara, sob as penas da lei, que todos os dados cadastrais informados (razão social, nome fantasia, CNPJ, endereço, telefone, e-mail, chave Pix, dados do farmacêutico responsável técnico, número de CRF e UF, autorizações ANVISA — AFE/AE e alvará sanitário) são verdadeiros, atuais, completos e de sua exclusiva responsabilidade.
@@ -21,7 +21,7 @@ Intermediadora: PLANTA Y RAIZ LTDA — CNPJ 58.283.475/0001-00, plataforma de in
 3. RESPONSABILIDADE CIVIL, FISCAL E CONSUMERISTA
 3.1. O CREDENCIADO é o fornecedor perante o Código de Defesa do Consumidor, respondendo por vício, defeito, troca, devolução, extravio, atraso e eventos adversos relacionados aos produtos.
 3.2. O CREDENCIADO é o responsável tributário pela emissão de nota fiscal de cada venda e pelo recolhimento de todos os tributos incidentes.
-3.3. O CREDENCIADO isenta e indeniza a Planta y Raiz Ltda, seus sócios, prepostos e profissionais de saúde parceiros de qualquer autuação, reclamação, ação judicial, administrativa ou sanitária decorrente de sua operação, dados ou documentos.
+3.3. O CREDENCIADO isenta e indeniza a Planta y Raiz, seus sócios, prepostos e profissionais de saúde parceiros de qualquer autuação, reclamação, ação judicial, administrativa ou sanitária decorrente de sua operação, dados ou documentos.
 
 4. INTERMEDIAÇÃO, REPASSE E TAXAS
 4.1. A Planta y Raiz atua exclusivamente como intermediadora tecnológica de pedidos e pagamentos, retendo taxa de intermediação de 5% sobre o valor dos produtos faturados no marketplace, sendo 95% repassados ao CREDENCIADO.

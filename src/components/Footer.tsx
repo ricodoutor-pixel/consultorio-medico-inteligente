@@ -56,7 +56,7 @@ export const Footer = () => {
             <div className="pt-2 text-[10px] text-muted-foreground/70 leading-relaxed space-y-1">
               <p>Razão Social: 30.740.319 EDILSON BEZERRA DA SILVA</p>
               <p>CNPJ: 30.740.319/0001-14</p>
-              <p>Nome fantasia: Planta y Raiz — Mega Clínica Digital</p>
+              <p>Nome fantasia: Planta y Raiz</p>
               <p>CNAE 6209-1/00 — Intermediação digital em saúde.</p>
               <div className="pt-1.5 border-t border-border/40 space-y-0.5 text-foreground/80 font-medium">
                 <p>• <strong>Software no INPI:</strong> Proc. nº 512026007103-8 (Lei nº 9.609/1998 — Proteção de Código-Fonte e IA)</p>
@@ -114,7 +114,10 @@ export const Footer = () => {
             Telemedicina com médicos habilitados. A prescrição depende de avaliação individual.
           </p>
           <p className="text-[11px] text-muted-foreground mt-1.5 max-w-2xl mx-auto leading-relaxed">
-            A Planta y Raiz fornece software como serviço (SaaS) para médicos e intermediação em saúde digital; não é uma clínica médica. A plataforma <strong>NÃO vende produtos, NÃO fabrica e NÃO entrega medicamentos</strong>. O médico contrata a ferramenta tecnológica, preserva sua independência clínica e responde individualmente por toda prescrição, observando as normas aplicáveis.
+            A Planta y Raiz é uma plataforma de tecnologia: fornece software como serviço (SaaS) para médicos e intermediação em saúde digital; não é uma clínica médica. A plataforma <strong>NÃO vende produtos, NÃO fabrica e NÃO entrega medicamentos</strong>. O médico contrata a ferramenta tecnológica, preserva sua independência clínica e responde individualmente por toda prescrição, observando as normas aplicáveis.
+          </p>
+          <p className="text-[11px] text-muted-foreground mt-1.5 max-w-2xl mx-auto leading-relaxed">
+            <strong>Como o valor é dividido:</strong> na telemedicina, 93% para o médico e 7% para a plataforma. Na consulta presencial, 60% para o médico, 20% para a clínica e 20% para a Planta y Raíz.
           </p>
         </div>
 

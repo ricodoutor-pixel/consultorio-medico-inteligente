@@ -121,7 +121,7 @@ export const DoctorContractModal = ({
             doctor_cpf: doctorCpf,
             doctor_crm: doctorData.crm,
             doctor_crm_uf: doctorData.crm_state || "SP",
-            contract_version: "v1.1",
+            contract_version: "v1.2",
           },
         });
 
@@ -145,7 +145,7 @@ export const DoctorContractModal = ({
         try {
           const { data: rpcRes, error: rpcErr } = await (supabase.rpc as any)("sign_doctor_contract", {
             p_doctor_id: doctorData.id,
-            p_contract_version: "v1.1",
+            p_contract_version: "v1.2",
             p_sha512_hash: finalHash,
             p_signer_name: doctorName,
             p_signer_cpf: doctorCpf,
@@ -183,7 +183,7 @@ export const DoctorContractModal = ({
               signer_user_agent: userAgent,
               sha512_hash: finalHash,
               pdf_url: finalPdfUrl,
-              contract_version: "v1.1",
+              contract_version: "v1.2",
               ip_capture_failed: !clientIp,
             });
           } catch (dbErr) {
@@ -197,7 +197,7 @@ export const DoctorContractModal = ({
               contract_signed_at: timestamp,
               contract_hash: finalHash,
               contract_ip: clientIp,
-              contract_version: "v1.1",
+              contract_version: "v1.2",
               ip_capture_failed: !clientIp,
             } as any).eq("id", doctorData.id);
           } catch (docUpErr) {
@@ -302,10 +302,10 @@ export const DoctorContractModal = ({
                     Cláusula 1ª — Da Intermediação Tecnológica e Objeto
                   </h4>
                   <p>
-                    O presente instrumento regulamenta o credenciamento do(a) <strong>MÉDICO(A) CONTRATADO(A)</strong> na plataforma digital da <strong>PLANTA Y RAIZ LTDA (CNPJ 58.283.475/0001-00)</strong>, viabilizando o agendamento de orientações técnicas, consultas de telemedicina, emissão de prescrições canábicas e acompanhamento contínuo de pacientes através de salas de teleatendimento criptografadas de ponta a ponta.
+                    O presente instrumento regulamenta o credenciamento do(a) <strong>MÉDICO(A) CONTRATADO(A)</strong> na plataforma digital da <strong>30.740.319 EDILSON BEZERRA DA SILVA (CNPJ 30.740.319/0001-14), nome fantasia PLANTA Y RAIZ</strong>, viabilizando o agendamento de orientações técnicas, consultas de telemedicina, emissão de prescrições canábicas e acompanhamento contínuo de pacientes através de salas de teleatendimento criptografadas de ponta a ponta.
                   </p>
                   <p className="mt-2">
-                    A PLANTA Y RAIZ LTDA fornece ao(à) MÉDICO(A) software como serviço (SaaS), isto é, infraestrutura tecnológica em nuvem com prontuário eletrônico, agendamento de teleconsultas, consulta por videochamada e consulta por chat, além de apoio à organização documental do fluxo regulatório. O(A) MÉDICO(A) contrata um serviço tecnológico para viabilizar sua prática digital, preservando integralmente sua independência clínica. A plataforma não é clínica médica e não interfere na conduta clínica.
+                    A PLANTA Y RAIZ fornece ao(à) MÉDICO(A) software como serviço (SaaS), isto é, infraestrutura tecnológica em nuvem com prontuário eletrônico, agendamento de teleconsultas, consulta por videochamada e consulta por chat, além de apoio à organização documental do fluxo regulatório. O(A) MÉDICO(A) contrata um serviço tecnológico para viabilizar sua prática digital, preservando integralmente sua independência clínica. A plataforma não é clínica médica e não interfere na conduta clínica.
                   </p>
                   <p className="mt-2">
                     Os valores de eventuais planos de assinatura remuneram o acesso às ferramentas tecnológicas e são distintos dos honorários de cada atendimento. Nas consultas, 93% do valor são repassados ao(à) MÉDICO(A) e 7% remuneram a plataforma, em todos os planos; nas vendas do catálogo de produtos, a comissão da plataforma é de 5%. Preços, repasses e condições vigentes constam em /precos e nos Termos de Uso.
@@ -353,7 +353,7 @@ export const DoctorContractModal = ({
                     Cláusula 6ª — Da Autorização de Uso de Imagem, Nome e Publicidade Institucional (Meta, Google e Redes Sociais)
                   </h4>
                   <p>
-                    O(A) MÉDICO(A) CONTRATADO(A) autoriza expressamente e de forma voluntária e gratuita a PLANTA Y RAIZ LTDA a veicular seu nome profissional, fotografia, especialidade, número de inscrição no CRM/UF e titulações acadêmicas em suas redes sociais oficiais (Meta Platforms - Instagram e Facebook, Google Ads, YouTube, TikTok, LinkedIn) e nos canais digitais da plataforma, com finalidade exclusivamente educativa, informativa e de divulgação dos serviços de telemedicina e acolhimento clínico, em estrita observância à Resolução CFM nº 2.336/2023 e à LGPD (Lei nº 13.709/2018), sem qualquer promessa de cura ou sensacionalismo.
+                    O(A) MÉDICO(A) CONTRATADO(A) autoriza expressamente e de forma voluntária e gratuita a PLANTA Y RAIZ a veicular seu nome profissional, fotografia, especialidade, número de inscrição no CRM/UF e titulações acadêmicas em suas redes sociais oficiais (Meta Platforms - Instagram e Facebook, Google Ads, YouTube, TikTok, LinkedIn) e nos canais digitais da plataforma, com finalidade exclusivamente educativa, informativa e de divulgação dos serviços de telemedicina e acolhimento clínico, em estrita observância à Resolução CFM nº 2.336/2023 e à LGPD (Lei nº 13.709/2018), sem qualquer promessa de cura ou sensacionalismo.
                   </p>
                 </div>
               </div>

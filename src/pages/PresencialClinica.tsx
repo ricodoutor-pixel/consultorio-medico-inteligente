@@ -109,6 +109,7 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
         <section aria-labelledby="exames-t" className="space-y-5">
           <div>
             <h2 id="exames-t" className={H2}>Exames e serviços</h2>
+            <p className="mt-1 text-muted-foreground">Nos serviços sem agendamento online, o valor é uma referência e precisa ser confirmado.</p>
           </div>
           <ClinicServices clinic={clinic} onBook={book} />
         </section>

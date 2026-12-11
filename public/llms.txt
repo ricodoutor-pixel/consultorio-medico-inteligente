@@ -30,7 +30,7 @@
 - [Como funciona](https://plantayraiz.com.br/como-funciona): passo a passo do atendimento.
 - [Telemedicina](https://plantayraiz.com.br/telemedicina): consultas por chat e vídeo.
 - [Atendimento presencial](https://plantayraiz.com.br/presencial): mapa das clínicas parceiras.
-- [Clínica 1Cor (UMCOR), Barueri/Alphaville](https://plantayraiz.com.br/presencial/1cor-umcor-barueri-alphaville): unidade parceira com exames do coração. Em breve: consulta com médico prescritor.
+- [Clínica 1Cor (UMCOR), Barueri/Alphaville](https://plantayraiz.com.br/presencial/1cor-umcor-barueri-alphaville): unidade parceira com exames do coração.
 - [Teste ergométrico em Barueri](https://plantayraiz.com.br/presencial/barueri/teste-ergometrico): R$ 175, preparo e agendamento.
 - [Holter e MAPA 24h em Barueri](https://plantayraiz.com.br/presencial/barueri/holter-mapa): R$ 175 cada.
 - [Reabilitação cardíaca em Barueri](https://plantayraiz.com.br/presencial/barueri/reabilitacao-cardiaca): programa R$ 3.060.

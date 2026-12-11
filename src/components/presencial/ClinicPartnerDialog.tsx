@@ -14,9 +14,9 @@ import { BRISA_WHATSAPP } from "@/lib/whatsapp-brisa";
 
 const STEPS = [
   { title: "Cadastro", text: "Você preenche os dados e aceita o contrato." },
-  { title: "Análise do administrador", text: "Entramos em contato em até 12 horas para conferir os documentos." },
-  { title: "Contrato em vigor", text: "O contrato começa a valer quando o cadastro é aprovado." },
-  { title: "Clínica no mapa", text: "Sua página e sua agenda ficam abertas aos pacientes." },
+  { title: "Análise do administrador", text: "Em até 12 horas entramos em contato para conferir os documentos." },
+  { title: "Contrato em vigor", text: "Começa a valer no dia em que o cadastro é aprovado." },
+  { title: "Clínica no mapa", text: "Assim que o cadastro é aprovado, sua página e sua agenda abrem aos pacientes." },
 ];
 const SELECT = "h-10 w-full rounded-md border border-input bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm";
 
@@ -182,7 +182,7 @@ export function ClinicPartnerDialog({ open, onOpenChange }: { open: boolean; onO
                   <Checkbox id="clinic-digital" checked={digital} onCheckedChange={(v) => setDigital(v === true)} className="mt-0.5" />
                   <Label htmlFor="clinic-digital" className="leading-snug">Quero conhecer a gestão digital (R$ 3.500/mês)</Label>
                 </div>
-                <p className="text-sm text-muted-foreground">Instagram, Facebook e Google Perfil da Empresa, com 2 postagens por semana em cada um, e assistente virtual no WhatsApp. Você não precisa contratar para ser parceiro, e marcar aqui não gera cobrança.</p>
+                <p className="text-sm text-muted-foreground">Instagram, Facebook e Google Perfil da Empresa, com 2 postagens por semana em cada um, e assistente virtual no WhatsApp. Não muda o repasse das consultas e dos exames. Você não precisa contratar para ser parceiro, e marcar aqui não gera cobrança.</p>
               </div>
               <div className="min-w-0 space-y-4 sm:col-span-2">
                 {contract && (

@@ -42,6 +42,8 @@ export default function DoctorContractViewerModal({ open, onClose, contract }: P
     ? new Date(contract.signed_at).toLocaleString("pt-BR", { dateStyle: "full", timeStyle: "medium" })
     : "Data não registrada";
   
+  // Contratos já assinados (antes da v1.2) mostram a contratante que constava na assinatura.
+  const current = contract.contract_version === "v1.2";
   const signerIp = contract.signer_ip || "IP não capturado (Auditoria Pendente)";
   const sha512Hash = contract.sha512_hash || "Hash não disponível (Pendente de assinatura)";
 
@@ -108,7 +110,7 @@ export default function DoctorContractViewerModal({ open, onClose, contract }: P
                 Instrumento Particular de Credenciamento Médico e Intermediação Tecnológica
               </h3>
               <p className="text-[11px] text-muted-foreground mt-0.5">
-                PLANTA Y RAIZ LTDA (CNPJ 58.283.475/0001-00) • Av. Paulista, 1106 - São Paulo, SP
+                {current ? "30.740.319 EDILSON BEZERRA DA SILVA (CNPJ 30.740.319/0001-14), nome fantasia PLANTA Y RAIZ" : "PLANTA Y RAIZ LTDA (CNPJ 58.283.475/0001-00) • Av. Paulista, 1106 - São Paulo, SP"}
               </p>
             </div>
 
@@ -117,7 +119,7 @@ export default function DoctorContractViewerModal({ open, onClose, contract }: P
                 Cláusula 1ª — Do Objeto e Escopo de Credenciamento
               </h4>
               <p className="text-justify text-slate-300">
-                O presente instrumento formaliza o credenciamento do(a) <strong>CONTRATADO(A)</strong> perante a plataforma digital <strong>Planta y Raíz Ltda</strong>, autorizando a realização de orientações técnicas, teleconsultas em salas criptografadas, emissão de receituários eletrônicos para cannabis medicinal e acompanhamento terapêutico continuado de pacientes.
+                O presente instrumento formaliza o credenciamento do(a) <strong>CONTRATADO(A)</strong> perante a plataforma digital <strong>{current ? "Planta y Raiz" : "Planta y Raíz Ltda"}</strong>, autorizando a realização de orientações técnicas, teleconsultas em salas criptografadas, emissão de receituários eletrônicos para cannabis medicinal e acompanhamento terapêutico continuado de pacientes.
               </p>
             </div>
 
@@ -162,7 +164,7 @@ export default function DoctorContractViewerModal({ open, onClose, contract }: P
                 Cláusula 6ª — Da Autorização de Uso de Imagem, Nome e Publicidade Institucional (Meta, Google e Redes Sociais)
               </h4>
               <p className="text-justify text-slate-300">
-                O(A) CONTRATADO(A) autoriza expressamente e de forma voluntária e gratuita a PLANTA Y RAIZ LTDA a veicular seu nome profissional, fotografia, especialidade, número de inscrição no CRM/UF e titulações acadêmicas em suas redes sociais oficiais (Meta Platforms - Instagram e Facebook, Google Ads, YouTube, TikTok, LinkedIn) e nos canais digitais da plataforma, com finalidade exclusivamente educativa, informativa e de divulgação dos serviços de telemedicina e acolhimento clínico, em estrita observância à Resolução CFM nº 2.336/2023 e à LGPD (Lei nº 13.709/2018), sem qualquer promessa de cura ou sensacionalismo.
+                O(A) CONTRATADO(A) autoriza expressamente e de forma voluntária e gratuita a {current ? "PLANTA Y RAIZ" : "PLANTA Y RAIZ LTDA"} a veicular seu nome profissional, fotografia, especialidade, número de inscrição no CRM/UF e titulações acadêmicas em suas redes sociais oficiais (Meta Platforms - Instagram e Facebook, Google Ads, YouTube, TikTok, LinkedIn) e nos canais digitais da plataforma, com finalidade exclusivamente educativa, informativa e de divulgação dos serviços de telemedicina e acolhimento clínico, em estrita observância à Resolução CFM nº 2.336/2023 e à LGPD (Lei nº 13.709/2018), sem qualquer promessa de cura ou sensacionalismo.
               </p>
             </div>
           </div>

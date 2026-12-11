@@ -25,13 +25,13 @@ async function generateSha512(input: string): Promise<string> {
   return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 
+const CONTRACT_VERSION = "v1.2";
+
 const PLANTA_Y_RAIZ_ENTITY = {
-  razao_social: "PLANTA Y RAIZ LTDA",
-  cnpj: "58.283.475/0001-00",
-  inscricao_municipal: "8.941.205-0",
-  sede: "Av. Paulista, 1106 - Bela Vista, São Paulo - SP, CEP 01310-100",
-  representante_legal: "Dr. Edilson Bezerra da Silva",
-  cargo_representante: "Diretor Clínico & CEO",
+  razao_social: "30.740.319 EDILSON BEZERRA DA SILVA",
+  nome_fantasia: "PLANTA Y RAIZ",
+  cnpj: "30.740.319/0001-14",
+  representante_legal: "Edilson Bezerra da Silva",
 };
 
 serve(async (req) => {
@@ -52,8 +52,10 @@ serve(async (req) => {
       doctor_id,
       user_id,
       signer_user_agent = req.headers.get("user-agent") || "Navegador Web Seguro",
-      contract_version = "v1.0",
-    } = body;
+          } = body;
+
+    // A versão sai do servidor: é a que traz a contratante atual.
+    const contract_version = CONTRACT_VERSION;
 
     // Determinação fidedigna do IP do signatário através dos headers HTTP da Edge / CDN
     const headerIp = req.headers.get("cf-connecting-ip") || 
@@ -177,14 +179,14 @@ TERMOS CFM: RESOLUÇÃO CFM Nº 2.336/2023, RESOLUÇÃO CFM Nº 2.314/2022 E LEI
   </div>
 
   <div class="parties">
-    <p style="margin: 0 0 8px 0;"><strong>CONTRATANTE:</strong> <strong>${PLANTA_Y_RAIZ_ENTITY.razao_social}</strong>, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº <strong>${PLANTA_Y_RAIZ_ENTITY.cnpj}</strong>, com sede em ${PLANTA_Y_RAIZ_ENTITY.sede}, neste ato representada por seu Diretor Clínico, ${PLANTA_Y_RAIZ_ENTITY.representante_legal}.</p>
+    <p style="margin: 0 0 8px 0;"><strong>CONTRATANTE:</strong> <strong>${PLANTA_Y_RAIZ_ENTITY.razao_social}</strong>, nome fantasia ${PLANTA_Y_RAIZ_ENTITY.nome_fantasia}, inscrita no CNPJ sob o nº <strong>${PLANTA_Y_RAIZ_ENTITY.cnpj}</strong>, neste ato representada por seu titular, ${PLANTA_Y_RAIZ_ENTITY.representante_legal}.</p>
     <p style="margin: 0;"><strong>CONTRATADO(A):</strong> <strong>${fullName}</strong>, médico(a) devidamente inscrito(a) no Conselho Regional de Medicina sob o <strong>CRM-${crmUf} nº ${crm}</strong>, portador(a) do CPF nº <strong>${cpf}</strong>.</p>
   </div>
 
   <div class="clause">
     <div class="clause-title">Cláusula 1ª — Do Objeto e Intermediação Tecnológica</div>
     <div class="clause-body">
-      O presente contrato tem por objeto o credenciamento do(a) CONTRATADO(A) para prestação autônoma de serviços médicos, orientações técnicas e consultas de telemedicina por meio da infraestrutura tecnológica disponibilizada pela CONTRATANTE na plataforma digital Planta y Raíz Ltda (plantayraiz.com.br).
+      O presente contrato tem por objeto o credenciamento do(a) CONTRATADO(A) para prestação autônoma de serviços médicos, orientações técnicas e consultas de telemedicina por meio da infraestrutura tecnológica disponibilizada pela CONTRATANTE na plataforma digital Planta y Raiz (plantayraiz.com.br).
     </div>
   </div>
 

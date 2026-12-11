@@ -29,7 +29,7 @@ const CATEGORY_GREETING: Record<ChatCategory, string> = {
   lojista:
     "Sou a Enf. Brisa da Planta y Raiz. Posso te apresentar nossa parceria de marketplace verificado ANVISA (comissão 5–15%) e o processo de onboarding da sua loja. Qual sua categoria de produtos?",
   afiliado:
-    "Sou a Enf. Brisa da Planta y Raiz. Vou te explicar o programa de afiliados 3 gerações (25/15/10%) e Planta-Coins. Me conta um pouco sobre seu público?",
+    "Sou a Enf. Brisa da Planta y Raiz. Vou te explicar o programa de parceiros e as regras de indicação direta. Me conta um pouco sobre seu público?",
   investidor:
     "Sou a Enf. Brisa da Planta y Raiz. Posso te compartilhar dados institucionais e agendar uma call com a diretoria. Qual seu foco: tese, tração ou roadmap?",
   imprensa:

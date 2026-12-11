@@ -1385,9 +1385,7 @@ export default function ConsultaMedica() {
                 <Gift size={18} className="text-primary" /> Obrigado pela avaliação! Indique a Planta y Raiz
               </h2>
               <p className="text-xs text-muted-foreground">
-                Quando alguém indicado por você contrata um serviço, 50% do valor líquido é distribuído na rede em
-                três níveis (25%, 15% e 10%). Os ganhos dependem de indicações que realmente contratem — não há ganho
-                garantido.
+                Só quem indicou diretamente pode receber comissão, sobre planos e vendas da loja confirmados. Consultas não geram comissão e paciente não recebe por indicar paciente.
               </p>
               {refLink ? (
                 <>

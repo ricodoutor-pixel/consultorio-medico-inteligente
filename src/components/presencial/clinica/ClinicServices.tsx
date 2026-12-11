@@ -1,4 +1,4 @@
-import { Activity, Baby, Dumbbell, Footprints, Gauge, HeartPulse, Medal, Stethoscope, Syringe, Watch, Wind, type LucideIcon } from "lucide-react";
+import { Activity, Baby, Dumbbell, Footprints, Gauge, HeartPulse, Medal, Sparkles, Stethoscope, Syringe, Watch, Wind, type LucideIcon } from "lucide-react";
 import { isBookable, isSoon } from "@/components/presencial/ClinicBooking";
 import { Button } from "@/components/ui/button";
 import { clinicPrice, pyrWhatsapp, type ClinicService, type PartnerClinic } from "@/data/partner-clinics";
@@ -6,7 +6,7 @@ import { clinicPrice, pyrWhatsapp, type ClinicService, type PartnerClinic } from
 /** Ícone pelo nome do serviço, para servir a qualquer clínica. */
 const ICONS: [RegExp, LucideIcon][] = [
   [/pedi[aá]tric|infantil/i, Baby], [/ecocardio|ultrassom/i, HeartPulse], [/eletrocardio|ecg/i, Activity], [/ergoespiro|espirometria/i, Wind],
-  [/ergom[eé]tric|esteira/i, Footprints], [/holter/i, Watch], [/mapa|press[aã]o/i, Gauge], [/reabilita|fisio/i, Dumbbell], [/atleta|esport/i, Medal], [/vacina|imuniza/i, Syringe], [/consulta/i, Stethoscope],
+  [/ergom[eé]tric|esteira/i, Footprints], [/holter/i, Watch], [/mapa|press[aã]o/i, Gauge], [/reabilita|fisio/i, Dumbbell], [/atleta|esport/i, Medal], [/vacina|imuniza|enferm/i, Syringe], [/consulta|m[eé]dica/i, Stethoscope], [/est[eé]tica/i, Sparkles],
 ];
 const iconOf = (name: string) => ICONS.find(([re]) => re.test(name))?.[1] ?? HeartPulse;
 

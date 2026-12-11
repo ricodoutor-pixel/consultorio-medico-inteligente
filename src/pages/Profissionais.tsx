@@ -1,5 +1,5 @@
 import { publicPracticeAreas, primaryPracticeArea } from "@/lib/practice-areas";
-import { useState, useEffect, useMemo } from "react";
+import { Fragment, useState, useEffect, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -23,7 +23,6 @@ import { buildDoctorDescription, buildDoctorTitle, buildPhysicianJsonLd, buildPr
 import { cityPageForDoctor } from "@/data/cidades";
 import { conditionsForDoctor } from "@/lib/condition-doctors";
 import { CONDITIONS } from "@/data/condicoes";
-import { LawyerDirectory } from "@/components/legal/LawyerDirectory";
 
 const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
 const stagger = { visible: { transition: { staggerChildren: 0.08 } } };
@@ -388,6 +387,9 @@ const ProfessionalDetail = ({ id, professionals }: { id: string; professionals: 
   );
 };
 
+/** A vitrine só mostra médicos e outras profissões de saúde. */
+const HEALTH_CATEGORIES = categories.filter((c) => !["Jardineiros & Cultivo", "Advogados"].includes(c));
+
 const Profissionais = () => {
   const { id } = useParams();
   // ?aviso=indisponivel: chegou de um médico retirado (redirecionamento 301 do servidor).
@@ -449,6 +451,7 @@ const Profissionais = () => {
 
     if (q) {
       return professionals.filter((p) => {
+        if (!HEALTH_CATEGORIES.includes(p.category)) return false;
         const nameMatch = (p.name || "").toLowerCase().includes(q);
         const crmMatch = (p.crm || "").toLowerCase().includes(q);
         const bioMatch = (p.bio || "").toLowerCase().includes(q);
@@ -489,7 +492,7 @@ const Profissionais = () => {
               Lista de <span className="text-gradient-green">médicos prescritores</span> de cannabis medicinal
             </h1>
             <p className="text-sm md:text-lg max-w-3xl font-medium leading-relaxed text-muted-foreground">
-              Todos os profissionais desta lista têm registro ativo no seu conselho e cadastro aprovado pela nossa equipe. A consulta é online, de qualquer lugar do Brasil: por vídeo (R$ 150) ou por chat (R$ 100), com pagamento por Pix ou cartão. Escolha o médico, veja os horários e agende. A indicação de qualquer tratamento depende da avaliação médica individual.
+              Os médicos têm CRM conferido e cadastro aprovado pela nossa equipe. Os outros profissionais de saúde ficam em abas separadas, e cada um atende dentro da própria profissão. A consulta médica é online, de qualquer lugar do Brasil: por vídeo (R$ 150) ou por chat (R$ 100), com pagamento por Pix ou cartão. Escolha o médico, veja os horários e agende. A indicação de qualquer tratamento depende da avaliação médica individual.
             </p>
           </motion.div>
 
@@ -502,7 +505,7 @@ const Profissionais = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Buscar médico por nome, CRM ou área de atuação..."
+                placeholder="Buscar por nome, registro ou área de atuação..."
                 className="w-full pl-12 pr-11 py-3.5 bg-card/80 hover:bg-card focus:bg-card border border-border/80 focus:border-primary rounded-2xl text-sm md:text-base text-foreground placeholder:text-muted-foreground outline-none transition-all shadow-sm focus:ring-2 focus:ring-primary/20"
               />
               {searchQuery && (
@@ -537,12 +540,13 @@ const Profissionais = () => {
           {/* Tabs - scroll horizontal no mobile */}
 
           <div className="flex gap-1.5 md:gap-2 mb-6 md:mb-10 overflow-x-auto pb-2 -mx-4 px-4 md:mx-0 md:px-0 md:flex-wrap scrollbar-hide">
-            {/* Categorias sem profissionais ficam escondidas (10/12/2026); o cadastro continua. */}
-            {categories.filter((cat) => cat !== "Jardineiros & Cultivo").map((cat) => {
+            {/* Só categorias de saúde; cultivo e advogados têm espaço próprio fora da vitrine médica. */}
+            {HEALTH_CATEGORIES.map((cat, i) => {
               const count = professionals.filter(p => p.category === cat).length;
               return (
+                <Fragment key={cat}>
+                {i === 1 && <span className="flex shrink-0 items-center whitespace-nowrap pl-3 pr-1 text-xs font-bold text-muted-foreground md:text-sm">Outros profissionais de saúde:</span>}
                 <button
-                  key={cat}
                   onClick={() => {
                     setActiveCategory(cat);
                     setSearchQuery("");
@@ -555,12 +559,13 @@ const Profissionais = () => {
                 >
                   {cat} ({count})
                 </button>
+                </Fragment>
               );
             })}
           </div>
 
           {/* Cards - grid responsivo ou estado vazio */}
-          {activeCategory === "Advogados" && !searchQuery.trim() ? <LawyerDirectory /> : filtered.length === 0 ? (
+          {filtered.length === 0 ? (
             <div className="text-center py-16 px-4 bg-card/40 border border-border/70 rounded-3xl max-w-lg mx-auto my-8">
               <div className="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4 border border-primary/20">
                 <Search className="w-7 h-7" />

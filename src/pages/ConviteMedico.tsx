@@ -9,7 +9,7 @@ export default function ConviteMedico() {
   return (
     <div className="min-h-screen bg-slate-50 font-sans selection:bg-emerald-200">
       <Helmet>
-        <title>Convite Exclusivo - Sócio Prescritor Planta y Raíz</title>
+        <title>Convite para médicos - Planta y Raíz</title>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
@@ -27,15 +27,15 @@ export default function ConviteMedico() {
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                   </span>
-                  Vagas Limitadas para Sócios Prescritores
+                  Cadastro aberto para médicos
                 </div>
                 
                 <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
-                  Recupere sua <span className="text-emerald-400">Autonomia</span> e Multiplique seu <span className="text-emerald-400">Faturamento</span>
+                  Atenda online com <span className="text-emerald-400">Autonomia</span> e <span className="text-emerald-400">Transparência</span>
                 </h1>
                 
                 <p className="text-lg md:text-xl text-emerald-100/90 mb-10 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                  Junte-se à Planta y Raíz como Médico Sócio Prescritor. A única plataforma de telemedicina canabinoide do Brasil com taxa de apenas 7% e repasse financeiro instantâneo.
+                  Junte-se à Planta y Raíz como médico prescritor. Plataforma de telemedicina canabinoide com taxa de 7% por consulta.
                 </p>
 
                 <div className="hidden lg:flex items-center gap-4 text-emerald-100/80 text-sm font-medium">
@@ -101,7 +101,7 @@ export default function ConviteMedico() {
         <div className="container mx-auto px-6">
           <div className="flex flex-col lg:flex-row items-center gap-16 max-w-6xl mx-auto">
             <div className="lg:w-1/2">
-              <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-6">A Solução: Seja Sócio Prescritor</h2>
+              <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-6">Como funciona para o médico</h2>
               <p className="text-lg text-slate-600 mb-8 leading-relaxed">
                 A Planta y Raíz foi desenvolvida por médicos, para médicos. Nós invertemos a lógica do mercado para garantir que a maior fatia do lucro fique com quem realmente importa: <strong className="text-emerald-700">você</strong>.
               </p>
@@ -111,7 +111,7 @@ export default function ConviteMedico() {
                   "Taxa justa de apenas 7% por atendimento.",
                   "Repasse via PIX imediato após a consulta.",
                   "Liberdade total para definir o preço da sua consulta.",
-                  "Inteligência Artificial Integrada para apoio diagnóstico.",
+                  "Assistente de IA para organizar o atendimento, com decisão sempre do médico.",
                   "Consultório digital completo e criptografado (HIPAA compliance).",
                   "Sem mensalidades, anuidades ou taxas escondidas."
                 ].map((item, i) => (
@@ -131,7 +131,7 @@ export default function ConviteMedico() {
                     <ShieldCheck className="h-8 w-8" />
                   </div>
                   <div>
-                    <h3 className="text-2xl font-bold text-slate-900">Potencial de Ganhos</h3>
+                    <h3 className="text-2xl font-bold text-slate-900">Divisão da consulta</h3>
                     <p className="text-emerald-600 font-medium">Transparência Total</p>
                   </div>
                 </div>
@@ -160,11 +160,6 @@ export default function ConviteMedico() {
                   </div>
                 </div>
                 
-                <div className="mt-8 bg-slate-50 rounded-xl p-5 border border-slate-100">
-                  <p className="text-sm text-slate-600 text-center">
-                    Simulação: Atendendo 10 pacientes por dia a R$ 200,00, você fatura <strong>R$ 37.200,00 líquidos</strong> por mês trabalhando de onde quiser.
-                  </p>
-                </div>
               </div>
             </div>
           </div>
@@ -177,10 +172,10 @@ export default function ConviteMedico() {
         <div className="container mx-auto px-6 relative z-10">
           <div className="max-w-3xl mx-auto text-center">
             <h2 className="text-3xl md:text-5xl font-bold mb-6">Pronto para transformar sua carreira médica?</h2>
-            <p className="text-xl text-slate-300 mb-10">Junte-se à revolução da medicina canabinoide no Brasil. O cadastro é rápido e a ativação da sua clínica digital é imediata.</p>
+            <p className="text-xl text-slate-300 mb-10">Junte-se à revolução da medicina canabinoide no Brasil. O cadastro é rápido e o atendimento começa depois da aprovação do CRM.</p>
             <Button asChild size="lg" className="h-16 px-10 bg-emerald-500 hover:bg-emerald-400 text-white text-xl font-bold rounded-xl shadow-[0_0_40px_-10px_rgba(16,185,129,0.5)] transition-all hover:scale-105">
               <Link to="/cadastro-profissional">
-                Quero ser Sócio Prescritor <ArrowRight className="ml-2 h-6 w-6" />
+                Quero me cadastrar <ArrowRight className="ml-2 h-6 w-6" />
               </Link>
             </Button>
           </div>

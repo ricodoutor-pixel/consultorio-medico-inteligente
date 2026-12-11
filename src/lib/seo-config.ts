@@ -165,7 +165,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
   "/afiliados": {
     title: `Programa de Afiliados | ${BRAND}`,
     description:
-      "Indique pacientes e profissionais e receba comissões recorrentes em três gerações. Painel com links, métricas e saques via Pix.",
+      "Programa de parceiros com comissão só por indicação direta de planos e produtos. Consultas não geram comissão.",
     keywords: "afiliados cannabis medicinal Brasil, indicação cannabis São Paulo, programa parceiros canabinoides",
     canonical: `${BASE}/afiliados`,
     h1: "Cannabis Medicinal em São Paulo e Brasil — Programa de Afiliados Planta y Raiz",

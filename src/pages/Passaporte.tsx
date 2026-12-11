@@ -201,7 +201,7 @@ export default function Passaporte() {
           <Leaf className="w-3.5 h-3.5" /> plantayraiz.com.br
         </Link>
         <p className="text-[10px] text-muted-foreground mt-2">
-          Documento gerado em {formatDate(data!.created_at)} • Plataforma de intermediação CNAE 6209-1/00
+          Documento gerado em {formatDate(data!.created_at)} • Plataforma de intermediação em saúde digital
         </p>
       </footer>
     </PassportShell>

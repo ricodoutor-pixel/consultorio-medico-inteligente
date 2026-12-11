@@ -442,7 +442,7 @@ const Precos = () => {
           </h3>
           <div className="grid sm:grid-cols-2 gap-3 text-[11px] text-muted-foreground leading-relaxed">
             <p>
-              <strong className="text-foreground">Razão Social:</strong> Planta y Raiz Ltda · <strong>CNAE 6209-1/00</strong> —
+              <strong className="text-foreground">Razão Social:</strong> 30.740.319 EDILSON BEZERRA DA SILVA (CNPJ 30.740.319/0001-14), nome fantasia Planta y Raiz —
               plataforma tecnológica SaaS (Software as a Service — software como serviço) para médicos e intermediação digital. Não somos uma clínica médica. O médico contrata infraestrutura em nuvem para prontuário, agendamento e consultas por vídeo e chat, preservando sua independência clínica.
             </p>
             <p>

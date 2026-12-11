@@ -12,8 +12,8 @@ const sections = [
     title: "1. Identificação do Controlador",
     icon: FileText,
     content: [
-      "Razão Social: Planta y Raiz — Tecnologia em Saúde Digital Ltda.",
-      "CNAE Principal: 6209-1/00 (Suporte técnico, manutenção e outros serviços em tecnologia da informação) — atuação como plataforma de intermediação digital em telessaúde.",
+      "Razão Social: 30.740.319 EDILSON BEZERRA DA SILVA (CNPJ 30.740.319/0001-14), nome fantasia Planta y Raiz.",
+      "Atividade: plataforma de telemedicina e intermediação digital em telessaúde.",
       "Encarregado de Dados (DPO) — interino: Dra. Suelen Naves Rodrigues, CRM-PR 49354 · Supervisora Técnica Médica.",
       "Canal oficial do DPO: dpo@plantayraiz.com.br · WhatsApp +55 11 99136-3154 (Enfª Brisa redireciona ao DPO).",
       "Substituição do DPO interino por DPO terceirizado especializado em LGPD está prevista para o próximo ciclo de governança; este RIPD será atualizado na nomeação.",

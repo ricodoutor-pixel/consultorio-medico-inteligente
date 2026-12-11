@@ -57,7 +57,7 @@ export const Footer = () => {
               <p>Razão Social: 30.740.319 EDILSON BEZERRA DA SILVA</p>
               <p>CNPJ: 30.740.319/0001-14</p>
               <p>Nome fantasia: Planta y Raiz</p>
-              <p>CNAE 6209-1/00 — Intermediação digital em saúde.</p>
+              <p>Plataforma de telemedicina e intermediação digital em saúde.</p>
               <div className="pt-1.5 border-t border-border/40 space-y-0.5 text-foreground/80 font-medium">
                 <p>• <strong>Software no INPI:</strong> Proc. nº 512026007103-8 (Lei nº 9.609/1998 — Proteção de Código-Fonte e IA)</p>
                 <p>• <strong>Marca Registrada:</strong> PLANTA Y RAÍZ — Proc. INPI nº 944933084 (Classe NCL 44 - Serviços Médicos e Telemedicina)</p>

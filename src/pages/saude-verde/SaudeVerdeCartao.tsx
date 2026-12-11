@@ -574,7 +574,7 @@ export default function SaudeVerdeCartao() {
             {/* LEGAL */}
             <div className="text-xs text-muted-foreground space-y-2">
               <p>
-                A {BRAND} <strong>não é um plano de saúde</strong>. É uma plataforma de intermediação (CNAE 6209-1/00) que conecta o usuário à rede credenciada e viabiliza o pagamento dos atendimentos. Os serviços de saúde são de responsabilidade dos prestadores parceiros.
+                A {BRAND} <strong>não é um plano de saúde</strong>. É uma plataforma de intermediação em saúde digital que conecta o usuário à rede credenciada e viabiliza o pagamento dos atendimentos. Os serviços de saúde são de responsabilidade dos prestadores parceiros.
               </p>
               <p>*Valores de referência em SP Capital, podendo variar de acordo com o prestador e a região. Valores sujeitos a alteração sem aviso prévio.</p>
               <p>Copyright © {new Date().getFullYear()} {BRAND}. Todos os direitos reservados.</p>

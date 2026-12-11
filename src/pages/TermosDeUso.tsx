@@ -161,7 +161,7 @@ const TermosDeUso = () => {
           <section className="space-y-3">
             <h2 className="text-lg font-display font-black text-foreground">📸 12. Autorização de Uso de Imagem, Nome e Publicidade Institucional (Profissionais de Saúde) ⚖️</h2>
             <p>
-              Ao realizar o credenciamento profissional na plataforma mediante o clique de aceite nos termos de cadastro ou ao firmar digitalmente o Contrato de Credenciamento Médico, o(a) <strong className="text-foreground">MÉDICO(A) ou PROFISSIONAL DE SAÚDE</strong> outorga à <strong className="text-foreground">Planta y Raiz Ltda</strong> autorização prévia, expressa, voluntária e gratuita para o uso e veiculação de sua imagem e dados profissionais, sob as seguintes condições irrevogáveis enquanto perdurar o credenciamento:
+              Ao realizar o credenciamento profissional na plataforma mediante o clique de aceite nos termos de cadastro ou ao firmar digitalmente o Contrato de Credenciamento Médico, o(a) <strong className="text-foreground">MÉDICO(A) ou PROFISSIONAL DE SAÚDE</strong> outorga à <strong className="text-foreground">Planta y Raiz</strong> autorização prévia, expressa, voluntária e gratuita para o uso e veiculação de sua imagem e dados profissionais, sob as seguintes condições irrevogáveis enquanto perdurar o credenciamento:
             </p>
             <ul className="list-disc pl-6 space-y-1.5">
               <li>

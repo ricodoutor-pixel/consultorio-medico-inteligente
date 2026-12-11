@@ -56,6 +56,14 @@ const stagger = {
   visible: { transition: { staggerChildren: 1.5 } },
 };
 
+const COMPANY: [string, string][] = [
+  ["Razão social", "30.740.319 EDILSON BEZERRA DA SILVA (empresário individual)."],
+  ["Nome fantasia", "Planta y Raiz (ou Planta y Raiz — Mega Clínica Digital)."],
+  ["CNPJ", "30.740.319/0001-14."],
+  ["Modelo de operação", "Fornece tecnologia (SaaS) para médicos prescritores independentes atenderem por telemedicina e intermediação digital para pacientes. Não vende, não fabrica e não entrega medicamentos: a aquisição ocorre em farmácias credenciadas ou por importação regulamentada pela Anvisa (RDC 660/2022)."],
+  ["Propriedade intelectual", "Processos no INPI referentes ao software da plataforma (Proc. nº 512026007103-8) e à marca Planta y Raiz (Proc. nº 944933084)."],
+];
+
 export default function NossaHistoria() {
   return (
     <div className="min-h-dvh bg-[#04080F] text-foreground">
@@ -122,6 +130,21 @@ export default function NossaHistoria() {
               os atendimentos realizados ao redor do mundo. <strong className="text-white">"Nós Realmente entendemos o valor da vida, porque sabemos a dor e o preço da ausência."</strong>
             </motion.p>
           </motion.article>
+
+          {/* Dados da empresa: conferidos no cartão CNPJ da Receita Federal em 11/12/2026. */}
+          <motion.section variants={fadeUp} aria-labelledby="empresa-t" className="mb-14 rounded-2xl border border-white/15 bg-white/[0.03] p-5 sm:p-8 text-sm sm:text-base leading-[1.6] text-gray-200/90">
+            <h2 id="empresa-t" className="mb-4 text-xl sm:text-2xl font-black text-white">Quem opera a Planta y Raiz</h2>
+            <p className="mb-5">
+              A Planta y Raiz é o nome fantasia de <strong className="text-white">30.740.319 EDILSON BEZERRA DA SILVA</strong> (CNPJ 30.740.319/0001-14),
+              que opera uma plataforma de intermediação em saúde digital e software como serviço (SaaS) focada em medicina integrativa e cannabis medicinal.
+            </p>
+            <h3 className="mb-3 font-bold text-white">Principais dados cadastrais e atuação</h3>
+            <dl className="space-y-3">
+              {COMPANY.map(([k, v]) => (
+                <div key={k}><dt className="inline font-bold text-white">{k}: </dt><dd className="inline">{v}</dd></div>
+              ))}
+            </dl>
+          </motion.section>
 
           {/* Vídeo YouTube — capa (poster) até o clique para evitar tela preta */}
           <motion.div variants={fadeUp} className="mb-14">

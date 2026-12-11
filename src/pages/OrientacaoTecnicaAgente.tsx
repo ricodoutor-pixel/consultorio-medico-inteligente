@@ -900,7 +900,7 @@ export default function OrientacaoTecnicaAgente() {
     <div className="min-h-dvh bg-background flex flex-col">
       <Navbar />
 
-      <main className="flex-1 pt-[calc(var(--site-header-height,96px)+16px)] pb-12">
+      <main className="flex-1 pt-[calc(var(--site-header-height,96px)+16px)] pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] xl:pb-12">
         <div className="container mx-auto px-4 max-w-3xl">
           {/* Cabeçalho */}
           {phase !== "room" && (

@@ -14,10 +14,14 @@ export interface ClinicService {
   prep?: string[];
   /** Uma linha para o cartão. */
   hint?: string;
+  /** Resumo que abre ao tocar no cartão. */
+  about?: { text: string; for?: string[]; how?: string[] };
 }
 
 /** srcset: versões menores em WebP; mobile: imagem própria para celular. */
-export interface ClinicImage { src: string; alt: string; srcset?: string; mobile?: string; mobile_srcset?: string }
+export interface ClinicImage { src: string; alt: string; srcset?: string; mobile?: string; mobile_srcset?: string; /** Foto do médico: só aparece com nome e CRM cadastrados. */ doctor?: boolean }
+/** Público em destaque, com os serviços indicados para ele. */
+export interface ClinicAudience { title: string; text: string; service_ids: string[] }
 export interface ClinicUnit { name: string; address: string; note?: string }
 
 /** Conteúdo da página pública, cadastrado no painel. */
@@ -31,6 +35,7 @@ export interface ClinicPageContent {
   highlights?: string[];
   /** Programa em destaque (ex.: reabilitação). */
   program?: { service_id?: string; title: string; text: string; items?: string[]; note?: string };
+  audiences?: ClinicAudience[];
   whatsapp_text?: string;
   faq?: { q: string; a: string }[];
   units?: ClinicUnit[];
@@ -116,27 +121,27 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
     opening_hours: "Segunda a sexta, das 7h às 17h; sábados, das 8h30 às 13h",
     photos: ["/clinicas/1cor-barueri-1.webp","/clinicas/1cor-barueri-2.webp","/clinicas/1cor-barueri-3.webp"],
     services: [
-      { id: "consulta", name: "Consulta presencial com médico prescritor", price: 450, kind: "consulta", from: "2027-01-05" },
-      { id: "ecg", hint: "Sem preparo. Chegue 15 min antes", name: "Eletrocardiograma (ECG)", price: 75, kind: "exame", prep: ["Sem preparo especial. Chegue 15 minutos antes."] },
-      { id: "ergometrico", hint: "Não venha em jejum. Use tênis", name: "Teste Ergométrico", price: 175, kind: "exame", prep: ["Não venha em jejum. De manhã: suco, leite, bolacha ou pão. À tarde: almoço leve.","No dia, até o exame: sem café, chá, refrigerante, muito açúcar, álcool e cigarro.","Use roupa confortável e tênis. Mulheres: sutiã firme ou top. Cabelo preso.","Traga toalha de rosto, exames anteriores (teste e ECG) e a lista dos remédios dos últimos 5 dias.","Não suspenda remédios sem orientação médica.","Remarque se tiver febre, gripe, infecção, diarreia ou problema ortopédico que impeça caminhar.","Limite do aparelho: 120 kg."] },
-      { id: "holter", hint: "24 horas com o aparelho", name: "Holter 24h", price: 175, kind: "exame", prep: ["Tome banho antes: não é possível tomar banho com o aparelho.","Evite café, chá verde, refrigerante e bebida alcoólica.","Não use creme ou pomada no peito.","Homens com muitos pelos no peito: depile a região.","Quem usa marca-passo: traga a carteirinha do aparelho."] },
-      { id: "mapa", hint: "24 horas com o aparelho", name: "MAPA 24h", price: 175, kind: "exame", prep: ["Tome banho antes: não é possível tomar banho com o aparelho.","Não pratique atividade física nas 24 horas antes nem durante o uso.","Use roupa confortável, de manga curta e larga.","Homens: camisa abotoada na frente. Mulheres: evite vestido; prefira saia ou calça com blusa."] },
-      { id: "ergoespirometria", hint: "Refeição leve antes", name: "Ergoespirometria", price: 580, kind: "exame", prep: ["Não venha em jejum: faça uma refeição leve.","Nas 24 horas antes: sem atividade física, álcool e cigarro. Durma bem na véspera.","Sem cafeína nas 2 horas antes.","Não use creme, pomada ou óleo no peito. Homens com muitos pelos no peito: depile.","Não use esmalte nas unhas."] },
-      { id: "cardiologia", name: "Cardiologia clínica e esportiva" },
-      { id: "reabilitacao", hint: "Programa completo", name: "Programa de reabilitação cardíaca", price: 3060 },
-      { id: "atleta", name: "Saúde do atleta" },
-      { id: "vacinas", hint: "Também em empresas e condomínios", name: "Vacinas e imunização" },
-      { id: "eco-transtoracico", hint: "Sem preparo. Chegue 15 min antes", name: "Ecocardiograma transtorácico com Doppler colorido", price: 250, kind: "exame", prep: ["Sem preparo especial. Chegue 15 minutos antes."] },
-      { id: "eco-pediatrico", hint: "Sem preparo", name: "Ecocardiograma pediátrico", prep: ["Sem preparo especial. Chegue 15 minutos antes."] },
-      { id: "clinica-medica", name: "Clínica médica" },
-      { id: "enfermagem", name: "Enfermagem" },
-      { id: "estetica", name: "Estética" },
+      { id: "consulta", name: "Consulta presencial com médico prescritor", price: 450, kind: "consulta", from: "2027-01-05", about: {"text":"Consulta presencial com médico prescritor, de segunda a sexta, das 7h às 17h, com acompanhamento humanizado.","for":["Idosos e adultos que querem avaliar, com um médico, se a cannabis medicinal é uma opção","Pessoas que já tentaram outros tratamentos e querem uma nova avaliação","Pacientes do coração e atletas, sempre com os exames em dia"],"how":["O médico ouve sua história e confere remédios, doenças e exames.","Ele explica as opções e os riscos. A decisão de receitar depende dessa avaliação.","Quando há indicação, a receita digital vale em todo o Brasil.","O acompanhamento segue nos retornos."]} },
+      { id: "ecg", hint: "Sem preparo. Chegue 15 min antes", name: "Eletrocardiograma (ECG)", price: 75, kind: "exame", prep: ["Sem preparo especial. Chegue 15 minutos antes."], about: {"text":"Registra o ritmo elétrico do coração em poucos minutos, sem dor.","for":["Idosos em acompanhamento","Quem vai começar a treinar","Quem teve palpitação, tontura ou pressão alta"],"how":["Você deita e a equipe cola adesivos no peito, nos braços e nas pernas.","O aparelho registra os batimentos em alguns segundos.","O médico analisa o resultado."]} },
+      { id: "ergometrico", hint: "Não venha em jejum. Use tênis", name: "Teste Ergométrico", price: 175, kind: "exame", prep: ["Não venha em jejum. De manhã: suco, leite, bolacha ou pão. À tarde: almoço leve.","No dia, até o exame: sem café, chá, refrigerante, muito açúcar, álcool e cigarro.","Use roupa confortável e tênis. Mulheres: sutiã firme ou top. Cabelo preso.","Traga toalha de rosto, exames anteriores (teste e ECG) e a lista dos remédios dos últimos 5 dias.","Não suspenda remédios sem orientação médica.","Remarque se tiver febre, gripe, infecção, diarreia ou problema ortopédico que impeça caminhar.","Limite do aparelho: 120 kg."], about: {"text":"Mostra como o coração e a pressão se comportam no esforço, na esteira.","for":["Atletas e quem vai começar uma atividade física","Quem já operou ou fez procedimento no coração, com liberação do cardiologista","Investigação de cansaço, palpitação ou dor no esforço"],"how":["Adesivos no peito acompanham o coração.","Você caminha na esteira, que acelera aos poucos.","A equipe acompanha tudo e pode parar a qualquer momento."]} },
+      { id: "holter", hint: "24 horas com o aparelho", name: "Holter 24h", price: 175, kind: "exame", prep: ["Tome banho antes: não é possível tomar banho com o aparelho.","Evite café, chá verde, refrigerante e bebida alcoólica.","Não use creme ou pomada no peito.","Homens com muitos pelos no peito: depile a região.","Quem usa marca-passo: traga a carteirinha do aparelho."], about: {"text":"Grava os batimentos do coração por 24 horas, enquanto você segue sua rotina.","for":["Quem sente palpitação, tontura ou teve desmaio","Idosos e pacientes com arritmia","Acompanhamento depois de procedimento no coração"],"how":["A equipe coloca o aparelho na clínica.","Você volta para casa e anota o que sentir.","No dia seguinte, devolve o aparelho e o médico analisa."]} },
+      { id: "mapa", hint: "24 horas com o aparelho", name: "MAPA 24h", price: 175, kind: "exame", prep: ["Tome banho antes: não é possível tomar banho com o aparelho.","Não pratique atividade física nas 24 horas antes nem durante o uso.","Use roupa confortável, de manga curta e larga.","Homens: camisa abotoada na frente. Mulheres: evite vestido; prefira saia ou calça com blusa."], about: {"text":"Mede a pressão várias vezes ao longo de 24 horas, de dia e de noite.","for":["Quem tem ou pode ter pressão alta","Idosos e pacientes que ajustam remédio da pressão","Quem tem pressão alta só no consultório"],"how":["A equipe coloca o aparelho no braço.","Ele mede a pressão sozinho durante o dia e a noite.","No dia seguinte, você devolve o aparelho e o médico analisa."]} },
+      { id: "ergoespirometria", hint: "Refeição leve antes", name: "Ergoespirometria", price: 580, kind: "exame", prep: ["Não venha em jejum: faça uma refeição leve.","Nas 24 horas antes: sem atividade física, álcool e cigarro. Durma bem na véspera.","Sem cafeína nas 2 horas antes.","Não use creme, pomada ou óleo no peito. Homens com muitos pelos no peito: depile.","Não use esmalte nas unhas."], about: {"text":"Teste de esforço com análise da respiração. Mostra sua capacidade física e ajuda a definir a intensidade do treino.","for":["Atletas de todas as modalidades, amadores ou profissionais","Pacientes em reabilitação cardíaca","Investigação de falta de ar no esforço"],"how":["Você usa uma máscara que mede a respiração.","O esforço aumenta aos poucos, com o coração acompanhado.","O médico analisa o resultado para orientar o treino ou o tratamento."]} },
+      { id: "cardiologia", name: "Cardiologia clínica e esportiva", about: {"text":"Avaliação do coração com cardiologista da clínica.","for":["Idosos, para prevenção e acompanhamento","Pessoas com pressão alta, colesterol ou doença do coração","Atletas e quem vai começar a treinar"],"how":["Fale com a Planta y Raiz para combinar o horário e o valor.","O cardiologista avalia e indica os exames necessários."]} },
+      { id: "reabilitacao", hint: "Programa completo", name: "Programa de reabilitação cardíaca", price: 3060, about: {"text":"Programa de exercícios individualizado, com equipe de cardiologista, educador físico, fisioterapeuta, psicólogo e nutricionista.","for":["Depois de cirurgia ou procedimento no coração","Insuficiência cardíaca ou coronariana","Idosos com síndrome da fragilidade"],"how":["Começa com a liberação do cardiologista.","Os exames ajudam a definir uma intensidade segura.","A equipe acompanha pressão, batimentos e sintomas."]} },
+      { id: "atleta", name: "Saúde do atleta", about: {"text":"Avaliação do coração antes de começar, voltar ou aumentar o treino.","for":["Atletas de todas as modalidades","Quem está parado e vai começar uma atividade física","Quem vai participar de prova ou competição"],"how":["O cardiologista conversa sobre sua história e seu treino.","Ele indica os exames, como eletrocardiograma e teste de esforço.","Com os resultados, orienta a intensidade."]} },
+      { id: "vacinas", hint: "Também em empresas e condomínios", name: "Vacinas e imunização", about: {"text":"Aplicação de vacinas na clínica e também em empresas e condomínios.","for":["Idosos e pacientes do coração","Famílias","Empresas e condomínios"],"how":["Fale com a Planta y Raiz para saber as vacinas disponíveis e os valores.","A equipe confere a carteira de vacinação e aplica."]} },
+      { id: "eco-transtoracico", hint: "Sem preparo. Chegue 15 min antes", name: "Ecocardiograma transtorácico com Doppler colorido", price: 250, kind: "exame", prep: ["Sem preparo especial. Chegue 15 minutos antes."], about: {"text":"Ultrassom do coração: mostra o tamanho, a força e as válvulas, sem dor e sem radiação.","for":["Quem operou o coração ou fez procedimento","Idosos com falta de ar, inchaço ou sopro","Atletas, quando o médico pede"],"how":["Você deita de lado e a equipe passa gel no peito.","O aparelho mostra o coração na tela.","O médico faz o laudo."]} },
+      { id: "eco-pediatrico", hint: "Sem preparo", name: "Ecocardiograma pediátrico", prep: ["Sem preparo especial. Chegue 15 minutos antes."], about: {"text":"Ultrassom do coração para bebês, crianças e adolescentes, sem dor e sem radiação.","for":["Crianças com sopro, cansaço ou pedido do pediatra","Jovens atletas, quando o médico pede"],"how":["A criança fica deitada, com o responsável ao lado.","O aparelho mostra o coração na tela.","O médico faz o laudo."]} },
+      { id: "clinica-medica", name: "Clínica médica", about: {"text":"Atendimento médico geral, para adultos e idosos.","for":["Check-up e acompanhamento","Queixas do dia a dia"],"how":["Fale com a Planta y Raiz para combinar o horário e o valor."]} },
+      { id: "enfermagem", name: "Enfermagem", about: {"text":"Cuidados de enfermagem na clínica.","for":["Pacientes com orientação ou pedido de um profissional de saúde"],"how":["Fale com a Planta y Raiz para saber os procedimentos e os valores."]} },
+      { id: "estetica", name: "Estética", about: {"text":"Serviços de estética na clínica.","for":["Adultos, depois de avaliação"],"how":["Fale com a Planta y Raiz para saber os serviços e os valores."]} },
     ],
     partner_pharmacies: [],
     doctor_name: "Dr. Pedro Moreira",
     // Enquanto o CRM estiver vazio, a consulta não aparece nem pode ser agendada.
     doctor_crm: null,
-    doctor_photo: "/clinicas/dr-pedro-moreira.webp",
+    doctor_photo: "/clinicas/1cor/dr-pedro-800.webp",
     doctor_areas: "clínica geral e medicina integrativa",
     consultation_hours: "Segunda a sexta, das 7h às 17h",
     consultation_price: 450,
@@ -147,7 +152,7 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
         src: "/clinicas/1cor/logo.webp",
         alt: "Logotipo da clínica 1Cor"
       },
-      title: "1Cor + Planta y Raiz: cardiologia e exames do coração em Barueri e Alphaville",
+      title: "1Cor + Planta y Raiz: Cardiologia, Exames do Coração e Médico Prescritor de Cannabis Medicinal, de segunda a sexta, em Barueri e Alphaville, São Paulo",
       badge: "Ao lado da estação Barueri (CPTM)",
       slides: [
         {
@@ -177,7 +182,8 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
           mobile: "/clinicas/1cor/banner-vacinas-celular-800.webp",
           mobile_srcset: "/clinicas/1cor/banner-vacinas-celular-480.webp 480w, /clinicas/1cor/banner-vacinas-celular-800.webp 800w",
           alt: "Mãos com luvas preparam uma vacina"
-        }
+        },
+        {"src":"/clinicas/1cor/banner-medico-1920.webp","srcset":"/clinicas/1cor/banner-medico-1280.webp 1280w, /clinicas/1cor/banner-medico-1920.webp 1920w","mobile":"/clinicas/1cor/banner-medico-celular-800.webp","mobile_srcset":"/clinicas/1cor/banner-medico-celular-480.webp 480w, /clinicas/1cor/banner-medico-celular-800.webp 800w","alt":"Dr. Pedro Moreira no consultório","doctor":true}
       ],
       gallery: [
         {
@@ -204,6 +210,38 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
           src: "/clinicas/1cor/placa-702.webp",
           srcset: "/clinicas/1cor/placa-320.webp 320w, /clinicas/1cor/placa-480.webp 480w, /clinicas/1cor/placa-702.webp 702w",
           alt: "Placa da clínica 1Cor na Av. Henriqueta Mendes Guerra, 616"
+        }
+      ],
+      audiences: [
+        {
+          "title": "Idosos",
+          "text": "Cuidar do coração ajuda a manter a autonomia. A avaliação mostra como estão os batimentos e a pressão.",
+          "service_ids": [
+            "ecg",
+            "mapa",
+            "holter",
+            "consulta"
+          ]
+        },
+        {
+          "title": "Depois de cirurgia ou procedimento no coração",
+          "text": "Para quem operou, colocou stent ou marca-passo. Os exames e a reabilitação começam com a liberação do cardiologista.",
+          "service_ids": [
+            "eco-transtoracico",
+            "holter",
+            "reabilitacao",
+            "consulta"
+          ]
+        },
+        {
+          "title": "Atletas de todas as modalidades",
+          "text": "Avaliação do coração antes de começar, voltar ou aumentar o treino. Quem compete deve avisar o médico: produtos com THC são proibidos em competição.",
+          "service_ids": [
+            "ergometrico",
+            "ergoespirometria",
+            "ecg",
+            "consulta"
+          ]
         }
       ],
       highlights: [
@@ -264,7 +302,7 @@ function cleanPage(p: unknown): ClinicPageContent {
   const images = (v: unknown) => list<ClinicImage>(v).filter((i) => i && safeImage(i.src) && (!i.mobile || safeImage(i.mobile)));
   return {
     ...page, slides: images(page.slides), gallery: images(page.gallery), logo: safeImage(page.logo?.src) ? page.logo : undefined,
-    highlights: list<string>(page.highlights), units: list<ClinicUnit>(page.units), faq: list<{ q: string; a: string }>(page.faq),
+    highlights: list<string>(page.highlights), units: list<ClinicUnit>(page.units), faq: list<{ q: string; a: string }>(page.faq), audiences: list<ClinicAudience>(page.audiences).filter((a) => a?.title && Array.isArray(a.service_ids)),
   };
 }
 

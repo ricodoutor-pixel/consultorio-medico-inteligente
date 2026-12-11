@@ -11,7 +11,9 @@ interface Props { clinic: PartnerClinic; whatsapp: string; onBook: () => void }
 /** Topo em tela cheia: fotos em fade, com troca a cada 5 s até a pessoa tocar. */
 export function ClinicHero({ clinic, whatsapp, onBook }: Props) {
   const { page } = clinic;
-  const slides: ClinicImage[] = page.slides?.length ? page.slides : clinic.photos.map((src) => ({ src, alt: clinic.name }));
+  const hasDoctor = Boolean(clinic.doctor_name && clinic.doctor_crm);
+  const pageSlides = (page.slides ?? []).filter((s) => !s.doctor || hasDoctor);
+  const slides: ClinicImage[] = pageSlides.length ? pageSlides : clinic.photos.map((src) => ({ src, alt: clinic.name }));
   const [at, setAt] = useState(0);
   const [loaded, setLoaded] = useState(1);
   const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -56,7 +58,7 @@ export function ClinicHero({ clinic, whatsapp, onBook }: Props) {
 
       <div className="container pointer-events-none mx-auto max-w-6xl space-y-3 px-4 pb-3 pt-28 md:space-y-5 md:py-12 [&>*]:pointer-events-auto">
         {page.logo && <img src={page.logo.src} alt={page.logo.alt} width={333} height={100} className="h-10 w-auto rounded-lg bg-white px-2.5 py-1.5 md:h-12 md:px-3 md:py-2" />}
-        <h1 className="max-w-xl text-balance text-2xl font-black leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">{page.title || `${clinic.name} + Planta y Raiz`}</h1>
+        <h1 className="max-w-xl text-balance text-xl font-black leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">{page.title || `${clinic.name} + Planta y Raiz`}</h1>
         {(page.badge || clinic.landmark) && (
           <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-bold text-[hsl(158_85%_20%)] md:px-4 md:py-2"><TrainFront size={18} aria-hidden /> {page.badge || clinic.landmark}</p>
         )}
@@ -64,6 +66,7 @@ export function ClinicHero({ clinic, whatsapp, onBook }: Props) {
           <Button onClick={onBook} className="h-12 bg-[hsl(152_80%_45%)] px-2 text-base font-black md:h-14 md:text-lg text-[hsl(158_60%_8%)] hover:bg-[hsl(152_80%_52%)]">Agendar exame</Button>
           <Button asChild variant="outline" className="h-12 gap-2 border-white bg-transparent px-2 text-base font-bold md:h-14 md:text-lg text-white hover:bg-white hover:text-[hsl(158_60%_8%)]"><a href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={20} /> <span><span className="sr-only">Fale com a Planta y Raiz pelo </span>WhatsApp</span></a></Button>
         </div>
+        {slides[at]?.doctor && <p className="font-bold text-white">{clinic.doctor_name} · Médico · {clinic.doctor_crm}</p>}
         {slides.length > 1 && (
           <div className="flex items-center gap-1">
             <button type="button" aria-label="Foto anterior" onClick={() => go(at - 1)} className={control}><ChevronLeft size={22} /></button>

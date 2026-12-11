@@ -31,7 +31,7 @@ export const GUIA = {
 
   servicosTitulo: "Exames e especialidades em Barueri",
   servicos: [
-    "Avaliação cardiológica: sob consulta", "Programa de reabilitação cardíaca: R$ 3.060", "Teste ergométrico: R$ 175", "Ergoespirometria: R$ 580",
+    "Consulta presencial com médico prescritor, de segunda a sexta, das 7h às 17h: R$ 450", "Avaliação cardiológica: sob consulta", "Programa de reabilitação cardíaca: R$ 3.060", "Teste ergométrico: R$ 175", "Ergoespirometria: R$ 580",
     "Holter 24h: R$ 175", "MAPA 24h: R$ 175", "Eletrocardiograma (ECG): R$ 75", "Ecocardiograma transtorácico com Doppler colorido: R$ 250", "Ecocardiograma pediátrico: sob consulta", "Saúde do atleta e cardiologia esportiva", "Vacinas, inclusive em empresas e condomínios", "Clínica médica", "Enfermagem", "Estética",
   ],
   bairrosTitulo: "Perto de você em Barueri e Alphaville",

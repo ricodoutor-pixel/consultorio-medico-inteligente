@@ -6,7 +6,7 @@ import { Navbar } from "@/components/Navbar";
 import { ClinicBooking, isBookable } from "@/components/presencial/ClinicBooking";
 import { ClinicGallery } from "@/components/presencial/clinica/ClinicGallery";
 import { ClinicHero } from "@/components/presencial/clinica/ClinicHero";
-import { ClinicServices } from "@/components/presencial/clinica/ClinicServices";
+import { ClinicServices, ServiceLinks } from "@/components/presencial/clinica/ClinicServices";
 import { LazyMap } from "@/components/presencial/clinica/LazyMap";
 import { ExamPrep } from "@/components/presencial/ExamPrep";
 import { MyClinicVisit } from "@/components/presencial/MyClinicVisit";
@@ -114,6 +114,21 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
           <ClinicServices clinic={clinic} onBook={book} />
         </section>
 
+        {Boolean(page.audiences?.length) && (
+          <section aria-labelledby="publicos-t" className="space-y-5">
+            <h2 id="publicos-t" className={H2}>Para quem é</h2>
+            <ul className="grid gap-3 md:grid-cols-3 md:gap-4">
+              {page.audiences!.map((a) => (
+                <li key={a.title} className="space-y-3 rounded-2xl border border-border bg-muted p-4 md:p-5">
+                  <h3 className="text-lg font-black leading-tight text-foreground">{a.title}</h3>
+                  <p className="text-muted-foreground">{a.text}</p>
+                  <ServiceLinks clinic={clinic} ids={a.service_ids} onBook={book} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section id="agendar" aria-labelledby="agendar-t" className="scroll-mt-40 space-y-5">
           <div>
             <h2 id="agendar-t" className={H2}>Agende seu horário</h2>
@@ -128,10 +143,10 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
           <section aria-labelledby="medico-t" className="grid gap-8 rounded-3xl bg-muted p-5 sm:grid-cols-[14rem_1fr] sm:items-center md:p-8">
             {clinic.doctor_photo && <img src={clinic.doctor_photo} alt={clinic.doctor_name} loading="lazy" className="aspect-square w-56 rounded-2xl object-cover" />}
             <div className="space-y-4">
-              <h2 id="medico-t" className="text-3xl font-black tracking-tight text-foreground">{clinic.doctor_name}</h2>
-              <p className="font-semibold text-foreground">{clinic.doctor_crm}</p>
+              <h2 id="medico-t" className="text-2xl font-black tracking-tight text-foreground md:text-3xl">{clinic.doctor_name}</h2>
+              <p className="font-semibold text-foreground">Médico · {clinic.doctor_crm}</p>
               {clinic.doctor_areas && <p className="max-w-prose text-lg text-muted-foreground">Atua em {clinic.doctor_areas}.</p>}
-              <p className="max-w-prose text-muted-foreground">Consulta presencial com acompanhamento humanizado{starts ? `, a partir de ${br(starts)}` : ""}. {clinic.consultation_hours}.</p>
+              <p className="max-w-prose text-muted-foreground">Consulta presencial com acompanhamento humanizado{starts ? `, a partir de ${br(starts)}` : ""}. {clinic.consultation_hours}. Quando há indicação médica, a receita digital vale em todo o Brasil.</p>
               {consult && <Button onClick={() => book(consult.id)} className="h-12 px-7 text-base font-bold">Agendar consulta, {formatBRL(Number(consult.price))}</Button>}
             </div>
           </section>

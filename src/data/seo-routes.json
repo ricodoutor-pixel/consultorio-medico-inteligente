@@ -3441,53 +3441,6 @@
   }
  },
  {
-  "path": "/profissionais/med-guilherme-campos",
-  "title": "Dr. Guilherme Campos Silva | Telemedicina Planta y Raiz",
-  "description": "Dr. Guilherme Campos Silva (CRM-PR 49694) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
-  "h1": "Dr. Guilherme Campos Silva",
-  "ogType": "profile",
-  "breadcrumbs": [
-   {
-    "name": "Início",
-    "path": "/"
-   },
-   {
-    "name": "Médicos",
-    "path": "/profissionais"
-   },
-   {
-    "name": "Dr. Guilherme Campos Silva",
-    "path": "/profissionais/med-guilherme-campos"
-   }
-  ],
-  "jsonLd": {
-   "@context": "https://schema.org",
-   "@type": "Physician",
-   "@id": "https://plantayraiz.com.br/profissionais/med-guilherme-campos#profile",
-   "name": "Dr. Guilherme Campos Silva",
-   "url": "https://plantayraiz.com.br/profissionais/med-guilherme-campos",
-   "medicalSpecialty": "Medicina de Família",
-   "identifier": {
-    "@type": "PropertyValue",
-    "name": "CRM",
-    "value": "CRM-PR 49694"
-   },
-   "priceRange": "R$ 100–150",
-   "availableService": {
-    "@type": "MedicalProcedure",
-    "name": "Consulta online"
-   },
-   "areaServed": {
-    "@type": "Country",
-    "name": "BR"
-   },
-   "address": {
-    "@type": "PostalAddress",
-    "addressCountry": "BR"
-   }
-  }
- },
- {
   "path": "/profissionais/med-gustavo-simoes",
   "title": "Dr. Gustavo Simoes Llivi Ibanez | Telemedicina Planta y Raiz",
   "description": "Dr. Gustavo Simoes Llivi Ibanez (CRM-RO 7684) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",

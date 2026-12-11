@@ -112,12 +112,6 @@ export const DOCTOR_CONTACTS_MAP: Record<string, DoctorContactInfo> = {
     email: "gustavo.ibanez@hotmail.com",
     phone: "5569992090408",
   },
-  "49694": {
-    crm: "49694",
-    crm_state: "PR",
-    email: "guilhermeccampos2@gmail.com",
-    phone: "5542942882447",
-  },
   "10346": {
     crm: "10346",
     crm_state: "MT",

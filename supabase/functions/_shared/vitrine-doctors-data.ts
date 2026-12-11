@@ -36,7 +36,6 @@ export const PUBLIC_PROFESSIONALS_DATA: PublicProfessional[] = [
   {id: "med-julio-sacomori",name: "Dr. Julio Cesar Sacomori",council: "CRM",registry: ["44830"],areas: ["Acupuntura Médica","Cannabis Medicinal","Dor Crônica"]},
   {id: "med-adeonis-oliveira",name: "Dr. Adeonis Oliveira Lima",council: "CRM",registry: ["9060"],areas: ["Clínica Geral","Cannabis Medicinal","Saúde e Bem-estar"]},
   {id: "med-alexandre-stramandinoli",name: "Dr. Alexandre Stramandinoli Correa da Silva",council: "CRM",registry: ["17266"],areas: ["Clínica Geral","Cannabis Medicinal","Saúde e Bem-estar"]},
-  {id: "med-guilherme-campos",name: "Dr. Guilherme Campos Silva",council: "CRM",registry: ["49694","37782"],areas: ["Medicina de Família","Cannabis Medicinal","Dor Crônica"]},
   {id: "med-gustavo-simoes",name: "Dr. Gustavo Simoes Llivi Ibanez",council: "CRM",registry: ["7684"],areas: ["Clínica Geral","Cannabis Medicinal","Saúde Integral"]},
   {id: "med-jose-roberto",name: "Dr. José Roberto Silva Coutinho",council: "CRM",registry: ["5266864","19693"],areas: ["Psiquiatria","Cannabis Medicinal","Saúde Mental"]},
   {id: "med-angela-beatriz",name: "Dra. Angela Beatriz Mercado Acevedo",council: "CRM",registry: ["5258084","5874","24753"],areas: ["Psiquiatria","Medicina de Família","Cannabis Medicinal"]},

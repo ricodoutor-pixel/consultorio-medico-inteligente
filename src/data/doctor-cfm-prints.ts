@@ -41,7 +41,6 @@ export const DOCTOR_CFM_PRINTS: Record<string, string> = {
   "7684": "/cfm_prints/cfm-dr-gustavo-simoes.png",
   "34660": "/cfm_prints/cfm-dr-albert-machado.png",
   "16118": "/cfm_prints/cfm-dr-albert-machado.png",
-  "49694": "/cfm_prints/cfm-dr-guilherme-campos.png",
   "216629": "/cfm_prints/cfm-dra-ingrid-chiullo.png",
   "17266": "/cfm_prints/cfm-dr-alexandre-stramandinoli.png",
   "9060": "/cfm_prints/cfm-dr-adeonis-oliveira.png",
@@ -105,7 +104,6 @@ export function getDoctorCfmPrint(nameOrCrm?: string | null): string | null {
   if (str.includes("gustavo") && (str.includes("nobre") || str.includes("damiani"))) return "/cfm_prints/cfm-dr-gustavo-nobre.png";
   if (str.includes("gustavo") && (str.includes("simoes") || str.includes("llivi"))) return "/cfm_prints/cfm-dr-gustavo-simoes.png";
   if (str.includes("albert") && (str.includes("machado") || str.includes("tenorio"))) return "/cfm_prints/cfm-dr-albert-machado.png";
-  if (str.includes("guilherme") && str.includes("campos")) return "/cfm_prints/cfm-dr-guilherme-campos.png";
   if (str.includes("ingrid") && (str.includes("chiullo") || str.includes("miranda"))) return "/cfm_prints/cfm-dra-ingrid-chiullo.png";
   if ((str.includes("leonardo") && str.includes("magalh")) || str.includes("2281")) return "/cfm_prints/cfmv-dr-leonardo-magalhaes.png";
   if (str.includes("franceane") || str.includes("castanheira") || str.includes("25238")) return "/cfm_prints/cro-dra-franceane-castanheira.jpg";

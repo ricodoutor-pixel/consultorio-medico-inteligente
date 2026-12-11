@@ -28,6 +28,9 @@ const withdrawals = [
   { id: "db-gustavo-pereira-dup", name: "gustavo pereira", number: "61420", state: "MG" },
   // Dr. Albert Tenório: fica a conta da PB (CRM 16118); a conta da PE (34660) sai da divulgação, sem apagar.
   { id: "db-albert-pe", name: "__somente-pelo-crm-pe__", number: "34660", state: "PE" },
+  // Exclusão LGPD (art. 18) autorizada pelo proprietário em 2026-12-11.
+  { id: "med-guilherme-campos", name: "guilherme campos silva", number: "49694", state: "PR" },
+  { id: "med-guilherme-campos", name: "guilherme campos silva", number: "243856", state: "SP" },
 ];
 
 export function isPublicProfessionalVisible(identity: PublicIdentity): boolean {

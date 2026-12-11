@@ -173,7 +173,7 @@
   "path": "/presencial/1cor-umcor-barueri-alphaville",
   "title": "Clínica 1Cor (UMCOR) Barueri: exames do coração | Planta y Raiz",
   "description": "Clínica 1Cor (UMCOR) em Barueri: ECG R$ 75, teste ergométrico, Holter e MAPA R$ 175, ao lado da estação da CPTM. Sábados até 13h.",
-  "h1": "Clínica 1Cor (UMCOR) em Barueri e Alphaville",
+  "h1": "1Cor + Planta y Raiz: cardiologia e exames do coração em Barueri e Alphaville",
   "ogType": "website",
   "breadcrumbs": [
    {
@@ -185,7 +185,7 @@
     "path": "/presencial"
    },
    {
-    "name": "Clínica 1Cor (UMCOR) em Barueri e Alphaville",
+    "name": "Clínica 1Cor (UMCOR) em Barueri",
     "path": "/presencial/1cor-umcor-barueri-alphaville"
    }
   ],
@@ -207,7 +207,39 @@
      ],
      "priceRange": "R$ 75–580",
      "url": "https://plantayraiz.com.br/presencial/1cor-umcor-barueri-alphaville",
-     "image": "https://plantayraiz.com.br/clinicas/1cor-barueri-1.webp",
+     "image": [
+      {
+       "@type": "ImageObject",
+       "contentUrl": "https://plantayraiz.com.br/clinicas/1cor/fachada-960.webp",
+       "url": "https://plantayraiz.com.br/clinicas/1cor/fachada-960.webp",
+       "caption": "Fachada da clínica 1Cor (UMCOR) em Barueri, com o coração vermelho na parede"
+      },
+      {
+       "@type": "ImageObject",
+       "contentUrl": "https://plantayraiz.com.br/clinicas/1cor/medico-consultorio-1600.webp",
+       "url": "https://plantayraiz.com.br/clinicas/1cor/medico-consultorio-1600.webp",
+       "caption": "Médico da 1Cor no consultório"
+      },
+      {
+       "@type": "ImageObject",
+       "contentUrl": "https://plantayraiz.com.br/clinicas/1cor/teste-ergometrico-800.webp",
+       "url": "https://plantayraiz.com.br/clinicas/1cor/teste-ergometrico-800.webp",
+       "caption": "Sala do teste ergométrico da 1Cor em Barueri"
+      },
+      {
+       "@type": "ImageObject",
+       "contentUrl": "https://plantayraiz.com.br/clinicas/1cor/reabilitacao-800.webp",
+       "url": "https://plantayraiz.com.br/clinicas/1cor/reabilitacao-800.webp",
+       "caption": "Sala de reabilitação cardíaca da 1Cor"
+      },
+      {
+       "@type": "ImageObject",
+       "contentUrl": "https://plantayraiz.com.br/clinicas/1cor/placa-702.webp",
+       "url": "https://plantayraiz.com.br/clinicas/1cor/placa-702.webp",
+       "caption": "Placa da clínica 1Cor na Av. Henriqueta Mendes Guerra, 616"
+      }
+     ],
+     "logo": "https://plantayraiz.com.br/clinicas/1cor/logo.webp",
      "medicalSpecialty": "Cardiovascular",
      "address": {
       "@type": "PostalAddress",
@@ -442,7 +474,8 @@
     }
    ]
   },
-  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/presencial\">Presencial</a> › 1Cor (UMCOR)</nav><h1>Clínica 1Cor (UMCOR) em Barueri e Alphaville</h1><p>Em breve: consulta com médico prescritor. A unidade parceira fica ao lado da estação Barueri da CPTM, com cardiologia e exames do coração no mesmo endereço.</p><h2>Serviços e valores</h2><ul><li>Consulta com médico prescritor: em breve</li><li>Avaliação cardiológica: sob consulta</li><li>Programa de reabilitação cardíaca: R$ 3.060</li><li>Teste ergométrico: R$ 175</li><li>Ergoespirometria: R$ 580</li><li>Holter 24h: R$ 175</li><li>MAPA 24h: R$ 175</li><li>Eletrocardiograma (ECG): R$ 75</li><li>Ecocardiograma transtorácico com Doppler colorido: R$ 250</li><li>Ecocardiograma pediátrico: sob consulta</li><li>Saúde do atleta e cardiologia esportiva</li><li>Vacinas e imunização</li></ul><h2>Perguntas frequentes</h2><h3>Onde fica a Clínica 1Cor (UMCOR) em Barueri?</h3><p>Na Av. Henriqueta Mendes Guerra, 616, Vila São João, Barueri, SP, CEP 06402-215, ao lado da estação Barueri da CPTM e perto de Alphaville e Tamboré.</p><h3>Já posso marcar consulta com médico prescritor em Barueri?</h3><p>Ainda não. Em breve: consulta com médico prescritor. Enquanto isso, você pode agendar exames nesta página ou consultar on-line.</p><h3>Quais exames posso agendar e quanto custam?</h3><p>Eletrocardiograma R$ 75, teste ergométrico R$ 175, Holter 24h R$ 175, MAPA 24h R$ 175, ecocardiograma transtorácico com Doppler R$ 250 e ergoespirometria R$ 580. O exame é reservado pela internet e pago na clínica, no dia.</p><h3>A clínica atende aos sábados?</h3><p>Sim. Segunda a sexta, das 8h30 às 18h; sábado, das 8h30 às 13h.</p><h3>A 1Cor tem unidade em Alphaville?</h3><p>Sim, um consultório na Alameda Madeira, 258, sala 308. Os exames são feitos na unidade da Av. Henriqueta Mendes Guerra, 616.</p><h3>A 1Cor aceita plano de saúde?</h3><p>O atendimento é particular.</p><h3>Qual é o telefone da Clínica 1Cor?</h3><p>Telefone (11) 4208-7343 e WhatsApp (11) 98015-2762.</p><ul><li><a href=\"/presencial/barueri/teste-ergometrico\">Teste ergométrico em Barueri</a></li><li><a href=\"/presencial/barueri/holter-mapa\">Holter e MAPA 24h em Barueri</a></li><li><a href=\"/presencial/barueri/reabilitacao-cardiaca\">Reabilitação cardíaca em Barueri</a></li><li><a href=\"/presencial/barueri/canabidiol\">Canabidiol em Barueri</a></li></ul><p><a href=\"/presencial\">Mapa da rede presencial</a> · <a href=\"/medicos-canabidiol/sao-paulo\">Médicos em São Paulo</a></p></main></noscript>"
+  "preload": "<link rel=\"preload\" as=\"image\" media=\"(max-width: 767px)\" imagesrcset=\"/clinicas/1cor/banner-exames-celular-480.webp 480w, /clinicas/1cor/banner-exames-celular-800.webp 800w\" imagesizes=\"100vw\" fetchpriority=\"high\"><link rel=\"preload\" as=\"image\" media=\"(min-width: 768px)\" imagesrcset=\"/clinicas/1cor/banner-exames-1280.webp 1280w, /clinicas/1cor/banner-exames-1920.webp 1920w\" imagesizes=\"100vw\" fetchpriority=\"high\">",
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/presencial\">Presencial</a> › 1Cor (UMCOR)</nav><h1>1Cor + Planta y Raiz: cardiologia e exames do coração em Barueri e Alphaville</h1><p>Em breve: consulta com médico prescritor. A unidade parceira fica ao lado da estação Barueri da CPTM, com cardiologia e exames do coração no mesmo endereço.</p><img src=\"/clinicas/1cor/fachada-960.webp\" alt=\"Fachada da clínica 1Cor (UMCOR) em Barueri, com o coração vermelho na parede\" loading=\"lazy\"><img src=\"/clinicas/1cor/medico-consultorio-1600.webp\" alt=\"Médico da 1Cor no consultório\" loading=\"lazy\"><img src=\"/clinicas/1cor/teste-ergometrico-800.webp\" alt=\"Sala do teste ergométrico da 1Cor em Barueri\" loading=\"lazy\"><img src=\"/clinicas/1cor/reabilitacao-800.webp\" alt=\"Sala de reabilitação cardíaca da 1Cor\" loading=\"lazy\"><img src=\"/clinicas/1cor/placa-702.webp\" alt=\"Placa da clínica 1Cor na Av. Henriqueta Mendes Guerra, 616\" loading=\"lazy\"><h2>Serviços e valores</h2><ul><li>Consulta com médico prescritor: em breve</li><li>Avaliação cardiológica: sob consulta</li><li>Programa de reabilitação cardíaca: R$ 3.060</li><li>Teste ergométrico: R$ 175</li><li>Ergoespirometria: R$ 580</li><li>Holter 24h: R$ 175</li><li>MAPA 24h: R$ 175</li><li>Eletrocardiograma (ECG): R$ 75</li><li>Ecocardiograma transtorácico com Doppler colorido: R$ 250</li><li>Ecocardiograma pediátrico: sob consulta</li><li>Saúde do atleta e cardiologia esportiva</li><li>Vacinas e imunização</li></ul><h2>Perguntas frequentes</h2><h3>Onde fica a Clínica 1Cor (UMCOR) em Barueri?</h3><p>Na Av. Henriqueta Mendes Guerra, 616, Vila São João, Barueri, SP, CEP 06402-215, ao lado da estação Barueri da CPTM e perto de Alphaville e Tamboré.</p><h3>Já posso marcar consulta com médico prescritor em Barueri?</h3><p>Ainda não. Em breve: consulta com médico prescritor. Enquanto isso, você pode agendar exames nesta página ou consultar on-line.</p><h3>Quais exames posso agendar e quanto custam?</h3><p>Eletrocardiograma R$ 75, teste ergométrico R$ 175, Holter 24h R$ 175, MAPA 24h R$ 175, ecocardiograma transtorácico com Doppler R$ 250 e ergoespirometria R$ 580. O exame é reservado pela internet e pago na clínica, no dia.</p><h3>A clínica atende aos sábados?</h3><p>Sim. Segunda a sexta, das 8h30 às 18h; sábado, das 8h30 às 13h.</p><h3>A 1Cor tem unidade em Alphaville?</h3><p>Sim, um consultório na Alameda Madeira, 258, sala 308. Os exames são feitos na unidade da Av. Henriqueta Mendes Guerra, 616.</p><h3>A 1Cor aceita plano de saúde?</h3><p>O atendimento é particular.</p><h3>Qual é o telefone da Clínica 1Cor?</h3><p>Telefone (11) 4208-7343 e WhatsApp (11) 98015-2762.</p><ul><li><a href=\"/presencial/barueri/teste-ergometrico\">Teste ergométrico em Barueri</a></li><li><a href=\"/presencial/barueri/holter-mapa\">Holter e MAPA 24h em Barueri</a></li><li><a href=\"/presencial/barueri/reabilitacao-cardiaca\">Reabilitação cardíaca em Barueri</a></li><li><a href=\"/presencial/barueri/canabidiol\">Canabidiol em Barueri</a></li></ul><p><a href=\"/presencial\">Mapa da rede presencial</a> · <a href=\"/medicos-canabidiol/sao-paulo\">Médicos em São Paulo</a></p></main></noscript>"
  },
  {
   "path": "/presencial/barueri/canabidiol",

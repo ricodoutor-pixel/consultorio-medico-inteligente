@@ -1,4 +1,6 @@
 /** Texto visível de /presencial e fonte do HTML estático e dos dados estruturados (src/lib/seo-routes.ts). */
+import { CLINIC_FAQ, FALLBACK_CLINICS } from "@/data/partner-clinics";
+
 export const CLINIC_PATH = "/presencial/1cor-umcor-barueri-alphaville";
 
 /** Páginas de conteúdo ligadas à unidade de Barueri. */
@@ -44,17 +46,8 @@ export const GUIA = {
   ],
 };
 
-/** Perguntas da página da 1Cor: aparecem na tela e nos dados estruturados. */
-export const CLINIC_FAQ = [
-  { q: "Onde fica a Clínica 1Cor (UMCOR) em Barueri?", a: "Na Av. Henriqueta Mendes Guerra, 616, Vila São João, Barueri, SP, CEP 06402-215, ao lado da estação Barueri da CPTM e perto de Alphaville e Tamboré." },
-  { q: "Já posso marcar consulta com médico prescritor em Barueri?", a: "Ainda não. Em breve: consulta com médico prescritor. Enquanto isso, você pode agendar exames nesta página ou consultar on-line." },
-  { q: "Quais exames posso agendar e quanto custam?", a: "Eletrocardiograma R$ 75, teste ergométrico R$ 175, Holter 24h R$ 175, MAPA 24h R$ 175, ecocardiograma transtorácico com Doppler R$ 250 e ergoespirometria R$ 580. O exame é reservado pela internet e pago na clínica, no dia." },
-  { q: "A clínica atende aos sábados?", a: "Sim. Segunda a sexta, das 8h30 às 18h; sábado, das 8h30 às 13h." },
-  { q: "A 1Cor tem unidade em Alphaville?", a: "Sim, um consultório na Alameda Madeira, 258, sala 308. Os exames são feitos na unidade da Av. Henriqueta Mendes Guerra, 616." },
-  { q: "A 1Cor aceita plano de saúde?", a: "O atendimento é particular." },
-  { q: "Qual é o telefone da Clínica 1Cor?", a: "Telefone (11) 4208-7343 e WhatsApp (11) 98015-2762." },
-];
 
+const GALLERY = FALLBACK_CLINICS[0].page.gallery ?? [];
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Mesmo conteúdo da tela, para quem lê o HTML sem JavaScript (buscadores). */
@@ -70,7 +63,7 @@ export function guiaStaticHtml(): string {
 /** HTML da página da 1Cor para buscadores. */
 export function clinicStaticHtml(h1: string): string {
   return `<noscript><main><nav><a href="/">Início</a> › <a href="/presencial">Presencial</a> › 1Cor (UMCOR)</nav><h1>${esc(h1)}</h1><p>${esc(GUIA.cta)} A unidade parceira fica ao lado da estação Barueri da CPTM, com cardiologia e exames do coração no mesmo endereço.</p>` +
-    `<h2>Serviços e valores</h2><ul>${GUIA.servicos.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><h2>${esc(GUIA.faqTitulo)}</h2>${CLINIC_FAQ.map((x) => `<h3>${esc(x.q)}</h3><p>${esc(x.a)}</p>`).join("")}` +
+    `${GALLERY.map((i) => `<img src="${i.src}" alt="${esc(i.alt)}" loading="lazy">`).join("")}<h2>Serviços e valores</h2><ul>${GUIA.servicos.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><h2>${esc(GUIA.faqTitulo)}</h2>${CLINIC_FAQ.map((x) => `<h3>${esc(x.q)}</h3><p>${esc(x.a)}</p>`).join("")}` +
     `<ul>${TEMA_LINKS.map((t) => `<li><a href="${t.path}">${esc(t.name)}</a></li>`).join("")}</ul><p><a href="/presencial">Mapa da rede presencial</a> · <a href="/medicos-canabidiol/sao-paulo">Médicos em São Paulo</a></p></main></noscript>`;
 }
 
@@ -85,6 +78,12 @@ export const guiaJsonLd = (site: string): Record<string, unknown> => ({
   ],
 });
 
+/** A foto do topo começa a baixar antes do aplicativo. */
+export function clinicPreload(): string {
+  const s = FALLBACK_CLINICS[0].page.slides?.[0];
+  return s ? `<link rel="preload" as="image" media="(max-width: 767px)" imagesrcset="${s.mobile_srcset}" imagesizes="100vw" fetchpriority="high"><link rel="preload" as="image" media="(min-width: 768px)" imagesrcset="${s.srcset}" imagesizes="100vw" fetchpriority="high">` : "";
+}
+
 export function clinicJsonLd(site: string): Record<string, unknown> {
   const hours = (days: string[], opens: string, closes: string) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: days, opens, closes });
   const clinic = `${site}${CLINIC_PATH}#clinica`;
@@ -93,7 +92,7 @@ export function clinicJsonLd(site: string): Record<string, unknown> {
     "@graph": [
       {
         "@type": "MedicalClinic", "@id": clinic, name: "Clínica 1Cor (UMCOR) Barueri / Alphaville", telephone: "+55 11 4208-7343", sameAs: ["https://umcorsaude.com.br/"], alternateName: ["Clínica 1Cor", "Clínica UMCOR", "Clínica Um Cor"],
-        priceRange: "R$ 75–580", url: `${site}${CLINIC_PATH}`, image: `${site}/clinicas/1cor-barueri-1.webp`, medicalSpecialty: "Cardiovascular",
+        priceRange: "R$ 75–580", url: `${site}${CLINIC_PATH}`, image: GALLERY.map((i) => ({ "@type": "ImageObject", contentUrl: `${site}${i.src}`, url: `${site}${i.src}`, caption: i.alt })), logo: `${site}/clinicas/1cor/logo.webp`, medicalSpecialty: "Cardiovascular",
         address: { "@type": "PostalAddress", streetAddress: "Av. Henriqueta Mendes Guerra, 616, Vila São João", addressLocality: "Barueri", addressRegion: "SP", postalCode: "06402-215", addressCountry: "BR" },
         geo: { "@type": "GeoCoordinates", latitude: -23.5113, longitude: -46.8763 },
         openingHoursSpecification: [hours(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "08:30", "18:00"), hours(["Saturday"], "08:30", "13:00")],

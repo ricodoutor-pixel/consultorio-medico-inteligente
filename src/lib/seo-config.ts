@@ -64,7 +64,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
       "Clínica 1Cor (UMCOR) em Barueri: ECG R$ 75, teste ergométrico, Holter e MAPA R$ 175, ao lado da estação da CPTM. Sábados até 13h.",
     keywords: "Clínica 1Cor, 1Cor Barueri, UMCOR Barueri, Clínica Um Cor, médico prescritor Barueri, médico prescritor Alphaville, cannabis medicinal Barueri, clínica Alphaville, cardiologia Barueri, holter Barueri, teste ergométrico Barueri, consulta presencial",
     canonical: `${BASE}/presencial/1cor-umcor-barueri-alphaville`,
-    h1: "Clínica 1Cor (UMCOR) em Barueri e Alphaville",
+    h1: "1Cor + Planta y Raiz: cardiologia e exames do coração em Barueri e Alphaville",
   },
   "/presencial": {
     title: "Exames do coração em Barueri e Alphaville | Clínica 1Cor (UMCOR) — Atendimento Presencial",

@@ -10,12 +10,27 @@ export interface ClinicService {
   price?: number | null;
   /** Preparo do exame, um item por linha. */
   prep?: string[];
+  /** Uma linha para o cartão. */
+  hint?: string;
 }
 
+/** srcset: versões menores em WebP; mobile: imagem própria para celular. */
+export interface ClinicImage { src: string; alt: string; srcset?: string; mobile?: string; mobile_srcset?: string }
 export interface ClinicUnit { name: string; address: string; note?: string }
 
 /** Conteúdo da página pública, cadastrado no painel. */
 export interface ClinicPageContent {
+  logo?: ClinicImage;
+  title?: string;
+  badge?: string;
+  /** Carrossel do topo; sem ele, entram as fotos da clínica. */
+  slides?: ClinicImage[];
+  gallery?: ClinicImage[];
+  highlights?: string[];
+  /** Programa em destaque (ex.: reabilitação). */
+  program?: { service_id?: string; title: string; text: string; items?: string[]; note?: string };
+  whatsapp_text?: string;
+  faq?: { q: string; a: string }[];
   units?: ClinicUnit[];
   /** Origem do preparo dos exames, com o telefone para dúvidas. */
   prep_note?: string;
@@ -68,6 +83,17 @@ export interface PartnerClinic {
 export const CLINIC_COLUMNS =
   "id,name,slug,unit_label,public_contact,specialty,description,address,landmark,neighborhood,city,state,zip_code,latitude,longitude,opening_hours,photos,services,partner_pharmacies,doctor_name,doctor_crm,doctor_photo,doctor_areas,consultation_hours,consultation_price,closed_from,closed_until,page";
 
+/** Perguntas da página da 1Cor: aparecem na tela e nos dados estruturados. */
+export const CLINIC_FAQ = [
+  { q: "Onde fica a Clínica 1Cor (UMCOR) em Barueri?", a: "Na Av. Henriqueta Mendes Guerra, 616, Vila São João, Barueri, SP, CEP 06402-215, ao lado da estação Barueri da CPTM e perto de Alphaville e Tamboré." },
+  { q: "Já posso marcar consulta com médico prescritor em Barueri?", a: "Ainda não. Em breve: consulta com médico prescritor. Enquanto isso, você pode agendar exames nesta página ou consultar on-line." },
+  { q: "Quais exames posso agendar e quanto custam?", a: "Eletrocardiograma R$ 75, teste ergométrico R$ 175, Holter 24h R$ 175, MAPA 24h R$ 175, ecocardiograma transtorácico com Doppler R$ 250 e ergoespirometria R$ 580. O exame é reservado pela internet e pago na clínica, no dia." },
+  { q: "A clínica atende aos sábados?", a: "Sim. Segunda a sexta, das 8h30 às 18h; sábado, das 8h30 às 13h." },
+  { q: "A 1Cor tem unidade em Alphaville?", a: "Sim, um consultório na Alameda Madeira, 258, sala 308. Os exames são feitos na unidade da Av. Henriqueta Mendes Guerra, 616." },
+  { q: "A 1Cor aceita plano de saúde?", a: "O atendimento é particular." },
+  { q: "Qual é o telefone da Clínica 1Cor?", a: "Telefone (11) 4208-7343 e WhatsApp (11) 98015-2762." },
+];
+
 export const FALLBACK_CLINICS: PartnerClinic[] = [
   {
     id: "1cor-barueri",
@@ -89,17 +115,17 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
     photos: ["/clinicas/1cor-barueri-1.webp","/clinicas/1cor-barueri-2.webp","/clinicas/1cor-barueri-3.webp"],
     services: [
       { id: "consulta", name: "Consulta presencial com médico prescritor", price: 450, kind: "consulta", from: "2027-01-05" },
-      { id: "ecg", name: "Eletrocardiograma (ECG)", price: 75, kind: "exame", prep: ["Sem preparo especial. Chegue 15 minutos antes."] },
-      { id: "ergometrico", name: "Teste Ergométrico", price: 175, kind: "exame", prep: ["Não venha em jejum. De manhã: suco, leite, bolacha ou pão. À tarde: almoço leve.","No dia, até o exame: sem café, chá, refrigerante, muito açúcar, álcool e cigarro.","Use roupa confortável e tênis. Mulheres: sutiã firme ou top. Cabelo preso.","Traga toalha de rosto, exames anteriores (teste e ECG) e a lista dos remédios dos últimos 5 dias.","Não suspenda remédios sem orientação médica.","Remarque se tiver febre, gripe, infecção, diarreia ou problema ortopédico que impeça caminhar.","Limite do aparelho: 120 kg."] },
-      { id: "holter", name: "Holter 24h", price: 175, kind: "exame", prep: ["Tome banho antes: não é possível tomar banho com o aparelho.","Evite café, chá verde, refrigerante e bebida alcoólica.","Não use creme ou pomada no peito.","Homens com muitos pelos no peito: depile a região.","Quem usa marca-passo: traga a carteirinha do aparelho."] },
-      { id: "mapa", name: "MAPA 24h", price: 175, kind: "exame", prep: ["Tome banho antes: não é possível tomar banho com o aparelho.","Não pratique atividade física nas 24 horas antes nem durante o uso.","Use roupa confortável, de manga curta e larga.","Homens: camisa abotoada na frente. Mulheres: evite vestido; prefira saia ou calça com blusa."] },
-      { id: "ergoespirometria", name: "Ergoespirometria", price: 580, kind: "exame", prep: ["Não venha em jejum: faça uma refeição leve.","Nas 24 horas antes: sem atividade física, álcool e cigarro. Durma bem na véspera.","Sem cafeína nas 2 horas antes.","Não use creme, pomada ou óleo no peito. Homens com muitos pelos no peito: depile.","Não use esmalte nas unhas."] },
+      { id: "ecg", hint: "Sem preparo. Chegue 15 min antes", name: "Eletrocardiograma (ECG)", price: 75, kind: "exame", prep: ["Sem preparo especial. Chegue 15 minutos antes."] },
+      { id: "ergometrico", hint: "Não venha em jejum. Use tênis", name: "Teste Ergométrico", price: 175, kind: "exame", prep: ["Não venha em jejum. De manhã: suco, leite, bolacha ou pão. À tarde: almoço leve.","No dia, até o exame: sem café, chá, refrigerante, muito açúcar, álcool e cigarro.","Use roupa confortável e tênis. Mulheres: sutiã firme ou top. Cabelo preso.","Traga toalha de rosto, exames anteriores (teste e ECG) e a lista dos remédios dos últimos 5 dias.","Não suspenda remédios sem orientação médica.","Remarque se tiver febre, gripe, infecção, diarreia ou problema ortopédico que impeça caminhar.","Limite do aparelho: 120 kg."] },
+      { id: "holter", hint: "24 horas com o aparelho", name: "Holter 24h", price: 175, kind: "exame", prep: ["Tome banho antes: não é possível tomar banho com o aparelho.","Evite café, chá verde, refrigerante e bebida alcoólica.","Não use creme ou pomada no peito.","Homens com muitos pelos no peito: depile a região.","Quem usa marca-passo: traga a carteirinha do aparelho."] },
+      { id: "mapa", hint: "24 horas com o aparelho", name: "MAPA 24h", price: 175, kind: "exame", prep: ["Tome banho antes: não é possível tomar banho com o aparelho.","Não pratique atividade física nas 24 horas antes nem durante o uso.","Use roupa confortável, de manga curta e larga.","Homens: camisa abotoada na frente. Mulheres: evite vestido; prefira saia ou calça com blusa."] },
+      { id: "ergoespirometria", hint: "Refeição leve antes", name: "Ergoespirometria", price: 580, kind: "exame", prep: ["Não venha em jejum: faça uma refeição leve.","Nas 24 horas antes: sem atividade física, álcool e cigarro. Durma bem na véspera.","Sem cafeína nas 2 horas antes.","Não use creme, pomada ou óleo no peito. Homens com muitos pelos no peito: depile.","Não use esmalte nas unhas."] },
       { id: "cardiologia", name: "Cardiologia clínica e esportiva" },
-      { id: "reabilitacao", name: "Programa de reabilitação cardíaca", price: 3060 },
+      { id: "reabilitacao", hint: "Programa completo", name: "Programa de reabilitação cardíaca", price: 3060 },
       { id: "atleta", name: "Saúde do atleta" },
       { id: "vacinas", name: "Vacinas e imunização" },
-      { id: "eco-transtoracico", name: "Ecocardiograma transtorácico com Doppler colorido", price: 250, kind: "exame", prep: ["Sem preparo especial. Chegue 15 minutos antes."] },
-      { id: "eco-pediatrico", name: "Ecocardiograma pediátrico", prep: ["Sem preparo especial. Chegue 15 minutos antes."] },
+      { id: "eco-transtoracico", hint: "Sem preparo. Chegue 15 min antes", name: "Ecocardiograma transtorácico com Doppler colorido", price: 250, kind: "exame", prep: ["Sem preparo especial. Chegue 15 minutos antes."] },
+      { id: "eco-pediatrico", hint: "Sem preparo", name: "Ecocardiograma pediátrico", prep: ["Sem preparo especial. Chegue 15 minutos antes."] },
     ],
     partner_pharmacies: [],
     doctor_name: "Dr. Pedro Moreira",
@@ -112,6 +138,91 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
     closed_from: "2026-12-21",
     closed_until: "2027-01-04",
     page: {
+      logo: {
+        src: "/clinicas/1cor/logo.webp",
+        alt: "Logotipo da clínica 1Cor"
+      },
+      title: "1Cor + Planta y Raiz: cardiologia e exames do coração em Barueri e Alphaville",
+      badge: "Ao lado da estação Barueri (CPTM)",
+      slides: [
+        {
+          src: "/clinicas/1cor/banner-exames-1920.webp",
+          srcset: "/clinicas/1cor/banner-exames-1280.webp 1280w, /clinicas/1cor/banner-exames-1920.webp 1920w",
+          mobile: "/clinicas/1cor/banner-exames-celular-800.webp",
+          mobile_srcset: "/clinicas/1cor/banner-exames-celular-480.webp 480w, /clinicas/1cor/banner-exames-celular-800.webp 800w",
+          alt: "Profissional da 1Cor mede a pressão de paciente antes do teste na esteira"
+        },
+        {
+          src: "/clinicas/1cor/banner-cardiologia-1920.webp",
+          srcset: "/clinicas/1cor/banner-cardiologia-1280.webp 1280w, /clinicas/1cor/banner-cardiologia-1920.webp 1920w",
+          mobile: "/clinicas/1cor/banner-cardiologia-celular-800.webp",
+          mobile_srcset: "/clinicas/1cor/banner-cardiologia-celular-480.webp 480w, /clinicas/1cor/banner-cardiologia-celular-800.webp 800w",
+          alt: "Casal correndo ao ar livre"
+        },
+        {
+          src: "/clinicas/1cor/banner-reabilitacao-1920.webp",
+          srcset: "/clinicas/1cor/banner-reabilitacao-1280.webp 1280w, /clinicas/1cor/banner-reabilitacao-1920.webp 1920w",
+          mobile: "/clinicas/1cor/banner-reabilitacao-celular-800.webp",
+          mobile_srcset: "/clinicas/1cor/banner-reabilitacao-celular-480.webp 480w, /clinicas/1cor/banner-reabilitacao-celular-800.webp 800w",
+          alt: "Paciente com caneleiras faz exercício de reabilitação na 1Cor"
+        },
+        {
+          src: "/clinicas/1cor/banner-vacinas-1920.webp",
+          srcset: "/clinicas/1cor/banner-vacinas-1280.webp 1280w, /clinicas/1cor/banner-vacinas-1920.webp 1920w",
+          mobile: "/clinicas/1cor/banner-vacinas-celular-800.webp",
+          mobile_srcset: "/clinicas/1cor/banner-vacinas-celular-480.webp 480w, /clinicas/1cor/banner-vacinas-celular-800.webp 800w",
+          alt: "Mãos com luvas preparam uma vacina"
+        }
+      ],
+      gallery: [
+        {
+          src: "/clinicas/1cor/fachada-960.webp",
+          srcset: "/clinicas/1cor/fachada-320.webp 320w, /clinicas/1cor/fachada-640.webp 640w, /clinicas/1cor/fachada-960.webp 960w",
+          alt: "Fachada da clínica 1Cor (UMCOR) em Barueri, com o coração vermelho na parede"
+        },
+        {
+          src: "/clinicas/1cor/medico-consultorio-1600.webp",
+          srcset: "/clinicas/1cor/medico-consultorio-480.webp 480w, /clinicas/1cor/medico-consultorio-960.webp 960w, /clinicas/1cor/medico-consultorio-1600.webp 1600w",
+          alt: "Médico da 1Cor no consultório"
+        },
+        {
+          src: "/clinicas/1cor/teste-ergometrico-800.webp",
+          srcset: "/clinicas/1cor/teste-ergometrico-320.webp 320w, /clinicas/1cor/teste-ergometrico-480.webp 480w, /clinicas/1cor/teste-ergometrico-800.webp 800w",
+          alt: "Sala do teste ergométrico da 1Cor em Barueri"
+        },
+        {
+          src: "/clinicas/1cor/reabilitacao-800.webp",
+          srcset: "/clinicas/1cor/reabilitacao-320.webp 320w, /clinicas/1cor/reabilitacao-480.webp 480w, /clinicas/1cor/reabilitacao-800.webp 800w",
+          alt: "Sala de reabilitação cardíaca da 1Cor"
+        },
+        {
+          src: "/clinicas/1cor/placa-702.webp",
+          srcset: "/clinicas/1cor/placa-320.webp 320w, /clinicas/1cor/placa-480.webp 480w, /clinicas/1cor/placa-702.webp 702w",
+          alt: "Placa da clínica 1Cor na Av. Henriqueta Mendes Guerra, 616"
+        }
+      ],
+      highlights: [
+        "Desde 2010 · equipe formada no Incor",
+        "Particular · Pix",
+        "Sábados até 13h",
+        "Responsável técnico: Dr. Joezer Duarte Carvalho (CRM-SP 137467)"
+      ],
+      program: {
+        service_id: "reabilitacao",
+        title: "Reabilitação cardíaca",
+        text: "Programa de exercícios individualizado, com equipe de cardiologista, educador físico, fisioterapeuta, psicólogo e nutricionista.",
+        items: [
+          "Pessoas de risco cardiovascular moderado a alto",
+          "Insuficiência coronariana ou cardíaca",
+          "Pré e pós-transplante cardíaco e pós-operatório de cirurgia do coração",
+          "Desmaio reflexo (disautonomia)",
+          "Idosos com síndrome da fragilidade",
+          "Pacientes oncológicos"
+        ],
+        note: "Início com liberação do cardiologista. Valor do programa: R$ 3.060."
+      },
+      whatsapp_text: "Olá, vim pelo site da Planta y Raiz e quero agendar um exame",
+      faq: CLINIC_FAQ,
       units: [
         {
           name: "Unidade Barueri (exames)",
@@ -131,6 +242,9 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
 export const clinicFullAddress = (c: PartnerClinic) =>
   `${c.address} – ${c.neighborhood}, ${c.city} – ${c.state}, CEP ${c.zip_code}`;
 
+/** "R$ 3.060" ou "R$ 75,50". */
+export const clinicPrice = (v: number) => `R$ ${Number(v).toLocaleString("pt-BR", { minimumFractionDigits: Number.isInteger(Number(v)) ? 0 : 2 })}`;
+
 /** Link do WhatsApp da própria clínica, com a mensagem pronta; null se ela não informou o número. */
 export function clinicWhatsapp(c: PartnerClinic, text: string): string | null {
   const digits = (c.public_contact.whatsapp ?? "").replace(/\D/g, "");
@@ -138,6 +252,19 @@ export function clinicWhatsapp(c: PartnerClinic, text: string): string | null {
 }
 
 const safeImage = (u: unknown): u is string => typeof u === "string" && /^(https:\/\/|\/[^/\\])/.test(u);
+
+const list = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+
+/** Conteúdo do painel: descarta imagem com endereço inseguro. */
+function cleanPage(p: unknown): ClinicPageContent {
+  if (!p || typeof p !== "object" || Array.isArray(p)) return {};
+  const page = p as ClinicPageContent;
+  const images = (v: unknown) => list<ClinicImage>(v).filter((i) => i && safeImage(i.src) && (!i.mobile || safeImage(i.mobile)));
+  return {
+    ...page, slides: images(page.slides), gallery: images(page.gallery), logo: safeImage(page.logo?.src) ? page.logo : undefined,
+    highlights: list<string>(page.highlights), units: list<ClinicUnit>(page.units), faq: list<{ q: string; a: string }>(page.faq),
+  };
+}
 
 /** Converte as linhas do banco, descartando o que não dá para pôr no mapa. */
 export function normalizeClinics(rows: unknown): PartnerClinic[] {
@@ -172,6 +299,6 @@ export function normalizeClinics(rows: unknown): PartnerClinic[] {
       consultation_price: r.consultation_price == null ? null : Number(r.consultation_price),
       closed_from: r.closed_from || null,
       closed_until: r.closed_until || null,
-      page: r.page && typeof r.page === "object" && !Array.isArray(r.page) ? r.page : {},
+      page: cleanPage(r.page),
     }));
 }

@@ -74,6 +74,36 @@ async function getPublicSupabaseConfig() {
   return { url, key };
 }
 
+/** Clínicas publicadas no mapa que ainda não têm página fixa no manifesto. */
+async function fetchClinicRoutes() {
+  const { url, key } = await getPublicSupabaseConfig();
+  const res = await fetch(`${url}/rest/v1/partner_clinics?status=eq.active&select=name,slug,description,specialty,address,neighborhood,city,state,zip_code,latitude,longitude,opening_hours,services,public_contact,page,doctor_name,doctor_crm`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`clinics HTTP ${res.status}`);
+  const known = new Set(routes.map((r) => r.path));
+  return (await res.json()).filter((c) => /^[a-z0-9-]+$/.test(c.slug ?? "") && !known.has(`/presencial/${c.slug}`)).map((c) => {
+    const path = `/presencial/${c.slug}`;
+    const h1 = c.page?.title || c.name;
+    const description = `${c.name}: ${c.description || c.specialty || "atendimento presencial"} ${c.city}/${c.state}.`.slice(0, 157);
+    const services = (c.services ?? []).filter((s) => !(s.kind === "consulta" && !(c.doctor_name && c.doctor_crm)));
+    const clinic = `${SITE}${path}#clinica`;
+    const images = (c.page?.gallery ?? []).filter((i) => /^https:\/\//.test(i?.src ?? ""));
+    return {
+      path, title: `${c.name} | Planta y Raiz`, description, h1, ogType: "website",
+      breadcrumbs: [{ name: "Início", path: "/" }, { name: "Presencial", path: "/presencial" }, { name: c.name, path }],
+      jsonLd: { "@context": "https://schema.org", "@graph": [
+        { "@type": "MedicalClinic", "@id": clinic, name: c.name, url: `${SITE}${path}`, telephone: c.public_contact?.phone, image: images.map((i) => ({ "@type": "ImageObject", contentUrl: i.src, caption: i.alt })),
+          address: { "@type": "PostalAddress", streetAddress: [c.address, c.neighborhood].filter(Boolean).join(", "), addressLocality: c.city, addressRegion: c.state, postalCode: c.zip_code, addressCountry: "BR" },
+          geo: { "@type": "GeoCoordinates", latitude: c.latitude, longitude: c.longitude } },
+        ...services.filter((s) => Number(s.price) > 0).map((s) => ({ "@type": "Offer", price: Number(s.price).toFixed(2), priceCurrency: "BRL", url: `${SITE}${path}`, offeredBy: { "@id": clinic }, itemOffered: { "@type": s.kind === "exame" ? "MedicalTest" : "Service", name: s.name } })),
+        ...(c.page?.faq?.length ? [{ "@type": "FAQPage", mainEntity: c.page.faq.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) }] : []),
+      ] },
+      staticBody: `<noscript><main><h1>${esc(h1)}</h1><p>${esc(description)}</p><p>${esc([c.address, c.neighborhood, c.city, c.state].filter(Boolean).join(", "))}. ${esc(c.opening_hours ?? "")}</p><ul>${services.map((s) => `<li>${esc(s.name)}</li>`).join("")}</ul></main></noscript>`,
+    };
+  });
+}
+
 async function fetchPublishedPosts() {
   const { url, key } = await getPublicSupabaseConfig();
   const controller = new AbortController();
@@ -164,6 +194,7 @@ function render(r) {
   };
   let ld = `<script type="application/ld+json" data-prerender="breadcrumb">${jsonForScript(breadcrumb)}</script>`;
   if (r.jsonLd) ld += `\n    <script type="application/ld+json" data-prerender="page">${jsonForScript(r.jsonLd)}</script>`;
+  if (r.preload) ld += `\n    ${r.preload}`;
   html = html.replace(/<\/head>/i, `    ${ld}\n  </head>`);
 
   const nav = r.breadcrumbs.map((b) => `<a href="${esc(b.path)}">${esc(b.name)}</a>`).join(" › ");
@@ -257,7 +288,10 @@ function updateSitemap(blogPages) {
 try {
   const publishedPosts = await fetchPublishedPosts();
   const blogPages = publishedPosts.map(renderBlogPost);
-  updateSitemap(blogPages);
+  // Clínica nova entra no site sem travar a publicação se o banco não responder.
+  const clinicPages = await fetchClinicRoutes().catch((e) => { console.warn(`[prerender] clínicas: ${e.message}`); return []; });
+  for (const c of clinicPages) writeFileSync(resolve(OUT, `presencial__${c.path.split("/").pop()}.html`), render(c), "utf8");
+  updateSitemap([...blogPages, ...clinicPages]);
   console.log(`[prerender] ${n} rotas fixas e ${blogPages.length} artigos em dist/_seo/; sitemap atualizado.`);
 } catch (error) {
   console.error(`[prerender] Falha ao gerar páginas públicas do blog: ${error.message}`);

@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { ClinicPageEditor, pageDraft, pageToSave } from "@/components/presencial/ClinicPageEditor";
 import type { ClinicService } from "@/data/partner-clinics";
 import { supabase } from "@/integrations/supabase/client";
 import { geocodeBrazil, slugify } from "@/lib/clinic-route";
@@ -114,6 +115,7 @@ function ClinicEditor({ row, onClose }: { row: any; onClose: () => void }) {
     services: Array.isArray(row.services) ? row.services : [],
     photos: row.photos ?? [],
   }));
+  const [draft, setDraft] = useState(() => pageDraft(row));
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
   const contact = Array.isArray(row.partner_clinic_contacts) ? row.partner_clinic_contacts[0] : row.partner_clinic_contacts;
@@ -155,18 +157,20 @@ function ClinicEditor({ row, onClose }: { row: any; onClose: () => void }) {
     const doctor_crm = c.doctor_crm?.trim() || null;
     if (status === "active" && (!Number.isFinite(c.latitude) || !Number.isFinite(c.longitude))) return void toast.error("Localize a clínica no mapa antes de publicar.");
     if (!/^[a-z0-9-]{3,60}$/.test(c.slug)) return void toast.error("Use só letras minúsculas, números e hífen no endereço da página.");
+    const extra = pageToSave(draft);
+    if ("error" in extra) return void toast.error(extra.error);
     const used = new Set<string>();
     const services = c.services.filter((s: ClinicService) => s.name?.trim()).map((s: ClinicService) => {
       const base = s.id || slugify(s.name) || "servico";
       let id = base;
       for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
       used.add(id);
-      return { id, name: s.name.trim(), ...(s.prep?.length ? { prep: s.prep } : {}), ...(Number(s.price) > 0 ? { price: Number(s.price) } : {}), ...(s.kind ? { kind: s.kind } : {}), ...(s.from ? { from: s.from } : {}) };
+      return { id, name: s.name.trim(), ...(s.prep?.length ? { prep: s.prep } : {}), ...(s.hint?.trim() ? { hint: s.hint.trim() } : {}), ...(Number(s.price) > 0 ? { price: Number(s.price) } : {}), ...(s.kind ? { kind: s.kind } : {}), ...(s.from ? { from: s.from } : {}) };
     });
     const text = Object.fromEntries(TEXT_FIELDS.map(([k]) => [k, String(c[k] ?? "").trim() || null]));
     setBusy(true);
     const { data, error } = await db.from("partner_clinics").update({
-      ...text, name: text.name ?? row.name, slug: c.slug, doctor_name, doctor_crm, services, status,
+      ...extra.values, ...text, name: text.name ?? row.name, slug: c.slug, doctor_name, doctor_crm, services, status,
       description: c.description?.trim() || null, photos: c.photos, doctor_photo: c.doctor_photo || null,
       latitude: Number.isFinite(c.latitude) ? c.latitude : null, longitude: Number.isFinite(c.longitude) ? c.longitude : null,
       closed_from: c.closed_from || null, closed_until: c.closed_until || null,
@@ -241,6 +245,8 @@ function ClinicEditor({ row, onClose }: { row: any; onClose: () => void }) {
           <div className="space-y-1.5"><Label htmlFor={id("docphoto")}>Foto do médico{c.doctor_photo ? " (já enviada)" : ""}</Label><Input id={id("docphoto")} type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(e) => void upload(e, "doctor_photo")} /></div>
         </div>
       </div>
+
+      <ClinicPageEditor clinicId={row.id} draft={draft} onDraft={setDraft} services={c.services} onService={setService} />
 
       <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); void linkLogin(); }}>
         <Label htmlFor={id("login")}>Dar acesso ao painel da clínica (e-mail já cadastrado no site)</Label>

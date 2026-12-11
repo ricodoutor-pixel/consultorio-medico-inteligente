@@ -46,7 +46,7 @@ interface Props {
 export function ClinicBooking({ clinic, serviceId, onService }: Props) {
   const { user, fullName } = useAccount();
   const services = clinic.services.filter((s) => isBookable(s, clinic));
-  const service = services.find((s) => s.id === serviceId) ?? services[0];
+  const service = services.find((s) => s.id === serviceId);
 
   // null = carregando; "error" = agenda indisponível (cai no WhatsApp).
   const [slots, setSlots] = useState<string[] | "error" | null>(null);
@@ -127,13 +127,13 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
     return () => clearInterval(timer);
   }, [waitingId, waitingCode]);
 
-  if (!service) return <p className="text-muted-foreground">Agendamento online em breve nesta unidade.</p>;
+  if (!services.length) return <p className="text-muted-foreground">Agendamento online em breve nesta unidade.</p>;
 
   // Exame paga na clínica; consulta paga com Pix (a regra de verdade está no banco).
-  const payNow = service.kind === "consulta";
+  const payNow = service?.kind === "consulta";
 
   const submit = async () => {
-    if (busy || !at) return;
+    if (busy || !at || !service) return;
     const digits = phone.replace(/\D/g, "");
     if (name.trim().length < 3 || digits.length < 10 || digits.length > 13) return setError(CREATE_ERRORS.invalid_input);
     setBusy(true);
@@ -182,10 +182,10 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
                 ? `Nada foi cobrado agora. O exame é pago na clínica, no dia. Código ${step.code}.`
                 : `Nada foi cobrado. A equipe confirma com você pelo WhatsApp. Código ${step.code}.`}
         </p>
-        {step.name === "done" && step.exam && service.prep?.length ? (
+        {step.name === "done" && step.exam && service?.prep?.length ? (
           <div className="mx-auto max-w-md rounded-xl bg-muted p-4"><p className="mb-1 text-left font-bold text-foreground">Como se preparar: {service.name}</p><ExamPrep service={service} note={clinic.page.prep_note} /></div>
         ) : null}
-        <Button variant="outline" onClick={() => { setStep({ name: "form" }); setReload((n) => n + 1); }}>Fazer outro agendamento</Button>
+        <Button variant="outline" onClick={() => { setStep({ name: "form" }); onService(""); }}>Fazer outro agendamento</Button>
       </div>
     );
   }
@@ -205,27 +205,52 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
   }
 
   const days = Array.isArray(slots) ? [...new Set(slots.map(dayOf))] : [];
-  const hours = Array.isArray(slots) ? slots.filter((s) => dayOf(s) === day) : [];
+  const hours = Array.isArray(slots) ? slots.filter((x) => dayOf(x) === day) : [];
+  const current = !service ? 1 : !day ? 2 : !at ? 3 : 4;
+  const price = service ? formatBRL(Number(service.price)) : "";
+  const summary = [service?.name, day.replace(".,", ""), at && hourOf(at), price].filter(Boolean).join(" · ");
+  const loginTo = `/login?redirect=${encodeURIComponent(`/presencial/${clinic.slug}?servico=${service?.id ?? ""}#agendar`)}`;
+  const confirmLabel = payNow ? `Agendar e pagar ${price} com Pix` : "Reservar e pagar na clínica";
+  const steps = ["Exame", "Dia", "Horário", "Confirmar"];
+  const back = [() => onService(""), () => { setDay(""); setAt(""); }, () => setAt("")];
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <Label htmlFor="booking-service">O que você precisa</Label>
-        <select
-          id="booking-service" value={service.id} onChange={(e) => onService(e.target.value)}
-          className="h-12 w-full rounded-md border border-input bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {services.map((s) => <option key={s.id} value={s.id}>{s.name}: {formatBRL(Number(s.price))}</option>)}
-        </select>
-        {service.prep?.length ? (
-          <div className="rounded-xl bg-muted p-4"><p className="mb-1 font-bold text-foreground">Preparo do exame</p><ExamPrep service={service} note={clinic.page.prep_note} /></div>
-        ) : null}
-        {service.kind === "consulta" && (
-          <p className="text-sm text-muted-foreground">Acompanhamento humanizado. Quando o médico indicar o tratamento, a receita é válida em todo o Brasil.</p>
-        )}
-      </div>
+      <ol className="grid grid-cols-4 gap-2" aria-label="Etapas do agendamento">
+        {steps.map((label, i) => (
+          <li key={label} aria-current={current === i + 1 ? "step" : undefined}>
+            <button type="button" disabled={i + 1 >= current} onClick={() => back[i]?.()} className="block min-h-11 w-full text-left disabled:cursor-default">
+              <span className={cn("block h-1.5 rounded-full", i < current ? "bg-primary" : "bg-border")} />
+              <span className={cn("mt-2 block whitespace-nowrap text-xs sm:text-sm", current === i + 1 ? "font-bold text-foreground" : "text-muted-foreground")}>{i + 1}. {label}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
 
-      {slots === null ? (
+      {!service && (
+        <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="Escolha o exame">
+          {services.map((x) => (
+            <button key={x.id} type="button" onClick={() => onService(x.id)} className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border px-4 py-3 text-left transition-colors hover:border-primary hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              <span className="font-semibold text-foreground">{x.name}</span><span className="shrink-0 font-bold tabular-nums text-foreground">{formatBRL(Number(x.price))}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {service && (
+        <div className="space-y-4">
+          <p className="text-xl font-black text-foreground">{service.name} <span className="whitespace-nowrap tabular-nums text-primary">{price}</span></p>
+          {service.prep?.length ? (
+            <details className="rounded-xl bg-muted px-4 py-1">
+              <summary className="flex min-h-11 cursor-pointer items-center font-bold text-foreground underline">Como se preparar</summary>
+              <ExamPrep service={service} note={clinic.page.prep_note} className="pb-3 pt-1" />
+            </details>
+          ) : null}
+          {service.kind === "consulta" && <p className="text-muted-foreground">Acompanhamento humanizado. Quando o médico indicar o tratamento, a receita é válida em todo o Brasil.</p>}
+        </div>
+      )}
+
+      {service && (slots === null ? (
         <p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="animate-spin" size={16} /> Buscando horários</p>
       ) : slots === "error" || !slots.length ? (
         <div className="space-y-3">
@@ -235,45 +260,63 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
       ) : (
         <>
           <div className="space-y-2">
-            <p className="text-sm font-medium text-foreground">Dia</p>
-            <div className="flex gap-2 overflow-x-auto pb-2" role="group" aria-label="Dia">
-              {days.map((d) => (
-                <Button key={d} variant={day === d ? "default" : "outline"} aria-pressed={day === d} onClick={() => { setDay(d); setAt(""); }} className="shrink-0">{d}</Button>
-              ))}
+            <p className="font-bold text-foreground">Escolha o dia</p>
+            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2" role="group" aria-label="Dia">
+              {days.map((d) => {
+                const [week, date] = d.split(", ");
+                return (
+                  <button key={d} type="button" aria-pressed={day === d} onClick={() => { setDay(d); setAt(""); }}
+                    className={cn("flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary", day === d ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground hover:border-primary")}>
+                    <span className="text-sm">{week.replace(".", "")}</span><span className="font-black tabular-nums">{date}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
           {day && (
             <div className="space-y-2">
-              <p className="text-sm font-medium text-foreground">Horário</p>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Horário">
+              <p className="font-bold text-foreground">Escolha o horário</p>
+              <div className="grid grid-cols-4 gap-2 sm:grid-cols-6" role="group" aria-label="Horário">
                 {hours.map((h) => (
-                  <Button key={h} variant={at === h ? "default" : "outline"} aria-pressed={at === h} onClick={() => setAt(h)} className={cn("tabular-nums")}>{hourOf(h)}</Button>
+                  <Button key={h} variant={at === h ? "default" : "outline"} aria-pressed={at === h} onClick={() => setAt(h)} className="h-12 px-2 text-base font-bold tabular-nums">{hourOf(h)}</Button>
                 ))}
               </div>
             </div>
           )}
           {at && (user ? (
-            <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+            <form id="booking-form" className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
               <div className="space-y-1.5">
                 <Label htmlFor="booking-name">Nome completo do paciente</Label>
-                <Input id="booking-name" required minLength={3} maxLength={120} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className="text-base md:text-sm" />
+                <Input id="booking-name" required minLength={3} maxLength={120} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className="h-12 text-base" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="booking-phone">WhatsApp com DDD</Label>
-                <Input id="booking-phone" required type="tel" maxLength={20} autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="text-base md:text-sm" />
+                <Input id="booking-phone" required type="tel" maxLength={20} autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="h-12 text-base" />
               </div>
+              <p className="rounded-xl bg-accent p-4 font-bold text-accent-foreground sm:col-span-2">{summary}</p>
               <Button type="submit" disabled={busy} className="h-12 font-black sm:col-span-2">
-                {busy ? <Loader2 className="animate-spin" size={18} aria-label="Agendando" /> : payNow ? `Agendar e pagar ${formatBRL(Number(service.price))} com Pix` : service.kind === "exame" ? "Reservar e pagar na clínica" : "Reservar horário sem pagar agora"}
+                {busy ? <Loader2 className="animate-spin" size={18} aria-label="Agendando" /> : confirmLabel}
               </Button>
             </form>
           ) : (
-            <Button asChild className="h-12 w-full gap-2 font-black">
-              <Link to={`/login?redirect=${encodeURIComponent(`/presencial/${clinic.slug}`)}`}><LogIn size={18} /> Entrar para agendar</Link>
-            </Button>
+            <div className="space-y-3">
+              <p className="rounded-xl bg-accent p-4 font-bold text-accent-foreground">{summary}</p>
+              <Button asChild className="h-12 w-full gap-2 font-black"><Link to={loginTo}><LogIn size={18} /> Entrar para agendar</Link></Button>
+            </div>
           ))}
         </>
-      )}
+      ))}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+
+      {/* Resumo fixo no celular e no tablet, acima do menu inferior. */}
+      {service && Array.isArray(slots) && slots.length > 0 && (
+        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] z-40 flex items-center gap-3 border-t border-border bg-background px-4 py-2 shadow-[0_-8px_24px_-12px_hsl(158_85%_10%/0.35)] xl:hidden">
+          <p className="line-clamp-2 min-w-0 flex-1 text-sm font-bold leading-tight text-foreground">{summary}</p>
+          {at && user ? <Button type="submit" form="booking-form" disabled={busy} className="h-12 shrink-0 font-black">{busy ? <Loader2 className="animate-spin" size={18} aria-label="Agendando" /> : "Reservar"}</Button>
+            : at ? <Button asChild className="h-12 shrink-0 font-black"><Link to={loginTo}>Reservar</Link></Button>
+            : <Button variant="outline" onClick={() => document.getElementById("agendar")?.scrollIntoView({ behavior: "smooth" })} className="h-12 shrink-0 font-bold">{day ? "Ver horários" : "Ver dias"}</Button>}
+        </div>
+      )}
     </div>
   );
 }

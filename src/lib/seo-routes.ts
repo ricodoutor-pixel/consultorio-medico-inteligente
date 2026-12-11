@@ -3,7 +3,7 @@
 // O manifesto src/data/seo-routes.json é conferido por src/lib/seo-routes.test.ts.
 import { routeSEOMap } from "@/lib/seo-config";
 import { CITY_PAGES } from "@/data/cidades";
-import { CLINIC_PATH, GUIA, clinicJsonLd, clinicStaticHtml, guiaJsonLd, guiaStaticHtml } from "@/data/presencial-guia";
+import { CLINIC_PATH, GUIA, clinicJsonLd, clinicPreload, clinicStaticHtml, guiaJsonLd, guiaStaticHtml } from "@/data/presencial-guia";
 import { TEMAS, temaJsonLd, temaStaticHtml } from "@/data/presencial-temas";
 import { CONDITIONS } from "@/data/condicoes";
 import { professionals } from "@/data/professionals";
@@ -21,6 +21,8 @@ export interface SeoRoute {
   ogType: "website" | "article" | "profile";
   breadcrumbs: { name: string; path: string }[];
   jsonLd?: Record<string, unknown>;
+  /** Etiqueta <link> para adiantar a foto do topo. */
+  preload?: string;
   /** Corpo estático próprio; sem ele, o gerador usa o resumo padrão. */
   staticBody?: string;
 }
@@ -102,7 +104,7 @@ export function buildSeoRoutes(paths: string[]): SeoRoute[] {
     }
     if (path === CLINIC_PATH) {
       const h1 = clean(seo.h1!);
-      out.push({ path, title: clean(seo.title), description: clean(seo.description), h1, ogType: "website", breadcrumbs: crumbs(path, h1), jsonLd: clinicJsonLd(SITE), staticBody: clinicStaticHtml(h1) });
+      out.push({ path, title: clean(seo.title), description: clean(seo.description), h1, ogType: "website", breadcrumbs: crumbs(path, "Clínica 1Cor (UMCOR) em Barueri"), jsonLd: clinicJsonLd(SITE), preload: clinicPreload(), staticBody: clinicStaticHtml(h1) });
       continue;
     }
     const tema = TEMAS.find((t) => t.path === path);

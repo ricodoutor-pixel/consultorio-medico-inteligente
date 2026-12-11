@@ -93,6 +93,7 @@ const Unsubscribe = lazyWithRecovery(() => import("./pages/Unsubscribe"), { sour
 const MeusExames = lazyWithRecovery(() => import("./pages/MeusExames"), { sourceRef: "/meus-exames" });
 const Telemedicina = lazyWithRecovery(() => import("./pages/Telemedicina"), { sourceRef: "/telemedicina" });
 const PresencialClinica = lazyWithRecovery(() => import("./pages/PresencialClinica"), { sourceRef: "/presencial/:slug" });
+const PresencialTema = lazyWithRecovery(() => import("./pages/PresencialTema"), { sourceRef: "/presencial/barueri/:tema" });
 const AdminRedePresencial = lazyWithRecovery(() => import("./pages/admin/AdminRedePresencial"), { sourceRef: "/admin/rede-presencial" });
 const AdminClinicsKyc = lazyWithRecovery(() => import("./pages/admin/AdminClinicsKyc"), { sourceRef: "/admin/kyc-clinicas" });
 const MedicoPresencial = lazyWithRecovery(() => import("./pages/MedicoPresencial"), { sourceRef: "/medico-presencial" });
@@ -405,7 +406,7 @@ const App = () => (
                 <Route path="/clinica/painel" element={<PrivateRoute><ClinicaPainel /></PrivateRoute>} />
                 <Route path="/presencial" element={<Presencial />} />
                 <Route path="/presencial/barueri" element={<Navigate to="/presencial/1cor-umcor-barueri-alphaville" replace />} />
-                <Route path="/presencial/barueri/:tema" element={<Navigate to="/presencial/1cor-umcor-barueri-alphaville" replace />} />
+                <Route path="/presencial/barueri/:tema" element={<PresencialTema />} />
                 <Route path="/presencial/:slug" element={<PresencialClinica />} />
                 <Route path="/medico-presencial" element={<MedicoPresencial />} />
                 <Route path="/admin/kyc-clinicas" element={<AdminRoute><AdminClinicsKyc /></AdminRoute>} />

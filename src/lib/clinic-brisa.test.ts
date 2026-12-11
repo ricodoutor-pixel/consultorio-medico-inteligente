@@ -21,7 +21,7 @@ describe("Enfª Brisa na página da clínica", () => {
     expect(clinicFallback("estou com dor no peito", clinic)).toContain("192");
   });
 
-  it("a primeira frase sai sozinha para a voz começar mais cedo", () => {
-    expect(speechParts("O eletrocardiograma custa 75 reais. Posso te passar o link ou explicar o exame?")).toEqual(["O eletrocardiograma custa 75 reais.", "Posso te passar o link ou explicar o exame?"]);
+  it("a resposta inteira vira um só áudio, para a voz não trocar no meio", () => {
+    expect(speechParts("O eletrocardiograma custa 75 reais. Posso te passar o link ou explicar o exame?")).toEqual(["O eletrocardiograma custa 75 reais. Posso te passar o link ou explicar o exame?"]);
   });
 });

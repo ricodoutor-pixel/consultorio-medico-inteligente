@@ -1,5 +1,12 @@
 # Roadmap
 
+## Executar plano de divulgação — 11/12/2026
+- [ ] Conferir contadores no domínio oficial e validar cadastro/checkout móvel sem criar pagamento ou conversão fictícia
+- [x] Alinhar promessa do relatório na página inicial, preservando o visual
+- [ ] Preparar mensagens e links de cinco profissionais existentes; não enviar nem reativar automações pausadas
+- [ ] Preparar correção da ficha Guia Rápido e avaliar MedGarden; pedidos externos exigem acesso/autorização
+- [ ] Registrar evidências, limitações e próximos passos no plano em Files
+
 ## Documentação e onboarding B2B/SaaS — 07/12/2026
 - [x] Conferir o prompt enviado contra o commit `8d223055`: fluxo, carta de boas-vindas, cadastro e links já contêm consultório gratuito, 93/7, assinantes e transbordo online
 - [x] Corrigir a liberação para depois da conferência e do deferimento, preservando aprovação profissional manual

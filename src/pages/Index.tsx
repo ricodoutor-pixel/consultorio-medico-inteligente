@@ -169,7 +169,7 @@ const Index = () => {
                   <span className="text-primary drop-shadow-[0_0_8px_hsl(142,70%,45%/0.4)]">Telemedicina e Saúde Integrativa com Rigor Clínico no Brasil.</span>{' '}
                   <span className="text-[hsl(25,95%,60%)] drop-shadow-[0_0_8px_hsl(25,95%,60%/0.3)]">A Planta y Raíz promove a equidade</span>{' '}
                   <span className="text-[hsl(280,80%,65%)] drop-shadow-[0_0_8px_hsl(280,80%,65%/0.3)]">no acesso a médicos habilitados e orientação especializada,</span>{' '}
-                  <span className="text-[hsl(190,90%,50%)] drop-shadow-[0_0_8px_hsl(190,90%,50%/0.3)]">com emissão de relatório informativo revisado</span>{' '}
+                  <span className="text-[hsl(190,90%,50%)] drop-shadow-[0_0_8px_hsl(190,90%,50%/0.3)]">com relatório educativo disponível ao final; a revisão médica é feita em seguida</span>{' '}
                   <span className="text-[hsl(45,90%,55%)] drop-shadow-[0_0_8px_hsl(45,90%,55%/0.3)]">por R$ 30,</span>{' '}
                   <span className="text-[hsl(340,85%,60%)] drop-shadow-[0_0_10px_hsl(340,85%,60%/0.4)]">em estrita conformidade com o CFM nº 2.314/2022 e ANVISA RDC 660/2022.</span>
                 </p>
@@ -209,7 +209,7 @@ const Index = () => {
                   <span className="text-primary">Telemedicina e Saúde Integrativa com Rigor Clínico no Brasil.</span>{' '}
                   <span className="text-[hsl(25,95%,60%)]">a Planta y Raiz está Promovendo a Equidade</span>{' '}
                   <span className="text-[hsl(280,80%,65%)]">e Realmente democratizando o acesso ao tratamento,</span>{' '}
-                  <span className="text-[hsl(190,90%,50%)]">Canabinoide oferecendo orientação técnica com relatório digital em PDF</span>{' '}
+                  <span className="text-[hsl(190,90%,50%)]">oferecendo orientação técnica com relatório educativo disponível ao final; a revisão médica é feita em seguida</span>{' '}
                   <span className="text-[hsl(45,90%,55%)]">por R$ 30,</span>{' '}
                   <span className="text-[hsl(340,85%,60%)]">em conformidade com o CFM nº 2.314/2022 e ANVISA RDC 660/2022.</span>
                 </p>

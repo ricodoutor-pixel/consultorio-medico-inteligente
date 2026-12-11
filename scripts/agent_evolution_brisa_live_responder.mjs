@@ -1718,7 +1718,7 @@ function getDoctorSpecializedAnswer(question, senderName, doctorObj) {
 
   // 2. Prazo oficial e início de atendimentos (Diretriz Oficial: "Em até 24 a 48 horas úteis")
   if (q.includes('quando posso atender') || q.includes('quando começo') || q.includes('quando comeco') || q.includes('quanto tempo demora') || q.includes('prazo de aprova') || q.includes('prazo para aprova') || q.includes('libera a agenda') || q.includes('quando posso começar')) {
-    return `${hi} Sou a Enfª Brisa, assistente virtual da Planta y Raiz (Bezerra Med Soluções Integradas Ltda., a equipe humana acompanha). 🌿\n\nA conferência humana dos documentos e ativação do consultório leva *${BRISA_CONFIG.PRAZO_APROVACAO.textoOficial}* após envio dos 4 itens (CRM ativo, comprovante de endereço, diploma/RQE e chave PIX). Pode enviar pendências por aqui mesmo.`;
+    return `${hi} Sou a Enfª Brisa, assistente virtual da Planta y Raiz (30.740.319 EDILSON BEZERRA DA SILVA, a equipe humana acompanha). 🌿\n\nA conferência humana dos documentos e ativação do consultório leva *${BRISA_CONFIG.PRAZO_APROVACAO.textoOficial}* após envio dos 4 itens (CRM ativo, comprovante de endereço, diploma/RQE e chave PIX). Pode enviar pendências por aqui mesmo.`;
   }
 
   // Agradecimento educado (NUNCA disparar SAMU para médicos)
@@ -1731,7 +1731,7 @@ function getDoctorSpecializedAnswer(question, senderName, doctorObj) {
     if (doctorObj && doctorObj.is_approved_by_admin !== false && crmConfirmed) {
       return `${hi} Sou a Enfª Brisa, assistente virtual da Planta y Raiz (equipe humana acompanha). Seu perfil já está na base! Acesse seu consultório (prontuário CFM, ferramentas de IA e repasse de 93% via PIX) em https://www.plantayraiz.com.br/consultorio. Como posso ajudar?`;
     }
-    return `${hi} Sou a Enfª Brisa, assistente virtual da Planta y Raiz (Bezerra Med Soluções Integradas Ltda., CNPJ 30.740.319/0001-14 — a equipe humana acompanha). 🌿\n\nPara profissionais com registro ativo em conselho: cadastro gratuito em https://www.plantayraiz.com.br/cadastro-profissional, plano Médico VIP opcional de R$ 99/mês (prioridade na fila e ferramentas de IA) e repasse de 93% de cada consulta via PIX (taxa fixa de 7%). Quer iniciar o cadastro?`;
+    return `${hi} Sou a Enfª Brisa, assistente virtual da Planta y Raiz (30.740.319 EDILSON BEZERRA DA SILVA, CNPJ 30.740.319/0001-14 — a equipe humana acompanha). 🌿\n\nPara profissionais com registro ativo em conselho: cadastro gratuito em https://www.plantayraiz.com.br/cadastro-profissional, plano Médico VIP opcional de R$ 99/mês (prioridade na fila e ferramentas de IA) e repasse de 93% de cada consulta via PIX (taxa fixa de 7%). Quer iniciar o cadastro?`;
   }
 
   // Dificuldade no cadastro no site
@@ -1784,14 +1784,14 @@ function getPharmacySpecializedAnswer(question, senderName) {
   }
 
   if (q.includes('produto') || q.includes('catalogo') || q.includes('catálogo') || q.includes('vender') || q.includes('cadastro') || q.includes('estoque') || q.includes('fornecedor')) {
-    return `Olá! Sou a Enfª Brisa, assistente virtual da Planta y Raiz (Bezerra Med Soluções Integradas Ltda., a equipe humana acompanha). 🌿\n\nPara lojistas e farmácias parceiras: plano Lojista VIP por R$ 99/mês (até 10 produtos e destaque nas recomendações IA; taxa padrão de 5% do marketplace — repasse de 95%) em https://www.plantayraiz.com.br/precos e cadastro em https://www.plantayraiz.com.br/cadastro-farmacia. Qual loja ou farmácia você representa?`;
+    return `Olá! Sou a Enfª Brisa, assistente virtual da Planta y Raiz (30.740.319 EDILSON BEZERRA DA SILVA, a equipe humana acompanha). 🌿\n\nPara lojistas e farmácias parceiras: plano Lojista VIP por R$ 99/mês (até 10 produtos e destaque nas recomendações IA; taxa padrão de 5% do marketplace — repasse de 95%) em https://www.plantayraiz.com.br/precos e cadastro em https://www.plantayraiz.com.br/cadastro-farmacia. Qual loja ou farmácia você representa?`;
   }
 
   if (q.includes('receita') || q.includes('dispens') || q.includes('anvisa') || q.includes('validade') || q.includes('crf')) {
     return `Olá! Sou a Enfª Brisa, assistente virtual da Planta y Raiz. As receitas digitais emitidas pelos médicos credenciados contam com assinatura ICP-Brasil/Gov.br e verificação conforme CFM e ANVISA. Para cadastrar sua farmácia, acesse https://www.plantayraiz.com.br/cadastro-farmacia.`;
   }
 
-  return `Olá! Sou a Enfª Brisa, assistente virtual da Planta y Raiz (Bezerra Med Soluções Integradas Ltda., equipe humana acompanha). Para farmácias e lojistas, temos o plano Lojista VIP (R$ 99/mês, taxa padrão de 5%) em https://www.plantayraiz.com.br/precos e cadastro em https://www.plantayraiz.com.br/cadastro-farmacia. Como posso ajudar?`;
+  return `Olá! Sou a Enfª Brisa, assistente virtual da Planta y Raiz (30.740.319 EDILSON BEZERRA DA SILVA, equipe humana acompanha). Para farmácias e lojistas, temos o plano Lojista VIP (R$ 99/mês, taxa padrão de 5%) em https://www.plantayraiz.com.br/precos e cadastro em https://www.plantayraiz.com.br/cadastro-farmacia. Como posso ajudar?`;
 }
 
 // 🌿 RESPOSTAS CONSULTIVAS PARA PACIENTES (Treinamento de Vendas — 19/11/2026)

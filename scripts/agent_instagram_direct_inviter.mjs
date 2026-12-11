@@ -1,5 +1,5 @@
 /**
- * 🌿 Planta y Raiz (Bezerra Med Soluções Integradas Ltda., CNPJ 30.740.319/0001-14)
+ * 🌿 Planta y Raiz (30.740.319 EDILSON BEZERRA DA SILVA, CNPJ 30.740.319/0001-14)
  * Script: scripts/agent_instagram_direct_inviter.mjs
  *
  * Agente de Prospecção Médica no Instagram Direct — Otimizado para VPS Linux (Hostinger / PM2):

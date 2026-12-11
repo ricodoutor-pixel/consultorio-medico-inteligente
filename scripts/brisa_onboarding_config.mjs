@@ -64,7 +64,7 @@ export const BRISA_CONFIG = {
   // IDENTIDADE OFICIAL PADRONIZADA (19/11/2026)
   EMPRESA: {
     nomeFantasia: "Planta y Raiz",
-    razaoSocial: "Bezerra Med Soluções Integradas Ltda.",
+    razaoSocial: "30.740.319 EDILSON BEZERRA DA SILVA",
     cnpj: "30.740.319/0001-14",
   },
 

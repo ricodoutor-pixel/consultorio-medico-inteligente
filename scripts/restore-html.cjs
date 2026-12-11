@@ -133,7 +133,7 @@ const originalHTML = `<!doctype html>
 
     <title>Inicie Agora Seu Tratamento Com Cannabis Medicinal Com Apenas R$30 - Planta y Raiz Ltda</title>
     <meta name="description" content="Inicie Tratamento Cannabis Medicinal por R$30 - Planta y Raiz! (Sup. Téc: Dra. Suelen Naves Rodrigues - CRM-PR 49354) Assistência Jurídica e Cadastro Gratuito!" />
-    <meta name="author" content="Bezerra Med Soluções Integradas Ltda. (Planta y Raiz) — Supervisão Técnica Dra. Suelen Naves Rodrigues (CRM-PR 49354)" />
+    <meta name="author" content="30.740.319 EDILSON BEZERRA DA SILVA (Planta y Raiz) — Supervisão Técnica Dra. Suelen Naves Rodrigues (CRM-PR 49354)" />
     <link rel="canonical" href="https://www.plantayraiz.com.br/" />
 
     <meta name="geo.region" content="BR-SP" />

@@ -204,7 +204,7 @@ export function CategoryChatModal({ open, category, onClose }: Props) {
             </button>
             <p className="text-[10px] text-white/40 leading-relaxed pt-1">
               Ao continuar, você concorda com nossa Política de Privacidade. A Planta y Raiz é nome
-              fantasia da Bezerra Med Soluções Integradas Ltda. (CNPJ 30.740.319/0001-14) —
+              fantasia da 30.740.319 EDILSON BEZERRA DA SILVA (CNPJ 30.740.319/0001-14) —
               plataforma de intermediação digital sob supervisão técnica da Dra. Suelen Naves Rodrigues (CRM 49354/PR)
               (CRM 49354/PR).
             </p>

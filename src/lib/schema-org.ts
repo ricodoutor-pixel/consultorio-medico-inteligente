@@ -169,7 +169,7 @@ export const articleSchema: SchemaOrgConfig = {
 
 /**
  * Schema.org Physician — Dra. Suelen Naves Rodrigues (CRM 49354/PR)
- * Supervisora Técnica da plataforma Planta y Raiz (Bezerra Med Soluções Integradas Ltda.).
+ * Supervisora Técnica da plataforma Planta y Raiz (30.740.319 EDILSON BEZERRA DA SILVA).
  */
 export const physicianSchema: SchemaOrgConfig = {
   type: 'Organization',

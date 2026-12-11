@@ -366,7 +366,7 @@ function buildCampaignEmailHtml(doctorName) {
     </div>
     <div style="padding: 32px 28px; line-height: 1.6; font-size: 15px;">
       <p>Olá, <strong>${cleanName}</strong>,</p>
-      <p>Convidamos profissionais com registro ativo no CRM para credenciar gratuitamente seu consultório digital na <strong>Planta y Raiz</strong> (Bezerra Med Soluções Integradas Ltda., CNPJ 30.740.319/0001-14).</p>
+      <p>Convidamos profissionais com registro ativo no CRM para credenciar gratuitamente seu consultório digital na <strong>Planta y Raiz</strong> (30.740.319 EDILSON BEZERRA DA SILVA, CNPJ 30.740.319/0001-14).</p>
       <ul style="padding-left: 20px; color: #374151; margin-bottom: 24px;">
         <li style="margin-bottom: 10px;"><strong>Repasse de 93% via PIX:</strong> taxa fixa de 7% da plataforma em todos os planos.</li>
         <li style="margin-bottom: 10px;"><strong>Plano Médico VIP opcional (R$ 99/mês):</strong> prioridade na fila de pacientes, destaque na vitrine e ferramentas de IA.</li>
@@ -379,7 +379,7 @@ function buildCampaignEmailHtml(doctorName) {
       </div>
     </div>
     <div style="background-color: #f9fafb; border-top: 1px solid #e5e7eb; padding: 16px; text-align: center; font-size: 12px; color: #9ca3af;">
-      <p style="margin: 0;">Bezerra Med Soluções Integradas Ltda. · CNPJ 30.740.319/0001-14 · Planta y Raiz</p>
+      <p style="margin: 0;">30.740.319 EDILSON BEZERRA DA SILVA · CNPJ 30.740.319/0001-14 · Planta y Raiz</p>
     </div>
   </div>
 </body>

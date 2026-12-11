@@ -268,11 +268,11 @@ async function handleCommentEvent(entry) {
 
   if (isDoctor) {
     state.metrics.doctorsCaptured++;
-    const doctorMsg = `Olá, ${username}! Seja bem-vindo(a) à Planta y Raiz (Bezerra Med Soluções Integradas Ltda.).\n\nPara profissionais com registro ativo em conselho: cadastro gratuito, repasse de 93% de cada consulta via PIX (taxa fixa de 7%) e Plano Médico VIP opcional por R$ 99/mês com prioridade na fila e ferramentas de IA.\n\n👉 Ative seu cadastro gratuito: https://www.plantayraiz.com.br/cadastro-profissional?utm_source=instagram&utm_medium=comment_auto&utm_campaign=convite_medico\n\nSe preferir falar com nossa equipe humana, envie seu CRM ou WhatsApp por aqui! 🌿`;
+    const doctorMsg = `Olá, ${username}! Seja bem-vindo(a) à Planta y Raiz (30.740.319 EDILSON BEZERRA DA SILVA).\n\nPara profissionais com registro ativo em conselho: cadastro gratuito, repasse de 93% de cada consulta via PIX (taxa fixa de 7%) e Plano Médico VIP opcional por R$ 99/mês com prioridade na fila e ferramentas de IA.\n\n👉 Ative seu cadastro gratuito: https://www.plantayraiz.com.br/cadastro-profissional?utm_source=instagram&utm_medium=comment_auto&utm_campaign=convite_medico\n\nSe preferir falar com nossa equipe humana, envie seu CRM ou WhatsApp por aqui! 🌿`;
     if (userId) await sendDirectMessage(userId, doctorMsg);
   } else if (isPharmacy) {
     state.metrics.pharmaciesCaptured++;
-    const pharmMsg = `Olá, ${username}! Que alegria seu contato com a Planta y Raiz (Bezerra Med Soluções Integradas Ltda.).\n\nPara farmácias e lojistas parceiros, temos o plano Lojista VIP (R$ 99/mês, taxa padrão de 5% do marketplace — repasse de 95%) e cadastro em:\n👉 https://www.plantayraiz.com.br/cadastro-farmacia?utm_source=instagram&utm_medium=comment_auto&utm_campaign=farmacia_parceria\n\nSe preferir, informe seu WhatsApp comercial por aqui! 🌿`;
+    const pharmMsg = `Olá, ${username}! Que alegria seu contato com a Planta y Raiz (30.740.319 EDILSON BEZERRA DA SILVA).\n\nPara farmácias e lojistas parceiros, temos o plano Lojista VIP (R$ 99/mês, taxa padrão de 5% do marketplace — repasse de 95%) e cadastro em:\n👉 https://www.plantayraiz.com.br/cadastro-farmacia?utm_source=instagram&utm_medium=comment_auto&utm_campaign=farmacia_parceria\n\nSe preferir, informe seu WhatsApp comercial por aqui! 🌿`;
     if (userId) await sendDirectMessage(userId, pharmMsg);
   } else {
     state.metrics.patientsCaptured++;
@@ -315,7 +315,7 @@ async function handleDirectMessageEvent(entry) {
       userDialog.step = 2;
       state.activeDialogs[senderId] = userDialog;
       saveState();
-      await sendDirectMessage(senderId, `Ótimo! Na Planta y Raiz (Bezerra Med Soluções Integradas Ltda.), profissionais com registro em conselho têm cadastro gratuito e repasse de 93% via PIX (taxa fixa de 7%).\n\nQual o seu conselho/CRM e melhor e-mail para enviarmos o acesso ao cadastro?`);
+      await sendDirectMessage(senderId, `Ótimo! Na Planta y Raiz (30.740.319 EDILSON BEZERRA DA SILVA), profissionais com registro em conselho têm cadastro gratuito e repasse de 93% via PIX (taxa fixa de 7%).\n\nQual o seu conselho/CRM e melhor e-mail para enviarmos o acesso ao cadastro?`);
       return;
     } else if (lower.includes('farmacia') || lower.includes('farmácia') || lower.includes('parceria') || lower.includes('empresa') || lower.includes('fornec')) {
       userDialog.data.persona = 'farmacia';

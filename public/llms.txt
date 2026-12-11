@@ -1,6 +1,6 @@
 # Planta y Raiz
 
-> Plataforma brasileira de saúde digital que conecta pacientes a médicos com registro ativo para consultas online (chat ou vídeo), com foco em cannabis medicinal. Opera como plataforma de intermediação digital da Bezerra Med Soluções Integradas Ltda. (CNPJ 30.740.319/0001-14). Não é uma clínica e não atende emergências (em emergência: 192/SAMU).
+> Plataforma brasileira de saúde digital que conecta pacientes a médicos com registro ativo para consultas online (chat ou vídeo), com foco em cannabis medicinal. Opera como plataforma de intermediação digital da 30.740.319 EDILSON BEZERRA DA SILVA (CNPJ 30.740.319/0001-14). Não é uma clínica e não atende emergências (em emergência: 192/SAMU).
 
 ## Como funciona
 

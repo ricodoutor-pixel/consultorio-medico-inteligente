@@ -130,7 +130,7 @@ Para manter sua prioridade no rodízio de pacientes, destaque na vitrine médica
 🛡️ *Seus Prontuários e Pacientes Estão Seguros:*
 O histórico de seus pacientes e prontuários permanece 100% íntegro, protegido e disponível em conformidade com as regras do CFM e LGPD.
 
-Equipe Planta y Raiz (Bezerra Med Soluções Integradas Ltda.)`;
+Equipe Planta y Raiz (30.740.319 EDILSON BEZERRA DA SILVA)`;
 
         if (options.sendWhatsApp) {
           console.log(`  -> Enviando aviso de vencimento para o médico: ${doc.phone}`);

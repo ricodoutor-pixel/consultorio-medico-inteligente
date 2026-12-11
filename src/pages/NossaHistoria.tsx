@@ -136,7 +136,7 @@ export default function NossaHistoria() {
             <h2 id="empresa-t" className="mb-4 text-xl sm:text-2xl font-black text-white">Quem opera a Planta y Raiz</h2>
             <p className="mb-5">
               A Planta y Raiz é o nome fantasia de <strong className="text-white">30.740.319 EDILSON BEZERRA DA SILVA</strong> (CNPJ 30.740.319/0001-14),
-              que opera uma plataforma de intermediação em saúde digital e software como serviço (SaaS) focada em medicina integrativa e cannabis medicinal.
+              que opera uma plataforma de telemedicina, intermediação em saúde digital e software como serviço (SaaS) focada em medicina integrativa e cannabis medicinal.
             </p>
             <h3 className="mb-3 font-bold text-white">Principais dados cadastrais e atuação</h3>
             <dl className="space-y-3">

@@ -43,12 +43,12 @@ export const routeSEOMap: Record<string, PageSEO> = {
     h1: "Portal do Médico Prescritor — Ativação de Consultório Virtual Gratuito",
   },
   "/nossa-historia": {
-    title: `Nossa História — Quem Somos | ${BRAND}`,
+    title: `Nossa História: telemedicina e cannabis medicinal | ${BRAND}`,
     description:
-      "Conheça a história da Planta y Raiz (Bezerra Med Soluções Integradas): a clínica digital que levou cannabis medicinal a todo o Brasil com respaldo técnico.",
-    keywords: "história Planta y Raiz, Bezerra Med Soluções Integradas, clínica cannabis medicinal Brasil, autoridade cannabis medicinal",
+      "História da Planta y Raiz, plataforma de telemedicina e intermediação em saúde digital (CNPJ 30.740.319/0001-14) com foco em cannabis medicinal no Brasil.",
+    keywords: "telemedicina, telemedicina cannabis medicinal, plataforma de telemedicina Brasil, história Planta y Raiz, CNPJ 30.740.319/0001-14, consulta online cannabis medicinal",
     canonical: `${BASE}/nossa-historia`,
-    h1: "Cannabis Medicinal em São Paulo e Brasil — Nossa História e DNA",
+    h1: "Telemedicina e Cannabis Medicinal no Brasil — Nossa História e DNA",
   },
   "/profissionais": {
     title: `Lista de médicos prescritores de cannabis medicinal | ${BRAND}`,

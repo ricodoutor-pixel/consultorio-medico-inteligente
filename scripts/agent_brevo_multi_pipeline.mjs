@@ -257,7 +257,7 @@ function escapeHtml(str = '') {
 const LEGAL_FOOTER_HTML = `
   <tr>
     <td style="padding: 18px 30px; background-color: #0d1610; border-top: 1px solid #1f3a2b; font-size: 11.5px; color: #94a3b8; text-align: center; line-height: 1.5;">
-      <p style="margin: 0 0 6px 0;"><strong>Planta y Raiz</strong> · Bezerra Med Soluções Integradas Ltda. · CNPJ 30.740.319/0001-14</p>
+      <p style="margin: 0 0 6px 0;"><strong>Planta y Raiz</strong> · 30.740.319 EDILSON BEZERRA DA SILVA · CNPJ 30.740.319/0001-14</p>
       <p style="margin: 0 0 6px 0;">Supervisão técnica da Orientação Técnica: ${TECH_SUPERVISOR} · WhatsApp oficial: (11) 99136-3154</p>
       <p style="margin: 0;">Contato profissional obtido em diretórios públicos de saúde (LGPD). Se não desejar mais receber nossos e-mails, responda <strong>SAIR</strong> que removeremos seu endereço imediatamente.</p>
     </td>

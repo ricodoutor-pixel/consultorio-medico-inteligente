@@ -1157,9 +1157,9 @@
  },
  {
   "path": "/nossa-historia",
-  "title": "Nossa História — Quem Somos | Planta y Raiz",
-  "description": "Conheça a história da Planta y Raiz (Bezerra Med Soluções Integradas): a clínica digital que levou cannabis medicinal a todo o Brasil com respaldo técnico.",
-  "h1": "Cannabis Medicinal em São Paulo e Brasil — Nossa História e DNA",
+  "title": "Nossa História: telemedicina e cannabis medicinal | Planta y Raiz",
+  "description": "História da Planta y Raiz, plataforma de telemedicina e intermediação em saúde digital (CNPJ 30.740.319/0001-14) com foco em cannabis medicinal no Brasil.",
+  "h1": "Telemedicina e Cannabis Medicinal no Brasil — Nossa História e DNA",
   "ogType": "website",
   "breadcrumbs": [
    {
@@ -1167,7 +1167,7 @@
     "path": "/"
    },
    {
-    "name": "Nossa História — Quem Somos",
+    "name": "Nossa História: telemedicina e cannabis medicinal",
     "path": "/nossa-historia"
    }
   ]

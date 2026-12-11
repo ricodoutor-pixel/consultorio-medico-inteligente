@@ -3,7 +3,7 @@ import { BadgeCheck } from "lucide-react";
 /**
  * Selo "Supervisão Técnica Dra. Suelen Naves Rodrigues (CRM 49354/PR) — Made In Brazil" exibido em produtos
  * cuja flag `endorsed_by_doctor` está marcada como true pelo admin.
- * Emitido sob a supervisão técnica da plataforma (Bezerra Med Soluções Integradas Ltda. — CNPJ 30.740.319/0001-14).
+ * Emitido sob a supervisão técnica da plataforma (30.740.319 EDILSON BEZERRA DA SILVA — CNPJ 30.740.319/0001-14).
  */
 export const DoctorEndorsedBadge = ({ compact = false }: { compact?: boolean }) => {
   if (compact) {

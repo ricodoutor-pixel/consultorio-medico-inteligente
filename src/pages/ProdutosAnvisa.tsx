@@ -144,7 +144,7 @@ const ProdutosAnvisa = () => {
         </section>
 
         <p className="mt-8 text-center text-xs text-muted-foreground/70">
-          Supervisão Técnica: Dra. Suelen Naves Rodrigues · CRM 49354/PR · Bezerra Med Soluções Integradas Ltda. · CNPJ 30.740.319/0001-14
+          Supervisão Técnica: Dra. Suelen Naves Rodrigues · CRM 49354/PR · 30.740.319 EDILSON BEZERRA DA SILVA · CNPJ 30.740.319/0001-14
         </p>
       </main>
 

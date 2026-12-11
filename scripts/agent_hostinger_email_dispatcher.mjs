@@ -139,7 +139,7 @@ function buildDoctorInviteEmail(doctorName) {
           Olá, ${cleanName},
         </p>
         <p style="font-size: 14.5px; color: #cbd5e1; margin-bottom: 18px;">
-          Convidamos médicos com registro ativo no CRM para credenciar gratuitamente seu consultório digital na <strong>Planta y Raiz</strong> (Bezerra Med Soluções Integradas Ltda., CNPJ 30.740.319/0001-14).
+          Convidamos médicos com registro ativo no CRM para credenciar gratuitamente seu consultório digital na <strong>Planta y Raiz</strong> (30.740.319 EDILSON BEZERRA DA SILVA, CNPJ 30.740.319/0001-14).
         </p>
         <p style="font-size: 14.5px; color: #cbd5e1; margin-bottom: 22px;">
           Nossa condição oficial oferece <strong style="color: #10b981;">93% de repasse líquido via Pix</strong> em cada consulta (taxa fixa de 7% da plataforma em todos os planos), consultório virtual em conformidade com o CFM e emissão de receitas digitais com padrão ICP-Brasil / Gov.br.
@@ -179,7 +179,7 @@ function buildDoctorInviteEmail(doctorName) {
     <!-- Rodapé -->
     <tr>
       <td style="background-color: #0b130e; padding: 20px 32px; text-align: center; font-size: 11px; color: #475569; border-top: 1px solid #172a1e;">
-        <p style="margin: 0;">Bezerra Med Soluções Integradas Ltda. · CNPJ 30.740.319/0001-14 · Planta y Raiz</p>
+        <p style="margin: 0;">30.740.319 EDILSON BEZERRA DA SILVA · CNPJ 30.740.319/0001-14 · Planta y Raiz</p>
         <p style="margin: 4px 0 0 0;">
           Para não receber mais comunicados, <a href="https://www.plantayraiz.com.br/unsubscribe" style="color: #64748b; text-decoration: underline;">clique aqui para descadastrar</a>.
         </p>
@@ -191,7 +191,7 @@ function buildDoctorInviteEmail(doctorName) {
 
   const text = `Olá, ${cleanName},
 
-Convidamos profissionais com registro ativo no CRM para credenciar gratuitamente seu consultório digital na Planta y Raiz (Bezerra Med Soluções Integradas Ltda., CNPJ 30.740.319/0001-14).
+Convidamos profissionais com registro ativo no CRM para credenciar gratuitamente seu consultório digital na Planta y Raiz (30.740.319 EDILSON BEZERRA DA SILVA, CNPJ 30.740.319/0001-14).
 
 CONDIÇÕES OFICIAIS:
 • Cadastro gratuito em https://www.plantayraiz.com.br/cadastro-profissional

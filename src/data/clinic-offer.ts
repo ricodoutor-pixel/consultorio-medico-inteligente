@@ -41,5 +41,13 @@ export const CLINIC_OFFER = {
     { t: "Clínica no mapa", p: "Com o cadastro aprovado, sua página e sua agenda abrem aos pacientes." },
     { t: "Atendimento e repasse", p: "Você atende com hora marcada e recebe a sua parte no mês seguinte." },
   ],
+  contractTitle: "Contrato entre empresas (B2B)",
+  contractIntro: "A Planta y Raiz é prestadora de serviços da sua clínica: marketing digital, quando contratado, e tecnologia para gerenciar e automatizar o atendimento com inteligência artificial.",
+  contract: [
+    { t: "De empresa para empresa", p: "Contrato de prestação de serviços, de CNPJ para CNPJ, aceito pela internet." },
+    { t: "Sem vínculo empregatício", p: "São empresas independentes. Cada uma responde pela própria equipe, impostos e encargos." },
+    { t: "Prazo de 90 dias", p: "O contrato vale por 3 meses, a partir da aprovação do cadastro." },
+    { t: "Renovação só por acordo", p: "Não renova sozinho. Continua por mais 90 dias se as duas empresas concordarem." },
+  ],
   cta: "Cadastrar minha clínica",
 };

@@ -1,4 +1,4 @@
-import { Banknote, CalendarCheck, Dumbbell, FileCheck2, HeartPulse, Leaf, Megaphone, MessageCircle, Stethoscope, Users } from "lucide-react";
+import { Banknote, CalendarCheck, Dumbbell, FileCheck2, FileSignature, HeartPulse, Leaf, Megaphone, MessageCircle, Stethoscope, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CLINIC_OFFER as o } from "@/data/clinic-offer";
 
@@ -48,6 +48,14 @@ export function ClinicOffer({ onJoin }: { onJoin: () => void }) {
             })}
           </ul>
           <p className="text-foreground">{o.partnersText} <a href="mailto:contato@plantayraiz.com.br?subject=Parceria%20presencial" className="inline-block py-2 font-bold text-primary underline">{o.partnersCta}</a></p>
+        </div>
+
+        <div className="space-y-5 rounded-2xl border-2 border-primary bg-card p-5 md:p-8">
+          <h3 className={`${H2} flex items-center gap-2`}><FileSignature size={24} className="shrink-0 text-primary" aria-hidden /> {o.contractTitle}</h3>
+          <p className="max-w-3xl text-base text-foreground">{o.contractIntro}</p>
+          <ul className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
+            {o.contract.map((c) => <li key={c.t} className="space-y-1"><p className="font-bold text-foreground">{c.t}</p><p className="text-sm text-muted-foreground">{c.p}</p></li>)}
+          </ul>
         </div>
 
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">

@@ -15,7 +15,7 @@ import { BRISA_WHATSAPP } from "@/lib/whatsapp-brisa";
 const STEPS = [
   { title: "Cadastro", text: "Você preenche os dados e aceita o contrato." },
   { title: "Análise do administrador", text: "Em até 12 horas entramos em contato para conferir os documentos." },
-  { title: "Contrato em vigor", text: "Começa a valer no dia em que o cadastro é aprovado." },
+  { title: "Contrato em vigor", text: "Contrato entre empresas (B2B), sem vínculo empregatício. Vale por 90 dias a partir da aprovação e só renova se as duas partes concordarem." },
   { title: "Clínica no mapa", text: "Assim que o cadastro é aprovado, sua página e sua agenda abrem aos pacientes." },
 ];
 const SELECT = "h-10 w-full rounded-md border border-input bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm";
@@ -187,7 +187,7 @@ export function ClinicPartnerDialog({ open, onOpenChange }: { open: boolean; onO
               <div className="min-w-0 space-y-4 sm:col-span-2">
                 {contract && (
                   <ContractAccept contract={contract} accepted={accepted} onChange={setAccepted}
-                    declaration="Li e aceito o contrato, tenho poderes para representar a clínica e concordo com a divisão: consultas 60% médico, 20% clínica e 20% Planta y Raíz; exames 60% clínica, 20% médico que executar ou laudar e 20% Planta y Raíz." />
+                    declaration="Li e aceito o contrato de prestação de serviços entre empresas (B2B), de 90 dias e sem vínculo empregatício, tenho poderes para representar a clínica e concordo com a divisão: consultas 60% médico, 20% clínica e 20% Planta y Raíz; exames 60% clínica, 20% médico que executar ou laudar e 20% Planta y Raíz." />
                 )}
                 {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
                 {offerWhatsApp && (

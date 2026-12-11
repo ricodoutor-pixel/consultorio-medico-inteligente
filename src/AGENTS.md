@@ -1,0 +1,1 @@
+- Barueri topic URLs reuse the canonical clinic redirect until a dedicated page exists; never lazy-import a missing page, because it blocks every frontend build.

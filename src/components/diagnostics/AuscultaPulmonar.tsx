@@ -6,10 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { SaMDBiofeedbackDisclaimer } from "@/components/compliance/SaMDBiofeedbackDisclaimer";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { preloadHumanVoice, speakHuman as speakBrisa, stopHumanVoice as stopBrisaVoice } from "@/lib/brisa-human-voice";
-
-// Frases fixas desta tela com a voz humana da Enfª Brisa, prontas antes de serem faladas.
-preloadHumanVoice(["Permissão reconhecida. O exame iniciará em 3 segundos. Posicione-se.","Vamos escutar seus pulmões. Por favor, encoste o celular nas costas, respire fundo pela boca e depois repita a palavra trinta e três.","Iniciando gravação. Fale trinta e três.","Muito bem, estou analisando o fluxo de ar nos seus pulmões. Aguarde um instante."]);
+import { speakHuman as speakBrisa, stopHumanVoice as stopBrisaVoice } from "@/lib/brisa-human-voice";
 
 export const AuscultaPulmonar = () => {
   const [isRecording, setIsRecording] = useState(false);

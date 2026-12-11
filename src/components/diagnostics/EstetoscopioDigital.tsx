@@ -6,10 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { SaMDBiofeedbackDisclaimer } from "@/components/compliance/SaMDBiofeedbackDisclaimer";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { preloadHumanVoice, speakHuman as speakBrisa, stopHumanVoice as stopBrisaVoice } from "@/lib/brisa-human-voice";
-
-// Frases fixas desta tela com a voz humana da Enfª Brisa, prontas antes de serem faladas.
-preloadHumanVoice(["Microfone já autorizado. Posicione o celular no peito, iniciando em 3 segundos.","Permissão concedida. Fique em silêncio absoluto e coloque a base do celular no peito esquerdo.","Iniciando gravação.","Muito bem, estou cruzando os dados do seu áudio com nosso banco de dados cardiológico. Um momento por favor."]);
+import { speakHuman as speakBrisa, stopHumanVoice as stopBrisaVoice } from "@/lib/brisa-human-voice";
 
 export const EstetoscopioDigital = () => {
   const [isRecording, setIsRecording] = useState(false);

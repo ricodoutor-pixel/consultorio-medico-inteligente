@@ -1,21 +1,24 @@
 /**
- * Voz humana da Enfª Brisa (Gemini, pela função brisa-voice-chat): a mesma voz em todas as telas.
- * O texto é falado em trechos curtos, pedidos todos juntos, para começar cedo e nunca esperar demais.
- * Depois que a voz humana começou, ela nunca troca pela voz do navegador: se um trecho falhar,
- * tenta de novo e, se ainda falhar, para (o texto continua na tela). A voz do navegador só entra
- * quando a voz humana não sai nem no primeiro trecho.
+ * Voz humana da Enfª Brisa (voz Aoede do Google, pela função brisa-voice-chat): a mesma voz em todas
+ * as telas. Cada resposta vira um único áudio (só texto muito longo é dividido), para gastar poucos
+ * pedidos da cota do Google. A voz nunca troca no meio de uma resposta: se a voz humana não sair, a
+ * resposta inteira vai pela voz do navegador, e esta continua por alguns minutos, para a conversa
+ * não ficar alternando entre duas vozes.
  */
 import { supabase } from "@/integrations/supabase/client";
 import { primeBrisaVoice, speakBrisa, stopBrisaVoice } from "@/lib/brisa-voice";
 
 const WAIT_MS = 12000;
-const CHUNK_MAX = 200;
+const CHUNK_MAX = 600;
+/** Depois de uma falha da voz humana, usa só a voz do navegador por este tempo. */
+const PAUSE_MS = 10 * 60_000;
 // WAV de 1 amostra em silêncio: tocado dentro do toque, libera o áudio no iPhone.
 const SILENT = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQIAAAAAAA==";
 
 let player: HTMLAudioElement | null = null;
 let generation = 0;
-const cache = new Map<string, Promise<string | null>>();
+let humanPausedUntil = 0;
+const cache = new Map<string, string>();
 
 /** Chame dentro do toque do botão. */
 export function primeHumanVoice(): void {
@@ -32,42 +35,31 @@ export function stopHumanVoice(): void {
   if (player) { player.pause(); player.removeAttribute("src"); }
 }
 
-function request(text: string): Promise<string | null> {
+async function fetchAudio(text: string): Promise<string | null> {
+  const hit = cache.get(text);
+  if (hit) return hit;
   const timeout = new Promise<null>((r) => setTimeout(() => r(null), WAIT_MS));
   const call = supabase.functions.invoke("brisa-voice-chat", { body: { speak: text } })
     .then(({ data, error }) => (!error && data?.ok && data.audio ? `data:audio/wav;base64,${data.audio}` : null))
     .catch(() => null);
-  return Promise.race([call, timeout]);
+  const src = await Promise.race([call, timeout]);
+  if (src && text.length <= 220) {
+    cache.set(text, src);
+    if (cache.size > 30) cache.delete(cache.keys().next().value as string);
+  }
+  return src;
 }
 
-/** Áudio do trecho, guardado para frases que se repetem (instruções dos exames). */
-function fetchAudio(text: string): Promise<string | null> {
-  const hit = cache.get(text);
-  if (hit) return hit;
-  const p = request(text).then((src) => {
-    if (!src) cache.delete(text);
-    return src;
-  });
-  cache.set(text, p);
-  if (cache.size > 60) cache.delete(cache.keys().next().value as string);
-  return p;
-}
-
-/** Deixa prontas as frases fixas de uma tela, para a voz sair na hora certa. */
-export function preloadHumanVoice(texts: string[]): void {
-  for (const t of texts) for (const part of speechParts(t)) void fetchAudio(part);
-}
-
-/** Primeira frase sozinha (começa a falar mais cedo); o resto em trechos curtos, frase inteira. */
+/** Um trecho por resposta; texto longo é dividido em frases inteiras de até CHUNK_MAX caracteres. */
 export function speechParts(text: string): string[] {
   const all = text.replace(/\s+/g, " ").trim();
   if (!all) return [];
+  if (all.length <= CHUNK_MAX) return [all];
   const sentences = all.match(/[^.!?…]+[.!?…]+["”']?(\s|$)|[^.!?…]+$/g)?.map((s) => s.trim()).filter(Boolean) ?? [all];
   const parts: string[] = [];
   for (const s of sentences) {
     const last = parts[parts.length - 1];
-    const firstAlone = parts.length === 1 && parts[0].length >= 20 && parts[0] === sentences[0];
-    if (last && !firstAlone && (last.length < 20 || last.length + s.length + 1 <= CHUNK_MAX)) parts[parts.length - 1] = `${last} ${s}`;
+    if (last && last.length + s.length + 1 <= CHUNK_MAX) parts[parts.length - 1] = `${last} ${s}`;
     else parts.push(s);
   }
   return parts;
@@ -83,25 +75,33 @@ function play(src: string, gen: number): Promise<boolean> {
   });
 }
 
-/** Fala com a voz do Gemini; onEnd ao terminar. Mesma assinatura de uso que speakBrisa. */
-export function speakHuman(text: string, opts: { onStart?: () => void; onEnd?: () => void; onError?: () => void } = {}): boolean {
+type SpeakOpts = { onStart?: () => void; onEnd?: () => void; onError?: () => void };
+
+function browserVoice(text: string, opts: SpeakOpts): boolean {
+  if (speakBrisa(text, { onStart: opts.onStart, onEnd: opts.onEnd, onError: opts.onError })) return true;
+  opts.onEnd?.();
+  return false;
+}
+
+/** Fala com a voz humana; onEnd ao terminar. Mesma forma de uso que speakBrisa. */
+export function speakHuman(text: string, opts: SpeakOpts = {}): boolean {
   const gen = ++generation;
   stopBrisaVoice();
   const parts = speechParts(text);
   if (!parts.length) return false;
+  if (Date.now() < humanPausedUntil) return browserVoice(text, opts);
   player ??= typeof Audio === "undefined" ? null : new Audio();
   const audios = parts.map(fetchAudio);
   void (async () => {
     for (let i = 0; i < parts.length; i++) {
-      let src = await audios[i];
-      if (gen !== generation) return;
-      if (!src) src = await fetchAudio(parts[i]); // segunda tentativa
+      const src = await audios[i];
       if (gen !== generation) return;
       if (src && player && i === 0) opts.onStart?.();
       if (!src || !player || !(await play(src, gen))) {
         if (gen !== generation) return;
-        // Voz humana não saiu: no começo, fala pelo navegador; no meio, para sem trocar de voz.
-        if (i === 0 && speakBrisa(text, { onStart: opts.onStart, onEnd: opts.onEnd, onError: opts.onError })) return;
+        if (!src) humanPausedUntil = Date.now() + PAUSE_MS;
+        // No começo, a resposta inteira vai pela voz do navegador; no meio, para sem trocar de voz.
+        if (i === 0) { browserVoice(text, opts); return; }
         return opts.onEnd?.();
       }
     }

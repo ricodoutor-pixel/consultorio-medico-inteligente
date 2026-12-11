@@ -113,6 +113,12 @@ const TTS_MODELS = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"
 const TTS_VOICE = "Aoede";
 /** Direção de fala, igual em todo trecho, para a voz soar como a mesma pessoa do começo ao fim. */
 const TTS_STYLE = "Leia o texto abaixo em voz alta, em português do Brasil, como uma enfermeira brasileira de verdade conversando ao telefone com um paciente: voz calorosa, com um sorriso leve, ritmo tranquilo, pausas naturais entre as frases e entonação de conversa, nunca monótona, nunca robótica, sem pressa. Leia só o texto, sem acrescentar nada:";
+/** Motivo da última falha da voz (só código HTTP ou nome do erro), para diagnóstico. */
+export let lastTtsError = "";
+const CLOUD_VOICE = "pt-BR-Chirp3-HD-Aoede";
+/** Serviço recusado (API desligada ou cota esgotada) fica de lado por um tempo, sem atrasar a fala. */
+let cloudOffUntil = 0;
+let geminiOffUntil = 0;
 const spoken = new Map<string, { audio: string; model: string }>();
 
 function wav(pcm: Uint8Array, rate = 24000): Uint8Array {
@@ -133,12 +139,51 @@ function b64encode(bytes: Uint8Array): string {
   return btoa(s);
 }
 
+/**
+ * Mesma voz Aoede pelo Google Cloud Text-to-Speech (Chirp 3 HD): aceita muito mais pedidos por
+ * minuto que a voz do Gemini, que a conta limita a poucas falas por minuto.
+ */
+async function cloudSpeech(text: string, apiKey: string): Promise<{ audio: string; model: string } | null> {
+  if (Date.now() < cloudOffUntil) return null;
+  try {
+    const res = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      signal: AbortSignal.timeout(6000),
+      body: JSON.stringify({
+        input: { text },
+        voice: { languageCode: "pt-BR", name: CLOUD_VOICE },
+        audioConfig: { audioEncoding: "LINEAR16", sampleRateHertz: 24000 },
+      }),
+    });
+    if (!res.ok) { lastTtsError += ` cloud:${res.status}`; if (res.status === 403 || res.status === 429) cloudOffUntil = Date.now() + 10 * 60_000; console.error("[brisa-tts] cloud", res.status, (await res.text().catch(() => "")).slice(0, 160)); return null; }
+    const json = await res.json();
+    return json?.audioContent ? { audio: json.audioContent, model: CLOUD_VOICE } : null;
+  } catch (e) {
+    lastTtsError += ` cloud:${e instanceof Error ? e.name : "erro"}`;
+    return null;
+  }
+}
+
 /** Texto → áudio WAV em base64, com a voz feminina do Gemini. null se nenhum modelo responder a tempo. */
 export async function geminiSpeech(text: string, apiKey: string): Promise<{ audio: string; model: string } | null> {
   const clean = text.replace(/\s+/g, " ").trim().slice(0, 700);
   if (!clean || !apiKey) return null;
   const saved = spoken.get(clean);
   if (saved) return saved;
+  lastTtsError = "";
+  const keep = (voice: { audio: string; model: string }) => {
+    // Frases curtas se repetem (instruções dos exames, saudações): guarda as últimas.
+    if (clean.length <= 220) {
+      spoken.set(clean, voice);
+      if (spoken.size > 40) spoken.delete(spoken.keys().next().value as string);
+    }
+    return voice;
+  };
+  const cloud = await cloudSpeech(clean, apiKey);
+  if (cloud) return keep(cloud);
+  if (Date.now() < geminiOffUntil) { lastTtsError += " gemini:cota"; return null; }
+  let quota = 0;
   for (const model of TTS_MODELS) {
     try {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -150,21 +195,25 @@ export async function geminiSpeech(text: string, apiKey: string): Promise<{ audi
           generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } } },
         }),
       });
-      if (!res.ok) { console.error("[brisa-tts]", model, res.status, (await res.text().catch(() => "")).slice(0, 160)); continue; }
+      if (!res.ok) {
+        const detail = await res.text().catch(() => "");
+        // Nome da cota esgotada (por minuto ou por dia), sem dados do pedido.
+        const cota = /"quotaId":s*"([^"]+)"/.exec(detail)?.[1] ?? "";
+        lastTtsError += ` ${model}:${res.status}${cota ? "/" + cota : ""}`;
+        if (res.status === 429) quota++;
+        console.error("[brisa-tts]", model, res.status, detail.slice(0, 160));
+        continue;
+      }
       const json = await res.json();
       const part = json?.candidates?.[0]?.content?.parts?.find((p: Clinic) => p?.inlineData?.data);
       if (!part) continue;
       const rate = Number(/rate=(\d+)/.exec(part.inlineData.mimeType || "")?.[1]) || 24000;
-      const voice = { audio: b64encode(wav(b64decode(part.inlineData.data), rate)), model };
-      // Frases curtas se repetem (instruções dos exames, saudações): guarda as últimas.
-      if (clean.length <= 220) {
-        spoken.set(clean, voice);
-        if (spoken.size > 40) spoken.delete(spoken.keys().next().value as string);
-      }
-      return voice;
+      return keep({ audio: b64encode(wav(b64decode(part.inlineData.data), rate)), model });
     } catch (e) {
+      lastTtsError += ` ${model}:${e instanceof Error ? e.name : "erro"}`;
       console.error("[brisa-tts]", model, e instanceof Error ? e.name : "erro");
     }
   }
+  if (quota === TTS_MODELS.length) geminiOffUntil = Date.now() + 60_000;
   return null;
 }

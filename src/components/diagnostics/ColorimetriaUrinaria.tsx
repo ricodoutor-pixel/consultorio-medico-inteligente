@@ -6,10 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { SaMDBiofeedbackDisclaimer } from "@/components/compliance/SaMDBiofeedbackDisclaimer";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { preloadHumanVoice, speakHuman as speakBrisa, stopHumanVoice as stopBrisaVoice } from "@/lib/brisa-human-voice";
-
-// Frases fixas desta tela com a voz humana da Enfª Brisa, prontas antes de serem faladas.
-preloadHumanVoice(["Mergulhe a tira na urina agora, retire e coloque sobre um papel branco. O cronômetro foi iniciado.","Tempo esgotado! Por favor, tire a foto da tira reagente agora, ligue o flash se necessário.","Lendo as cores da tira. Analisando leucócitos, nitritos e glicose."]);
+import { speakHuman as speakBrisa, stopHumanVoice as stopBrisaVoice } from "@/lib/brisa-human-voice";
 
 export const ColorimetriaUrinaria = () => {
   const [isProcessing, setIsProcessing] = useState(false);

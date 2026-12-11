@@ -1,7 +1,7 @@
 // 🎙️ Brisa Voice Chat — Gemini no bastidor (porta-voz oficial Planta y Raiz)
 // Mesma persona do fluxo WhatsApp, com consciência de tempo e leitura de BPM.
 
-import { clinicSystemPrompt, geminiSpeech, loadClinic } from "../_shared/brisa-clinic-voice.ts";
+import { clinicSystemPrompt, geminiSpeech, lastTtsError, loadClinic } from "../_shared/brisa-clinic-voice.ts";
 import { processar_triagem_brisa } from "../_shared/brisa-ai.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { GATEWAY_GEMINI_PRIMARY, GATEWAY_NO_REASONING } from "../_shared/gemini.ts";
@@ -178,7 +178,7 @@ Deno.serve(async (req) => {
     }
     if (typeof body.speak === "string") {
       const voice = await geminiSpeech(body.speak, GEMINI_API_KEY);
-      return json(voice ? { ok: true, ...voice } : { ok: false });
+      return json(voice ? { ok: true, ...voice } : { ok: false, reason: lastTtsError.trim() || "sem_audio" });
     }
     const transcript = (body.transcript || "").trim().slice(0, MAX_TRANSCRIPT);
 

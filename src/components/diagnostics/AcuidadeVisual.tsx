@@ -5,10 +5,7 @@ import { Eye, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Play, BookOpen, AlertTr
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { preloadHumanVoice, speakHuman as speakBrisa, stopHumanVoice as stopBrisaVoice } from "@/lib/brisa-human-voice";
-
-// Frases fixas desta tela com a voz humana da Enfª Brisa, prontas antes de serem faladas.
-preloadHumanVoice(["Vamos começar o teste. Cubra seu olho esquerdo com a palma da mão, sem apertar. Olhe para a letra E e aperte a seta indicando para onde as pernas dela estão apontando.","Muito bem. E agora?"]);
+import { speakHuman as speakBrisa, stopHumanVoice as stopBrisaVoice } from "@/lib/brisa-human-voice";
 
 type Direction = 'up' | 'down' | 'left' | 'right';
 type EyeTest = 'right' | 'left' | 'done';

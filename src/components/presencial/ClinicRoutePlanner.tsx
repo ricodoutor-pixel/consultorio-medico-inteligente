@@ -89,7 +89,7 @@ export function ClinicRoutePlanner({ clinic, clinics }: { clinic: PartnerClinic;
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card lg:grid lg:grid-cols-[22rem_1fr]">
-      <div className="space-y-4 p-5">
+      <div className="space-y-3 p-4 md:space-y-4 md:p-5">
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void search(); }}>
           <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Seu endereço ou CEP" aria-label="Seu endereço ou CEP" className="text-base md:text-sm" />
           <Button type="submit" disabled={busy || text.trim().length < 5}>
@@ -139,7 +139,7 @@ export function ClinicRoutePlanner({ clinic, clinics }: { clinic: PartnerClinic;
         </div>
         <p className="text-xs text-muted-foreground">Seu endereço é usado só para traçar a rota nos serviços de mapa. Não guardamos.</p>
       </div>
-      <div className="relative isolate z-0 h-[22rem] lg:h-auto lg:min-h-[26rem]">
+      <div className="relative isolate z-0 h-60 md:h-[22rem] lg:h-auto lg:min-h-[26rem]">
         <ClinicMap clinics={[clinic]} selected={clinic} route={route} onSelect={() => undefined} scrollZoom={false} />
       </div>
     </div>

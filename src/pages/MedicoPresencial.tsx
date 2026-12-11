@@ -110,15 +110,15 @@ export default function MedicoPresencial() {
   return (
     <div className="min-h-dvh bg-background">
       <Navbar />
-      <main className="container mx-auto max-w-3xl space-y-8 px-4 pb-28 pt-24 md:pt-28">
+      <main className="container mx-auto max-w-3xl space-y-6 px-4 pb-24 pt-20 md:space-y-8 md:pb-28 md:pt-28">
         <header className="space-y-3">
-          <h1 className="text-balance text-3xl font-black tracking-tight text-foreground md:text-4xl">Atenda presencialmente pela Planta y Raiz</h1>
-          <p className="text-lg text-muted-foreground">Para médicos com CRM ativo. Você atende 1 ou 2 dias por semana em clínicas parceiras, quando a agenda mínima estiver formada. Cada consulta paga é dividida em 60% médico, 20% clínica e 20% Planta y Raíz.</p>
+          <h1 className="text-balance text-[1.6rem] font-black leading-tight tracking-tight text-foreground md:text-4xl">Atenda presencialmente pela Planta y Raiz</h1>
+          <p className="text-base text-muted-foreground md:text-lg">Para médicos com CRM ativo. Você atende 1 ou 2 dias por semana em clínicas parceiras, quando a agenda mínima estiver formada. Cada consulta paga é dividida em 60% médico, 20% clínica e 20% Planta y Raíz.</p>
           <p className="font-semibold text-foreground">O cadastro é gratuito. <Link to="/planos" className="text-primary underline">Ver os planos opcionais</Link> · <Link to="/farmacias-parceiras" className="text-primary underline">Sou farmácia</Link></p>
           {!loading && !user && (
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Button asChild className="h-12 px-7 font-bold"><Link to="/cadastro?redirect=%2Fmedico-presencial">Fazer meu cadastro</Link></Button>
-              <Button asChild variant="outline" className="h-12 px-7 font-bold"><Link to="/login?redirect=%2Fmedico-presencial">Já tenho conta</Link></Button>
+            <div className="grid grid-cols-2 gap-2 pt-1 sm:flex sm:flex-wrap sm:gap-3 sm:pt-2">
+              <Button asChild className="h-12 px-2 font-bold sm:px-7"><Link to="/cadastro?redirect=%2Fmedico-presencial">Fazer meu cadastro</Link></Button>
+              <Button asChild variant="outline" className="h-12 px-2 font-bold sm:px-7"><Link to="/login?redirect=%2Fmedico-presencial">Já tenho conta</Link></Button>
             </div>
           )}
         </header>
@@ -138,12 +138,12 @@ export default function MedicoPresencial() {
         {contractQuery.isError && <p role="alert" className="text-destructive">Não conseguimos carregar o contrato. Atualize a página em instantes.</p>}
 
         {(!user || mine.isSuccess) && showForm && contract && (
-          <section aria-labelledby="resumo-t" className="space-y-4 rounded-2xl bg-muted p-5">
-            <h2 id="resumo-t" className="text-xl font-black text-foreground">{user ? "Resumo antes de assinar" : "Como funciona"}</h2>
-            <dl className="space-y-3">
+          <section aria-labelledby="resumo-t" className="space-y-3 rounded-2xl bg-muted p-4 md:space-y-4 md:p-5">
+            <h2 id="resumo-t" className="text-lg font-black md:text-xl text-foreground">{user ? "Resumo antes de assinar" : "Como funciona"}</h2>
+            <dl className="space-y-2 md:space-y-3">
               {SUMMARY.map(([t, d]) => <div key={t} className="grid gap-x-4 sm:grid-cols-[9rem_1fr]"><dt className="font-bold text-foreground">{t}</dt><dd className="text-muted-foreground">{d}</dd></div>)}
             </dl>
-            <p className="border-t border-border pt-4 text-muted-foreground">No online a taxa é 7%, só pela tecnologia. No presencial é 20%, porque inclui tecnologia, agenda e coordenação com a clínica.</p>
+            <p className="border-t border-border pt-3 text-muted-foreground">No online a taxa é 7%, só pela tecnologia. No presencial é 20%, porque inclui tecnologia, agenda e coordenação com a clínica.</p>
           </section>
         )}
 

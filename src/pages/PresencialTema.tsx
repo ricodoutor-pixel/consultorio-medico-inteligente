@@ -23,30 +23,30 @@ export default function PresencialTema() {
     <div className="min-h-dvh bg-background">
       <Navbar />
       <main className="pt-16 md:pt-[72px]">
-        <article className="container mx-auto max-w-3xl space-y-12 px-4 py-10 pb-28">
-          <header className="space-y-5">
+        <article className="container mx-auto max-w-3xl space-y-8 px-4 py-5 pb-24 md:space-y-12 md:py-10 md:pb-28">
+          <header className="space-y-3 md:space-y-5">
             <nav aria-label="Você está em" className="text-sm text-muted-foreground">
               <Link to="/presencial" className="inline-block py-1 hover:underline">Presencial</Link> › <Link to={CLINIC_PATH} className="inline-block py-1 hover:underline">1Cor Barueri</Link>
             </nav>
-            <h1 className="text-balance text-4xl font-black tracking-tight text-foreground md:text-5xl">{t.h1}</h1>
-            {t.intro.map((x) => <p key={x} className="text-lg text-muted-foreground">{x}</p>)}
-            <Button asChild className="h-12 px-7 text-base font-bold">{cta}</Button>
+            <h1 className="text-balance text-[1.6rem] font-black leading-tight tracking-tight text-foreground md:text-5xl">{t.h1}</h1>
+            {t.intro.map((x) => <p key={x} className="text-base text-muted-foreground md:text-lg">{x}</p>)}
+            <Button asChild className="h-12 w-full px-7 text-base font-bold sm:w-auto">{cta}</Button>
           </header>
           {t.blocks.map((b) => (
-            <section key={b.h} className="space-y-3">
-              <h2 className="text-2xl font-black tracking-tight text-foreground">{b.h}</h2>
-              {b.p?.map((x) => <p key={x} className="text-lg text-muted-foreground">{x}</p>)}
-              {b.list && <ul className="list-disc space-y-2 pl-5 text-lg text-muted-foreground">{b.list.map((x) => <li key={x}>{x}</li>)}</ul>}
+            <section key={b.h} className="space-y-2 md:space-y-3">
+              <h2 className="text-xl font-black leading-tight tracking-tight text-foreground md:text-2xl">{b.h}</h2>
+              {b.p?.map((x) => <p key={x} className="text-base text-muted-foreground md:text-lg">{x}</p>)}
+              {b.list && <ul className="list-disc space-y-1.5 pl-5 text-base text-muted-foreground md:text-lg">{b.list.map((x) => <li key={x} className="text-base md:text-lg">{x}</li>)}</ul>}
               {b.note && <p className="text-sm text-muted-foreground">{b.note}</p>}
             </section>
           ))}
-          <section className="space-y-5">
-            <h2 className="text-2xl font-black tracking-tight text-foreground">Perguntas frequentes</h2>
-            {t.faq.map((x) => <div key={x.q} className="space-y-1"><h3 className="text-lg font-bold text-foreground">{x.q}</h3><p className="text-lg text-muted-foreground">{x.a}</p></div>)}
+          <section className="space-y-4 md:space-y-5">
+            <h2 className="text-xl font-black leading-tight tracking-tight text-foreground md:text-2xl">Perguntas frequentes</h2>
+            {t.faq.map((x) => <div key={x.q} className="space-y-1"><h3 className="text-base font-bold leading-snug md:text-lg text-foreground">{x.q}</h3><p className="text-base text-muted-foreground md:text-lg">{x.a}</p></div>)}
           </section>
-          <Button asChild className="h-12 px-7 text-base font-bold">{cta}</Button>
-          <section className="space-y-3 border-t border-border pt-8">
-            <h2 className="text-xl font-bold text-foreground">Veja também</h2>
+          <Button asChild className="h-12 w-full px-7 text-base font-bold sm:w-auto">{cta}</Button>
+          <section className="space-y-3 border-t border-border pt-6 md:pt-8">
+            <h2 className="text-lg font-bold text-foreground md:text-xl">Veja também</h2>
             <ul className="grid gap-1 sm:grid-cols-2">{temaLinks(t).map((x) => <li key={x.path}><Link to={x.path} className="inline-block py-2 font-semibold text-primary hover:underline">{x.name}</Link></li>)}</ul>
           </section>
           <p className="text-sm text-muted-foreground">Conteúdo educativo. Não substitui a consulta médica.</p>

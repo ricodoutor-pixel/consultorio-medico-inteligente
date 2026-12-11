@@ -215,7 +215,7 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
   const back = [() => onService(""), () => { setDay(""); setAt(""); }, () => setAt("")];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <ol className="grid grid-cols-4 gap-2" aria-label="Etapas do agendamento">
         {steps.map((label, i) => (
           <li key={label} aria-current={current === i + 1 ? "step" : undefined}>
@@ -230,7 +230,7 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
       {!service && (
         <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="Escolha o exame">
           {services.map((x) => (
-            <button key={x.id} type="button" onClick={() => onService(x.id)} className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border px-4 py-3 text-left transition-colors hover:border-primary hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <button key={x.id} type="button" onClick={() => onService(x.id)} className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-border px-3 py-2 text-left text-[0.95rem] leading-tight md:min-h-12 md:px-4 md:py-3 md:text-base transition-colors hover:border-primary hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
               <span className="font-semibold text-foreground">{x.name}</span><span className="shrink-0 font-bold tabular-nums text-foreground">{formatBRL(Number(x.price))}</span>
             </button>
           ))}
@@ -239,7 +239,7 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
 
       {service && (
         <div className="space-y-4">
-          <p className="text-xl font-black text-foreground">{service.name} <span className="whitespace-nowrap tabular-nums text-primary">{price}</span></p>
+          <p className="text-lg font-black leading-tight text-foreground md:text-xl">{service.name} <span className="whitespace-nowrap tabular-nums text-primary">{price}</span></p>
           {service.prep?.length ? (
             <details className="rounded-xl bg-muted px-4 py-1">
               <summary className="flex min-h-11 cursor-pointer items-center font-bold text-foreground underline">Como se preparar</summary>
@@ -266,7 +266,7 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
                 const [week, date] = d.split(", ");
                 return (
                   <button key={d} type="button" aria-pressed={day === d} onClick={() => { setDay(d); setAt(""); }}
-                    className={cn("flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary", day === d ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground hover:border-primary")}>
+                    className={cn("flex h-14 w-14 shrink-0 md:h-16 md:w-16 flex-col items-center justify-center rounded-xl border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary", day === d ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground hover:border-primary")}>
                     <span className="text-sm">{week.replace(".", "")}</span><span className="font-black tabular-nums">{date}</span>
                   </button>
                 );
@@ -278,7 +278,7 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
               <p className="font-bold text-foreground">Escolha o horário</p>
               <div className="grid grid-cols-4 gap-2 sm:grid-cols-6" role="group" aria-label="Horário">
                 {hours.map((h) => (
-                  <Button key={h} variant={at === h ? "default" : "outline"} aria-pressed={at === h} onClick={() => setAt(h)} className="h-12 px-2 text-base font-bold tabular-nums">{hourOf(h)}</Button>
+                  <Button key={h} variant={at === h ? "default" : "outline"} aria-pressed={at === h} onClick={() => setAt(h)} className="h-11 px-1 text-base font-bold tabular-nums md:h-12">{hourOf(h)}</Button>
                 ))}
               </div>
             </div>
@@ -293,14 +293,14 @@ export function ClinicBooking({ clinic, serviceId, onService }: Props) {
                 <Label htmlFor="booking-phone">WhatsApp com DDD</Label>
                 <Input id="booking-phone" required type="tel" maxLength={20} autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="h-12 text-base" />
               </div>
-              <p className="rounded-xl bg-accent p-4 font-bold text-accent-foreground sm:col-span-2">{summary}</p>
+              <p className="rounded-xl bg-accent p-3 font-bold text-accent-foreground md:p-4 sm:col-span-2">{summary}</p>
               <Button type="submit" disabled={busy} className="h-12 font-black sm:col-span-2">
                 {busy ? <Loader2 className="animate-spin" size={18} aria-label="Agendando" /> : confirmLabel}
               </Button>
             </form>
           ) : (
             <div className="space-y-3">
-              <p className="rounded-xl bg-accent p-4 font-bold text-accent-foreground">{summary}</p>
+              <p className="rounded-xl bg-accent p-3 font-bold text-accent-foreground md:p-4">{summary}</p>
               <Button asChild className="h-12 w-full gap-2 font-black"><Link to={loginTo}><LogIn size={18} /> Entrar para agendar</Link></Button>
             </div>
           ))}

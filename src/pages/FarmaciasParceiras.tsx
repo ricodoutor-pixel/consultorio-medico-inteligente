@@ -54,13 +54,13 @@ export default function FarmaciasParceiras() {
 
       <Navbar />
 
-      <main className="flex-1 container mx-auto max-w-5xl px-4 pt-24 pb-20 space-y-12">
+      <main className="flex-1 container mx-auto max-w-5xl px-4 pt-20 pb-20 space-y-8 md:pt-24 md:space-y-12">
         {/* Hero */}
         <section className="text-center space-y-4 max-w-3xl mx-auto">
           <Badge variant="outline" className="bg-emerald-500/10 text-emerald-500 border-emerald-500/30 font-semibold">
             Rede de Farmácias Parceiras · Cadastro em 1 minuto
           </Badge>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-black text-foreground tracking-tight">
+          <h1 className="text-[1.6rem] leading-tight sm:text-4xl md:text-5xl font-display font-black text-foreground tracking-tight">
             Conecte sua farmácia a pacientes com receita médica
           </h1>
           <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
@@ -80,13 +80,13 @@ export default function FarmaciasParceiras() {
 
         {/* O que a farmácia ganha */}
         <section className="space-y-4">
-          <h2 className="text-2xl font-display font-black text-foreground">
+          <h2 className="text-xl md:text-2xl font-display font-black text-foreground">
             O que a sua farmácia ganha
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {BENEFITS.map((b) => (
               <Card key={b.title} className="border-border/60">
-                <CardContent className="p-5 flex items-start gap-4">
+                <CardContent className="p-4 md:p-5 flex items-start gap-3 md:gap-4">
                   <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
                     <b.icon size={20} />
                   </div>
@@ -103,7 +103,7 @@ export default function FarmaciasParceiras() {
         {/* Quanto custa */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card className="border-emerald-500/30 bg-emerald-500/5">
-            <CardContent className="p-6 space-y-3">
+            <CardContent className="p-4 md:p-6 space-y-3">
               <Badge className="bg-emerald-500 text-black font-bold">Cadastro Gratuito</Badge>
               <h2 className="text-xl font-display font-black text-foreground">Quanto custa entrar</h2>
               <ul className="space-y-2.5 text-sm text-muted-foreground">
@@ -124,7 +124,7 @@ export default function FarmaciasParceiras() {
           </Card>
 
           <Card className="border-border/60">
-            <CardContent className="p-6 space-y-3">
+            <CardContent className="p-4 md:p-6 space-y-3">
               <Badge variant="outline" className="border-primary/40 text-primary font-bold">
                 Conformidade ANVISA
               </Badge>

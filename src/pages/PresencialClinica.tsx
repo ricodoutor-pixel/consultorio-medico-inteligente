@@ -39,7 +39,7 @@ function closureNotice(c: PartnerClinic): string | null {
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
 const TRUST_ICONS = [HeartPulse, Wallet, CalendarDays, Stethoscope];
-const H2 = "text-balance text-3xl font-black tracking-tight text-foreground";
+const H2 = "text-balance text-[1.4rem] leading-tight md:text-3xl font-black tracking-tight text-foreground";
 
 /** Modelo da página de qualquer clínica parceira: tudo vem do cadastro (partner_clinics). */
 function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: PartnerClinic[] }) {
@@ -96,16 +96,16 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
 
       {trust.length > 0 && (
         <div className="border-b border-border bg-muted">
-          <ul aria-label="Sobre a clínica" className="container mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-5 px-4 py-6 lg:grid-cols-4">
+          <ul aria-label="Sobre a clínica" className="container mx-auto grid max-w-6xl grid-cols-2 gap-x-3 gap-y-3 px-4 py-4 md:gap-y-5 md:py-6 lg:grid-cols-4">
             {trust.map((x, i) => {
               const Icon = TRUST_ICONS[i % TRUST_ICONS.length];
-              return <li key={x} className="flex items-start gap-3"><Icon size={24} className="shrink-0 text-primary" aria-hidden /><span className="text-sm font-semibold leading-snug text-foreground">{x}</span></li>;
+              return <li key={x} className="flex items-start gap-2"><Icon size={20} className="shrink-0 text-primary" aria-hidden /><span className="text-[0.8rem] font-semibold md:text-sm leading-snug text-foreground">{x}</span></li>;
             })}
           </ul>
         </div>
       )}
 
-      <div className="container mx-auto max-w-6xl space-y-16 px-4 py-10 pb-40 md:space-y-20 xl:pb-28">
+      <div className="container mx-auto max-w-6xl space-y-10 px-4 py-7 pb-32 md:py-10 md:space-y-20 xl:pb-28">
         <MyClinicVisit clinic={clinic} />
 
         <section aria-labelledby="exames-t" className="space-y-5">
@@ -121,7 +121,7 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
             <h2 id="agendar-t" className={H2}>Agende seu horário</h2>
             {notice && <p className="mt-1 font-semibold text-primary">{notice}</p>}
           </div>
-          <div className="rounded-3xl border border-border bg-card p-4 shadow-[0_12px_40px_-16px_hsl(158_85%_26%/0.25)] md:p-8">
+          <div className="rounded-2xl border border-border bg-card p-3 md:rounded-3xl shadow-[0_12px_40px_-16px_hsl(158_85%_26%/0.25)] md:p-8">
             <ClinicBooking clinic={clinic} serviceId={serviceId} onService={setServiceId} />
           </div>
         </section>
@@ -151,9 +151,9 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
           <LazyMap clinic={clinic} clinics={clinics} />
           <ul className="grid gap-4 sm:grid-cols-2">
             {units.map((u) => (
-              <li key={u.name} className="flex flex-col gap-3 rounded-2xl border border-border p-5">
+              <li key={u.name} className="flex flex-col gap-3 rounded-2xl border border-border p-4 md:p-5">
                 <div className="flex-1 space-y-1">
-                  <h3 className="text-lg font-bold text-foreground">{u.name}</h3>
+                  <h3 className="text-base font-bold text-foreground md:text-lg">{u.name}</h3>
                   <p className="text-muted-foreground">{u.address}</p>
                   {u.note && <p className="text-muted-foreground">{u.note}</p>}
                 </div>
@@ -170,17 +170,17 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
         </section>
 
         {program && (
-          <section aria-labelledby="programa-t" className="grid gap-6 rounded-3xl bg-[hsl(158_60%_10%)] p-6 text-white md:grid-cols-2 md:gap-12 md:p-10">
+          <section aria-labelledby="programa-t" className="grid gap-5 rounded-2xl bg-[hsl(158_60%_10%)] p-5 md:rounded-3xl text-white md:grid-cols-2 md:gap-12 md:p-10">
             <div className="space-y-4">
-              <h2 id="programa-t" className="text-3xl font-black tracking-tight">{program.title}</h2>
-              <p className="text-lg">{program.text}</p>
+              <h2 id="programa-t" className="text-[1.4rem] leading-tight md:text-3xl font-black tracking-tight">{program.title}</h2>
+              <p className="md:text-lg">{program.text}</p>
               {program.note && <p className="font-bold">{program.note}</p>}
               {askProgram && <Button asChild className="h-12 bg-white px-7 text-base font-black text-[hsl(158_85%_20%)] hover:bg-white/90"><a href={askProgram} target="_blank" rel="noopener noreferrer">Pedir informações</a></Button>}
             </div>
             {program.items?.length ? (
               <div className="space-y-3">
-                <h3 className="text-xl font-bold">Indicado para</h3>
-                <ul className="list-disc space-y-2 pl-5">{program.items.map((x) => <li key={x}>{x}</li>)}</ul>
+                <h3 className="text-base font-bold md:text-xl">Indicado para</h3>
+                <ul className="list-disc space-y-1 pl-5 md:space-y-2">{program.items.map((x) => <li key={x}>{x}</li>)}</ul>
               </div>
             ) : null}
           </section>
@@ -188,7 +188,7 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
 
         {clinic.services.some((s) => s.prep?.length) && (
           <section id="preparo" aria-labelledby="preparo-t" className="max-w-3xl scroll-mt-40 space-y-4">
-            <h2 id="preparo-t" className="text-3xl font-black tracking-tight text-foreground">Como se preparar</h2>
+            <h2 id="preparo-t" className={H2}>Como se preparar</h2>
             <div className="divide-y divide-border border-y border-border">
               {clinic.services.filter((s) => s.prep?.length && s.kind).map((s) => (
                 <details key={s.id} className="py-3">
@@ -202,7 +202,7 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
 
         <section aria-labelledby="online-t" className="space-y-4">
           <div>
-            <h2 id="online-t" className="text-3xl font-black tracking-tight text-foreground">Prefere sem sair de casa?</h2>
+            <h2 id="online-t" className={H2}>Prefere sem sair de casa?</h2>
             <p className="mt-1 text-muted-foreground">Consulte online com os médicos da plataforma, com acompanhamento humanizado.</p>
           </div>
           <ul className="divide-y divide-border border-y border-border">
@@ -225,7 +225,7 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
             <div className="divide-y divide-border border-y border-border">
               {page.faq!.map((x) => (
                 <details key={x.q} className="group">
-                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-foreground [&::-webkit-details-marker]:hidden"><h3 className="text-base font-bold md:text-lg">{x.q}</h3><ChevronDown size={20} className="shrink-0 text-primary transition-transform group-open:rotate-180" aria-hidden /></summary>
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-2 md:min-h-14 md:py-3 text-foreground [&::-webkit-details-marker]:hidden"><h3 className="text-base font-bold md:text-lg">{x.q}</h3><ChevronDown size={20} className="shrink-0 text-primary transition-transform group-open:rotate-180" aria-hidden /></summary>
                   <p className="pb-4 text-muted-foreground">{x.a}</p>
                 </details>
               ))}
@@ -254,8 +254,8 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
 
       {whatsapp && scrolled && (
         <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Falar com a clínica pelo WhatsApp"
-          className={cn("fixed right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[hsl(152_80%_28%)] text-white shadow-xl transition-transform hover:scale-105 xl:bottom-6", serviceId ? "hidden xl:flex" : "bottom-[calc(5rem+env(safe-area-inset-bottom,0px))]")}>
-          <MessageCircle size={28} aria-hidden />
+          className={cn("fixed right-3 z-30 flex h-12 w-12 md:right-4 md:h-14 md:w-14 items-center justify-center rounded-full bg-[hsl(152_80%_28%)] text-white shadow-xl transition-transform hover:scale-105 xl:bottom-6", serviceId ? "hidden xl:flex" : "bottom-[calc(5rem+env(safe-area-inset-bottom,0px))]")}>
+          <MessageCircle size={26} aria-hidden />
         </a>
       )}
     </>

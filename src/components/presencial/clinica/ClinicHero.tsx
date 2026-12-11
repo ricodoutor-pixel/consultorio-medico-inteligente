@@ -54,15 +54,15 @@ export function ClinicHero({ clinic, whatsapp, onBook }: Props) {
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,hsl(158_60%_10%)_38%,hsl(158_60%_10%/0.7)_55%,transparent_85%)] md:bg-[linear-gradient(to_right,hsl(158_60%_10%)_42%,hsl(158_60%_10%/0.6)_55%,transparent_75%)]" />
       </div>
 
-      <div className="container pointer-events-none mx-auto max-w-6xl space-y-5 px-4 pb-5 pt-40 md:py-12 [&>*]:pointer-events-auto">
-        {page.logo && <img src={page.logo.src} alt={page.logo.alt} width={333} height={100} className="h-12 w-auto rounded-lg bg-white px-3 py-2" />}
-        <h1 className="max-w-xl text-balance text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">{page.title || `${clinic.name} + Planta y Raiz`}</h1>
+      <div className="container pointer-events-none mx-auto max-w-6xl space-y-3 px-4 pb-3 pt-28 md:space-y-5 md:py-12 [&>*]:pointer-events-auto">
+        {page.logo && <img src={page.logo.src} alt={page.logo.alt} width={333} height={100} className="h-10 w-auto rounded-lg bg-white px-2.5 py-1.5 md:h-12 md:px-3 md:py-2" />}
+        <h1 className="max-w-xl text-balance text-2xl font-black leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">{page.title || `${clinic.name} + Planta y Raiz`}</h1>
         {(page.badge || clinic.landmark) && (
-          <p className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-[hsl(158_85%_20%)]"><TrainFront size={18} aria-hidden /> {page.badge || clinic.landmark}</p>
+          <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-bold text-[hsl(158_85%_20%)] md:px-4 md:py-2"><TrainFront size={18} aria-hidden /> {page.badge || clinic.landmark}</p>
         )}
-        <div className="grid max-w-lg gap-3 sm:grid-cols-2">
-          <Button onClick={onBook} className="h-14 bg-[hsl(152_80%_45%)] text-lg font-black text-[hsl(158_60%_8%)] hover:bg-[hsl(152_80%_52%)]">Agendar exame</Button>
-          {whatsapp && <Button asChild variant="outline" className="h-14 gap-2 border-white bg-transparent text-lg font-bold text-white hover:bg-white hover:text-[hsl(158_60%_8%)]"><a href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={20} /> Chamar no WhatsApp</a></Button>}
+        <div className="grid max-w-lg grid-cols-2 gap-2 md:gap-3">
+          <Button onClick={onBook} className="h-12 bg-[hsl(152_80%_45%)] px-2 text-base font-black md:h-14 md:text-lg text-[hsl(158_60%_8%)] hover:bg-[hsl(152_80%_52%)]">Agendar exame</Button>
+          {whatsapp && <Button asChild variant="outline" className="h-12 gap-2 border-white bg-transparent px-2 text-base font-bold md:h-14 md:text-lg text-white hover:bg-white hover:text-[hsl(158_60%_8%)]"><a href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={20} /> <span><span className="sr-only sm:not-sr-only">Chamar no </span>WhatsApp</span></a></Button>}
         </div>
         {slides.length > 1 && (
           <div className="flex items-center gap-1">

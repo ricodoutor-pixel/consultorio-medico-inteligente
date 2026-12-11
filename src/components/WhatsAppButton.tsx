@@ -128,7 +128,8 @@ export const WhatsAppButton = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const isDenseCatalogRoute = location.pathname.startsWith("/biblioteca");
+  // Páginas de leitura: botão menor e sem o balão, que cobre texto e botões no celular.
+  const isDenseCatalogRoute = /^\/(biblioteca|presencial|medico-presencial|farmacias-parceiras)/.test(location.pathname);
   const isPlansRoute = location.pathname === "/planos" || location.pathname === "/precos";
   const isSaudeVerdeRoute = location.pathname.startsWith("/saude-verde") || location.pathname === "/cartao-saude";
   const isTelemedWhatsappRoute = location.pathname === "/telemed-whatsapp";

@@ -13,6 +13,6 @@ export function LazyMap(props: { clinic: PartnerClinic; clinics: PartnerClinic[]
     io.observe(ref.current);
     return () => io.disconnect();
   }, [near]);
-  const box = <div className="h-[42rem] rounded-2xl bg-muted lg:h-[26rem]" />;
+  const box = <div className="h-[34rem] rounded-2xl bg-muted lg:h-[26rem]" />;
   return <div ref={ref}>{near ? <Suspense fallback={box}><Planner {...props} /></Suspense> : box}</div>;
 }

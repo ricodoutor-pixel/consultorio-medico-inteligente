@@ -3,7 +3,7 @@
 // O manifesto src/data/seo-routes.json é conferido por src/lib/seo-routes.test.ts.
 import { routeSEOMap } from "@/lib/seo-config";
 import { CITY_PAGES } from "@/data/cidades";
-import { CLINIC_PATH, GUIA, clinicJsonLd, clinicPreload, clinicStaticHtml, guiaJsonLd, guiaStaticHtml } from "@/data/presencial-guia";
+import { CLINIC_PATH, GUIA_H1, clinicJsonLd, clinicPreload, clinicStaticHtml, guiaJsonLd, guiaStaticHtml } from "@/data/presencial-guia";
 import { TEMAS, temaJsonLd, temaStaticHtml } from "@/data/presencial-temas";
 import { CONDITIONS } from "@/data/condicoes";
 import { professionals } from "@/data/professionals";
@@ -99,7 +99,7 @@ export function buildSeoRoutes(paths: string[]): SeoRoute[] {
     const seo = routeSEOMap[path];
     if (!seo) continue;
     if (path === "/presencial") {
-      out.push({ path, title: clean(seo.title), description: clean(seo.description), h1: GUIA.h1, ogType: "website", breadcrumbs: crumbs(path, "Presencial"), jsonLd: guiaJsonLd(SITE), staticBody: guiaStaticHtml() });
+      out.push({ path, title: clean(seo.title), description: clean(seo.description), h1: GUIA_H1, ogType: "website", breadcrumbs: crumbs(path, "Presencial"), jsonLd: guiaJsonLd(SITE), staticBody: guiaStaticHtml() });
       continue;
     }
     if (path === CLINIC_PATH) {

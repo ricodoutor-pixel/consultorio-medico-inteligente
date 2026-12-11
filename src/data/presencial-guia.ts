@@ -1,4 +1,5 @@
 /** Texto visível de /presencial e fonte do HTML estático e dos dados estruturados (src/lib/seo-routes.ts). */
+import { CLINIC_OFFER as o } from "@/data/clinic-offer";
 import { CLINIC_FAQ, FALLBACK_CLINICS } from "@/data/partner-clinics";
 
 export const CLINIC_PATH = "/presencial/1cor-umcor-barueri-alphaville";
@@ -10,6 +11,9 @@ export const TEMA_LINKS = [
   { path: "/presencial/barueri/reabilitacao-cardiaca", name: "Reabilitação cardíaca em Barueri" },
   { path: "/presencial/barueri/canabidiol", name: "Canabidiol em Barueri" },
 ];
+
+/** Título de /presencial, que mostra só o mapa e os cartões das clínicas. */
+export const GUIA_H1 = "Clínicas presenciais parceiras da Planta y Raiz";
 
 export const GUIA = {
   h1: "Exames do coração em Barueri e Alphaville, na Clínica 1Cor (UMCOR)",
@@ -51,12 +55,11 @@ export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 
 /** Mesmo conteúdo da tela, para quem lê o HTML sem JavaScript (buscadores). */
 export function guiaStaticHtml(): string {
-  const g = GUIA;
-  return `<noscript><main><nav><a href="/">Início</a> › <a href="/presencial">Presencial</a></nav><h1>${esc(g.h1)}</h1><p>${esc(g.intro)}</p><p>${esc(g.cta)} <a href="${CLINIC_PATH}">Agende agora</a></p>` +
-    `<section><h2>${esc(g.servicosTitulo)}</h2><ul>${g.servicos.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` +
-    `<section><h2>${esc(g.bairrosTitulo)}</h2><ul>${g.bairros.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` +
-    `<section><h2>${esc(g.faqTitulo)}</h2>${g.faq.map((x) => `<h3>${esc(x.q)}</h3><p>${esc(x.a)}</p>`).join("")}</section>` +
-    `<section><h2>${esc(g.coracaoSecao)}</h2><h3>${esc(g.coracaoTitulo)}</h3>${g.coracao.map((x) => `<h4>${esc(x.t)}</h4><p>${esc(x.p)}</p>`).join("")}<p>${esc(g.alerta)}</p><p>${esc(g.aviso)}</p></section></main></noscript>`;
+  return `<noscript><main><nav><a href="/">Início</a> › Presencial</nav><h1>${esc(GUIA_H1)}</h1><ul>${FALLBACK_CLINICS.map((c) => `<li><a href="/presencial/${c.slug}">${esc(c.name)}, ${esc(c.city)}/${c.state}: Agendamento</a></li>`).join("")}</ul>` +
+    `<h2>${esc(o.title)}</h2><p>${esc(o.intro)}</p><h3>${esc(o.servicesTitle)}</h3><ul>${o.services.map((s) => `<li>${esc(s.t)}: ${esc(s.p)}${s.extra ? ` (${esc(o.extraLabel)})` : ""}</li>`).join("")}</ul>` +
+    `<h3>${esc(o.audienceTitle)}</h3><ul>${o.audiences.map((a) => `<li>${esc(a.t)}: ${esc(a.p)}</li>`).join("")}</ul><p>${esc(o.partnersText)} <a href="mailto:contato@plantayraiz.com.br">${esc(o.partnersCta)}</a></p>` +
+    `<h3>${esc(o.splitTitle)}</h3><table><tr>${o.splitHead.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>${o.split.map((r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table><ul>${o.splitNotes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` +
+    `<h3>${esc(o.stepsTitle)}</h3><ol>${o.steps.map((s) => `<li>${esc(s.t)}: ${esc(s.p)}</li>`).join("")}</ol></main></noscript>`;
 }
 
 /** HTML da página da 1Cor para buscadores. */
@@ -68,13 +71,8 @@ export function clinicStaticHtml(h1: string): string {
 
 export const faqLd = (faq: { q: string; a: string }[]) => ({ "@type": "FAQPage", mainEntity: faq.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) });
 
-/** /presencial: só as perguntas da própria página; os dados da clínica ficam na página dela. */
 export const guiaJsonLd = (site: string): Record<string, unknown> => ({
-  "@context": "https://schema.org",
-  "@graph": [
-    { "@type": "CollectionPage", name: GUIA.h1, url: `${site}/presencial`, about: { "@id": `${site}${CLINIC_PATH}#clinica` } },
-    faqLd(GUIA.faq),
-  ],
+  "@context": "https://schema.org", "@type": "CollectionPage", name: GUIA_H1, url: `${site}/presencial`, about: { "@id": `${site}${CLINIC_PATH}#clinica` },
 });
 
 /** A foto do topo começa a baixar antes do aplicativo. */

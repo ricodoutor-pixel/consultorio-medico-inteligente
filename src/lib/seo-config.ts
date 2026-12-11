@@ -67,12 +67,12 @@ export const routeSEOMap: Record<string, PageSEO> = {
     h1: "1Cor + Planta y Raiz: Cardiologia, Exames do Coração e Médico Prescritor de Cannabis Medicinal, de segunda a sexta, em Barueri e Alphaville, São Paulo",
   },
   "/presencial": {
-    title: "Exames do coração em Barueri e Alphaville | Clínica 1Cor (UMCOR) — Atendimento Presencial",
+    title: "Clínicas presenciais parceiras: agende em Barueri e Alphaville | Planta y Raiz",
     description:
-      "Teste ergométrico, ECG, MAPA, avaliação cardiológica e vacinas em Barueri, na Clínica 1Cor (UMCOR). Agende e pague pela internet.",
+      "Veja no mapa as clínicas parceiras da Planta y Raiz e agende seu atendimento presencial. Tem uma clínica? Conheça nossa proposta.",
     keywords: "médico prescritor em Barueri, médico prescritor Alphaville SP, cannabis medicinal Alphaville, Clínica 1Cor, Clínica UMCOR, Clínica Um Cor, teste ergométrico Barueri, avaliação cardiológica Barueri, saúde do atleta Barueri, vacinas Barueri Alphaville",
     canonical: `${BASE}/presencial`,
-    h1: "Exames do coração em Barueri e Alphaville, na Clínica 1Cor (UMCOR)",
+    h1: "Clínicas presenciais parceiras da Planta y Raiz",
   },
   "/presencial/barueri/canabidiol": {
     title: `Canabidiol em Barueri e Alphaville | ${BRAND}`,

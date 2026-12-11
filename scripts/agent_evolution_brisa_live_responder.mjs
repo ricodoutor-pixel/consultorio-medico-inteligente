@@ -662,12 +662,6 @@ const DOCTOR_ADS_MAP = [
     keywords: ['alexandre stramandinoli correa da silva', 'alexandre stramandinoli', 'stramandinoli', '17266']
   },
   {
-    id: 'med-guilherme-campos',
-    name: 'Dr. Guilherme Campos Silva',
-    area: 'Médico(a), Medicina de Família, Cannabis Medicinal, Dor Crônica',
-    keywords: ['guilherme campos silva', 'guilherme campos', '49694', '37782']
-  },
-  {
     id: 'med-gustavo-simoes',
     name: 'Dr. Gustavo Simoes Llivi Ibanez',
     area: 'Médico(a), Clínica Geral, Cannabis Medicinal, Saúde Integral',

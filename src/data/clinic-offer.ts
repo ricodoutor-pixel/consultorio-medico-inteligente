@@ -1,0 +1,45 @@
+/** Proposta para as clínicas em /presencial (tela e HTML estático). A divisão segue o contrato B2B da clínica. */
+export const CLINIC_OFFER = {
+  title: "Para clínicas: leve o atendimento presencial da Planta y Raiz até você",
+  intro: "Sua clínica entra com o espaço. Nós cuidamos da divulgação, do agendamento, do pagamento e, se precisar, do médico.",
+  audienceTitle: "Quem atendemos",
+  audiences: [
+    { t: "Atletas e academias", p: "Academias de ginástica, times de futebol e atletas de todas as modalidades, com avaliação do coração antes e durante os treinos." },
+    { t: "Idosos e maiores de 50 anos", p: "Quem mora com a família, em casas de repouso ou em asilos, para prevenção e acompanhamento." },
+    { t: "Depois da cirurgia do coração", p: "Trabalhamos com cardiologistas e equipes de cirurgia cardíaca. A reabilitação começa com a liberação do cardiologista." },
+    { t: "Pacientes de cannabis medicinal", p: "Quem já usa com receita ou quer avaliar com um médico se é uma opção. No esporte, o médico confere as regras antidoping." },
+  ],
+  partnersText: "Tem academia, clube, casa de repouso ou equipe de cardiologia?",
+  partnersCta: "Fale com a nossa equipe",
+  servicesTitle: "O que oferecemos",
+  services: [
+    { t: "Médico presencial na sua clínica", p: "Enviamos um médico 1 ou 2 dias por semana, quando a agenda mínima estiver formada." },
+    { t: "Pacientes com hora marcada", p: "Sua clínica ganha ponto no mapa, página própria e agenda online. O paciente paga antes, por Pix ou cartão." },
+    { t: "Redes sociais", p: "Cuidamos do Instagram, do Facebook e do perfil no Google, com 2 publicações por semana em cada um.", extra: true },
+    { t: "Agente de WhatsApp", p: "Criamos um assistente virtual que responde dúvidas e leva o paciente até o agendamento.", extra: true },
+    { t: "Revisão de laudos", p: "Revisamos o texto e a formatação dos laudos. O resultado e a assinatura continuam com o médico responsável.", extra: true },
+  ],
+  extraLabel: "Opcional, contratado à parte",
+  splitTitle: "Quanto cada um recebe",
+  splitHead: ["", "Clínica", "Médico", "Planta y Raiz"],
+  split: [
+    ["Consulta", "20%", "60%", "20%"],
+    ["Ex.: consulta de R$ 450", "R$ 90", "R$ 270", "R$ 90"],
+    ["Exame", "60%", "20%", "20%"],
+    ["Ex.: exame de R$ 175", "R$ 105", "R$ 35", "R$ 35"],
+  ],
+  splitNotes: [
+    "Cadastro sem custo. Redes sociais e agente de WhatsApp são opcionais: R$ 3.500 por mês, os dois juntos.",
+    "O repasse é feito por Pix até o 10º dia útil do mês seguinte ao atendimento.",
+    "No exame, recebe o médico que executa ou lauda. Quem apenas solicita não recebe.",
+    "Nenhum valor depende de receita ou de produto indicado.",
+  ],
+  stepsTitle: "Como funciona",
+  steps: [
+    { t: "Cadastro", p: "Você preenche os dados da clínica e aceita o contrato." },
+    { t: "Análise", p: "Em até 12 horas entramos em contato para conferir os documentos." },
+    { t: "Clínica no mapa", p: "Com o cadastro aprovado, sua página e sua agenda abrem aos pacientes." },
+    { t: "Atendimento e repasse", p: "Você atende com hora marcada e recebe a sua parte no mês seguinte." },
+  ],
+  cta: "Cadastrar minha clínica",
+};

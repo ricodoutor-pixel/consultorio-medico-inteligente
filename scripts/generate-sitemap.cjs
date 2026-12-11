@@ -102,7 +102,6 @@ const urls = [
   { loc: "/profissionais/med-luiz-medina", priority: "0.9", changefreq: "weekly" },
   { loc: "/profissionais/med-adeonis-oliveira", priority: "0.9", changefreq: "weekly" },
   { loc: "/profissionais/med-alexandre-stramandinoli", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-guilherme-campos", priority: "0.9", changefreq: "weekly" },
   { loc: "/profissionais/med-gustavo-simoes", priority: "0.9", changefreq: "weekly" },
   { loc: "/profissionais/med-jose-roberto", priority: "0.9", changefreq: "weekly" },
   { loc: "/profissionais/med-angela-beatriz", priority: "0.9", changefreq: "weekly" },

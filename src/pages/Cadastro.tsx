@@ -627,7 +627,7 @@ const Cadastro = () => {
         </div>
       </section>
 
-      <section className="py-8 pb-20">
+      <section className="py-8 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] xl:pb-20">
         <div className="container mx-auto px-4">
           {/* Type Selection */}
           {!type && (

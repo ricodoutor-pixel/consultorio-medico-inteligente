@@ -408,7 +408,7 @@ const Agendamento = () => {
     <div className="min-h-dvh bg-background flex flex-col">
       <Navbar />
 
-      <main className="flex-1 pt-24 pb-20 md:pt-32">
+      <main className="flex-1 pt-24 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] xl:pb-20 md:pt-32">
         <div className="container mx-auto px-4 max-w-4xl">
           
           {/* Header Fixo do Médico Selecionado */}

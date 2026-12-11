@@ -1,7 +1,8 @@
-// Agendamento presencial (clinic_bookings): cria o Pix, confirma pelo webhook e avisa no WhatsApp.
+// Agendamento presencial (clinic_bookings): cria o pagamento (Pix ou cartão), confirma pelo webhook e envia o comprovante.
 // Referência própria "clinic_booking:<id>": nunca passa pela fila de telemedicina de appointments.
-import { notifyRecipientOnce } from "./payment-notify.ts";
-import { formatPaymentName, OFFICIAL_RECEIVER_NAME, pixServiceInfo } from "./payment-catalog.ts";
+import { clinicAddress, paymentMethodLabel, receiptData, receiptFileName, routeLink } from "./clinic-receipt.ts";
+import { notifyRecipientEmailOnce, notifyRecipientOnce } from "./payment-notify.ts";
+import { FALLBACK_DESCRIPTOR, formatPaymentName, mpItem, OFFICIAL_RECEIVER_NAME, pixServiceInfo } from "./payment-catalog.ts";
 import { pixExpirationIso } from "./pix-reuse.ts";
 
 declare const Deno: { env: { get(name: string): string | undefined } };
@@ -10,19 +11,22 @@ type Sb = { from: (t: string) => any };
 
 export const CLINIC_REF = "clinic_booking:";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-/** O horário fica preso por 40 min (SQL) e o Pix vale 30: passado isto, não dá mais para gerar Pix novo. */
-const MAX_AGE_TO_CREATE_PIX_MS = 8 * 60_000;
+const SITE = "https://www.plantayraiz.com.br";
+const PLATFORM_EMAIL = "contato@plantayraiz.com.br";
+/** Reserva provisória: o horário fica preso por 15 min enquanto o paciente paga (mesma regra no SQL). */
+export const HOLD_MS = 15 * 60_000;
 
 const COLUMNS =
-  "id, code, patient_id, patient_name, patient_whatsapp, kind, amount, scheduled_at, status, payment_id, qr_code, qr_code_base64, created_at, partner_clinics(name, address, city, state, slug)";
+  "id, code, patient_id, patient_name, patient_whatsapp, patient_cpf, patient_email, service_id, service_name, kind, amount, scheduled_at, status, payment_id, payment_method, qr_code, qr_code_base64, created_at, partner_clinics(name, address, neighborhood, city, state, zip_code, slug, services)";
 
-export type ClinicNotice = "reserved" | "pending_payment" | "paid" | "paid_conflict" | "refunded";
+export type ClinicNotice = "reserved" | "pending_payment" | "paid" | "paid_conflict" | "paid_twice" | "refunded";
 
 const TITLES: Record<ClinicNotice, string> = {
   reserved: "nova reserva presencial (sem pagamento)",
-  pending_payment: "novo agendamento presencial, aguardando Pix",
+  pending_payment: "novo agendamento presencial, aguardando pagamento",
   paid: "agendamento presencial PAGO",
-  paid_conflict: "ATENÇÃO: Pix pago, mas o horário já foi ocupado. Remarque ou devolva",
+  paid_conflict: "ATENÇÃO: pagamento aprovado, mas o horário já foi ocupado. Remarque ou devolva",
+  paid_twice: "ATENÇÃO: o mesmo agendamento foi pago duas vezes. Devolva um dos pagamentos",
   refunded: "pagamento presencial devolvido",
 };
 
@@ -45,10 +49,12 @@ export function buildAdminNotice(b: any, event: ClinicNotice): string {
   ].join("\n");
 }
 
-export function buildPatientNotice(b: any): string {
+export function buildPatientNotice(b: any, withPdf = false): string {
   const c = b.partner_clinics ?? {};
+  const address = clinicAddress(c);
   return `Planta y Raiz: pagamento confirmado. Seu horário na ${c.name} é ${when(b.scheduled_at)}.\n` +
-    `Endereço: ${c.address}, ${c.city}/${c.state}\nCódigo: ${b.code}`;
+    `Endereço: ${address}\nRota: ${routeLink(address)}\nCódigo: ${b.code}\n` +
+    (withPdf ? "O comprovante está em anexo: apresente-o na recepção da clínica." : `Apresente o código na recepção. Comprovante: ${SITE}/dashboard#agendamentos`);
 }
 
 /** Reserva de exame: sem o nome do exame (dado de saúde), só o link do preparo. */
@@ -75,10 +81,126 @@ function inBackground(task: Promise<unknown>): void {
   (globalThis as any).EdgeRuntime?.waitUntil?.(safe);
 }
 
-/** Chamado pelo mp-checkout. Devolve a reserva sem cobrança ou o Pix do agendamento do próprio paciente. */
+export interface BookingEmail { to: string; subject: string; lines: string[]; pdf?: { base64: string; fileName: string } | null }
+
+const escHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** E-mail transacional direto pelo Brevo, porque a fila de e-mails não leva anexo. */
+async function sendBookingEmail(m: BookingEmail) {
+  const key = Deno.env.get("BREVO_API_KEY");
+  if (!key) return { ok: false, http: 400, error: "email_not_configured", ms: 0 };
+  const t0 = Date.now();
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30_000);
+  try {
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": key, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        sender: { name: Deno.env.get("BREVO_SENDER_NAME") || "Planta y Raiz", email: Deno.env.get("BREVO_SENDER_EMAIL") || PLATFORM_EMAIL },
+        to: [{ email: m.to }],
+        subject: m.subject,
+        htmlContent: m.lines.map((x) => `<p style="font:16px/1.5 Arial,sans-serif;color:#191919">${escHtml(x)}</p>`).join(""),
+        textContent: m.lines.join("\n\n"),
+        ...(m.pdf ? { attachment: [{ content: m.pdf.base64, name: m.pdf.fileName }] } : {}),
+      }),
+      signal: ctrl.signal,
+    });
+    await res.text().catch(() => "");
+    return { ok: res.ok, http: res.status, error: res.ok ? null : `email_http_${res.status}`, ms: Date.now() - t0 };
+  } catch (e) {
+    return { ok: false, http: null, error: (e as Error).message.slice(0, 200), ms: Date.now() - t0 };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const emailOnce = (sb: Sb, key: string, m: BookingEmail) =>
+  notifyRecipientEmailOnce(sb, { key, email: m.to, service: "Rede presencial", customSender: () => sendBookingEmail(m) });
+
+/** WhatsApp falhou: o alerta vai por e-mail, já que o WhatsApp é o que está fora do ar. */
+async function alertWhatsappDown(sb: Sb, key: string, code: string, emailed: boolean): Promise<void> {
+  await emailOnce(sb, `${key}:alerta-whatsapp`, {
+    to: Deno.env.get("BREVO_SENDER_EMAIL") || PLATFORM_EMAIL,
+    subject: "ALERTA: o WhatsApp não entregou um aviso de agendamento",
+    lines: [
+      `O aviso do agendamento ${code} não saiu pelo WhatsApp da Planta y Raiz. Confira se ele está conectado.`,
+      emailed ? "O paciente recebeu o mesmo aviso por e-mail." : "O e-mail ao paciente também falhou: envie o comprovante manualmente pelo painel.",
+    ],
+  });
+}
+
+const prepLines = (b: any): string[] => receiptData(b).prep.map((x) => `- ${x}`);
+
+/** Pagamento aprovado: comprovante em PDF pelo WhatsApp e por e-mail. */
+export async function sendReceipt(sb: Sb, b: any): Promise<void> {
+  let pdf: { base64: string; fileName: string } | null = null;
+  try {
+    const { receiptPdfBase64 } = await import("./clinic-receipt-pdf.ts");
+    pdf = { base64: await receiptPdfBase64(receiptData(b)), fileName: receiptFileName(b.code) };
+  } catch (e) {
+    console.error("[clinic-booking] PDF do comprovante falhou", (e as Error).message);
+  }
+  const key = `${CLINIC_REF}${b.id}:patient:paid`;
+  const text = buildPatientNotice(b, Boolean(pdf));
+  const [byWhats, byEmail] = await Promise.all([
+    notifyRecipientOnce(sb, { key, phone: brazilPhone(b.patient_whatsapp), text, service: "Rede presencial", document: pdf }),
+    b.patient_email
+      ? emailOnce(sb, `${key}:email`, { to: b.patient_email, subject: `Comprovante do seu agendamento (${b.code})`, lines: text.split("\n"), pdf })
+      : Promise.resolve(false),
+  ]);
+  if (!byWhats) await alertWhatsappDown(sb, key, b.code, byEmail);
+}
+
+export type ClinicReminder = "24h" | "2h";
+
+/** 24 h: entre 20 e 24 horas antes; 2 h: entre 30 minutos e 2 horas antes. */
+export function clinicReminderDue(scheduledAt: string, now: Date): ClinicReminder | null {
+  const hours = (new Date(scheduledAt).getTime() - now.getTime()) / 3_600_000;
+  if (hours > 20 && hours <= 24) return "24h";
+  return hours > 0.5 && hours <= 2 ? "2h" : null;
+}
+
+/** Lembrete com o preparo, sem o nome do exame (dado de saúde não vai por mensagem automática). */
+export function buildReminder(b: any): string {
+  const c = b.partner_clinics ?? {};
+  const prep = prepLines(b);
+  return [
+    `Planta y Raiz: lembrete do seu horário na ${c.name}, ${when(b.scheduled_at)}.`,
+    ...(prep.length ? ["Como se preparar:", ...prep] : []),
+    `Endereço: ${clinicAddress(c)}`, `Rota: ${routeLink(clinicAddress(c))}`,
+    `Apresente o comprovante na recepção. Código: ${b.code}`,
+  ].join("\n");
+}
+
+/** Chamado pelo consultation-reminders (cron). Cada lembrete sai uma vez por canal. */
+export async function remindClinicBookings(sb: Sb, now: Date, isSuppressed: (phone: string) => boolean): Promise<number> {
+  const { data, error } = await sb.from("clinic_bookings").select(COLUMNS).eq("status", "paid").is("attendance", null)
+    .gt("scheduled_at", now.toISOString()).lte("scheduled_at", new Date(now.getTime() + 24 * 3_600_000).toISOString()).limit(300);
+  if (error) throw new Error(`clinic_reminders:${error.code}`);
+  let sent = 0;
+  for (const b of (data ?? []) as any[]) {
+    const due = clinicReminderDue(b.scheduled_at, now);
+    if (!due) continue;
+    const key = `${CLINIC_REF}${b.id}:patient:lembrete-${due}`;
+    const { data: already } = await sb.from("payment_notify_log").select("status").eq("external_reference", key).maybeSingle();
+    if (already && already.status !== "failed") continue;
+    const phone = brazilPhone(b.patient_whatsapp);
+    const text = buildReminder(b);
+    const ok = !isSuppressed(phone) && await notifyRecipientOnce(sb, { key, phone, text, service: "Rede presencial" });
+    if (ok) { sent++; continue; }
+    const emailed = b.patient_email
+      ? await emailOnce(sb, `${key}:email`, { to: b.patient_email, subject: "Lembrete do seu agendamento", lines: text.split("\n") }) : false;
+    if (emailed) sent++;
+    if (!isSuppressed(phone)) await alertWhatsappDown(sb, key, b.code, emailed);
+  }
+  return sent;
+}
+
+/** Chamado pelo mp-checkout: Pix ou link do cartão para o agendamento do próprio paciente. */
 export async function checkoutClinicBooking(
   sb: Sb,
-  i: { bookingId: string; userId: string; email?: string | null; token: string; supabaseUrl: string },
+  i: { bookingId: string; userId: string; email?: string | null; token: string; supabaseUrl: string; method?: "pix" | "card" },
 ): Promise<{ status: number; body: Record<string, unknown> }> {
   if (!UUID.test(i.bookingId)) return { status: 400, body: { error: "Agendamento inválido" } };
   const { data: b } = await sb.from("clinic_bookings").select(COLUMNS).eq("id", i.bookingId).maybeSingle();
@@ -102,12 +224,52 @@ export async function checkoutClinicBooking(
       code: b.code, description, receiver_name: OFFICIAL_RECEIVER_NAME,
     },
   });
-  if (b.qr_code && b.payment_id) return pix(b.qr_code, b.qr_code_base64, b.payment_id);
-  if (Date.now() - new Date(b.created_at).getTime() > MAX_AGE_TO_CREATE_PIX_MS) {
+  const deadline = new Date(b.created_at).getTime() + HOLD_MS;
+  if (Date.now() > deadline - 60_000) {
     return { status: 409, body: { error: "O prazo deste horário terminou. Escolha o horário de novo." } };
   }
-
   const amount = Number(Number(b.amount).toFixed(2));
+  // A conta que recebe não pode pagar a si mesma (mesma regra do mp-checkout).
+  const typed = b.patient_email || i.email;
+  const email = typed && !typed.toLowerCase().includes("plantayraiz") ? typed : "cliente@plantayraiz.com.br";
+  const payer = {
+    email,
+    first_name: b.patient_name.split(" ")[0],
+    last_name: b.patient_name.split(" ").slice(1).join(" ") || "Cliente",
+    ...(b.patient_cpf ? { identification: { type: "CPF", number: b.patient_cpf } } : {}),
+  };
+
+  if (i.method === "card") {
+    const back = `${SITE}/presencial/${b.partner_clinics?.slug}?reserva=${b.id}#agendar`;
+    const r = await fetch("https://api.mercadopago.com/checkout/preferences", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${i.token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: [mpItem("presencial", description, amount, 1, { category_id: "services", description: "Atendimento presencial em clínica parceira." })],
+        payer: { name: payer.first_name, surname: payer.last_name, email, ...(payer.identification ? { identification: payer.identification } : {}) },
+        // Uma parcela e sem boleto: o valor cobrado é o anunciado e a resposta sai na hora.
+        payment_methods: { excluded_payment_types: [{ id: "ticket" }, { id: "atm" }, { id: "bank_transfer" }], installments: 1 },
+        binary_mode: true,
+        back_urls: { success: back, pending: back, failure: back },
+        auto_return: "approved",
+        expires: true,
+        expiration_date_to: new Date(deadline - 3 * 3_600_000).toISOString().replace("Z", "-03:00"),
+        statement_descriptor: FALLBACK_DESCRIPTOR,
+        external_reference: `${CLINIC_REF}${b.id}`,
+        notification_url: `${i.supabaseUrl}/functions/v1/mercadopago-webhook`,
+        metadata: { type: "clinic_booking", user_id: i.userId },
+      }),
+    });
+    const pref = await r.json().catch(() => ({}));
+    if (!r.ok || !pref?.init_point) {
+      console.error("[clinic-booking] cartão falhou", r.status, pref?.error);
+      return { status: 502, body: { error: "Não foi possível abrir o pagamento com cartão. Tente de novo ou pague com Pix." } };
+    }
+    inBackground(notifyAdmin(sb, b, "pending_payment"));
+    return { status: 200, body: { success: true, init_point: pref.init_point, code: b.code } };
+  }
+  if (b.qr_code && b.payment_id) return pix(b.qr_code, b.qr_code_base64, b.payment_id);
+
   const res = await fetch("https://api.mercadopago.com/v1/payments", {
     method: "POST",
     headers: {
@@ -123,12 +285,7 @@ export async function checkoutClinicBooking(
       }),
       payment_method_id: "pix",
       date_of_expiration: pixExpirationIso(),
-      payer: {
-        // A conta que recebe não pode pagar a si mesma (mesma regra do mp-checkout).
-        email: i.email && !i.email.toLowerCase().includes("plantayraiz") ? i.email : "cliente@plantayraiz.com.br",
-        first_name: b.patient_name.split(" ")[0],
-        last_name: b.patient_name.split(" ").slice(1).join(" ") || "Cliente",
-      },
+      payer,
       external_reference: `${CLINIC_REF}${b.id}`,
       notification_url: `${i.supabaseUrl}/functions/v1/mercadopago-webhook`,
       metadata: { type: "clinic_booking", user_id: i.userId },
@@ -173,10 +330,11 @@ export async function settleClinicPayment(sb: Sb, payment: any): Promise<string>
     return "amount_mismatch";
   }
 
+  const method = paymentMethodLabel(payment.payment_type_id, payment.payment_method_id);
   // Só sai de pendente (ou cancelado por prazo); aviso repetido do Mercado Pago não muda nada.
   const confirm = (status: string) =>
     sb.from("clinic_bookings")
-      .update({ status, payment_id: paymentId, paid_at: new Date().toISOString() })
+      .update({ status, payment_id: paymentId, payment_method: method, paid_at: new Date().toISOString() })
       .eq("id", id).in("status", ["pending_payment", "cancelled"]).select("id");
   let outcome: ClinicNotice = "paid";
   let r = await confirm("paid");
@@ -185,14 +343,15 @@ export async function settleClinicPayment(sb: Sb, payment: any): Promise<string>
     r = await confirm("paid_conflict");
   }
   if (r.error) throw new Error(`clinic_booking_confirm:${r.error.code}`);
-  if (!r.data?.length) return "already_processed";
+  if (!r.data?.length) {
+    // Pagou no Pix e no cartão: o segundo pagamento precisa ser devolvido.
+    if (["paid", "done"].includes(b.status) && b.payment_id && b.payment_id !== paymentId) inBackground(notifyAdmin(sb, b, "paid_twice"));
+    return "already_processed";
+  }
 
   inBackground(notifyAdmin(sb, b, outcome));
   if (outcome === "paid") {
-    inBackground(notifyRecipientOnce(sb, {
-      key: `${CLINIC_REF}${id}:patient:paid`, phone: brazilPhone(b.patient_whatsapp),
-      text: buildPatientNotice(b), service: "Rede presencial",
-    }));
+    inBackground(sendReceipt(sb, { ...b, payment_id: paymentId, payment_method: method }));
   }
   return outcome;
 }

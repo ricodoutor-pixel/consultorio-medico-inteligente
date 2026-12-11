@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 const EVERY_MS = 5000;
 
-interface Props { clinic: PartnerClinic; whatsapp: string | null; onBook: () => void }
+interface Props { clinic: PartnerClinic; whatsapp: string; onBook: () => void }
 
 /** Topo em tela cheia: fotos em fade, com troca a cada 5 s até a pessoa tocar. */
 export function ClinicHero({ clinic, whatsapp, onBook }: Props) {
@@ -62,7 +62,7 @@ export function ClinicHero({ clinic, whatsapp, onBook }: Props) {
         )}
         <div className="grid max-w-lg grid-cols-2 gap-2 md:gap-3">
           <Button onClick={onBook} className="h-12 bg-[hsl(152_80%_45%)] px-2 text-base font-black md:h-14 md:text-lg text-[hsl(158_60%_8%)] hover:bg-[hsl(152_80%_52%)]">Agendar exame</Button>
-          {whatsapp && <Button asChild variant="outline" className="h-12 gap-2 border-white bg-transparent px-2 text-base font-bold md:h-14 md:text-lg text-white hover:bg-white hover:text-[hsl(158_60%_8%)]"><a href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={20} /> <span><span className="sr-only sm:not-sr-only">Chamar no </span>WhatsApp</span></a></Button>}
+          <Button asChild variant="outline" className="h-12 gap-2 border-white bg-transparent px-2 text-base font-bold md:h-14 md:text-lg text-white hover:bg-white hover:text-[hsl(158_60%_8%)]"><a href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={20} /> <span><span className="sr-only">Fale com a Planta y Raiz pelo </span>WhatsApp</span></a></Button>
         </div>
         {slides.length > 1 && (
           <div className="flex items-center gap-1">

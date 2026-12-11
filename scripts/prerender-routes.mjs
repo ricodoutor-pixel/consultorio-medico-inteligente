@@ -77,7 +77,7 @@ async function getPublicSupabaseConfig() {
 /** Clínicas publicadas no mapa que ainda não têm página fixa no manifesto. */
 async function fetchClinicRoutes() {
   const { url, key } = await getPublicSupabaseConfig();
-  const res = await fetch(`${url}/rest/v1/partner_clinics?status=eq.active&select=name,slug,description,specialty,address,neighborhood,city,state,zip_code,latitude,longitude,opening_hours,services,public_contact,page,doctor_name,doctor_crm`, {
+  const res = await fetch(`${url}/rest/v1/partner_clinics?status=eq.active&select=name,slug,description,specialty,address,neighborhood,city,state,zip_code,latitude,longitude,opening_hours,services,page,doctor_name,doctor_crm`, {
     headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) throw new Error(`clinics HTTP ${res.status}`);
@@ -93,7 +93,7 @@ async function fetchClinicRoutes() {
       path, title: `${c.name} | Planta y Raiz`, description, h1, ogType: "website",
       breadcrumbs: [{ name: "Início", path: "/" }, { name: "Presencial", path: "/presencial" }, { name: c.name, path }],
       jsonLd: { "@context": "https://schema.org", "@graph": [
-        { "@type": "MedicalClinic", "@id": clinic, name: c.name, url: `${SITE}${path}`, telephone: c.public_contact?.phone, image: images.map((i) => ({ "@type": "ImageObject", contentUrl: i.src, caption: i.alt })),
+        { "@type": "MedicalClinic", "@id": clinic, name: c.name, url: `${SITE}${path}`, telephone: "+55 11 99136-3154", image: images.map((i) => ({ "@type": "ImageObject", contentUrl: i.src, caption: i.alt })),
           address: { "@type": "PostalAddress", streetAddress: [c.address, c.neighborhood].filter(Boolean).join(", "), addressLocality: c.city, addressRegion: c.state, postalCode: c.zip_code, addressCountry: "BR" },
           geo: { "@type": "GeoCoordinates", latitude: c.latitude, longitude: c.longitude } },
         ...services.filter((s) => Number(s.price) > 0).map((s) => ({ "@type": "Offer", price: Number(s.price).toFixed(2), priceCurrency: "BRL", url: `${SITE}${path}`, offeredBy: { "@id": clinic }, itemOffered: { "@type": s.kind === "exame" ? "MedicalTest" : "Service", name: s.name } })),

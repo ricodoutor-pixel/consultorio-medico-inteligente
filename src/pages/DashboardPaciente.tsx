@@ -40,6 +40,7 @@ import { anvisaProtocolOf, anvisaStatusLabel } from "@/lib/anvisa-status";
 import { InteractiveTour3DModal, openGlobalTour } from "@/components/InteractiveTour3DModal";
 import { MedicamentoSatelliteTracker } from "@/components/delivery/MedicamentoSatelliteTracker";
 import { RastreioPedidoModal } from "@/components/delivery/RastreioPedidoModal";
+import { MyClinicBookings } from "@/components/presencial/MyClinicBookings";
 import { PatientInvoicesList } from "@/components/patient/PatientInvoicesList";
 
 const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
@@ -360,6 +361,8 @@ A autorização de importação é solicitada pelo paciente no portal gov.br e d
               </Button>
             </div>
           </motion.div>
+
+          <MyClinicBookings />
 
           {/* Tabs */}
           <div className="flex gap-2 mb-6 flex-wrap">

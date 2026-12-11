@@ -61,19 +61,24 @@ export function buildPaymentMessage(input: NotifyInput): string {
     `Pedido: ${input.externalReference}` + (input.attendanceCode ? `\nCódigo: ${input.attendanceCode}` : "");
 }
 
-async function sendOnce(text: string, to?: string): Promise<{ ok: boolean; http: number | null; error: string | null; ms: number; messageId?: string | null }> {
+/** Documento anexado ao WhatsApp; o texto vai como legenda. */
+export interface NoticeDocument { base64: string; fileName: string }
+
+async function sendOnce(text: string, to?: string, doc?: NoticeDocument | null): Promise<{ ok: boolean; http: number | null; error: string | null; ms: number; messageId?: string | null }> {
   const c = evolutionConfig();
   const t0 = Date.now();
   if (!c.url || !c.key) {
     return { ok: false, http: null, error: "evolution_not_configured: EVOLUTION_API_URL/EVOLUTION_API_KEY ausentes", ms: 0 };
   }
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 15000);
+  const timer = setTimeout(() => ctrl.abort(), doc ? 30000 : 15000);
   try {
-    const res = await fetch(`${c.url}/message/sendText/${encodeURIComponent(c.instance)}`, {
+    const res = await fetch(`${c.url}/message/${doc ? "sendMedia" : "sendText"}/${encodeURIComponent(c.instance)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: c.key },
-      body: JSON.stringify({ number: to || c.phone, text }),
+      body: JSON.stringify(doc
+        ? { number: to || c.phone, mediatype: "document", mimetype: "application/pdf", fileName: doc.fileName, caption: text, media: doc.base64 }
+        : { number: to || c.phone, text }),
       signal: ctrl.signal,
     });
     const body = await res.text().catch(() => "");
@@ -199,14 +204,14 @@ export function buildDoctorPayoutAvailableMessage(): string {
 /** Aviso único a um destinatário específico via WhatsApp (dedup pela chave). Nunca lança exceção. */
 export async function notifyRecipientOnce(
   sb: Sb,
-  input: { key: string; phone: string; text: string; service: string; simulateOnly?: boolean },
+  input: { key: string; phone: string; text: string; service: string; simulateOnly?: boolean; document?: NoticeDocument | null },
   trigger = "auto",
 ): Promise<boolean> {
   const phone = input.phone.replace(/\D/g, "");
   if (phone.length < 10) return false;
   const send = input.simulateOnly
     ? async () => ({ ok: true, http: 200, error: null, ms: 1, messageId: `sim-wa-${Date.now()}` })
-    : (t: string) => sendOnce(t, phone);
+    : (t: string) => sendOnce(t, phone, input.document);
   try {
     const { data: claim } = await sb.from("payment_notify_log").insert({
       external_reference: input.key, recipient: phone, channel: "whatsapp", status: "pending", service: input.service,

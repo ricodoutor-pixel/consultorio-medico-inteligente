@@ -113,9 +113,6 @@ export function ClinicPageEditor({ clinicId, draft, onDraft, services, onService
       <div className="grid gap-4 sm:grid-cols-2">
         {field("title", "Título grande", page.title, (v) => setPage({ title: v }))}
         {field("badge", "Selo do topo", page.badge, (v) => setPage({ badge: v }))}
-        {field("phone", "Telefone", draft.public_contact.phone, (v) => contact("phone", v))}
-        {field("whatsapp", "WhatsApp da clínica", draft.public_contact.whatsapp, (v) => contact("whatsapp", v))}
-        {field("email", "E-mail", draft.public_contact.email, (v) => contact("email", v))}
         {field("payment", "Forma de pagamento", draft.public_contact.payment, (v) => contact("payment", v))}
         {field("director", "Responsável técnico (nome e CRM)", draft.public_contact.director, (v) => contact("director", v))}
         {field("wa", "Mensagem pronta do WhatsApp", page.whatsapp_text, (v) => setPage({ whatsapp_text: v }))}

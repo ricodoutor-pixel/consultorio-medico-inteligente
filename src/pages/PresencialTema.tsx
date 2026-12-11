@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
-import { clinicWhatsapp, FALLBACK_CLINICS } from "@/data/partner-clinics";
+import { pyrWhatsapp } from "@/data/partner-clinics";
 import { CLINIC_PATH } from "@/data/presencial-guia";
 import { TEMAS, temaLinks } from "@/data/presencial-temas";
 import { useLightPage } from "@/hooks/useLightPage";
@@ -16,7 +16,7 @@ export default function PresencialTema() {
   if (!t) return <NotFound />;
 
   const cta = t.cta.to === "whatsapp"
-    ? <a href={clinicWhatsapp(FALLBACK_CLINICS[0], `Olá, vim pelo site da Planta y Raiz e quero saber sobre: ${t.short}.`)!} target="_blank" rel="noopener noreferrer">{t.cta.label}</a>
+    ? <a href={pyrWhatsapp(`Olá, vim pelo site da Planta y Raiz e quero saber sobre: ${t.short}.`)} target="_blank" rel="noopener noreferrer">{t.cta.label}</a>
     : <Link to={t.cta.to}>{t.cta.label}</Link>;
 
   return (

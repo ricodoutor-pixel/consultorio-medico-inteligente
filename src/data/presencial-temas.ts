@@ -26,7 +26,7 @@ export const TEMAS: Tema[] = [
     h1: "Canabidiol em Barueri e Alphaville: consulta com médico prescritor",
     intro: [
       "Quem procura canabidiol em Barueri precisa, antes de tudo, de uma consulta médica. No Brasil, produtos de cannabis para uso medicinal exigem receita.",
-      "Em breve: consulta presencial com médico prescritor na Clínica 1Cor (UMCOR), na Av. Henriqueta Mendes Guerra, 616, ao lado da estação Barueri da CPTM. Enquanto isso, você pode se consultar on-line com os médicos da plataforma.",
+      "Quem mora em Barueri ou Alphaville pode se consultar on-line com os médicos da plataforma. Os exames do coração são feitos na Clínica 1Cor (UMCOR), na Av. Henriqueta Mendes Guerra, 616, ao lado da estação Barueri da CPTM.",
     ],
     cta: { label: "Consultar on-line", to: "/profissionais" },
     blocks: [
@@ -38,7 +38,7 @@ export const TEMAS: Tema[] = [
       { h: "Depois da receita", p: ["Há dois caminhos: comprar em farmácia um produto autorizado pela Anvisa ou pedir autorização para importar, conforme a RDC 660/2022. A farmácia é escolha sua. A receita não depende dela."] },
     ],
     faq: [
-      { q: "Já posso marcar a consulta presencial em Barueri?", a: "Ainda não. A consulta presencial com médico prescritor começa em breve. A consulta on-line já está disponível." },
+      { q: "Como marco a consulta?", a: "Pela internet: escolha o médico, o dia e o horário da consulta on-line." },
       { q: "A consulta garante a receita?", a: "Não. A decisão depende da avaliação do médico." },
       { q: "A receita vale fora de Barueri?", a: "Sim. Quando emitida, vale em todo o Brasil." },
     ],
@@ -58,10 +58,10 @@ export const TEMAS: Tema[] = [
       { h: "Como se preparar", list: prep("ergometrico"), note: FONTE },
       { h: "Quem deve avisar antes", p: ["Avise se teve infarto, internação, dor no peito ou desmaio há pouco tempo, se está grávida ou se tem dificuldade para andar. Nesses casos, o médico pode adiar ou trocar o exame."] },
       { h: "E a ergoespirometria?", p: ["É um teste mais completo, com uma máscara que mede a respiração. Mostra a capacidade física e ajuda atletas e pessoas em reabilitação a definir a intensidade do treino. Na 1Cor, custa R$ 580,00. O preparo é este:"], list: prep("ergoespirometria") },
-      { h: "Como agendar", p: ["Escolha dia e horário na página da clínica e entre na sua conta para reservar. Há horários de segunda a sexta, a partir das 8h30, e aos sábados, das 8h30 às 12h. Nada é cobrado na hora: o exame é pago na clínica, no dia. Leve o pedido médico, se tiver, e um documento."] },
+      { h: "Como agendar", p: ["Escolha dia e horário na página da clínica e entre na sua conta. Há horários de segunda a sexta, a partir das 7h, e aos sábados, das 8h30 às 12h. O horário é confirmado quando o pagamento por Pix ou cartão é aprovado, e o comprovante chega pelo WhatsApp e por e-mail. Leve o pedido médico, se tiver, e um documento."] },
     ],
     faq: [
-      { q: "Quanto custa o teste ergométrico em Barueri?", a: "R$ 175,00, pago na clínica, no dia do exame." },
+      { q: "Quanto custa o teste ergométrico em Barueri?", a: "R$ 175,00, pago pela internet ao agendar, por Pix ou cartão." },
       { q: "O exame dói?", a: "Não. Você pode sentir cansaço, como em uma subida." },
       { q: "Estou com dor no peito agora. Posso agendar?", a: "Não espere. Ligue 192 ou vá ao pronto-socorro." },
     ],
@@ -82,10 +82,10 @@ export const TEMAS: Tema[] = [
       { h: "Durante as 24 horas", p: ["Anote o que sentir e a hora: palpitação, tontura, dor, sono e remédios. No MAPA, quando o aparelho apertar o braço, pare e deixe o braço solto até terminar. No Holter, cuide para os adesivos não soltarem."] },
       { h: "Depois", p: ["Você volta à clínica para devolver o aparelho e um médico analisa os registros. O resultado sozinho não é diagnóstico: leve ao médico que pediu o exame, junto com suas anotações."] },
       { h: "Quem usa cannabis medicinal", p: ["Conte ao médico. Alguns produtos, principalmente os que têm THC, podem mexer com os batimentos e a pressão. A informação ajuda a entender o resultado."] },
-      { h: "Como agendar", p: ["Escolha o exame, o dia e o horário na página da clínica. Há horários de segunda a sexta, a partir das 8h30, e aos sábados, das 8h30 às 12h. O pagamento é feito na clínica, no dia."] },
+      { h: "Como agendar", p: ["Escolha o exame, o dia e o horário na página da clínica. Há horários de segunda a sexta, a partir das 7h, e aos sábados, das 8h30 às 12h. O horário é confirmado quando o pagamento por Pix ou cartão é aprovado."] },
     ],
     faq: [
-      { q: "Quanto custam o Holter e o MAPA em Barueri?", a: "R$ 175,00 cada um, pagos na clínica." },
+      { q: "Quanto custam o Holter e o MAPA em Barueri?", a: "R$ 175,00 cada um, pagos pela internet ao agendar." },
       { q: "Posso trabalhar com o aparelho?", a: "Em geral, sim, sem esforço físico. Avise na clínica se você faz esforço pesado ou trabalha com água." },
       { q: "Posso tomar banho com o aparelho?", a: "Não. Tome banho antes de ir à clínica." },
       { q: "Senti dor forte no peito ou desmaiei com o aparelho. O que faço?", a: "Ligue 192. O aparelho não avisa a clínica nem chama socorro." },
@@ -99,7 +99,7 @@ export const TEMAS: Tema[] = [
       "Programa de exercícios individualizado, com equipe de cardiologista, educador físico, fisioterapeuta, psicólogo e nutricionista, na Clínica 1Cor (UMCOR), ao lado da estação Barueri da CPTM.",
       "Valor do programa: R$ 3.060.",
     ],
-    cta: { label: "Pedir informações", to: "whatsapp" },
+    cta: { label: "Fale com a Planta y Raiz", to: "whatsapp" },
     blocks: [
       { h: "Para quem é indicado", list: ["Pessoas de risco cardiovascular moderado a alto", "Insuficiência coronariana ou cardíaca", "Pré e pós-transplante cardíaco e pós-operatório de cirurgia do coração", "Desmaio reflexo (disautonomia)", "Idosos com síndrome da fragilidade", "Pacientes oncológicos"] },
       { h: "Como começa", p: ["O início depende da liberação do cardiologista. O teste ergométrico ou a ergoespirometria ajudam a definir uma intensidade adequada para cada pessoa."] },
@@ -110,7 +110,7 @@ export const TEMAS: Tema[] = [
     faq: [
       { q: "Quanto custa a reabilitação cardíaca?", a: "O programa completo custa R$ 3.060." },
       { q: "Quanto tempo dura?", a: "Depende de cada pessoa. A equipe informa na avaliação." },
-      { q: "Como peço informações?", a: "Pelo WhatsApp da clínica, (11) 98015-2762, ou pelo telefone (11) 4208-7343." },
+      { q: "Como peço informações?", a: "Fale com a Planta y Raiz pelo WhatsApp (11) 99136-3154 ou pelo chat do site." },
     ],
   },
 ];

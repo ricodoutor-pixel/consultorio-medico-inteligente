@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, ChevronDown, Clock, HeartPulse, Mail, MessageCircle, Phone, Stethoscope, Wallet } from "lucide-react";
+import { CalendarDays, ChevronDown, Clock, HeartPulse, MessageCircle, MessagesSquare, Stethoscope, Wallet } from "lucide-react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
-import { ClinicBooking, isBookable, isSoon } from "@/components/presencial/ClinicBooking";
+import { ClinicBooking, isBookable } from "@/components/presencial/ClinicBooking";
 import { ClinicGallery } from "@/components/presencial/clinica/ClinicGallery";
 import { ClinicHero } from "@/components/presencial/clinica/ClinicHero";
 import { ClinicServices } from "@/components/presencial/clinica/ClinicServices";
@@ -11,7 +11,7 @@ import { LazyMap } from "@/components/presencial/clinica/LazyMap";
 import { ExamPrep } from "@/components/presencial/ExamPrep";
 import { MyClinicVisit } from "@/components/presencial/MyClinicVisit";
 import { Button } from "@/components/ui/button";
-import { clinicFullAddress, clinicWhatsapp, type PartnerClinic } from "@/data/partner-clinics";
+import { clinicFullAddress, pyrWhatsapp, type PartnerClinic } from "@/data/partner-clinics";
 import { CLINIC_PATH, TEMA_LINKS } from "@/data/presencial-guia";
 import { useLightPage } from "@/hooks/useLightPage";
 import { usePartnerClinics } from "@/hooks/usePartnerClinics";
@@ -46,7 +46,6 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
   const { page, public_contact: contact } = clinic;
   const consult = clinic.services.find((s) => s.kind === "consulta" && isBookable(s, clinic));
-  const soon = clinic.services.some((s) => isSoon(s, clinic));
   const [params] = useSearchParams();
   const [serviceId, setServiceId] = useState(() => params.get("servico") ?? "");
   const notice = closureNotice(clinic);
@@ -79,16 +78,15 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
     scrollTo("agendar");
   };
 
-  const digits = (p?: string) => (p ?? "").replace(/\D/g, "");
   const starts = consult?.from && consult.from > today ? consult.from : null;
-  const whatsapp = clinicWhatsapp(clinic, page.whatsapp_text || "Olá, vim pelo site da Planta y Raiz e quero agendar um exame");
+  const whatsapp = pyrWhatsapp(page.whatsapp_text || "Olá, vim pelo site da Planta y Raiz e quero agendar um exame");
   const trust = page.highlights?.length ? page.highlights
     : [clinic.specialty, contact.payment, clinic.opening_hours, contact.director && `Responsável técnico: ${contact.director}`].filter((x): x is string => Boolean(x));
   const units = page.units?.length ? page.units : [{ name: clinic.name, address: clinicFullAddress(clinic), note: clinic.landmark ?? undefined }];
   const gallery = page.gallery?.length ? page.gallery : clinic.photos.map((src, i) => ({ src, alt: `${clinic.name}, foto ${i + 1}` }));
   const program = page.program?.title ? page.program : null;
-  const askProgram = program && clinicWhatsapp(clinic, `Olá, vim pelo site da Planta y Raiz e quero saber sobre: ${program.title}.`);
-  const contacts = ([[Clock, clinic.opening_hours, ""], [Phone, contact.phone, `tel:+55${digits(contact.phone)}`], [Mail, contact.email, `mailto:${contact.email}`], [Wallet, contact.payment, ""]] as const).filter(([, v]) => v);
+  const askProgram = program && pyrWhatsapp(`Olá, vim pelo site da Planta y Raiz e quero saber sobre: ${program.title}.`);
+  const contacts = ([[Clock, clinic.opening_hours], [Wallet, contact.payment]] as const).filter(([, v]) => v);
 
   return (
     <>
@@ -111,7 +109,6 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
         <section aria-labelledby="exames-t" className="space-y-5">
           <div>
             <h2 id="exames-t" className={H2}>Exames e serviços</h2>
-            {soon && <p className="mt-1 text-sm text-muted-foreground">Em breve: consulta com médico prescritor.</p>}
           </div>
           <ClinicServices clinic={clinic} onBook={book} />
         </section>
@@ -165,8 +162,15 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
             ))}
           </ul>
           <ul className="flex flex-wrap gap-x-8 gap-y-2">
-            {contacts.map(([Icon, v, href]) => <li key={v} className="flex min-h-11 items-center gap-2 text-foreground"><Icon size={20} className="shrink-0 text-primary" aria-hidden />{href ? <a href={href} className="inline-flex min-h-11 items-center underline">{v}</a> : v}</li>)}
+            {contacts.map(([Icon, v]) => <li key={v} className="flex min-h-11 items-center gap-2 text-foreground"><Icon size={20} className="shrink-0 text-primary" aria-hidden />{v}</li>)}
           </ul>
+          <div className="space-y-3 rounded-2xl bg-muted p-4 md:p-5">
+            <h3 className="text-base font-bold text-foreground md:text-lg">Fale com a Planta y Raiz</h3>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Button asChild className="h-12 gap-2 font-bold"><a href={whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle size={20} aria-hidden /> WhatsApp da Enfª Brisa</a></Button>
+              <Button variant="outline" className="h-12 gap-2 font-bold" onClick={() => window.dispatchEvent(new CustomEvent("open-brisa-chat", { detail: { id: "paciente", label: "Paciente" } }))}><MessagesSquare size={20} aria-hidden /> Chat do site</Button>
+            </div>
+          </div>
         </section>
 
         {program && (
@@ -175,7 +179,7 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
               <h2 id="programa-t" className="text-[1.4rem] leading-tight md:text-3xl font-black tracking-tight">{program.title}</h2>
               <p className="md:text-lg">{program.text}</p>
               {program.note && <p className="font-bold">{program.note}</p>}
-              {askProgram && <Button asChild className="h-12 bg-white px-7 text-base font-black text-[hsl(158_85%_20%)] hover:bg-white/90"><a href={askProgram} target="_blank" rel="noopener noreferrer">Pedir informações</a></Button>}
+              {askProgram && <Button asChild className="h-12 bg-white px-7 text-base font-black text-[hsl(158_85%_20%)] hover:bg-white/90"><a href={askProgram} target="_blank" rel="noopener noreferrer">Fale com a Planta y Raiz</a></Button>}
             </div>
             {program.items?.length ? (
               <div className="space-y-3">
@@ -252,8 +256,8 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
         <p className="border-t border-border pt-6 text-muted-foreground"><Link to="/presencial" className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">Mapa das clínicas</Link> · Trabalha nesta clínica? <Link to="/clinica/painel" className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">Entrar no painel</Link></p>
       </div>
 
-      {whatsapp && scrolled && (
-        <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Falar com a clínica pelo WhatsApp"
+      {scrolled && (
+        <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Fale com a Planta y Raiz pelo WhatsApp"
           className={cn("fixed right-3 z-30 flex h-12 w-12 md:right-4 md:h-14 md:w-14 items-center justify-center rounded-full bg-[hsl(152_80%_28%)] text-white shadow-xl transition-transform hover:scale-105 xl:bottom-6", serviceId ? "hidden xl:flex" : "bottom-[calc(5rem+env(safe-area-inset-bottom,0px))]")}>
           <MessageCircle size={26} aria-hidden />
         </a>

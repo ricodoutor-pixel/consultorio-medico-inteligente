@@ -4,6 +4,7 @@
  * Cada aviso sai uma única vez (notifyRecipientOnce, chave por consulta e tipo).
  * Aceita apenas o cron (x-cron-secret / LOVABLE_CRON_SECRET), service-role ou administrador.
  */
+import { remindClinicBookings } from "../_shared/clinic-booking.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { getCallerUserId, isAdmin } from "../_shared/admin-auth.ts";
@@ -97,6 +98,18 @@ Deno.serve(async (req) => {
   const isSuppressed = (phone: string) => isPhoneOptedOut(phone, optOutJids);
   const now = new Date();
   const errors: string[] = [];
+
+  // Rede presencial: 24 h e 2 h antes, com o preparo. "?scope=clinic" roda só esta parte.
+  let clinicSent = 0;
+  try {
+    clinicSent = await remindClinicBookings(sb, now, isSuppressed);
+  } catch (e) {
+    errors.push((e as Error).message);
+  }
+  if (new URL(req.url).searchParams.get("scope") === "clinic") {
+    return json({ ok: errors.length === 0, checked_at: now.toISOString(), clinic_sent: clinicSent, errors });
+  }
+
   const due: { appt: Appt; kind: ReminderKind }[] = [];
 
   // Consultas agendadas e pagas nas próximas 24 h (fora da sala de espera, que tem avisos próprios).
@@ -269,6 +282,7 @@ Deno.serve(async (req) => {
     skipped,
     waitlist_sent: waitlistSent,
     agenda_sent: agendaSent,
+    clinic_sent: clinicSent,
     errors: [...errors, ...Array.from(preferenceErrors, () => "whatsapp_preferences: lookup failed")],
   });
 });

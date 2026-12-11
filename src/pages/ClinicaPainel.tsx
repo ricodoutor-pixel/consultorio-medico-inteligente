@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CarFront, ChevronLeft, ChevronRight, ExternalLink, Lock, LockOpen, MapPinCheck, MessageCircle } from "lucide-react";
+import { CarFront, ChevronLeft, ChevronRight, ExternalLink, Lock, LockOpen, MapPinCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Navbar } from "@/components/Navbar";
 import { ClinicAgentPanel, useClinicAgent } from "@/components/presencial/ClinicAgentPanel";
 import { ClinicBrisa } from "@/components/presencial/ClinicBrisa";
+import { ReceiptCheck } from "@/components/presencial/ReceiptCheck";
 import { ClinicFinance } from "@/components/presencial/ClinicFinance";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,6 @@ const hour = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { timeZo
 const dayLabel = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString("pt-BR", { timeZone: "UTC", weekday: "short", day: "2-digit", month: "2-digit" });
 // São Paulo não tem horário de verão desde 2019: sempre -03:00.
 const slotIso = (ymd: string, hm: string) => new Date(`${ymd}T${hm}:00-03:00`).toISOString();
-const waLink = (p: string) => `https://wa.me/${p.length <= 11 ? `55${p}` : p}`;
 
 const APPLICATION: Record<string, string> = {
   pending_kyc: "cadastro em análise. Entramos em contato em até 12 horas para conferir os documentos.",
@@ -35,7 +35,7 @@ const APPLICATION: Record<string, string> = {
 
 interface Clinic { id: string; name: string; slug: string; unit_label: string | null; slot_hours: number[]; exam_times: string[] | null; exam_times_saturday: string[]; closed_from: string | null; closed_until: string | null }
 interface Booking {
-  id: string; code: string; patient_name: string; patient_whatsapp: string; service_name: string; kind: string; amount: number;
+  id: string; code: string; patient_name: string; service_name: string; kind: string; amount: number;
   scheduled_at: string; status: string; attendance: string | null; paid: boolean;
   trip_status: string | null; trip_km: number | null; trip_minutes: number | null; trip_updated_at: string | null;
 }
@@ -45,7 +45,6 @@ function situation(b: Booking): { text: string; strong: boolean } {
   if (b.status === "paid_conflict") return { text: "Remarcar: horário ocupado", strong: true };
   if (b.attendance === "no_show") return { text: "Faltou", strong: false };
   if (b.attendance === "arrived" || b.trip_status === "arrived") return { text: "Na clínica", strong: true };
-  if (b.status === "pending_payment") return { text: "Aguardando Pix", strong: false };
   return b.paid ? { text: "Pago", strong: true } : { text: "Reserva, não pago", strong: false };
 }
 
@@ -78,11 +77,10 @@ function BookingRow({ b, now, onMark, busy }: { b: Booking; now: number; busy: b
         <Trip b={b} now={now} />
       </div>
       <div className="flex flex-wrap gap-2">
-        {open && b.attendance !== "arrived" && <Button size="sm" variant="outline" disabled={busy} onClick={() => onMark(b.id, "arrived")}>Chegou</Button>}
+        {open && b.attendance !== "arrived" && <Button size="sm" variant="outline" disabled={busy} onClick={() => onMark(b.id, "arrived")}>Paciente chegou</Button>}
         {open && nearly && <Button size="sm" disabled={busy} onClick={() => onMark(b.id, "done")}>Realizado</Button>}
         {open && nearly && <Button size="sm" variant="ghost" disabled={busy} onClick={() => onMark(b.id, "no_show")}>Faltou</Button>}
         {(b.status === "done" || (b.attendance && ["paid", "reserved"].includes(b.status))) && <Button size="sm" variant="ghost" disabled={busy} onClick={() => onMark(b.id, "undo")}>Desfazer</Button>}
-        <Button size="sm" variant="outline" asChild className="min-h-11 gap-1"><a href={waLink(b.patient_whatsapp)} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp de ${b.patient_name}`}><MessageCircle size={16} /> WhatsApp</a></Button>
       </div>
     </li>
   );
@@ -150,7 +148,10 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
           <p className="text-lg font-semibold text-primary">Escritório virtual</p>
           {clinic.unit_label && <p className="max-w-2xl text-muted-foreground">{clinic.unit_label}</p>}
         </div>
-        <Button variant="outline" asChild className="gap-2"><Link to={`/presencial/${clinic.slug}`}><ExternalLink size={16} /> Ver a página da clínica</Link></Button>
+        <div className="flex flex-wrap gap-2">
+          <ReceiptCheck clinicId={clinic.id} busy={busy} onArrived={(id) => mark(id, "arrived")} />
+          <Button variant="outline" asChild className="h-12 gap-2"><Link to={`/presencial/${clinic.slug}`}><ExternalLink size={16} /> Ver a página da clínica</Link></Button>
+        </div>
       </header>
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4">

@@ -69,7 +69,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
   "/presencial": {
     title: "Exames do coração em Barueri e Alphaville | Clínica 1Cor (UMCOR) — Atendimento Presencial",
     description:
-      "Teste ergométrico, ECG, MAPA, avaliação cardiológica e vacinas em Barueri, na Clínica 1Cor (UMCOR). Em breve: consulta com médico prescritor.",
+      "Teste ergométrico, ECG, MAPA, avaliação cardiológica e vacinas em Barueri, na Clínica 1Cor (UMCOR). Agende e pague pela internet.",
     keywords: "médico prescritor em Barueri, médico prescritor Alphaville SP, cannabis medicinal Alphaville, Clínica 1Cor, Clínica UMCOR, Clínica Um Cor, teste ergométrico Barueri, avaliação cardiológica Barueri, saúde do atleta Barueri, vacinas Barueri Alphaville",
     canonical: `${BASE}/presencial`,
     h1: "Exames do coração em Barueri e Alphaville, na Clínica 1Cor (UMCOR)",
@@ -77,7 +77,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
   "/presencial/barueri/canabidiol": {
     title: `Canabidiol em Barueri e Alphaville | ${BRAND}`,
     description:
-      "Canabidiol em Barueri: como funciona a consulta, o que a ciência já sabe e os cuidados. Em breve, consulta presencial; on-line, já disponível.",
+      "Canabidiol em Barueri: como funciona a consulta, o que a ciência já sabe e os cuidados. Consulte on-line com médico.",
     keywords: "canabidiol Barueri, cannabis medicinal Barueri, médico prescritor Alphaville",
     canonical: `${BASE}/presencial/barueri/canabidiol`,
     h1: "Canabidiol em Barueri e Alphaville",
@@ -85,7 +85,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
   "/presencial/barueri/teste-ergometrico": {
     title: `Teste ergométrico em Barueri: R$ 175 | ${BRAND}`,
     description:
-      "Teste ergométrico em Barueri por R$ 175, na Clínica 1Cor (UMCOR), ao lado da estação Barueri da CPTM. Veja o preparo e reserve pela internet.",
+      "Teste ergométrico em Barueri por R$ 175, na Clínica 1Cor (UMCOR), ao lado da estação Barueri da CPTM. Veja o preparo e agende.",
     keywords: "teste ergométrico Barueri, teste de esforço Alphaville, ergoespirometria Barueri",
     canonical: `${BASE}/presencial/barueri/teste-ergometrico`,
     h1: "Teste ergométrico em Barueri",
@@ -93,7 +93,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
   "/presencial/barueri/holter-mapa": {
     title: `Holter e MAPA 24h em Barueri: R$ 175 | ${BRAND}`,
     description:
-      "Holter 24h e MAPA 24h em Barueri por R$ 175 cada, na Clínica 1Cor (UMCOR), ao lado da estação da CPTM. Veja o preparo e reserve pela internet.",
+      "Holter 24h e MAPA 24h em Barueri por R$ 175 cada, na Clínica 1Cor (UMCOR), ao lado da estação da CPTM. Veja o preparo e agende.",
     keywords: "holter 24h Barueri, MAPA 24h Barueri, holter Alphaville",
     canonical: `${BASE}/presencial/barueri/holter-mapa`,
     h1: "Holter e MAPA 24h em Barueri",

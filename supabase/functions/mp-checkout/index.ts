@@ -143,6 +143,7 @@ Deno.serve(async (req) => {
     if (typeof requestBody.clinicBookingId === "string") {
       const r = await checkoutClinicBooking(supabase, {
         bookingId: requestBody.clinicBookingId,
+        method: requestBody.payment_method === "card" ? "card" : "pix",
         userId,
         email: authData.user.email,
         token: MP_ACCESS_TOKEN,

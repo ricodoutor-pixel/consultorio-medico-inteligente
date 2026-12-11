@@ -14,8 +14,8 @@ export const TEMA_LINKS = [
 export const GUIA = {
   h1: "Exames do coração em Barueri e Alphaville, na Clínica 1Cor (UMCOR)",
   intro:
-    "A Clínica 1Cor (UMCOR, também procurada como Clínica Um Cor) fica ao lado da estação Barueri da CPTM. O paciente escolhe o horário pela internet e é atendido com hora marcada.",
-  cta: "Em breve: consulta com médico prescritor.",
+    "A Clínica 1Cor (UMCOR, também procurada como Clínica Um Cor) fica ao lado da estação Barueri da CPTM. O paciente escolhe o horário, paga pela internet e é atendido com hora marcada.",
+  cta: "Escolha o exame, pague por Pix ou cartão e confirme seu horário.",
 
   coracaoSecao: "Conteúdo: vida após a cirurgia cardíaca",
   coracaoTitulo: "Como será minha vida depois da cirurgia cardíaca? Conheça a reabilitação cardiológica na 1Cor (UMCOR)",
@@ -31,7 +31,7 @@ export const GUIA = {
 
   servicosTitulo: "Exames e especialidades em Barueri",
   servicos: [
-    "Consulta com médico prescritor: em breve", "Avaliação cardiológica: sob consulta", "Programa de reabilitação cardíaca: R$ 3.060", "Teste ergométrico: R$ 175", "Ergoespirometria: R$ 580",
+    "Avaliação cardiológica: sob consulta", "Programa de reabilitação cardíaca: R$ 3.060", "Teste ergométrico: R$ 175", "Ergoespirometria: R$ 580",
     "Holter 24h: R$ 175", "MAPA 24h: R$ 175", "Eletrocardiograma (ECG): R$ 75", "Ecocardiograma transtorácico com Doppler colorido: R$ 250", "Ecocardiograma pediátrico: sob consulta", "Saúde do atleta e cardiologia esportiva", "Vacinas e imunização",
   ],
   bairrosTitulo: "Perto de você em Barueri e Alphaville",
@@ -40,8 +40,7 @@ export const GUIA = {
   faqTitulo: "Perguntas frequentes",
   faq: [
     { q: "Como será minha vida depois da cirurgia cardíaca?", a: "A maioria das pessoas volta às atividades aos poucos, com acompanhamento do cardiologista, reabilitação supervisionada e controle de pressão, colesterol e diabetes. O tempo varia conforme a cirurgia e cada paciente." },
-    { q: "Já posso marcar consulta presencial com médico prescritor?", a: "Ainda não. A consulta com médico prescritor em Barueri começa em breve. Os exames já podem ser agendados pela página da clínica." },
-    { q: "Qual é o horário de atendimento?", a: "Segunda a sexta, das 8h30 às 18h; sábado, das 8h30 às 13h. Exames com hora marcada, pela página da clínica. A clínica não atende de 21/12/2026 a 04/01/2027." },
+    { q: "Qual é o horário de atendimento?", a: "Segunda a sexta, das 7h às 17h; sábado, das 8h30 às 13h. Exames com hora marcada, pela página da clínica. A clínica não atende de 21/12/2026 a 04/01/2027." },
     { q: "A clínica atende quem mora em Alphaville e Tamboré?", a: "Sim. A 1Cor fica na Av. Henriqueta Mendes Guerra, 616, ao lado da estação Barueri da CPTM, e recebe pacientes de Alphaville, Tamboré e região." },
   ],
 };
@@ -91,12 +90,12 @@ export function clinicJsonLd(site: string): Record<string, unknown> {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "MedicalClinic", "@id": clinic, name: "Clínica 1Cor (UMCOR) Barueri / Alphaville", telephone: "+55 11 4208-7343", sameAs: ["https://umcorsaude.com.br/"], alternateName: ["Clínica 1Cor", "Clínica UMCOR", "Clínica Um Cor"],
+        "@type": "MedicalClinic", "@id": clinic, name: "Clínica 1Cor (UMCOR) Barueri / Alphaville", telephone: "+55 11 99136-3154", sameAs: ["https://umcorsaude.com.br/"], alternateName: ["Clínica 1Cor", "Clínica UMCOR", "Clínica Um Cor"],
         priceRange: "R$ 75–580", url: `${site}${CLINIC_PATH}`, image: GALLERY.map((i) => ({ "@type": "ImageObject", contentUrl: `${site}${i.src}`, url: `${site}${i.src}`, caption: i.alt })), logo: `${site}/clinicas/1cor/logo.webp`, medicalSpecialty: "Cardiovascular",
         address: { "@type": "PostalAddress", streetAddress: "Av. Henriqueta Mendes Guerra, 616, Vila São João", addressLocality: "Barueri", addressRegion: "SP", postalCode: "06402-215", addressCountry: "BR" },
         geo: { "@type": "GeoCoordinates", latitude: -23.5113, longitude: -46.8763 },
-        openingHoursSpecification: [hours(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "08:30", "18:00"), hours(["Saturday"], "08:30", "13:00")],
-        department: { "@type": "MedicalClinic", "@id": `${site}${CLINIC_PATH}#alphaville`, name: "Clínica 1Cor (UMCOR), Unidade Alphaville (consultório)", telephone: "+55 11 4208-7343", address: { "@type": "PostalAddress", streetAddress: "Alameda Madeira, 258, Sala 308, Alphaville", addressLocality: "Barueri", addressRegion: "SP", postalCode: "06454-010", addressCountry: "BR" } },
+        openingHoursSpecification: [hours(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "07:00", "17:00"), hours(["Saturday"], "08:30", "13:00")],
+        department: { "@type": "MedicalClinic", "@id": `${site}${CLINIC_PATH}#alphaville`, name: "Clínica 1Cor (UMCOR), Unidade Alphaville (consultório)", telephone: "+55 11 99136-3154", address: { "@type": "PostalAddress", streetAddress: "Alameda Madeira, 258, Sala 308, Alphaville", addressLocality: "Barueri", addressRegion: "SP", postalCode: "06454-010", addressCountry: "BR" } },
         areaServed: GUIA.bairros.map((name) => ({ "@type": "Place", name })),
       },
       ...([["Eletrocardiograma (ECG)", 75], ["Teste ergométrico", 175], ["Holter 24h", 175], ["MAPA 24h", 175], ["Ecocardiograma transtorácico com Doppler colorido", 250], ["Ergoespirometria", 580]] as const).map(([name, price]) => ({

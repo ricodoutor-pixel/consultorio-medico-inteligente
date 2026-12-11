@@ -1,3 +1,5 @@
+import { BRISA_WHATSAPP } from "@/lib/whatsapp-brisa";
+
 /** Clínicas da rede presencial. Fonte oficial: tabela partner_clinics; esta cópia só aparece se a leitura falhar. */
 export interface ClinicService {
   id: string;
@@ -32,7 +34,7 @@ export interface ClinicPageContent {
   whatsapp_text?: string;
   faq?: { q: string; a: string }[];
   units?: ClinicUnit[];
-  /** Origem do preparo dos exames, com o telefone para dúvidas. */
+  /** Origem do preparo dos exames. */
   prep_note?: string;
 }
 
@@ -42,7 +44,8 @@ export interface ClinicPharmacy {
   phone?: string;
 }
 
-export interface ClinicContact { phone?: string; whatsapp?: string; email?: string; payment?: string; director?: string }
+/** Sem telefone, WhatsApp nem e-mail: o contato do paciente é pela Planta y Raiz. */
+export interface ClinicContact { payment?: string; director?: string }
 
 export interface PartnerClinic {
   id: string;
@@ -66,7 +69,7 @@ export interface PartnerClinic {
   photos: string[];
   services: ClinicService[];
   partner_pharmacies: ClinicPharmacy[];
-  /** Sem CRM, o médico não aparece e a consulta fica "Em breve". */
+  /** Sem CRM, o médico e a consulta não aparecem. */
   doctor_name: string | null;
   doctor_crm: string | null;
   doctor_photo: string | null;
@@ -86,12 +89,11 @@ export const CLINIC_COLUMNS =
 /** Perguntas da página da 1Cor: aparecem na tela e nos dados estruturados. */
 export const CLINIC_FAQ = [
   { q: "Onde fica a Clínica 1Cor (UMCOR) em Barueri?", a: "Na Av. Henriqueta Mendes Guerra, 616, Vila São João, Barueri, SP, CEP 06402-215, ao lado da estação Barueri da CPTM e perto de Alphaville e Tamboré." },
-  { q: "Já posso marcar consulta com médico prescritor em Barueri?", a: "Ainda não. Em breve: consulta com médico prescritor. Enquanto isso, você pode agendar exames nesta página ou consultar on-line." },
-  { q: "Quais exames posso agendar e quanto custam?", a: "Eletrocardiograma R$ 75, teste ergométrico R$ 175, Holter 24h R$ 175, MAPA 24h R$ 175, ecocardiograma transtorácico com Doppler R$ 250 e ergoespirometria R$ 580. O exame é reservado pela internet e pago na clínica, no dia." },
-  { q: "A clínica atende aos sábados?", a: "Sim. Segunda a sexta, das 8h30 às 18h; sábado, das 8h30 às 13h." },
+  { q: "Quais exames posso agendar e quanto custam?", a: "Eletrocardiograma R$ 75, teste ergométrico R$ 175, Holter 24h R$ 175, MAPA 24h R$ 175, ecocardiograma transtorácico com Doppler R$ 250 e ergoespirometria R$ 580. O horário é confirmado pela internet, com pagamento por Pix ou cartão." },
+  { q: "A clínica atende aos sábados?", a: "Sim, das 8h30 às 13h. De segunda a sexta, das 7h às 17h." },
   { q: "A 1Cor tem unidade em Alphaville?", a: "Sim, um consultório na Alameda Madeira, 258, sala 308. Os exames são feitos na unidade da Av. Henriqueta Mendes Guerra, 616." },
   { q: "A 1Cor aceita plano de saúde?", a: "O atendimento é particular." },
-  { q: "Qual é o telefone da Clínica 1Cor?", a: "Telefone (11) 4208-7343 e WhatsApp (11) 98015-2762." },
+  { q: "Como falo sobre o meu agendamento?", a: "Fale com a Planta y Raiz pelo WhatsApp (11) 99136-3154 ou pelo chat do site." },
 ];
 
 export const FALLBACK_CLINICS: PartnerClinic[] = [
@@ -100,9 +102,9 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
     name: "1Cor (UMCOR) — Unidade Barueri / Alphaville",
     slug: "1cor-umcor-barueri-alphaville",
     unit_label: "Primeira unidade parceira de atendimento presencial.",
-    public_contact: {"phone":"(11) 4208-7343","whatsapp":"(11) 98015-2762","email":"recepcao@umcor.com.br","payment":"Atendimento particular (não aceita planos).","director":"Dr. Joezer Duarte Carvalho, CRM-SP 137467"},
+    public_contact: {"payment":"Atendimento particular (não aceita planos).","director":"Dr. Joezer Duarte Carvalho, CRM-SP 137467"},
     specialty: "Cardiologia clínica e esportiva",
-    description: "Cardiologia e exames do coração em Barueri e Alphaville. Em breve: consulta com médico prescritor.",
+    description: "Cardiologia e exames do coração em Barueri e Alphaville.",
     address: "Av. Henriqueta Mendes Guerra, 616",
     landmark: "Ao lado da estação Barueri da CPTM",
     neighborhood: "Vila São João",
@@ -111,7 +113,7 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
     zip_code: "06402-215",
     latitude: -23.5113,
     longitude: -46.8763,
-    opening_hours: "Segunda a sexta, das 8h30 às 18h; sábados, das 8h30 às 13h",
+    opening_hours: "Segunda a sexta, das 7h às 17h; sábados, das 8h30 às 13h",
     photos: ["/clinicas/1cor-barueri-1.webp","/clinicas/1cor-barueri-2.webp","/clinicas/1cor-barueri-3.webp"],
     services: [
       { id: "consulta", name: "Consulta presencial com médico prescritor", price: 450, kind: "consulta", from: "2027-01-05" },
@@ -129,11 +131,11 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
     ],
     partner_pharmacies: [],
     doctor_name: "Dr. Pedro Moreira",
-    // Enquanto o CRM estiver vazio, a consulta aparece como "Em breve", sem agendamento.
+    // Enquanto o CRM estiver vazio, a consulta não aparece nem pode ser agendada.
     doctor_crm: null,
     doctor_photo: "/clinicas/dr-pedro-moreira.webp",
     doctor_areas: "clínica geral e medicina integrativa",
-    consultation_hours: "Segunda a sexta, das 10h às 17h, com 1 hora de almoço",
+    consultation_hours: "Segunda a sexta, das 7h às 17h",
     consultation_price: 450,
     closed_from: "2026-12-21",
     closed_until: "2027-01-04",
@@ -203,7 +205,7 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
       ],
       highlights: [
         "Desde 2010 · equipe formada no Incor",
-        "Particular · Pix",
+        "Particular · Pix ou cartão",
         "Sábados até 13h",
         "Responsável técnico: Dr. Joezer Duarte Carvalho (CRM-SP 137467)"
       ],
@@ -234,7 +236,7 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
           address: "Alameda Madeira, 258 – Sala 308, Alphaville, Barueri – SP, 06454-010"
         }
       ],
-      prep_note: "Fonte: orientações da 1Cor. Em caso de dúvida, fale com a clínica: (11) 4208-7343."
+      prep_note: "Fonte: orientações da 1Cor. Em caso de dúvida, fale com a Planta y Raiz."
     },
   },
 ];
@@ -245,11 +247,8 @@ export const clinicFullAddress = (c: PartnerClinic) =>
 /** "R$ 3.060" ou "R$ 75,50". */
 export const clinicPrice = (v: number) => `R$ ${Number(v).toLocaleString("pt-BR", { minimumFractionDigits: Number.isInteger(Number(v)) ? 0 : 2 })}`;
 
-/** Link do WhatsApp da própria clínica, com a mensagem pronta; null se ela não informou o número. */
-export function clinicWhatsapp(c: PartnerClinic, text: string): string | null {
-  const digits = (c.public_contact.whatsapp ?? "").replace(/\D/g, "");
-  return digits.length >= 10 ? `https://wa.me/55${digits}?text=${encodeURIComponent(text)}` : null;
-}
+/** Todo contato é pela Planta y Raiz (Enfª Brisa), nunca direto com a clínica. */
+export const pyrWhatsapp = (text: string) => `https://wa.me/${BRISA_WHATSAPP}?text=${encodeURIComponent(text)}`;
 
 const safeImage = (u: unknown): u is string => typeof u === "string" && /^(https:\/\/|\/[^/\\])/.test(u);
 

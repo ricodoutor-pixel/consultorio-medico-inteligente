@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CarFront, CheckCircle2, Loader2 } from "lucide-react";
+import { ReceiptButton } from "@/components/presencial/ReceiptButton";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/contexts/AccountContext";
 import type { PartnerClinic } from "@/data/partner-clinics";
@@ -89,6 +90,7 @@ export function MyClinicVisit({ clinic }: { clinic: PartnerClinic }) {
       <div>
         <p className="text-xl font-black">{at.toLocaleString("pt-BR", { timeZone: TZ, weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })}</p>
         <p>{visit.service_name}. Código {visit.code}{visit.status === "reserved" && ". Reserva a confirmar com a equipe"}</p>
+        {visit.status === "paid" && <ReceiptButton bookingId={visit.id} className="mt-3 h-11 gap-2 bg-background font-bold text-foreground hover:bg-background/90" />}
         {going && <p className="mt-2 font-semibold" role="status">{eta ? `Faltam ${formatKm(eta.km)}${eta.minutes !== null ? `, cerca de ${formatMinutes(eta.minutes)}` : ""}` : "Calculando o caminho"}</p>}
         {error && <p role="alert" className="mt-2 font-semibold">{error}</p>}
       </div>

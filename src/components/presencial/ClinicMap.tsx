@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { MapContainer, Marker, Polyline, TileLayer, Tooltip, ZoomControl, useMap } from "react-leaflet";
+import { MapContainer, Marker, Polyline, Popup, TileLayer, Tooltip, ZoomControl, useMap } from "react-leaflet";
+import { Link } from "react-router-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { PartnerClinic } from "@/data/partner-clinics";
@@ -50,7 +51,8 @@ interface Props {
   clinics: PartnerClinic[];
   selected: PartnerClinic | null;
   route: ClinicRoute | null;
-  onSelect: (c: PartnerClinic) => void;
+  /** Sem ele, o ponto abre um balão com o link da clínica. */
+  onSelect?: (c: PartnerClinic) => void;
   /** Clínica em que o mapa abre, com zoom de cidade; sem ela, abre no Brasil inteiro. */
   home?: PartnerClinic;
   /** Falso dentro de página rolável, para a roda do mouse não prender no mapa. */
@@ -87,9 +89,11 @@ export default function ClinicMap({ clinics, selected, route, onSelect, home, sc
           position={[c.latitude, c.longitude]}
           icon={clinicIcon(c.id === selected?.id)}
           alt={`Abrir ${c.name}`}
-          eventHandlers={{ click: () => onSelect(c) }}
+          eventHandlers={onSelect && { click: () => onSelect(c) }}
         >
-          <Tooltip direction="top" offset={[0, -16]}>{c.name}</Tooltip>
+          {onSelect
+            ? <Tooltip direction="top" offset={[0, -16]}>{c.name}</Tooltip>
+            : <Popup offset={[0, -8]} closeButton={false}><strong>{c.name.split(/[(—]/)[0].trim()} — {c.city}</strong><br /><Link to={`/presencial/${c.slug}`} className="inline-block py-2 font-semibold underline">Ver clínica e agendar</Link></Popup>}
         </Marker>
       ))}
     </MapContainer>

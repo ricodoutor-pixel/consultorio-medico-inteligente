@@ -103,6 +103,7 @@ export const CLINIC_FAQ = [
   { q: "A 1Cor tem unidade em Alphaville?", a: "Sim, um consultório na Alameda Madeira, 258, sala 308. Os exames são feitos na unidade da Av. Henriqueta Mendes Guerra, 616." },
   { q: "A 1Cor aceita plano de saúde?", a: "O atendimento é particular." },
   { q: "Como falo sobre o meu agendamento?", a: "Fale com a Planta y Raiz pelo WhatsApp (11) 99136-3154 ou pelo chat do site." },
+  { q: "Depois da cirurgia cardíaca, para onde eu vou?", a: "Logo depois da cirurgia, o paciente fica alguns dias na UTI, depois vai para o quarto e, com a alta, volta para casa. Em casa, a recuperação continua com o cardiologista e, quando ele liberar, com a reabilitação cardíaca: exercícios acompanhados que ajudam a recuperar a força e a confiança com segurança. Em Barueri, a 1Cor tem programa de reabilitação cardíaca com cardiologista, educador físico, fisioterapeuta, psicólogo e nutricionista, além de ecocardiograma, Holter e teste de esforço para o acompanhamento. Siga sempre as orientações da equipe que fez a cirurgia; dor no peito, falta de ar forte ou desmaio pedem o 192." },
 ];
 
 export const FALLBACK_CLINICS: PartnerClinic[] = [

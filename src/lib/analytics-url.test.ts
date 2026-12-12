@@ -1,8 +1,47 @@
 import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { analyticsSafeLocation, analyticsSafePath } from "@/lib/analytics-url";
+import { analyticsSafeLocation, analyticsSafePath, isAnalyticsRouteChange } from "@/lib/analytics-url";
 
 describe("endereço enviado ao Google Analytics sem dados pessoais", () => {
+  it("não repete a visita inicial nem a mesma rota, mas conta uma navegação", () => {
+    expect(isAnalyticsRouteChange(null, "/")).toBe(false);
+    expect(isAnalyticsRouteChange("/", "/")).toBe(false);
+    expect(isAnalyticsRouteChange("/", "/orientacao-tecnica")).toBe(true);
+    expect(isAnalyticsRouteChange("/orientacao-tecnica", "/")).toBe(true);
+  });
+
+  it("aceitar cookies duas vezes não carrega nem configura novamente o GA4", () => {
+    const html = readFileSync("index.html", "utf8");
+    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    const inserted: { src?: string }[] = [];
+    const listeners: Record<string, () => void> = {};
+    const window = {
+      dataLayer: [] as unknown[],
+      addEventListener: (name: string, fn: () => void) => { listeners[name] = fn; },
+      requestIdleCallback: (fn: () => void) => fn(),
+    };
+    const context = {
+      window, dataLayer: window.dataLayer, URL, URLSearchParams, Date, console,
+      location: { hostname: "plantayraiz.com.br", href: "https://plantayraiz.com.br/?email=private&utm_source=google", origin: "https://plantayraiz.com.br", pathname: "/" },
+      document: {
+        referrer: "", head: { appendChild: (el: { src?: string }) => inserted.push(el) },
+        createElement: () => ({ setAttribute() {}, src: "" }),
+        getElementsByTagName: () => [{ parentNode: { insertBefore: (el: { src?: string }) => inserted.push(el) } }],
+      },
+      localStorage: { getItem: () => null },
+      requestIdleCallback: (fn: () => void) => fn(), setTimeout: (fn: () => void) => fn(),
+    };
+    runInNewContext(scripts.find((s) => s.includes("function gtag()"))!, context);
+    runInNewContext(scripts.find((s) => s.includes("function loadAnalytics()"))!, context);
+    listeners["plr:cookie-consent"]();
+    listeners["plr:cookie-consent"]();
+    const commands = window.dataLayer.map((entry) => Array.from(entry as ArrayLike<unknown>));
+    expect(commands.filter((args) => args[0] === "config")).toHaveLength(1);
+    expect(inserted.filter((el) => el.src?.includes("/gtag/js"))).toHaveLength(0);
+    expect(inserted.filter((el) => el.src?.includes("/gtm.js"))).toHaveLength(1);
+  });
+
   it("tira e-mail, CPF, token e tudo depois do #", () => {
     expect(analyticsSafePath("/telemedicina", "?email=a@b.com&utm_source=google")).toBe("/telemedicina?utm_source=google");
     expect(analyticsSafePath("/workspace-medico", "?cpf=12345678900")).toBe("/workspace-medico");

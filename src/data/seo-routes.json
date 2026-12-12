@@ -52,7 +52,7 @@
  },
  {
   "path": "/profissionais",
-  "title": "Lista de médicos prescritores de cannabis medicinal | Planta y Raiz",
+  "title": "Médicos e profissionais de saúde | Planta y Raiz",
   "description": "Encontre médicos prescritores de cannabis medicinal verificados por CRM, com agenda online, valores transparentes e atendimento por telemedicina.",
   "h1": "Lista de médicos prescritores de cannabis medicinal",
   "ogType": "website",
@@ -62,15 +62,15 @@
     "path": "/"
    },
    {
-    "name": "Lista de médicos prescritores de cannabis medicinal",
+    "name": "Médicos e profissionais de saúde",
     "path": "/profissionais"
    }
   ]
  },
  {
   "path": "/telemedicina",
-  "title": "Telemedicina Canabinoide 24/7 | Planta y Raiz",
-  "description": "Teleconsulta de cannabis medicinal por vídeo ou chat, com receita e assinatura digital válida em todo o Brasil. Atendimento 24 horas por dia.",
+  "title": "Telemedicina: Consulta por Chat ou Vídeo | Planta y Raiz",
+  "description": "Consulta online por chat ou vídeo com médicos com CRM verificado. Avaliação individual e receita digital somente quando indicada pelo médico.",
   "h1": "Cannabis Medicinal em São Paulo e Brasil — Telemedicina 24/7 com Especialistas",
   "ogType": "website",
   "breadcrumbs": [
@@ -79,7 +79,7 @@
     "path": "/"
    },
    {
-    "name": "Telemedicina Canabinoide 24/7",
+    "name": "Telemedicina: Consulta por Chat ou Vídeo",
     "path": "/telemedicina"
    }
   ]
@@ -834,9 +834,9 @@
  },
  {
   "path": "/orientacao-tecnica",
-  "title": "Orientação Técnica com a Enfª Brisa por R$30 | Planta y Raiz",
-  "description": "Orientação Técnica com a Enfª Brisa, assistente virtual, com supervisão técnica médica. É o início do cuidado: organiza suas dúvidas e os próximos passos.",
-  "h1": "Orientação Técnica com a Enfª Brisa por R$30",
+  "title": "Orientação Técnica por R$30 | Planta y Raiz",
+  "description": "Orientação Técnica com a Enfª Brisa, assistente virtual, por R$30. Relatório educativo ao final; revisão médica em seguida. É o início do cuidado.",
+  "h1": "Orientação Técnica por R$30",
   "ogType": "website",
   "breadcrumbs": [
    {
@@ -844,7 +844,7 @@
     "path": "/"
    },
    {
-    "name": "Orientação Técnica com a Enfª Brisa por R$30",
+    "name": "Orientação Técnica por R$30",
     "path": "/orientacao-tecnica"
    }
   ]

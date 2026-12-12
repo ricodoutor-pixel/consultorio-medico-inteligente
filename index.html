@@ -214,18 +214,8 @@
           'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
           })(window,document,'script','dataLayer','GT-MRLXCRGK');
 
-          // GA4 direto (fallback se GTM falhar)
-          var ga = document.createElement('script');
-          ga.async = true;
-          ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-QY3HFCG64L';
-          document.head.appendChild(ga);
-          ga.onload = function(){
-            gtag('js', new Date());
-            gtag('config', 'G-QY3HFCG64L', {
-              anonymize_ip: true, send_page_view: false,
-              cookie_flags: 'SameSite=None;Secure'
-            });
-          };
+          // GA4 já foi inicializado uma única vez no início do head.
+          // O aceite não recarrega gtag.js nem redefine a URL limpa da visita.
 
           // Plausible self-hosted
           var pl = document.createElement('script');
@@ -256,8 +246,8 @@
       })();
     </script>
 
-    <title>Planta y Raiz | Consulta médica online</title>
-    <meta name="description" content="Consulta médica online com médicos com CRM ativo, para todo o Brasil." />
+    <title>Planta y Raiz | Telemedicina e cannabis medicinal</title>
+    <meta name="description" content="Encontre médicos com CRM verificado para consultas online. Orientação Técnica por R$30 com relatório educativo ao final e revisão médica em seguida." />
     <meta name="author" content="30.740.319 EDILSON BEZERRA DA SILVA (Planta y Raiz)" />
     <link rel="canonical" href="https://plantayraiz.com.br/" />
 
@@ -305,10 +295,10 @@
         } catch(e) { /* fail-open: nunca quebrar a página por erro de guard */ }
       })();
     </script>
-    <meta property="og:title" content="Planta y Raiz | Consulta médica online">
-  <meta name="twitter:title" content="Planta y Raiz | Consulta médica online">
-  <meta property="og:description" content="Consulta médica online com médicos com CRM ativo, para todo o Brasil.">
-  <meta name="twitter:description" content="Consulta médica online com médicos com CRM ativo, para todo o Brasil.">
+    <meta property="og:title" content="Planta y Raiz | Telemedicina e cannabis medicinal">
+    <meta name="twitter:title" content="Planta y Raiz | Telemedicina e cannabis medicinal">
+    <meta property="og:description" content="Encontre médicos com CRM verificado para consultas online. Orientação Técnica por R$30 com relatório educativo ao final e revisão médica em seguida.">
+    <meta name="twitter:description" content="Encontre médicos com CRM verificado para consultas online. Orientação Técnica por R$30 com relatório educativo ao final e revisão médica em seguida.">
 
     <!-- Google Search Console Site Verification -->
     
@@ -316,7 +306,6 @@
     
     <!-- Site Name and Canonical Tags -->
     <meta name="application-name" content="Planta y Raíz" />
-    <meta property="og:site_name" content="Planta y Raíz" />
 
 
     <!-- Entidade JSON-LD (Schema.org) — Máximo E-E-A-T & Google AI Overview (INPI / RPI) -->

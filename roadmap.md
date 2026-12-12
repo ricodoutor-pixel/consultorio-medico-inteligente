@@ -1,5 +1,13 @@
 # Roadmap
 
+## Otimização de visitas e presença no Google — 12/12/2026
+- [x] Conferir Search Console: 123 URLs submetidas sem erros; Orientação e clínica 1Cor indexadas na inspeção individual
+- [x] Remover segundo carregamento do GA4 após aceite de cookies e repetição manual da visita inicial
+- [x] Alinhar metadados de início, Orientação, telemedicina e profissionais sem mudar visual ou preços
+- [ ] Confirmar configuração de histórico no GA4 — aguarda resposta do proprietário; não presumir ausência de duplicação nas demais navegações
+- [x] Executar 25 regressões, conferir prévia móvel (entrada, aceite, cadastro e Orientação) e sincronizar 122 páginas do manifesto; compilação OK
+- [ ] Confirmar atualização na Hostinger — depende da aplicação da nova versão; código local não comprova publicação
+
 ## Executar plano de divulgação — 11/12/2026
 - [ ] Conferir contadores no domínio oficial e validar cadastro/checkout móvel sem criar pagamento ou conversão fictícia
 - [x] Alinhar promessa do relatório na página inicial, preservando o visual

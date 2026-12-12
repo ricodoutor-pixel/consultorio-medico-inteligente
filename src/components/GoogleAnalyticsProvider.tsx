@@ -1,12 +1,12 @@
 /**
  * GoogleAnalyticsProvider — envia page_view ao GA4 em cada troca de rota (SPA).
- * O script do GA só existe depois do consentimento LGPD (index.html), então
- * aqui apenas disparamos o evento quando gtag já está disponível.
+ * A entrada já é contada pelo config de index.html; aqui ficam apenas mudanças.
+ * Eventos manuais de navegação exigem medição automática de histórico desligada no GA4.
  */
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { APP_CONFIG } from "@/lib/app-config";
-import { analyticsSafeLocation, analyticsSafePath } from "@/lib/analytics-url";
+import { analyticsSafeLocation, analyticsSafePath, isAnalyticsRouteChange } from "@/lib/analytics-url";
 
 type GtagFn = (...args: unknown[]) => void;
 
@@ -17,7 +17,10 @@ export function GoogleAnalyticsProvider() {
   useEffect(() => {
     // Sem dados pessoais: só caminho e parâmetros de campanha (src/lib/analytics-url.ts).
     const path = analyticsSafePath(location.pathname, location.search);
-    if (lastPath.current === path) return;
+    if (!isAnalyticsRouteChange(lastPath.current, path)) {
+      lastPath.current = path;
+      return;
+    }
 
     const send = () => {
       const gtag = (window as unknown as { gtag?: GtagFn }).gtag;

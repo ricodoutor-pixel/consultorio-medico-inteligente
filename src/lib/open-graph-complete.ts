@@ -527,7 +527,7 @@ export function updateOpenGraphTags(config: OpenGraphConfig): void {
 
   // Remove tags antigas
   const oldTags = head.querySelectorAll(
-    'meta[property^="og:"], meta[name^="twitter:"], meta[property^="linkedin:"]'
+    'meta[property^="og:"], meta[name^="twitter:"], meta[property^="linkedin:"], meta[name="description"]'
   );
   oldTags.forEach((tag) => tag.remove());
 

@@ -3,6 +3,11 @@
 // outro parâmetro (e-mail, CPF, token, telefone etc.). Mesma regra do script inicial em index.html.
 const ALLOWED = /^(utm_[a-z_]+|gclid|gbraid|wbraid|fbclid|ttclid|ref|aviso)$/i;
 
+// A entrada já é contada pelo config do GA4 em index.html.
+export function isAnalyticsRouteChange(previousPath: string | null, path: string): boolean {
+  return previousPath !== null && previousPath !== path;
+}
+
 export function analyticsSafePath(pathname: string, search: string): string {
   const params = new URLSearchParams(search);
   const kept = new URLSearchParams();

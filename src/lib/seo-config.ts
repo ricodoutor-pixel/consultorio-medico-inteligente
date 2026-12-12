@@ -19,9 +19,9 @@ const BRAND = "Planta y Raiz";
 export const routeSEOMap: Record<string, PageSEO> = {
   // ===== 12 PÁGINAS PRIORITÁRIAS — E-E-A-T MÁXIMO (São Paulo + Brasil) =====
   "/": {
-    title: `Cannabis Medicinal a partir de R$30 | ${BRAND}`,
+    title: `${BRAND} | Telemedicina e cannabis medicinal`,
     description:
-      "Comece seu tratamento com cannabis medicinal por R$30: orientação técnica via WhatsApp, telemedicina 24/7 e conformidade ANVISA, CFM e LGPD.",
+      "Encontre médicos com CRM verificado para consultas online. Orientação Técnica por R$30 com relatório educativo ao final e revisão médica em seguida.",
     keywords: "cannabis medicinal, telemedicina, CBD, THC, saúde digital, triagem IA",
     canonical: `${BASE}/`,
     h1: "Inicie Agora Seu Tratamento Com Cannabis Medicinal Com Apenas R$30 - Planta y Raiz Ltda",
@@ -51,7 +51,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
     h1: "Telemedicina e Cannabis Medicinal no Brasil — Nossa História e DNA",
   },
   "/profissionais": {
-    title: `Lista de médicos prescritores de cannabis medicinal | ${BRAND}`,
+    title: `Médicos e profissionais de saúde | ${BRAND}`,
     description:
       "Encontre médicos prescritores de cannabis medicinal verificados por CRM, com agenda online, valores transparentes e atendimento por telemedicina.",
     keywords: "médico cannabis medicinal São Paulo, prescritor CBD Brasil, especialistas medicina canabinoide, CRM cannabis SP",
@@ -115,9 +115,9 @@ export const routeSEOMap: Record<string, PageSEO> = {
     h1: "Atenda presencialmente pela Planta y Raiz",
   },
   "/telemedicina": {
-    title: `Telemedicina Canabinoide 24/7 | ${BRAND}`,
+    title: `Telemedicina: Consulta por Chat ou Vídeo | ${BRAND}`,
     description:
-      "Teleconsulta de cannabis medicinal por vídeo ou chat, com receita e assinatura digital válida em todo o Brasil. Atendimento 24 horas por dia.",
+      "Consulta online por chat ou vídeo com médicos com CRM verificado. Avaliação individual e receita digital somente quando indicada pelo médico.",
     keywords: "consulta telemedicina canabinoide, telemedicina cannabis São Paulo, videoconsulta cannabis Brasil, acesso seguro cannabis medicinal",
     canonical: `${BASE}/telemedicina`,
     h1: "Cannabis Medicinal em São Paulo e Brasil — Telemedicina 24/7 com Especialistas",
@@ -239,9 +239,9 @@ export const routeSEOMap: Record<string, PageSEO> = {
     h1: "Conecte sua farmácia a pacientes com receita médica",
   },
   "/orientacao-tecnica": {
-    title: `Orientação Técnica com a Enfª Brisa por R$30 | ${BRAND}`,
+    title: `Orientação Técnica por R$30 | ${BRAND}`,
     description:
-      "Orientação Técnica com a Enfª Brisa, assistente virtual, com supervisão técnica médica. É o início do cuidado: organiza suas dúvidas e os próximos passos.",
+      "Orientação Técnica com a Enfª Brisa, assistente virtual, por R$30. Relatório educativo ao final; revisão médica em seguida. É o início do cuidado.",
     keywords: "orientação técnica cannabis, enfermeira brisa, primeira orientação cannabis medicinal, triagem cannabis online",
     canonical: `${BASE}/orientacao-tecnica`,
   },

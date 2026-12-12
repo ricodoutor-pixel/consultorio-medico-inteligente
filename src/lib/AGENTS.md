@@ -2,3 +2,5 @@
 - Payment links store sanitized origin data in the attribution column of orders and appointments; mp-checkout and ot-edilson-web reuse an Orientation Pix only via _shared/pix-reuse.ts (MP status pending, under 30 min old, 10+ min before expiry) so patients never see a dead QR.
 
 - Patient financial summary reads confirmed Orientation ledger and appointment payments separately from limited history; unreadable sources display unknown totals, not zero.
+- GA4 initializes once in index.html; cookie acceptance never reloads it, and manual route tracking skips the initial config view. Verify the stream's history-measurement setting before changing route event ownership to avoid double counting.
+- Open Graph replacement removes the previous description before inserting its new set; DynamicSEOHead then applies route copy to one description, preventing contradictory search snippets.

@@ -142,10 +142,9 @@ export function getBrisaVoiceConfig(): BrisaVoiceConfig {
     const isCertifiedFemale = bestScore >= 70;
     return {
       voice: bestVoice,
-      // Vozes neurais (Edge "Natural") já soam humanas: tom natural e ritmo de conversa.
-      // As demais ganham um pouco mais de tom e de velocidade para não soarem arrastadas.
-      pitch: bestScore >= 100 ? 1.04 : isCertifiedFemale ? 1.1 : 1.14,
-      rate: bestScore >= 100 ? 1.12 : 1.18,
+            // Tom e velocidade naturais: subir o tom deixa a voz metálica e infantil.
+      pitch: isCertifiedFemale ? 1 : 1.06,
+      rate: 1.05,
       isCertifiedFemale,
     };
   }

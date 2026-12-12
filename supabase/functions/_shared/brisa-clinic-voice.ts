@@ -156,7 +156,16 @@ async function cloudSpeech(text: string, apiKey: string): Promise<{ audio: strin
         audioConfig: { audioEncoding: "LINEAR16", sampleRateHertz: 24000 },
       }),
     });
-    if (!res.ok) { lastTtsError += ` cloud:${res.status}`; if (res.status === 403 || res.status === 429) cloudOffUntil = Date.now() + 10 * 60_000; console.error("[brisa-tts] cloud", res.status, (await res.text().catch(() => "")).slice(0, 160)); return null; }
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      // Motivo do Google (ex.: SERVICE_DISABLED, API_KEY_SERVICE_BLOCKED), sem dados do pedido.
+      const why = /"reason":\s*"([A-Z_]+)"/.exec(detail)?.[1];
+      const msg = (/"message":\s*"([^"]{0,140})/.exec(detail)?.[1] ?? "").replace(/AIza[\w-]+/g, "");
+      lastTtsError += ` cloud:${res.status}${why ? "/" + why : ""}${msg ? " (" + msg + ")" : ""}`;
+      if (res.status === 403 || res.status === 429) cloudOffUntil = Date.now() + 2 * 60_000;
+      console.error("[brisa-tts] cloud", res.status, detail.slice(0, 160));
+      return null;
+    }
     const json = await res.json();
     return json?.audioContent ? { audio: json.audioContent, model: CLOUD_VOICE } : null;
   } catch (e) {
@@ -189,7 +198,7 @@ export async function geminiSpeech(text: string, apiKey: string): Promise<{ audi
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        signal: AbortSignal.timeout(9000),
+        signal: AbortSignal.timeout(5000),
         body: JSON.stringify({
           contents: [{ parts: [{ text: `${TTS_STYLE}\n\n${clean}` }] }],
           generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } } },
@@ -212,6 +221,8 @@ export async function geminiSpeech(text: string, apiKey: string): Promise<{ audi
     } catch (e) {
       lastTtsError += ` ${model}:${e instanceof Error ? e.name : "erro"}`;
       console.error("[brisa-tts]", model, e instanceof Error ? e.name : "erro");
+      // Estourou o tempo: o modelo seguinte é mais lento; melhor a tela falar logo pela voz do navegador.
+      if (e instanceof Error && e.name === "TimeoutError") break;
     }
   }
   if (quota === TTS_MODELS.length) geminiOffUntil = Date.now() + 60_000;

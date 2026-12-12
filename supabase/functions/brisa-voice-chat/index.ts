@@ -178,7 +178,7 @@ Deno.serve(async (req) => {
     }
     if (typeof body.speak === "string") {
       const voice = await geminiSpeech(body.speak, GEMINI_API_KEY);
-      return json(voice ? { ok: true, ...voice } : { ok: false, reason: lastTtsError.trim() || "sem_audio" });
+      return json(voice ? { ok: true, ...voice, ...(lastTtsError.trim() ? { tried: lastTtsError.trim() } : {}) } : { ok: false, reason: lastTtsError.trim() || "sem_audio" });
     }
     const transcript = (body.transcript || "").trim().slice(0, MAX_TRANSCRIPT);
 

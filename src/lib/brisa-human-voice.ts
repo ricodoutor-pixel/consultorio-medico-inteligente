@@ -8,7 +8,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { primeBrisaVoice, speakBrisa, stopBrisaVoice } from "@/lib/brisa-voice";
 
-const WAIT_MS = 12000;
+const WAIT_MS = 6000;
 const CHUNK_MAX = 600;
 /** Depois de uma falha da voz humana, usa só a voz do navegador por este tempo. */
 const PAUSE_MS = 10 * 60_000;

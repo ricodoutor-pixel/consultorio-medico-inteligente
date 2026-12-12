@@ -108,43 +108,46 @@ function LeadChat({ clinic, onDone, onClose }: { clinic: PartnerClinic; onDone: 
 
   const inputType = step === "whatsapp" ? "tel" : step === "email" ? "email" : "text";
   return (
-    <div className="flex max-h-[85dvh] flex-col">
-      <div className="flex items-center justify-between gap-3 bg-[hsl(158_70%_22%)] px-4 py-3 text-white">
-        <div className="flex items-center gap-3">
-          <img src={brisaImg} alt="" className="h-10 w-10 rounded-full bg-white object-cover object-top" />
-          <div><DialogTitle className="text-base font-black text-white">Enfª Brisa</DialogTitle><DialogDescription className="text-xs text-white/85">Assistente virtual da Planta y Raiz</DialogDescription></div>
+    <div className="flex max-h-[82dvh] w-full flex-col overflow-hidden">
+      <div className="flex items-center justify-between gap-2.5 bg-[hsl(158_70%_22%)] px-3.5 py-2.5 text-white sm:gap-3 sm:px-4 sm:py-3">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <img src={brisaImg} alt="" className="h-9 w-9 shrink-0 rounded-full bg-white object-cover object-top sm:h-10 sm:w-10" />
+          <div className="min-w-0">
+            <DialogTitle className="truncate text-sm font-black text-white sm:text-base">Enfª Brisa</DialogTitle>
+            <DialogDescription className="truncate text-[11px] text-white/85 sm:text-xs">Assistente virtual da Planta y Raiz</DialogDescription>
+          </div>
         </div>
-        <button type="button" onClick={onClose} aria-label="Fechar" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/15"><X size={22} /></button>
+        <button type="button" onClick={onClose} aria-label="Fechar" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-white/15 sm:h-10 sm:w-10"><X size={20} /></button>
       </div>
-      <div className="flex-1 space-y-3 overflow-y-auto bg-[hsl(150_40%_96%)] p-4" aria-live="polite">
+      <div className="flex-1 space-y-2.5 overflow-y-auto bg-[hsl(150_40%_96%)] p-3 sm:space-y-3 sm:p-4" aria-live="polite">
         {msgs.map((m, i) => (
-          <p key={i} className={cn("w-fit max-w-[85%] rounded-2xl border px-4 py-2.5 text-lg leading-snug", m.me ? "ml-auto border-transparent bg-[hsl(158_45%_45%)] text-white" : "border-border bg-white text-foreground")}>{m.text}</p>
+          <p key={i} className={cn("w-fit max-w-[88%] break-words rounded-2xl border px-3.5 py-2 text-sm leading-snug sm:max-w-[85%] sm:px-4 sm:py-2.5 sm:text-base", m.me ? "ml-auto border-transparent bg-[hsl(158_45%_45%)] text-white" : "border-border bg-white text-foreground")}>{m.text}</p>
         ))}
         {step === "profile" && (
-          <div className="flex flex-wrap justify-end gap-2">
-            {PROFILES.map((p) => <button key={p} type="button" onClick={() => answer(p)} className="min-h-11 rounded-2xl border-2 border-[hsl(158_45%_45%)] bg-white px-4 text-base font-bold text-[hsl(158_70%_22%)] hover:bg-[hsl(158_45%_45%)] hover:text-white">{p}</button>)}
+          <div className="flex flex-wrap justify-end gap-1.5 sm:gap-2">
+            {PROFILES.map((p) => <button key={p} type="button" onClick={() => answer(p)} className="min-h-10 rounded-xl border-2 border-[hsl(158_45%_45%)] bg-white px-3 text-sm font-bold text-[hsl(158_70%_22%)] hover:bg-[hsl(158_45%_45%)] hover:text-white sm:min-h-11 sm:rounded-2xl sm:px-4 sm:text-base">{p}</button>)}
           </div>
         )}
         {step === "consent" && (
-          <div className="space-y-3 rounded-2xl border border-border bg-white p-4">
-            <div className="flex items-start gap-3">
-              <Checkbox id="lead-consent" checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-1 h-5 w-5" />
-              <label htmlFor="lead-consent" className="text-base leading-snug text-foreground">Concordo que a Planta y Raiz guarde meu nome, WhatsApp e e-mail para me atender e me enviar novidades. Posso pedir para apagar quando quiser. <Link to="/privacidade" target="_blank" className="font-semibold underline">Privacidade</Link></label>
+          <div className="space-y-3 rounded-2xl border border-border bg-white p-3.5 sm:p-4">
+            <div className="flex items-start gap-2.5 sm:gap-3">
+              <Checkbox id="lead-consent" checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-0.5 h-5 w-5 shrink-0" />
+              <label htmlFor="lead-consent" className="text-xs leading-snug text-foreground sm:text-sm">Concordo que a Planta y Raiz guarde meu nome, WhatsApp e e-mail para me atender e me enviar novidades. Posso pedir para apagar quando quiser. <Link to="/privacidade" target="_blank" className="font-semibold underline">Privacidade</Link></label>
             </div>
-            <button type="button" onClick={finish} className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[hsl(152_80%_38%)] text-lg font-black text-white hover:bg-[hsl(152_80%_32%)]"><Mic size={22} /> Falar com a Brisa <ArrowRight size={20} /></button>
+            <button type="button" onClick={finish} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[hsl(152_80%_38%)] text-base font-black text-white hover:bg-[hsl(152_80%_32%)] sm:h-14 sm:text-lg"><Mic size={20} /> Falar com a Brisa <ArrowRight size={18} /></button>
           </div>
         )}
-        {error && <p role="alert" className="text-base font-semibold text-destructive">{error}</p>}
+        {error && <p role="alert" className="text-sm font-semibold text-destructive sm:text-base">{error}</p>}
         <div ref={end} />
       </div>
       {step !== "profile" && step !== "consent" && (
-        <form onSubmit={submit} className="flex items-center gap-2 border-t border-border bg-white p-3">
+        <form onSubmit={submit} className="flex w-full min-w-0 items-center gap-1.5 border-t border-border bg-white p-2.5 sm:gap-2 sm:p-3">
           <input ref={input} value={value} onChange={(e) => setValue(e.target.value)} type={inputType} inputMode={step === "whatsapp" ? "tel" : undefined}
             autoComplete={step === "name" ? "name" : step === "whatsapp" ? "tel" : "email"} maxLength={160} aria-label={msgs[msgs.length - 1]?.text}
             placeholder={step === "name" ? "Seu nome" : step === "whatsapp" ? "(11) 99999-9999" : "nome@email.com"}
-            className="h-14 min-w-0 flex-1 rounded-2xl border-2 border-border px-4 text-lg text-foreground focus:border-[hsl(158_45%_45%)] focus:outline-none" />
-          {Recognition() && <button type="button" onClick={dictate} aria-label="Falar em vez de escrever" className={cn("flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-[hsl(158_45%_45%)] text-[hsl(158_70%_22%)]", listening && "animate-pulse bg-[hsl(158_45%_45%)] text-white")}>{listening ? <Loader2 className="animate-spin" size={22} /> : <Mic size={22} />}</button>}
-          <button type="submit" aria-label="Enviar" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[hsl(152_80%_38%)] text-white"><Send size={22} /></button>
+            className="h-11 w-0 min-w-0 flex-1 rounded-xl border-2 border-border px-3 text-base text-foreground focus:border-[hsl(158_45%_45%)] focus:outline-none sm:h-12 sm:rounded-2xl sm:px-4" />
+          {Recognition() && <button type="button" onClick={dictate} aria-label="Falar em vez de escrever" className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[hsl(158_45%_45%)] text-[hsl(158_70%_22%)] sm:h-12 sm:w-12 sm:rounded-2xl", listening && "animate-pulse bg-[hsl(158_45%_45%)] text-white")}>{listening ? <Loader2 className="animate-spin" size={19} /> : <Mic size={19} />}</button>}
+          <button type="submit" aria-label="Enviar" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[hsl(152_80%_38%)] text-white sm:h-12 sm:w-12 sm:rounded-2xl"><Send size={19} /></button>
         </form>
       )}
     </div>
@@ -163,20 +166,20 @@ export function ClinicVoiceAgent({ clinic }: { clinic: PartnerClinic }) {
         openRef.current = open;
         return (
           <button type="button" onClick={() => (known ? open() : setGate(true))}
-            className="group flex w-full max-w-lg items-center gap-3 rounded-full bg-[hsl(152_80%_38%)] p-2 pr-6 text-left text-white shadow-[0_10px_40px_hsl(152_80%_38%/0.45)] transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70">
+            className="group flex w-full max-w-lg items-center gap-2.5 rounded-full bg-[hsl(152_80%_38%)] p-1.5 pr-4 text-left text-white shadow-[0_10px_40px_hsl(152_80%_38%/0.45)] transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/70 sm:gap-3 sm:p-2 sm:pr-6">
             <span className="relative shrink-0">
-              <img src={brisaImg} alt="" className="h-14 w-14 rounded-full border-2 border-white bg-white object-cover object-top md:h-16 md:w-16" />
-              <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-white text-[hsl(152_80%_30%)]"><Mic size={14} /></span>
+              <img src={brisaImg} alt="" className="h-12 w-12 rounded-full border-2 border-white bg-white object-cover object-top sm:h-14 sm:w-14 md:h-16 md:w-16" />
+              <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white text-[hsl(152_80%_30%)] sm:h-6 sm:w-6"><Mic size={12} className="sm:h-3.5 sm:w-3.5" /></span>
             </span>
             <span className="min-w-0">
-              <span className="block text-xl font-black leading-tight md:text-2xl"><Phrases /></span>
-              <span className="block text-sm font-semibold text-white/95 md:text-base">Fale com nossa agente: toque e fale</span>
+              <span className="block text-base font-black leading-tight sm:text-xl md:text-2xl"><Phrases /></span>
+              <span className="block text-xs font-semibold text-white/95 sm:text-sm md:text-base">Fale com nossa agente: toque e fale</span>
             </span>
           </button>
         );
       }} />
       <Dialog open={gate} onOpenChange={setGate}>
-        <DialogContent className="max-w-md gap-0 overflow-hidden p-0 [&>button]:hidden">
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md gap-0 overflow-hidden rounded-2xl p-0 [&>button]:hidden">
           <LeadChat clinic={clinic} onClose={() => setGate(false)} onDone={(name) => { setGate(false); setKnown(name); openRef.current(); }} />
         </DialogContent>
       </Dialog>

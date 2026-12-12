@@ -68,6 +68,8 @@ interface ChatBody {
   clinic?: string;
   /** Pede só a voz falada deste texto. */
   speak?: string;
+  /** Voz opcional da lista permitida (padrão Aoede) para amostra/seleção. */
+  voice?: "Aoede" | "Kore" | "Leda";
 }
 
 function classificarBpm(bpm: number): string {
@@ -177,7 +179,7 @@ Deno.serve(async (req) => {
       return json({ ok: false, error: "rate_limited" }, 429);
     }
     if (typeof body.speak === "string") {
-      const voice = await geminiSpeech(body.speak, GEMINI_API_KEY);
+      const voice = await geminiSpeech(body.speak, GEMINI_API_KEY, body.voice);
       return json(voice ? { ok: true, ...voice, ...(lastTtsError.trim() ? { tried: lastTtsError.trim() } : {}) } : { ok: false, reason: lastTtsError.trim() || "sem_audio" });
     }
     const transcript = (body.transcript || "").trim().slice(0, MAX_TRANSCRIPT);

@@ -109,10 +109,11 @@ A PLANTA Y RAIZ: plataforma de telemedicina com foco em cannabis medicinal, com 
 
 // ── Voz falada pelo Gemini ─────────────────────────────────────────────
 const TTS_MODELS = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
-/** A mesma voz feminina em todas as telas da Enfª Brisa: nunca troque sem trocar em todas. */
+/** Vozes femininas PT-BR permitidas; padrão atual Aoede até escolha final. */
+const ALLOWED_VOICES = new Set(["Aoede", "Kore", "Leda"]);
 const TTS_VOICE = "Aoede";
 /** Direção de fala, igual em todo trecho, para a voz soar como a mesma pessoa do começo ao fim. */
-const TTS_STYLE = "Leia o texto abaixo em voz alta, em português do Brasil, como uma enfermeira brasileira de verdade conversando ao telefone com um paciente: voz calorosa, com um sorriso leve, ritmo tranquilo, pausas naturais entre as frases e entonação de conversa, nunca monótona, nunca robótica, sem pressa. Leia só o texto, sem acrescentar nada:";
+const TTS_STYLE = "Leia o texto abaixo em voz alta, em português do Brasil, como uma enfermeira brasileira de verdade conversando ao telefone com um paciente: tom acolhedor, calmo, ritmo natural de conversa, sotaque brasileiro, pausas naturais entre as frases, nunca monótona, nunca robótica. Leia só o texto, sem acrescentar nada:";
 /** Motivo da última falha da voz (só código HTTP ou nome do erro), para diagnóstico. */
 export let lastTtsError = "";
 const CLOUD_VOICE = "pt-BR-Chirp3-HD-Aoede";
@@ -174,23 +175,47 @@ async function cloudSpeech(text: string, apiKey: string): Promise<{ audio: strin
   }
 }
 
+/** Limpa emojis, links e símbolos; expande abreviações e valores em reais para fala natural. */
+function normalizeForSpeech(raw: string): string {
+  return raw
+    .replace(/https?:\/\/\S+|www\.\S+/gi, "")
+    .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, "")
+    .replace(/[*_~`#>•]/g, " ")
+    .replace(/\bEnf[ªa]\.?\s*/gi, "Enfermeira ")
+    .replace(/\bDr[ªa]\.?\s*/gi, "Doutora ")
+    .replace(/\bDr\.?\s*/gi, "Doutor ")
+    .replace(/R\$\s*(\d{1,3}(?:\.\d{3})*)(?:,00)?\b/g, (_m, n) => `${String(n).replace(/\./g, "")} reais`)
+    .replace(/R\$\s*(\d+),(\d{2})\b/g, (_m, r, c) => (c === "00" ? `${r} reais` : `${r} reais e ${c} centavos`))
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 700);
+}
+
 /** Texto → áudio WAV em base64, com a voz feminina do Gemini. null se nenhum modelo responder a tempo. */
-export async function geminiSpeech(text: string, apiKey: string): Promise<{ audio: string; model: string } | null> {
-  const clean = text.replace(/\s+/g, " ").trim().slice(0, 700);
+export async function geminiSpeech(
+  text: string,
+  apiKey: string,
+  requestedVoice?: string,
+): Promise<{ audio: string; model: string; voice: string } | null> {
+  const voiceName = requestedVoice && ALLOWED_VOICES.has(requestedVoice) ? requestedVoice : TTS_VOICE;
+  const clean = normalizeForSpeech(text);
   if (!clean || !apiKey) return null;
-  const saved = spoken.get(clean);
-  if (saved) return saved;
+  const cacheKey = `${voiceName}:${clean}`;
+  const saved = spoken.get(cacheKey);
+  if (saved) return { ...saved, voice: voiceName };
   lastTtsError = "";
   const keep = (voice: { audio: string; model: string }) => {
     // Frases curtas se repetem (instruções dos exames, saudações): guarda as últimas.
     if (clean.length <= 220) {
-      spoken.set(clean, voice);
+      spoken.set(cacheKey, voice);
       if (spoken.size > 40) spoken.delete(spoken.keys().next().value as string);
     }
-    return voice;
+    return { ...voice, voice: voiceName };
   };
-  const cloud = await cloudSpeech(clean, apiKey);
-  if (cloud) return keep(cloud);
+  if (voiceName === TTS_VOICE) {
+    const cloud = await cloudSpeech(clean, apiKey);
+    if (cloud) return keep(cloud);
+  }
   if (Date.now() < geminiOffUntil) { lastTtsError += " gemini:cota"; return null; }
   let quota = 0;
   for (const model of TTS_MODELS) {
@@ -198,10 +223,10 @@ export async function geminiSpeech(text: string, apiKey: string): Promise<{ audi
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(12000),
         body: JSON.stringify({
           contents: [{ parts: [{ text: `${TTS_STYLE}\n\n${clean}` }] }],
-          generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } } },
+          generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } },
         }),
       });
       if (!res.ok) {

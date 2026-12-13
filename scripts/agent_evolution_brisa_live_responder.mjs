@@ -2307,6 +2307,7 @@ async function loop() {
             lastMsgText.includes('Enfª Brisa');
 
           if (lastIsAutoReply) {
+            if (humanLocked.has(jid) && humanLocked.has(canonical)) continue;
             registerHumanTakeover(jid, true, false, { permanent: true });
             registerHumanTakeover(canonical, true, false, { permanent: true });
             registerOptOut(canonical, 'auto_reply_bot_detected');

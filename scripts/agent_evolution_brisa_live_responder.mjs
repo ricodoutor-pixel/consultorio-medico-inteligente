@@ -2317,7 +2317,8 @@ async function loop() {
             continue;
           }
 
-          if ((lastMsg?.key?.fromMe === true && (isExplicitPause || !isBotOrAutomation && lastMsgText.length > 0)) || isExplicitPause || isHumanDemand) {
+          const alreadyHumanLocked = humanLocked.has(jid) && humanLocked.has(canonical);
+          if (!alreadyHumanLocked && ((lastMsg?.key?.fromMe === true && (isExplicitPause || !isBotOrAutomation && lastMsgText.length > 0)) || isExplicitPause || isHumanDemand)) {
             registerHumanTakeover(jid, true, false, { permanent: true });
             registerHumanTakeover(canonical, true, false, { permanent: true });
             humanLocked.add(jid);

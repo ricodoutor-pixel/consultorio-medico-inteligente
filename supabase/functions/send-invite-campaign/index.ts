@@ -74,7 +74,7 @@ function buildInviteHTML(salutation: string): string {
       <p style="margin:0 0 5px;font-size:14px;color:#334155;">Atenciosamente,</p>
       <p style="margin:0;font-size:15px;font-weight:700;color:#0f4c35;">Enfª Brisa (Assistente Virtual) · Equipe Planta y Raiz</p>
       <hr style="border:none;border-top:1px solid #e2e8f0;margin:15px 0;">
-      <p style="margin:0;font-size:11px;color:#94a3b8;text-align:center;">Bezerra Med Soluções Integradas Ltda. · CNPJ 30.740.319/0001-14 · Planta y Raiz</p>
+      <p style="margin:0;font-size:11px;color:#94a3b8;text-align:center;">Planta y Raiz · CNPJ 30.740.319/0001-14</p>
     </div>
   </div>
 

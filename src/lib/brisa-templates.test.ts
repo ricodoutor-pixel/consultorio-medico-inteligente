@@ -62,7 +62,7 @@ describe("Identidade e textos oficiais", () => {
   it("convite a médico: curto, assinado, com SAIR e sem promessa", () => {
     const msg = T.doctorInvite("Ana");
     expect(msg).toContain("responda SAIR");
-    expect(msg).toContain("Enfª Brisa, marketing médico");
+    expect(msg).toContain("Enfª Brisa, assistente virtual · Planta y Raiz");
     expect(msg).not.toMatch(/selecionad|sócio|lucro|renda|R\$ ?\d{2}\.\d{3}/i);
   });
   it("todo template oficial passa pela lista de frases proibidas", () => {

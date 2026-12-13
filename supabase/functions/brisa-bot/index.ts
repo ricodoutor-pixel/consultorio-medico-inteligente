@@ -93,7 +93,7 @@ const PERSONA = BRISA_TRIAGE_PERSONA;
 
 // ── RESPOSTAS INSTANTÂNEAS POR PERFIL (Médico, Paciente, Farmácia) ──────
 const MSGS = {
-  boas_vindas: `Olá! Sou a Enfª Brisa, assistente virtual da *Planta y Raiz* (Bezerra Med Soluções Integradas Ltda. — a equipe humana acompanha). 🌿
+  boas_vindas: `Olá! Sou a Enfª Brisa, assistente virtual da *Planta y Raiz* (CNPJ 30.740.319/0001-14 — a equipe humana acompanha). 🌿
 
 O que te trouxe até a Planta y Raiz hoje?
 
@@ -109,7 +109,7 @@ Você pode começar agora por dois caminhos:
 
 Qual faz mais sentido para você hoje?`,
 
-  medico: `Sou a Enfª Brisa, assistente virtual da *Planta y Raiz* (Bezerra Med Soluções Integradas Ltda. — a equipe humana acompanha). 🌿
+  medico: `Sou a Enfª Brisa, assistente virtual da *Planta y Raiz* (CNPJ 30.740.319/0001-14 — a equipe humana acompanha). 🌿
 
 Para profissionais com registro ativo em conselho:
 • *Cadastro gratuito:* https://www.plantayraiz.com.br/cadastro-profissional
@@ -119,7 +119,7 @@ Para profissionais com registro ativo em conselho:
 
 Se tiver dúvida sobre repasse ou condição diferente, me avise que encaminho para a equipe humana.`,
 
-  farmacia_lojista: `Sou a Enfª Brisa, assistente virtual da *Planta y Raiz* (Bezerra Med Soluções Integradas Ltda.). 🌿
+  farmacia_lojista: `Sou a Enfª Brisa, assistente virtual da *Planta y Raiz* (CNPJ 30.740.319/0001-14). 🌿
 
 Para farmácias e lojistas parceiros:
 • *Lojista VIP:* R$ 99/mês (até 10 produtos, destaque nas recomendações IA; taxa padrão de 5% do marketplace — repasse de 95%): https://www.plantayraiz.com.br/precos

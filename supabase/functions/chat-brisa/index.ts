@@ -33,7 +33,7 @@ function getGoldenPatientScript(name?: string, _phone?: string): string {
 }
 
 function getGoldenDoctorScript(_senderName?: string): string {
-  return `Sou a Enfª Brisa, assistente virtual da Planta y Raiz (Bezerra Med Soluções Integradas Ltda.). Para médicos com registro em conselho: cadastro gratuito em https://www.plantayraiz.com.br/cadastro-profissional, plano Médico VIP R$ 99/mês e repasse de 93% de cada consulta (taxa de 7%). Como posso ajudar?`;
+  return `Sou a Enfª Brisa, assistente virtual da Planta y Raiz (CNPJ 30.740.319/0001-14). Para médicos com registro em conselho: cadastro gratuito em https://www.plantayraiz.com.br/cadastro-profissional, plano Médico VIP R$ 99/mês e repasse de 93% de cada consulta (taxa de 7%). Como posso ajudar?`;
 }
 
 function detectColdContactFromHistory(history: Array<{ role?: string; text?: string }> = []): boolean {
@@ -241,7 +241,7 @@ serve(async (req) => {
         ? `Você está falando com um médico com CRM confirmado (${cleanName ? `Dr(a). ${cleanName}` : 'colega'}).`
         : `NUNCA chame de "Dr(a)." quem não tiver CRM confirmado. Use apenas o nome da pessoa (${cleanName || 'sem título'}).`;
 
-      systemInstruction = `Você é a Enfª Brisa, assistente virtual da Planta y Raiz (Bezerra Med Soluções Integradas Ltda., CNPJ 30.740.319/0001-14). Fale em português simples, frases curtas (máximo 3 a 4 linhas), tom acolhedor e profissional, sem jargão e no máximo 1 emoji. Diga que é assistente virtual e que a equipe humana acompanha.
+      systemInstruction = `Você é a Enfª Brisa, assistente virtual da Planta y Raiz (CNPJ 30.740.319/0001-14). Fale em português simples, frases curtas (máximo 3 a 4 linhas), tom acolhedor e profissional, sem jargão e no máximo 1 emoji. Diga que é assistente virtual e que a equipe humana acompanha.
 ${addressingRule}
 
 INFORMAÇÕES OFICIAIS PARA PROFISSIONAIS COM REGISTRO EM CONSELHO:
@@ -257,7 +257,7 @@ NUNCA FAÇA:
 - Se o profissional pedir condição comercial diferente, tiver dúvida sobre repasse/contrato ou questão jurídica, encaminhe para a equipe humana ("Vou passar para nossa equipe humana. Retornamos por aqui.").`;
     } else if (isColdContact) {
       // 🛑 CONTATO FRIO: nunca oferecer Orientação Técnica de paciente nem chamar de Dr(a). sem CRM confirmado
-      systemInstruction = `Você é a Enfª Brisa, assistente virtual da Planta y Raiz (Bezerra Med Soluções Integradas Ltda.). Responda em português simples, no máximo 2 a 3 linhas.
+      systemInstruction = `Você é a Enfª Brisa, assistente virtual da Planta y Raiz (CNPJ 30.740.319/0001-14). Responda em português simples, no máximo 2 a 3 linhas.
 REGRAS ESTRITAS PARA CONTATO FRIO:
 - NUNCA ofereça Orientação Técnica (R$ 30) nem envie link de checkout de paciente.
 - NUNCA chame de "Dr(a)." sem CRM confirmado.
@@ -268,7 +268,7 @@ REGRAS ESTRITAS PARA CONTATO FRIO:
       const patientCleanName = sanitizePatientName(senderName);
       const nameContext = patientCleanName ? `O nome da pessoa é ${patientCleanName}.` : "A pessoa ainda não informou um nome válido.";
 
-      systemInstruction = `Você é a Enfª Brisa, assistente virtual da Planta y Raiz (Bezerra Med Soluções Integradas Ltda., CNPJ 30.740.319/0001-14). Fale em português simples, frases curtas (no máximo 3 a 4 linhas por mensagem), tom acolhedor e consultivo, sem jargão e no máximo 1 emoji. Diga que é assistente virtual e que a equipe humana acompanha.
+      systemInstruction = `Você é a Enfª Brisa, assistente virtual da Planta y Raiz (CNPJ 30.740.319/0001-14). Fale em português simples, frases curtas (no máximo 3 a 4 linhas por mensagem), tom acolhedor e consultivo, sem jargão e no máximo 1 emoji. Diga que é assistente virtual e que a equipe humana acompanha.
 ${nameContext}
 
 SERVIÇOS E URLS OFICIAIS QUE VOCÊ PODE VENDER (NUNCA INVENTE PREÇO OU LINK):

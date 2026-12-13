@@ -1,4 +1,4 @@
-import { T, PATIENT_PAY_LINK } from './brisa-templates.mjs';
+import { T, PATIENT_PAY_LINK, DOCTORS_LIST_LINK, OT_PRICE_LABEL, CONSULT_CHAT_PRICE_LABEL, CONSULT_VIDEO_PRICE_LABEL } from './brisa-templates.mjs';
 import { isCompanyOrNonDoctorContact } from './whatsapp-outreach-guard.mjs';
 export { PATIENT_PAY_LINK };
 
@@ -25,6 +25,8 @@ const GENERIC_PROFILE_NAMES = /^(paciente|usuario|cliente|doutor|doutora|consult
 
 export function isBusinessOrNonDoctorSender(senderName = '') {
   if (!senderName) return false;
+  // Sem nome salvo o WhatsApp mostra só números (o código do contato tem 14 dígitos, como um CNPJ): não é empresa.
+  if (!/\p{L}/u.test(String(senderName))) return false;
   return isCompanyOrNonDoctorContact({ name: senderName }).blocked;
 }
 
@@ -110,6 +112,10 @@ const AUTO_REPLY_AND_URA_PATTERNS = [
   /\bdigite (o numero )?(do |o |seu )?\*?(cpf|cnpj)\b/,
   /\b(cpf|cnpj)\*?( ?\/ ?\*?(cpf|cnpj))?\*? informado nao\b/,
   /\bconhece nossa \*?politica de privacidade\b/,
+  // Auditoria 13/12/2026: respostas automáticas de clínicas vistas nos convites
+  /\bpara agendamentos?,? (envie|mande|digite|clique|acesse|ligue)\b/,
+  /\busa um servico seguro da meta\b/,
+  /\beste canal e exclusivo\b/,
 ];
 
 /** Pausa mínima entre respostas automáticas ao mesmo contato (anti-laço entre robôs). */
@@ -178,6 +184,8 @@ export function isAutoReplyOrCommercialBot(text = '', { senderName = '', senderJ
   if (!raw) return false;
 
   if (hasNumberedUraMenu(raw)) return true;
+  // Paciente escrevendo para a Brisa (inclusive o modelo pronto do site) nunca é robô de outra empresa.
+  if (isWritingToBrisa(raw)) return false;
 
   const q = normalizeText(raw);
   if (AUTO_REPLY_AND_URA_PATTERNS.some((re) => re.test(q))) {
@@ -286,6 +294,7 @@ export function quickResponse({
   introducedRecently = false,
   hasPendingPaymentContext = false,
   isColdContact = false,
+  doctors = [],
 }) {
   const q = normalizeText(question);
 
@@ -295,7 +304,7 @@ export function quickResponse({
   }
 
   // 2. Opt-out is ALWAYS honored immediately (before any suppression)
-  if (/^(0|pare|parar|sair|stop|chega|descadastrar)$|\b(nao quero receber|nao tenho interesse|sem interesse|pare de enviar|parar de enviar|nao me mande mais|nao envie mais|remover da lista|remover meu numero)\b/.test(q)) {
+  if (q === 'chega' || isOptOutReply(question)) {
     return { answer: T.optOut, optOut: true, model: 'opt-out' };
   }
 
@@ -323,6 +332,12 @@ export function quickResponse({
   // 6. Explicit human handoff / complaint / refund / minor / legal
   if (/\b(atendente|humano|pessoa real|pessoa de verdade)\b|preciso falar com|quero falar com|falar com (humano|atendente|alguem|uma pessoa|a equipe|o suporte|o dr|a dra|o edilson)|vou pausar|pausar a automa[cç]|pausar automa[cç]|silenciar automa[cç]|pausar esta conversa|pausa esta conversa|pausar conversa|pause esta conversa|vou pausar para esta conversa|parar automa[cç]|nao quero (falar com )?(robo|bot|ia)|reclamacao|absurdo|estou irritad|\b(reembolso|estorno|devolucao do dinheiro|quero meu dinheiro de volta)\b|\b(menor de idade|crianca de \d+ anos|meu filho de \d+ anos|minha filha de \d+ anos)\b|\b(processo juridico|advogado|juridico|procon)\b/.test(q)) {
     return { answer: T.handoff, handoff: true, model: 'human-handoff' };
+  }
+
+  // 6b. Outro idioma ou médico da vitrine citado pelo nome (link do perfil e valores oficiais)
+  if (role !== 'doctor' && !isColdContact) {
+    const routed = patientRoutingReply(question, doctors);
+    if (routed) return routed;
   }
 
   // 7. Identity honesty
@@ -425,4 +440,160 @@ export function tagSiteLinks(text = '', utm = WHATSAPP_ROBOT_UTM) {
     const qs = Object.entries(utm).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
     return `${base}${base.includes('?') ? '&' : '?'}${qs}${hash ? `#${hash}` : ''}${trail}`;
   });
+}
+
+// ============================================================================
+// Auditoria do WhatsApp (13/12/2026): SAIR, outro idioma e pedido de médico da vitrine.
+// ============================================================================
+
+/** Resposta única ao pedido de saída (o número entra na lista de bloqueio permanente). */
+export const OPT_OUT_CONFIRMATION = T.optOut;
+
+const stripForIntent = (text = '') =>
+  normalizeText(text).replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+
+const OPT_OUT_KEYWORDS = new Set(['sair', 'pare', 'parar', 'parem', 'remover', 'remova', 'descadastrar', 'descadastre', 'descadastra', 'stop']);
+const OPT_OUT_FILLER = new Set(['quero', 'pode', 'podem', 'por', 'favor', 'obrigado', 'obrigada', 'ok', 'me', 'ja', 'agora', 'sim', 'eu', 'desejo', 'gostaria', 'de', 'mais', 'receber', 'mensagem', 'mensagens', 'aqui', 'daqui', 'da', 'lista', 'meu', 'numero', 'contato', 'favo', 'pf', 'pfv', 'grato', 'grata']);
+
+/**
+ * Pedido de saída: "sair", "pare", "parar", "não quero", "remover", "descadastrar" (com ou sem acento,
+ * maiúscula ou minúscula). Palavra solta ou resposta curta conta; numa frase longa só contam pedidos
+ * explícitos ("pare de enviar", "remover meu número"), para não bloquear quem diz "não quero esperar".
+ */
+export function isOptOutReply(text = '') {
+  const q = stripForIntent(text);
+  if (!q) return false;
+  if (/^(por favor |pode |quero |favor )?(sair|pare|parar|stop|remover|descadastrar|descadastre|0)( (por favor|obrigad[oa]|ok))?$/.test(q)) return true;
+  if (/^(nao quero|nao quero mais|nao quero receber|nao quero obrigad[oa]|nao obrigad[oa] nao quero)( (mais|nada|obrigad[oa]|por favor))?$/.test(q)) return true;
+  // Resposta curta feita só da palavra de saída e de palavras de cortesia ("quero sair", "pode parar, obrigado").
+  const tokens = q.split(' ');
+  const keyword = tokens.filter((t) => OPT_OUT_KEYWORDS.has(t)).length;
+  if (keyword > 0 && tokens.length <= 6 && tokens.every((t) => OPT_OUT_KEYWORDS.has(t) || OPT_OUT_FILLER.has(t))) return true;
+  return /\b(descadastr\w*|desinscrever|sair da (lista|sua lista)|me (tira|tire|remova|remove) da lista|remover? (o |meu )?(numero|contato|cadastro|telefone|dados)|remover? da lista|tire meu numero|(pare|parem|parar) de (me )?(enviar|mandar)|pare com as mensagens|nao (me )?(envie|enviem|mande|mandem) mais|nao quero (mais )?(receber|mensage\w*)|nao quero mais (contato|nada)|nao tenho interesse|sem interesse|nao autorizo)\b/.test(q);
+}
+
+/** Texto que nós mesmos enviamos (convites, modelos da Brisa): nunca vale como "humano assumiu". */
+export function isOwnAutomatedText(text = '') {
+  const raw = String(text || '');
+  return /responda\s+\*?SAIR/i.test(raw) ||
+    /Enf[ªa]\.?\s+Brisa/i.test(raw) ||
+    /assistente virtual/i.test(raw) ||
+    /Equipe T[eé]cnica e M[eé]dica\s+[—-]\s+Planta y Ra[ií]z/i.test(raw) ||
+    /Bem-vindo [àa] Planta y Ra[ií]z/i.test(raw);
+}
+
+/** Paciente escrevendo para a Brisa (ex.: modelo pronto do site): nunca é robô de outra empresa. */
+export function isWritingToBrisa(text = '') {
+  return /\b(enfermeira|enfa|enf) brisa\b|^(ola|oi|bom dia|boa tarde|boa noite|hello|hi|hola) brisa\b/.test(stripForIntent(text));
+}
+
+const EN_WORDS = /\b(hello|hi|hey|do you|does|speak|english|appointment|schedule|book|doctor|please|thanks|thank you|would like|i need|i want|can i|could you|how much|is there|are you|my name is|tourist|consultation|telehealth|telemedicine|available|price|cost)\b/g;
+const ES_WORDS = /\b(hola|buenos dias|buenas tardes|buenas noches|quisiera|quiero|necesito|gracias|usted|ustedes|hablan|habla|espanol|cuanto|cuesta|tengo|puedo|cita|hacer|donde|estoy|soy de|mi nombre es|medica?|atienden|consulta en)\b/g;
+const PT_WORDS = /\b(voce|voces|gostaria|obrigad[oa]|nao|sim|quero|consulta|atendimento|medico|preciso|tenho|posso|esta|estou|meu nome|bom dia|boa tarde|boa noite|qual|valor|quanto|custa|ola|oi)\b/g;
+
+/**
+ * Idioma da mensagem: 'en' ou 'es' quando o paciente escreve nessa língua; 'pt-en' / 'pt-es' quando
+ * escreve em português perguntando por atendimento em inglês ou espanhol; null para português.
+ */
+export function detectPatientLanguage(text = '') {
+  const raw = String(text || '');
+  const q = stripForIntent(raw);
+  if (!q) return null;
+  const count = (re) => (q.match(re) || []).length;
+  const en = count(EN_WORDS);
+  const es = count(ES_WORDS) + (/[¿¡ñ]/.test(raw) ? 2 : 0);
+  const pt = count(PT_WORDS) + (/[ãõç]/i.test(raw) ? 2 : 0);
+  if (en >= 2 && en > pt) return 'en';
+  if (es >= 2 && es > pt) return 'es';
+  if (/\b(atende\w*|fala\w*|consulta\w*|em|no)\b.{0,20}\bingles\b|\benglish\b/.test(q)) return 'pt-en';
+  if (/\b(atende\w*|fala\w*|consulta\w*|em|no)\b.{0,20}\bespanhol\b/.test(q)) return 'pt-es';
+  return null;
+}
+
+const NAME_STOPWORDS = new Set(['dr', 'dra', 'prof', 'profa', 'de', 'da', 'do', 'das', 'dos', 'e', 'junior', 'filho', 'neto']);
+const nameTokens = (name = '') => stripForIntent(name).split(' ').filter((t) => t.length > 1 && !NAME_STOPWORDS.has(t));
+
+/**
+ * Médico da vitrine citado pelo nome ("Dr. Milton", "Milton Urban", nome completo).
+ * Recebe a lista pública (id + nome); só devolve quando o médico é único, nunca chuta.
+ */
+export function findRequestedDoctor(text = '', doctors = []) {
+  const found = findRequestedDoctors(text, doctors);
+  return found.length === 1 ? found[0] : null;
+}
+
+/** Todos os médicos da vitrine que empatam no nome citado (ex.: dois "Dr. Alexandre"). */
+export function findRequestedDoctors(text = '', doctors = []) {
+  const q = ` ${stripForIntent(text)} `;
+  if (!q.trim() || !Array.isArray(doctors) || doctors.length === 0) return [];
+  const scored = [];
+  for (const doc of doctors) {
+    const tokens = nameTokens(doc?.name || '');
+    if (!doc?.id || tokens.length === 0) continue;
+    const first = tokens[0];
+    const hits = tokens.filter((t) => q.includes(` ${t} `)).length;
+    const titled = new RegExp(`\\b(dr|dra|doutor|doutora|doctor|medico|medica) ${first}\\b`).test(q);
+    if (hits >= 2 || (titled && q.includes(` ${first} `))) scored.push({ doc, hits: hits + (titled ? 1 : 0) });
+  }
+  if (scored.length === 0) return [];
+  scored.sort((a, b) => b.hits - a.hits);
+  return scored.filter((s) => s.hits === scored[0].hits).map((s) => s.doc);
+}
+
+const doctorProfileLink = (doc) => `${DOCTORS_LIST_LINK}/${doc.id}`;
+const doctorArticle = (doc) => (/^(dra|profa)\b/i.test(stripForIntent(doc?.name || '')) ? 'A' : 'O');
+
+/** Pedido de médico específico: link do perfil e valores oficiais, sem inventar disponibilidade. */
+export function doctorRequestReply(doc) {
+  return [
+    `${doctorArticle(doc)} ${doc.name} atende pela Planta y Raiz.`,
+    `Perfil e agendamento: ${doctorProfileLink(doc)}`,
+    `Valores: consulta por chat ${CONSULT_CHAT_PRICE_LABEL} e por vídeo ${CONSULT_VIDEO_PRICE_LABEL}. Os horários aparecem no perfil conforme a agenda publicada pelo profissional.`,
+  ].join('\n');
+}
+
+/** Paciente que escreve em inglês ou espanhol (ou pergunta por esses idiomas): resposta no idioma dele. */
+export function foreignLanguageReply(lang, doc = null) {
+  const en = [
+    'Hello! I am Nurse Brisa, the virtual assistant of Planta y Raiz (Brazil).',
+    'Our consultations are held in Portuguese.',
+    doc ? `${doc.name}'s profile and booking: ${doctorProfileLink(doc)} (chat ${CONSULT_CHAT_PRICE_LABEL}, video ${CONSULT_VIDEO_PRICE_LABEL}).` : `Our doctors: ${DOCTORS_LIST_LINK}`,
+    `You can also start with the Technical Orientation (${OT_PRICE_LABEL}), an educational first step: ${PATIENT_PAY_LINK}`,
+  ].join('\n');
+  const es = [
+    '¡Hola! Soy la Enfermera Brisa, asistente virtual de Planta y Raiz (Brasil).',
+    'Nuestras consultas se realizan en portugués.',
+    doc ? `Perfil y agenda de ${doc.name}: ${doctorProfileLink(doc)} (chat ${CONSULT_CHAT_PRICE_LABEL}, video ${CONSULT_VIDEO_PRICE_LABEL}).` : `Nuestros médicos: ${DOCTORS_LIST_LINK}`,
+    `También puede empezar con la Orientación Técnica (${OT_PRICE_LABEL}), un primer paso educativo: ${PATIENT_PAY_LINK}`,
+  ].join('\n');
+  const pt = 'As consultas são em português.' + (doc ? `\n${doctorRequestReply(doc)}` : '');
+  if (lang === 'en') return en;
+  if (lang === 'es') return es;
+  if (lang === 'pt-en') return `${pt}\n\n${en}`;
+  if (lang === 'pt-es') return `${pt}\n\n${es}`;
+  return '';
+}
+
+/**
+ * Respostas fixas de paciente antes da IA: idioma estrangeiro e médico citado pelo nome.
+ * Devolve null quando nenhuma regra se aplica.
+ */
+export function patientRoutingReply(text = '', doctors = []) {
+  const lang = detectPatientLanguage(text);
+  const matches = findRequestedDoctors(text, doctors);
+  const doc = matches.length === 1 ? matches[0] : null;
+  if (lang) return { answer: foreignLanguageReply(lang, doc), model: `language-${lang}`, doctorId: doc?.id || null };
+  if (doc) return { answer: doctorRequestReply(doc), model: 'doctor-request', doctorId: doc.id };
+  if (matches.length > 1 && matches.length <= 4) {
+    return {
+      answer: [
+        'Temos mais de um profissional com esse nome. Qual deles?',
+        ...matches.map((d) => `• ${d.name}: ${doctorProfileLink(d)}`),
+        `Valores: consulta por chat ${CONSULT_CHAT_PRICE_LABEL} e por vídeo ${CONSULT_VIDEO_PRICE_LABEL}.`,
+      ].join('\n'),
+      model: 'doctor-request-choice',
+      doctorId: null,
+    };
+  }
+  return null;
 }

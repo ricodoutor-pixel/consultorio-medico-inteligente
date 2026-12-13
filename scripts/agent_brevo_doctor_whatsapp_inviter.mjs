@@ -1,18 +1,14 @@
 /**
  * scripts/agent_brevo_doctor_whatsapp_inviter.mjs
  *
- * 🌿 Planta y Raiz — Agente Oficial de Convites WhatsApp para Médicos
- * Atualizado por ordem expressa do Dr. Edilson em 26/11/2026:
- *
- * Regras estritas de segurança e governança:
- * - Cadência fixa: 1 convite a cada 15 minutos (mínimo rígido de 15 min)
- * - Operação 24x7 por padrão (sem restrição de dia nem de hora). Opcionalmente restringível via OUTREACH_HOURS=09-19
- * - Busca leads médicos em TODAS as fontes locais (repositório + scripts/) e TODAS as listas de médicos da Brevo
- * - Nunca repete o mesmo número (state invitedPhones + variantes com/sem 9º dígito/DDI)
- * - Respeita integralmente quem respondeu SAIR (blacklist opt-out) e contatos em atendimento humano
- * - Bloqueio rigoroso de PJ/empresas/clínicas/não-médicos (isCompanyOrNonDoctorContact)
- * - Jamais prefixa "Dr(a)." sem CRM confirmado (saudação neutra para leads sem CRM)
- * - Assinado pela Enfª Brisa, com link oficial de credenciamento e opção SAIR
+ * 🌿 Planta y Raiz — Boas-vindas por WhatsApp a profissionais cadastrados
+ * Regras do dono (13/12/2026), valem para qualquer disparo:
+ * - Só para quem se cadastrou como profissional E tem registro no conselho preenchido (banco oficial)
+ * - Nunca para conta removida, recusada, suspensa ou na lista de bloqueio (SAIR, LGPD)
+ * - No máximo 20 por dia, com intervalo aleatório de 20 a 45 minutos
+ * - Texto curto oficial (_shared/brisa-templates.mjs: doctorWelcome) com "Se não quiser receber, responda SAIR"
+ * - Listas antigas (CNES, Brevo, arquivos de leads) não são fonte de disparo; sem banco oficial, nada sai
+ * - PAUSADO pelo dono desde 10/12/2026: só volta ao PM2 quando ele pedir
  * - Trava PID exclusiva (rejeita instâncias sobrepostas no PM2/VPS)
  */
 
@@ -24,6 +20,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { BRISA_CONFIG, buildOfficialInvitationMessage } from './brisa_onboarding_config.mjs';
+import { doctorWelcome } from '../supabase/functions/_shared/brisa-templates.mjs';
+import {
+  DAILY_OUTREACH_LIMIT,
+  dailyQuota,
+  registerQuotaSend,
+  randomOutreachGapMs,
+  withOptOutFooter,
+  loadEligibleProfessionals,
+} from './lib/outreach-policy.mjs';
 import { preSendGuard, normalizeJid, sanitizeDoctorName } from './lib/brisa_security.mjs';
 import {
   getBrasiliaTimeParts,
@@ -1275,6 +1280,70 @@ export async function runOneInviteCycle({
   }
 }
 
+// ============================================================================
+// REGRA NOVA (dono, 13/12/2026): só profissional cadastrado com registro no conselho,
+// nunca conta removida/recusada/bloqueada, no máximo 20 por dia, intervalo aleatório e SAIR.
+// As listas antigas (CNES, Brevo, arquivos de leads) não são mais fonte de disparo.
+// ============================================================================
+
+export function buildRegisteredWelcome(contact = {}) {
+  const first = sanitizeDoctorName(String(contact.name || '')).split(/\s+/)[0] || '';
+  const salutation = /^[\p{L}][\p{L}'-]{1,}$/u.test(first) ? first : '';
+  return withOptOutFooter(doctorWelcome(salutation));
+}
+
+export function pickNextRegisteredProfessional(eligible = [], state = {}, { blacklist = new Set(), humanLocked = new Set() } = {}) {
+  const invitedKeys = buildInvitedPhoneKeySet(state);
+  for (const c of eligible) {
+    if (!c?.registeredProfessional) continue;
+    const phone = normalizeValidBrazilianMobile(c.phone);
+    if (!phone) continue;
+    if (hasPhoneMatch(blacklist, phone, c.email || '')) continue;
+    if (hasPhoneMatch(humanLocked, phone)) continue;
+    if (hasPhoneMatch(invitedKeys, phone) || (c.email && state?.invitedEmails?.[c.email])) continue;
+    return { ...c, phone };
+  }
+  return null;
+}
+
+export async function runRegisteredProfessionalCycle({ eligible, state, now = new Date(), random = Math.random }) {
+  if (!BRISA_COLD_OUTREACH_ENABLED) return { action: 'sleep', ms: 60000, reason: 'disabled' };
+  if (isGlobalPauseActive()) return { action: 'sleep', ms: 60000, reason: 'global_pause' };
+  if (!Array.isArray(eligible)) {
+    log('🛑 [SEM BANCO OFICIAL] Lista de profissionais cadastrados indisponível: nenhum envio.');
+    return { action: 'sleep', ms: 30 * 60 * 1000, reason: 'eligibility_unavailable' };
+  }
+  if (!isWithinOutreachHours(now)) return { action: 'sleep', ms: 15 * 60 * 1000, reason: 'outside_outreach_hours' };
+  const quota = dailyQuota(state, now);
+  if (quota.remaining <= 0) {
+    log(`✅ Cota do dia atingida (${quota.sent}/${quota.limit}). Próximo envio amanhã.`);
+    return { action: 'sleep', ms: 30 * 60 * 1000, reason: 'daily_quota' };
+  }
+  const conn = await checkInstanceStatus();
+  if (conn.state !== 'open') return { action: 'sleep', ms: 60000, reason: `evolution_${conn.state}` };
+
+  const candidate = pickNextRegisteredProfessional(eligible, state, { blacklist: loadBlacklist(), humanLocked: loadHumanLocked() });
+  if (!candidate) return { action: 'sleep', ms: QUEUE_REFRESH_INTERVAL_MS, reason: 'queue_empty', queueEmpty: true };
+
+  const msg = buildRegisteredWelcome(candidate);
+  log(`🎯 Profissional cadastrado selecionado (${candidate.councilType || 'conselho'} com registro).`);
+  const sendRes = await sendWhatsApp(candidate.phone, msg, { name: candidate.name, crm: candidate.crm }, now);
+  if (sendRes.sent) {
+    registerQuotaSend(state, now);
+    state.totalInvited++;
+    state.invitedPhones[candidate.phone] = { source: candidate.source, invited_at: new Date().toISOString() };
+    if (candidate.email) state.invitedEmails[candidate.email] = new Date().toISOString();
+    saveState(state);
+    const gap = randomOutreachGapMs(random);
+    log(`✅ Boas-vindas enviada (${state.outreachQuota.sent}/${DAILY_OUTREACH_LIMIT} hoje). Próxima em ${Math.round(gap / 60000)} min.`);
+    return { action: 'sent', ms: gap, phone: candidate.phone };
+  }
+  if (sendRes.retryLater) return { action: 'sleep', ms: 5 * 60 * 1000, reason: sendRes.reason };
+  state.invitedPhones[candidate.phone] = { excluded: true, reason: sendRes.reason, date: new Date().toISOString() };
+  saveState(state);
+  return { action: 'sleep', ms: 5000, reason: sendRes.reason };
+}
+
 function logStartupQueueReport(queue, state) {
   const evo = getEvoConfig();
   const brevo = getBrevoConfig();
@@ -1316,40 +1385,19 @@ export async function run() {
   process.on('SIGTERM', () => { releasePidLock(); process.exit(0); });
 
   const state = loadState();
-  let knownDoctors = loadKnownDoctors();
-  let knownPhones = new Set(knownDoctors.map((d) => (d.phone || '').replace(/\D/g, '')).filter(Boolean));
-  let knownNames = new Set(knownDoctors.map((d) => (d.name || '').toLowerCase().trim()).filter(Boolean));
-
-  let queue = await buildUnifiedDoctorQueue({ state, knownDoctors });
-  let lastQueueRefreshAt = Date.now();
-  logStartupQueueReport(queue, state);
+  let eligible = null;
+  let lastRefreshAt = 0;
+  log('🚀 AGENTE DE CONVITES WHATSAPP PARA MÉDICOS INICIADO — só profissionais cadastrados com registro no conselho, até ' + DAILY_OUTREACH_LIMIT + '/dia, intervalo aleatório, com SAIR.');
 
   while (true) {
     try {
-      // Recarrega todas as fontes periodicamente (1h) para capturar novos arquivos em scripts/ ou novos contatos na Brevo
-      if (Date.now() - lastQueueRefreshAt >= QUEUE_REFRESH_INTERVAL_MS) {
-        knownDoctors = loadKnownDoctors();
-        knownPhones = new Set(knownDoctors.map((d) => (d.phone || '').replace(/\D/g, '')).filter(Boolean));
-        knownNames = new Set(knownDoctors.map((d) => (d.name || '').toLowerCase().trim()).filter(Boolean));
-        queue = await buildUnifiedDoctorQueue({ state, knownDoctors });
-        lastQueueRefreshAt = Date.now();
-        log(
-          `🔄 Fila recarregada (todas as fontes): ${queue.eligiblePending} médicos pendentes elegíveis | Base unificada: ${queue.totalUniquePhones}`,
-        );
+      if (!Array.isArray(eligible) || Date.now() - lastRefreshAt >= QUEUE_REFRESH_INTERVAL_MS) {
+        eligible = await loadEligibleProfessionals({ extraBlockedPhones: [...loadBlacklist()] });
+        lastRefreshAt = Date.now();
+        log(Array.isArray(eligible) ? `🔄 Profissionais cadastrados elegíveis: ${eligible.length}` : '🛑 Banco oficial indisponível: nenhum envio.');
       }
-
-      const result = await runOneInviteCycle({
-        allLeads: queue.contacts,
-        knownPhones,
-        knownNames,
-        state,
-        includeBrevo: false, // Brevo já foi consolidado em queue.contacts
-      });
-
-      if (result.reason === 'queue_empty') {
-        lastQueueRefreshAt = 0; // força recarga completa no próximo ciclo após dormir
-      }
-
+      const result = await runRegisteredProfessionalCycle({ eligible, state });
+      if (result.reason === 'queue_empty' || result.reason === 'eligibility_unavailable') lastRefreshAt = 0;
       await new Promise((r) => setTimeout(r, result.ms));
     } catch (loopErr) {
       log(`⚠️ Erro no ciclo de convites WhatsApp: ${loopErr.message}`);

@@ -5,9 +5,9 @@
  * Reativado por autorização expressa do Dr. Edilson em 26/11/2026.
  *
  * Regras estritas de segurança e governança:
- * - Cota diária: 300 e-mails/dia via Brevo API (reset diário pelo calendário de Brasília)
+ * - Regra do dono (13/12/2026): só profissional cadastrado com registro no conselho, até 20 e-mails/dia (Brasília)
  * - Janela estrita: Segunda a Sábado, 09h às 19h BRT (America/Sao_Paulo)
- * - Cadência suave: 1 e-mail a cada 2 minutos (300 e-mails em 10h úteis, zero rajadas)
+ * - Intervalo aleatório de 20 a 45 minutos entre e-mails; sem banco oficial, nenhum e-mail sai
  * - Trava PID exclusiva (rejeita instâncias sobrepostas)
  * - Bloqueio rigoroso de PJ/empresas/clínicas/não-médicos (isCompanyOrNonDoctorContact)
  * - Jamais prefixa "Dr(a)." sem CRM confirmado (saudação neutra para leads sem CRM)
@@ -42,6 +42,12 @@ import {
   TECH_SUPERVISOR,
   DOCTOR_SIGNUP_LINK,
 } from '../supabase/functions/_shared/brisa-templates.mjs';
+import {
+  DAILY_OUTREACH_LIMIT,
+  MIN_OUTREACH_GAP_MS,
+  randomOutreachGapMs,
+  loadEligibleProfessionals,
+} from './lib/outreach-policy.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -93,15 +99,26 @@ export function isEmailScheduleAllowed(now = new Date()) {
 }
 
 const CADENCE_STEP_MS = 48 * 60 * 60 * 1000; // 48 horas entre etapas da régua
+// Regra do dono (13/12/2026) para qualquer disparo: no máximo 20 por dia, intervalo aleatório (20 a 45 min),
+// só para profissional cadastrado com registro no conselho (banco oficial) e sempre com SAIR.
 export const DAILY_BREVO_LIMIT = Math.min(
-  300,
-  Math.max(1, Number(process.env.BREVO_DAILY_LIMIT || 300)),
+  DAILY_OUTREACH_LIMIT,
+  Math.max(1, Number(process.env.BREVO_DAILY_LIMIT || DAILY_OUTREACH_LIMIT)),
 );
-// 10h úteis (09h–19h BRT = 600 min) / 300 e-mails = 1 e-mail a cada 2 minutos (120s)
-export const CADENCE_MS = Math.max(
-  60 * 1000,
-  Number(process.env.BREVO_CADENCE_MS || 2 * 60 * 1000),
-);
+export const CADENCE_MS = MIN_OUTREACH_GAP_MS;
+const ELIGIBILITY_REFRESH_MS = 60 * 60 * 1000;
+let eligibleEmailCache = { at: 0, emails: null };
+
+/** E-mails de profissionais cadastrados e elegíveis (banco oficial); null = banco indisponível, nada sai. */
+export async function getEligibleProfessionalEmails(now = Date.now()) {
+  if (eligibleEmailCache.emails && now - eligibleEmailCache.at < ELIGIBILITY_REFRESH_MS) return eligibleEmailCache.emails;
+  const list = await loadEligibleProfessionals();
+  eligibleEmailCache = {
+    at: now,
+    emails: Array.isArray(list) ? new Set(list.map((c) => String(c.email || '').toLowerCase().trim()).filter(Boolean)) : null,
+  };
+  return eligibleEmailCache.emails;
+}
 const BREVO_BLOCKED_BACKOFF_MS = 60 * 60 * 1000; // 60 min se Brevo responder 554 / 401 / 403
 
 function getBrasiliaDateKey(now = new Date()) {
@@ -257,7 +274,7 @@ function escapeHtml(str = '') {
 const LEGAL_FOOTER_HTML = `
   <tr>
     <td style="padding: 18px 30px; background-color: #0d1610; border-top: 1px solid #1f3a2b; font-size: 11.5px; color: #94a3b8; text-align: center; line-height: 1.5;">
-      <p style="margin: 0 0 6px 0;"><strong>Planta y Raiz</strong> · 30.740.319 EDILSON BEZERRA DA SILVA · CNPJ 30.740.319/0001-14</p>
+      <p style="margin: 0 0 6px 0;"><strong>Planta y Raiz</strong> · CNPJ 30.740.319/0001-14</p>
       <p style="margin: 0 0 6px 0;">Supervisão técnica da Orientação Técnica: ${TECH_SUPERVISOR} · WhatsApp oficial: (11) 99136-3154</p>
       <p style="margin: 0;">Contato profissional obtido em diretórios públicos de saúde (LGPD). Se não desejar mais receber nossos e-mails, responda <strong>SAIR</strong> que removeremos seu endereço imediatamente.</p>
     </td>
@@ -698,6 +715,13 @@ export async function runMultiPipelineBatch(maxPerRun = 1, options = {}) {
     return { processed: 0, quotaReached: true };
   }
 
+  // Só profissional cadastrado com registro no conselho; sem banco oficial, nenhum e-mail sai.
+  const eligibleEmails = options.eligibleEmails && typeof options.eligibleEmails.has === 'function' ? options.eligibleEmails : await getEligibleProfessionalEmails();
+  if (!eligibleEmails) {
+    log('🛑 [SEM BANCO OFICIAL] Lista de profissionais cadastrados indisponível: nenhum e-mail enviado.');
+    return { processed: 0, eligibilityUnavailable: true };
+  }
+
   const { crmKey, prioritizeCrmList, universalInviteMode } = getBrevoEnv();
   const isUniversal = Boolean(options.universalInviteMode ?? universalInviteMode);
   const optOutSet = loadOptOutSet();
@@ -712,6 +736,8 @@ export async function runMultiPipelineBatch(maxPerRun = 1, options = {}) {
     if (!email || !email.includes('@') || email.includes('example.com') || email.includes('teste') || email.endsWith('.fake')) {
       return 'skip';
     }
+
+    if (!eligibleEmails.has(email)) return 'skip';
 
     const entry = state.pipelineProgress[email] || { persona: isUniversal ? 'universal' : 'medico', step: 0, lastSentAt: 0, completed: false };
     // No modo universal (todos os públicos), contatos anteriormente pulados só por pj_blocked voltam a ser elegíveis se nunca receberam e-mail
@@ -936,12 +962,12 @@ export async function startPipelineDaemon() {
         await sleep(BREVO_BLOCKED_BACKOFF_MS);
         continue;
       }
-      if (result.outsideBusinessHours || result.quotaReached || result.paused) {
+      if (result.outsideBusinessHours || result.quotaReached || result.paused || result.eligibilityUnavailable) {
         await sleep(15 * 60 * 1000);
         continue;
       }
       if (result.processed > 0) {
-        await sleep(CADENCE_MS);
+        await sleep(randomOutreachGapMs());
       } else {
         log('ℹ️ Nenhum e-mail elegível agora (aguardando cadência de 48h ou novos leads). Nova checagem em 15 min...');
         await sleep(15 * 60 * 1000);

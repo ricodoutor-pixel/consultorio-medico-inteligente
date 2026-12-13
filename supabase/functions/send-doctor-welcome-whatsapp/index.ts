@@ -136,7 +136,7 @@ Para manter sua prioridade no rodízio de pacientes, destaque na vitrine médica
 👉 ${renewalLink || "https://www.plantayraiz.com.br/precos"}
 
 🛡️ *Seus Prontuários e Pacientes Estão Seguros:*
-Conforme as normas do CFM e a política de segurança da Planta y Raiz (Bezerra Med Soluções Integradas Ltda.), o histórico de seus pacientes e prontuários permanece 100% íntegro e arquivado de forma confidencial.
+Conforme as normas do CFM e a política de segurança da Planta y Raiz (CNPJ 30.740.319/0001-14), o histórico de seus pacientes e prontuários permanece 100% íntegro e arquivado de forma confidencial.
 
 Equipe de Gestão Médica | Planta y Raiz`;
 

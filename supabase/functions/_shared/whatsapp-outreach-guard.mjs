@@ -309,6 +309,11 @@ export function isCompanyOrNonDoctorContact(contact = {}) {
   const bioNorm = normalizeAscii(rawBio);
   const emailNorm = normalizeAscii(rawEmail);
 
+  // 1b. Conta removida/excluída (ex.: "Cadastro Removido" do CNES): nunca recebe nada (auditoria 13/12/2026)
+  if (/\b(cadastro|conta|registro|contato|usuario)s? (removid|excluid|apagad|cancelad|desativad|inativ)[oa]s?\b|\bdescadastrad[oa]\b/.test(nameNorm)) {
+    return { blocked: true, reason: 'removed_account' };
+  }
+
   // 2. Corporate name structural cues on rawName / rawCompany
   for (const text of [rawName, rawCompany].filter(Boolean)) {
     if (CORPORATE_NAME_STRUCTURE_PATTERNS.some((re) => re.test(text))) {

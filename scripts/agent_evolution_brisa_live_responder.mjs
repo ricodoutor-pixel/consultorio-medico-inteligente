@@ -18,6 +18,10 @@ import {
   isVerifiedBusinessMessage,
   AUTO_REPLY_MIN_INTERVAL_MS,
   tagSiteLinks,
+  isOptOutReply,
+  OPT_OUT_CONFIRMATION,
+  isOwnAutomatedText,
+  patientRoutingReply,
 } from '../supabase/functions/_shared/brisa-response-policy.mjs';
 import { T } from '../supabase/functions/_shared/brisa-templates.mjs';
 import {
@@ -67,6 +71,18 @@ const BLACKLIST_FILE = path.join(__dirname, 'evolution_optout_blacklist.json');
 const DOCTORS_LIST_FILE = path.join(__dirname, 'database_doctors_list.json');
 const PAUSE_GLOBAL_FILE = path.join(__dirname, 'PAUSE_AUTOMATION.flag');
 const N8N_ORIENTATION_FILE = path.join(__dirname, 'n8n_active_orientation_contacts.json');
+
+// Vitrine pública (aprovados e visíveis) para responder "quero consulta com o Dr. X" com o link do perfil.
+let VITRINE_DOCTORS = [];
+import('../supabase/functions/_shared/vitrine-doctors-data.ts')
+  .then((m) => { VITRINE_DOCTORS = (m.PUBLIC_PROFESSIONALS_DATA || []).map((d) => ({ id: d.id, name: d.name })); })
+  .catch(() => { VITRINE_DOCTORS = []; });
+
+// Nome do contato: quando o WhatsApp não tem nome salvo, o "nome" vem só com números (não é empresa).
+const contactDisplayName = (...names) => names.find((n) => typeof n === 'string' && /\p{L}/u.test(n)) || 'Contato';
+
+// SAIR: bloqueio permanente e uma única confirmação (só para pedido recente; pedido antigo bloqueia em silêncio).
+const OPT_OUT_REPLY_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 function isHandledByN8nOrientation(phone) {
   try {
@@ -1209,7 +1225,7 @@ async function logMessageToSupabase(remoteJid, messageText, direction = 'out', s
 }
 
 // Envio de texto com blindagem contra duplicatas, presença humana digitando e persistência em memória
-async function sendWhatsApp(recipient, text) {
+async function sendWhatsApp(recipient, text, sendOptions = {}) {
   const targetNumber = recipient.includes('@lid') ? recipient : recipient.replace(/\D/g, '');
   if (!targetNumber || targetNumber.length < 5) {
     log(`⚠️ Destinatário inválido (${recipient}). Envio ignorado.`);
@@ -1240,7 +1256,7 @@ async function sendWhatsApp(recipient, text) {
   }
 
   // 3. Guarda de pré-envio (pausa, opt-out, dry-run)
-  const guard = preSendGuard(targetNumber, text);
+  const guard = preSendGuard(targetNumber, text, { optOutConfirmation: sendOptions.optOutConfirmation === true });
   if (!guard.canSend) {
     log(`🛡️ ${guard.log}`);
     await logMessageToSupabase(targetNumber, text, 'out', 'Assistente Virtual Planta y Raíz [Dry-Run]');
@@ -1919,10 +1935,19 @@ async function askBrisaGemini(question, senderName, audience, recipient, { hasPe
     return `Vou passar para nossa equipe humana. Retornamos por aqui.`;
   }
 
+  // 1b. Paciente em inglês/espanhol ou pedindo um médico da vitrine pelo nome: link do perfil e valores oficiais
+  if (role !== 'doctor' && role !== 'pharmacy' && role !== 'opt_out' && !coldContact) {
+    const routed = patientRoutingReply(question, VITRINE_DOCTORS);
+    if (routed) {
+      log(`🧭 [ROTA ${routed.model}] ${recipient}${routed.doctorId ? ` → ${routed.doctorId}` : ''}`);
+      return routed.answer;
+    }
+  }
+
   // 2. Respostas locais especializadas por público
   let reply = null;
   if (role === 'opt_out') {
-    reply = `Entendido, removi seu número e não enviaremos novas mensagens. Obrigada pela atenção.`;
+    reply = OPT_OUT_CONFIRMATION;
   } else if (role === 'doctor') {
     // Se profissional fizer pergunta jurídica, de contrato ou pedir condição diferente de repasse, aciona handoff humano real imediatamente
     if (/\b(contrato|clausula|cláusula|juridic[oa]|jurídic[oa]|advogad[oa]|imposto|tribut|nota fiscal|cnpj|rpa|taxa diferente|outro repasse|negociar repasse|desconto na taxa)\b/i.test(question)) {
@@ -2244,13 +2269,34 @@ async function loop() {
           const lastMsg = chat.lastMessage;
           const lastMsgText = (lastMsg?.message?.conversation || lastMsg?.message?.extendedTextMessage?.text || '').trim();
           const normLastText = lastMsgText.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-          const lastIsAutoReply = !lastMsg?.key?.fromMe && isAutoReplyBot(lastMsgText, jid, chat.pushName || chat.name || '');
+          // 🛑 SAIR vale antes de tudo, mesmo com a conversa travada em modo humano ou pausada:
+          // bloqueio permanente + uma única confirmação (só se o pedido for recente).
+          if (
+            lastMsg && !lastMsg.key?.fromMe && lastMsgText && isOptOutReply(lastMsgText) &&
+            !isBlacklisted(canonical) && !isBlacklisted(jid)
+          ) {
+            registerOptOut(canonical, lastMsgText);
+            registerOptOut(jid, lastMsgText);
+            if (altJid) registerOptOut(altJid, lastMsgText);
+            if (lastMsg.key?.id) { processed.add(lastMsg.key.id); saveProcessed(processed); }
+            upsertLeadToSupabase(canonical, contactDisplayName(chat.pushName, chat.name), 'unknown', 'opt_out', { opt_out_text: lastMsgText.slice(0, 200) });
+            const ageMs = Date.now() - (Number(lastMsg.messageTimestamp) || 0) * 1000;
+            if (ageMs >= 0 && ageMs < OPT_OUT_REPLY_MAX_AGE_MS && !hasRecentlySent(canonical, OPT_OUT_CONFIRMATION)) {
+              const target = jid.includes('@lid') ? jid : jid.replace('@s.whatsapp.net', '').replace(/\D/g, '');
+              await sendWhatsApp(target, OPT_OUT_CONFIRMATION, { optOutConfirmation: true });
+            }
+            log(`🛑 [SAIR] ${canonical} pediu para sair: bloqueio permanente${ageMs < OPT_OUT_REPLY_MAX_AGE_MS ? ' e confirmação única' : ' (pedido antigo: sem resposta)'}.`);
+            continue;
+          }
+
+          const lastIsAutoReply = !lastMsg?.key?.fromMe && isAutoReplyBot(lastMsgText, jid, contactDisplayName(chat.pushName, chat.name));
           const isExplicitPause = !lastIsAutoReply && isPauseRequested(normLastText);
           const isHumanDemand = !lastIsAutoReply && /(humano|atendente|pessoa real|pessoa de verdade|preciso falar com|quero falar com|falar com (humano|atendente|alguem|uma pessoa|o dr|a dra|o doutor|a doutora|o edilson|a equipe|o suporte)|equipe humana|nao quero (falar com )?(robo|bot|ia))/i.test(normLastText);
 
           const mem = getContactMemory(jid);
           const isBotOrAutomation = 
-            (mem?.lastAnswerSent && lastMsgText.includes(mem.lastAnswerSent.slice(0, 30))) || 
+            (mem?.lastAnswerSent && lastMsgText.includes(mem.lastAnswerSent.slice(0, 30))) ||
+            isOwnAutomatedText(lastMsgText) ||
             lastMsgText.includes('assistente virtual') ||
             /m[eé]dicos?\s+prescritores?\s+s[oó]cios?/i.test(lastMsgText) ||
             lastMsgText.includes('marketing médico') ||
@@ -2357,7 +2403,8 @@ async function loop() {
 
                   const mem = getContactMemory(jid);
                   const isBotOrAutomation = 
-                    (mem?.lastAnswerSent && text.includes(mem.lastAnswerSent.slice(0, 30))) || 
+                    (mem?.lastAnswerSent && text.includes(mem.lastAnswerSent.slice(0, 30))) ||
+                    isOwnAutomatedText(text) ||
                     text.includes('assistente virtual') ||
                     /m[eé]dicos?\s+prescritores?\s+s[oó]cios?/i.test(text) ||
                     text.includes('marketing médico') ||
@@ -2407,7 +2454,7 @@ async function loop() {
               saveProcessed(processed);
 
               const firstMsg = newInbounds[0];
-              const senderName = firstMsg.pushName || chat.pushName || 'Contato';
+              const senderName = contactDisplayName(firstMsg.pushName, chat.pushName, chat.name);
 
               // 🔗 Vínculo dinâmico imediato LID <-> Telefone se disponível na mensagem
               const msgAltJid = firstMsg.key?.remoteJidAlt || firstMsg.participant || chat.remoteJidAlt || '';
@@ -2502,14 +2549,14 @@ async function loop() {
               }
 
               // 🛑 VERIFICAÇÃO 1: Opt-Out / LGPD ("0", "pare", "sair", "não quero", etc.)
-              if (checkOptOutSecurity(combinedText) || isOptOutRequested(combinedText)) {
+              // Regra única (13/12/2026): sair/pare/parar/não quero/remover/descadastrar → bloqueio permanente + 1 resposta.
+              if (isOptOutReply(combinedText)) {
                 registerOptOut(recipient, combinedText);
                 registerOptOut(canonical, combinedText);
                 upsertLeadToSupabase(canonical, senderName, 'unknown', 'opt_out', { opt_out_text: combinedText.slice(0, 200) });
                 log(`🛑 [OPT-OUT LGPD] Contato ${senderName} (${canonical}) solicitou descadastro total.`);
-                const optOutMsg = `Entendido. Já registramos seu pedido e não enviaremos novas mensagens por aqui. Agradecemos a atenção!`;
-                if (!hasRecentlySent(canonical, optOutMsg)) {
-                  await sendWhatsApp(recipient, optOutMsg);
+                if (!hasRecentlySent(canonical, OPT_OUT_CONFIRMATION)) {
+                  await sendWhatsApp(recipient, OPT_OUT_CONFIRMATION, { optOutConfirmation: true });
                 }
                 continue;
               }

@@ -263,10 +263,10 @@ describe('Agentes reativados — WhatsApp 15 min e Brevo 300/dia com guardrails 
     expect(crmMsg).toContain('Olá, Dr(a). Ana Paula');
   });
 
-  it('Brevo multi-pipeline opera com cota de 300/dia (2 min), bloqueia PJ, sem Dr(a). sem CRM e sem frases proibidas', async () => {
+  it('Brevo multi-pipeline: até 20/dia com intervalo aleatório (mín. 20 min), bloqueia PJ, sem Dr(a). sem CRM e sem frases proibidas', async () => {
     const brevo = await import('../../scripts/agent_brevo_multi_pipeline.mjs');
-    expect(brevo.DAILY_BREVO_LIMIT).toBe(300);
-    expect(brevo.CADENCE_MS).toBe(120000);
+    expect(brevo.DAILY_BREVO_LIMIT).toBe(20);
+    expect(brevo.CADENCE_MS).toBe(20 * 60 * 1000);
 
     const pjBlocked = brevo.buildDoctorEmailForStep({ name: 'Plan Saúde Cartão Benefícios Ltda', email: 'contato@plansaude.com.br' }, 1);
     expect(pjBlocked.allowed).toBe(false);
@@ -469,7 +469,7 @@ describe('Agentes reativados — WhatsApp 15 min e Brevo 300/dia com guardrails 
       child.kill('SIGTERM');
       await new Promise<void>((resolve) => child.on('exit', () => resolve()));
       expect(stdout).toContain('AGENTE BREVO MULTI-PIPELINE INICIADO');
-      expect(stdout).toContain('COTA: 300/DIA');
+      expect(stdout).toContain('COTA: 20/DIA');
 
       // 2. Testa runMultiPipelineBatch em horário comercial BRT (12:00 BRT) com 201 OK e depois 554 bloqueado
       process.env.BREVO_API_KEY = 'mock-brevo-key';
@@ -480,9 +480,18 @@ describe('Agentes reativados — WhatsApp 15 min e Brevo 300/dia com guardrails 
       process.env.BREVO_PIPELINE_PID_LOCK = lockFile;
       const brevo = await import('../../scripts/agent_brevo_multi_pipeline.mjs');
 
+      // Regra de 13/12/2026: só profissional cadastrado; aqui o teste libera a base local para medir o envio
+      const allRegistered = { has: () => true };
+      const noneRegistered = await brevo.runMultiPipelineBatch(1, {
+        now: new Date('2026-11-26T15:00:00Z'),
+        skipMxCheck: true,
+        eligibleEmails: new Set<string>(),
+      });
+      expect(noneRegistered.processed).toBe(0);
       const okRes = await brevo.runMultiPipelineBatch(1, {
         now: new Date('2026-11-26T15:00:00Z'), // Quinta 12:00 BRT
         skipMxCheck: true,
+        eligibleEmails: allRegistered,
       });
       expect(okRes.processed).toBe(1);
       expect(okRes.providerBlocked).toBe(false);
@@ -495,6 +504,7 @@ describe('Agentes reativados — WhatsApp 15 min e Brevo 300/dia com guardrails 
       const blockedRes = await brevo.runMultiPipelineBatch(1, {
         now: new Date('2026-11-26T15:05:00Z'),
         skipMxCheck: true,
+        eligibleEmails: allRegistered,
       });
       expect(blockedRes.processed).toBe(0);
       expect(blockedRes.providerBlocked).toBe(true);
@@ -577,6 +587,7 @@ describe('Agentes reativados — WhatsApp 15 min e Brevo 300/dia com guardrails 
         now: new Date('2026-11-28T13:00:00Z'), // Sáb 10:00 BRT
         skipMxCheck: true,
         skipLocalPool: true,
+        eligibleEmails: new Set(['med1@gmail.com', 'med2@gmail.com', 'bl@gmail.com']),
       });
       expect(r1.processed).toBe(1);
       expect(r1.brevoListOffset).toBe(3);
@@ -586,6 +597,7 @@ describe('Agentes reativados — WhatsApp 15 min e Brevo 300/dia com guardrails 
         now: new Date('2026-11-28T13:02:00Z'), // Sáb 10:02 BRT
         skipMxCheck: true,
         skipLocalPool: true,
+        eligibleEmails: new Set(['med1@gmail.com', 'med2@gmail.com', 'bl@gmail.com']),
       });
       expect(r2.processed).toBe(1);
       expect(r2.brevoListOffset).toBe(4);

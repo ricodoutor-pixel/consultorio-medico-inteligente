@@ -94,13 +94,14 @@ export const BRISA_CONFIG = {
 };
 
 import { formatDoctorAddressing } from '../supabase/functions/_shared/whatsapp-outreach-guard.mjs';
+import { doctorWelcome, COMPANY_LINE } from '../supabase/functions/_shared/brisa-templates.mjs';
 
 /**
  * Monta o texto de resposta sobre a origem do contato com saudação contextual
  */
 export function buildLgpdOriginReply(contactName = '') {
   const saudacao = contactName ? `${contactName}, ` : '';
-  return `${saudacao}${BRISA_CONFIG.ORIGEM_CONTATO_LGPD}\n\nNosso propósito é apresentar a profissionais com registro ativo em conselho a plataforma Planta y Raiz (${BRISA_CONFIG.EMPRESA.razaoSocial}, CNPJ ${BRISA_CONFIG.EMPRESA.cnpj}), com cadastro gratuito, prontuário CFM e repasse de 93% via PIX.`;
+  return `${saudacao}${BRISA_CONFIG.ORIGEM_CONTATO_LGPD}\n\nNosso propósito é apresentar a profissionais com registro ativo em conselho a plataforma ${COMPANY_LINE}, com cadastro gratuito, prontuário CFM e repasse de 93% via PIX.`;
 }
 
 /**
@@ -145,48 +146,6 @@ export function buildOfficialInvitationMessage(contactName = '', options = {}) {
     company: options?.company || '',
   });
   if (!addressing.allowed) return '';
-  const saudacao = addressing.salutation ? `Olá, ${addressing.salutation}` : 'Olá';
-  return `*Bem-vindo à Planta y Raíz — ${saudacao} | Como funciona o seu Consultório Virtual e Modelo de Parceria Profissional Planta y Raíz.*
-
-Prezado(a) Colega Médico(a) e Profissional da Saúde,
-
-É com grande satisfação que damos as boas-vindas à Planta y Raíz.
-
-Queremos compartilhar com transparência o propósito da nossa plataforma: nós não prestamos serviços clínicos a pacientes e não temos médicos contratados; nossa tecnologia existe exclusivamente para servir a você, médico e profissional da saúde. Desenvolvemos um ecossistema completo de telemedicina para que você tenha autonomia, segurança jurídica e tecnologia de ponta para atender os seus próprios pacientes.
-
-Diferente de outras plataformas no mercado que realizam captação e direcionamento em massa de pacientes, o nosso modelo é desenhado para empoderar, dar assistência e atender o médico e a sua prática profissional, protegendo a relação médico-paciente. Não temos campanhas de marketing direcionadas a pacientes e isso nunca será a nossa prioridade.
-
-*1. O que você recebe no Cadastro Gratuito*
-Ao realizar o seu cadastro na plataforma, sem qualquer taxa de adesão ou mensalidade inicial, você passa a ter acesso imediato a:
-
-• *Consultório Virtual Completo:* Ambiente integrado com sala de teleconsulta por vídeo criptografada, gestão de prontuário, histórico de atendimentos e emissão de orientações.
-• *Card Público com Exposição Institucional:* Uma página pública de perfil profissional, indexada nos motores de busca, contendo sua biografia, CRM, áreas de atuação e qualificações.
-• *Link Personalizado Exclusivo:* Um link direto (plantayraiz.com.br/profissionais) para você divulgar em suas redes sociais, bio do Instagram, WhatsApp e cartões de visita.
-
-*2. Como Funciona a Dinâmica de Pacientes e Consultas*
-A lógica operacional da Planta y Raíz é simples e justa:
-
-*Seus Pacientes Próprios (Canal Direto):*
-• Você compartilha o seu link personalizado com os seus seguidores e contatos.
-• O paciente acessa diretamente o seu perfil, escolhe o horário disponível na sua agenda e realiza o pagamento via Pix ou cartão.
-• A plataforma processa a cobrança de forma automatizada e com total segurança antifraude, retendo apenas uma taxa operacional de 7% por consulta concluída para cobrir custos de gateway, hospedagem e infraestrutura de telemedicina.
-• Os 93% restantes (Repasse líquido de 93%) são transferidos integralmente para você.
-
-*Distribuição de Pacientes Remanescentes (Tráfego Orgânico da Plataforma):*
-• Pacientes espontâneos que encontram o portal institucional sem a indicação direta de um profissional específico são direcionados prioritariamente para os médicos assinantes mensalistas.
-• Os profissionais cadastrados no plano gratuito participam dessa distribuição como fila de apoio: caso nenhum assinante esteja disponível ou online no momento exato em que o paciente busca o atendimento, o algoritmo busca automaticamente os médicos gratuitos que estiverem online e ativos na plataforma naquele instante.
-
-*3. Segurança, Cobrança e Profissionalismo*
-Você não precisa se preocupar com maquininhas, conferência manual de comprovantes Pix ou cobrança de pacientes em atraso. Nossa infraestrutura cuida do checkout seguro, da liberação automática da sala de consulta após a confirmação bancária e da proteção dos seus dados sob as diretrizes da LGPD e do Conselho Federal de Medicina.
-
-Seu consultório digital está pronto para operar hoje mesmo, logo após o seu cadastro. Copie e compartilhe o seu link exclusivo com todos e atenda de onde estiver; conte com a nossa retaguarda e expertise técnica para impulsionar a sua prática médica na telemedicina do Brasil.
-
-👉 *Cadastro gratuito:*
-${BRISA_CONFIG.URLS.cadastroProfissional}
-
-Atenciosamente,
-*Enfª Brisa, assistente virtual — Planta y Raíz*
-Plataforma de Infraestrutura e Tecnologia em Saúde · plantayraiz.com.br
-
-_(Para não receber novos avisos, responda SAIR)_`;
+  // Texto curto oficial (13/12/2026): fonte única em _shared/brisa-templates.mjs.
+  return doctorWelcome(addressing.salutation);
 }

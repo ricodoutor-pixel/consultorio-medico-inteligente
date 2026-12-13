@@ -96,16 +96,7 @@ export const PENDING_DOCS_DOCTORS = [
     ],
     activationLink: "https://plantayraiz.com.br/atualizar-documentos-medico"
   },
-  {
-    name: "Dr. Guilherme Campos Silva",
-    crm: "49694/PR",
-    email: "guilhermeccampos2@gmail.com",
-    missingDocs: [
-      "Cópia da Cédula do CRM-PR (frente e verso)",
-      "Documento oficial de Identificação com foto (RG ou CNH)"
-    ],
-    activationLink: "https://plantayraiz.com.br/atualizar-documentos-medico"
-  },
+  // Dr. Guilherme Campos Silva saiu desta lista (pedido LGPD art. 18; bloqueio permanente de disparos, 13/12/2026).
   {
     name: "Dr. João Pedro Girardello Detoni",
     crm: "42912/RS",

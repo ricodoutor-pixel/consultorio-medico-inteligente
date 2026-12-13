@@ -14,7 +14,8 @@ import {
   isBusinessOrNonDoctorSender,
   isPaymentClaimText,
 } from '../../supabase/functions/_shared/brisa-response-policy.mjs';
-import { FORBIDDEN_PHRASES } from '../../supabase/functions/_shared/brisa-templates.mjs';
+import { FORBIDDEN_PHRASES, T as BRISA_TEXTS } from '../../supabase/functions/_shared/brisa-templates.mjs';
+const OPT_OUT_CONFIRMATION_TEXT = BRISA_TEXTS.optOut;
 import {
   hasConfirmedCrm,
   isBusinessHoursBRT,
@@ -810,6 +811,12 @@ export function preSendGuard(jid, text, options = {}) {
       reason: 'DRY_RUN_ACTIVE',
       log: `[DRY-RUN] Simulação de envio para ${jid}: "${text.slice(0, 60)}..." (Disparo cancelado com sucesso)`
     };
+  }
+
+  // A confirmação única do SAIR é a única mensagem que passa pela lista de bloqueio e pela pausa
+  // (o número já foi bloqueado antes do envio, de propósito).
+  if (options.optOutConfirmation === true && cleanText === OPT_OUT_CONFIRMATION_TEXT) {
+    return { canSend: true };
   }
 
   // 2. Contato está na blacklist de opt-out?

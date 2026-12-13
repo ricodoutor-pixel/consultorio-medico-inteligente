@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CarFront, ChevronLeft, ChevronRight, ExternalLink, Lock, LockOpen, MapPinCheck } from "lucide-react";
+import { CarFront, ChevronLeft, ChevronRight, Clock, ExternalLink, HeartPulse, Lock, LockOpen, MapPinCheck, Sparkles, Stethoscope, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Navbar } from "@/components/Navbar";
 import { ClinicAgentPanel, useClinicAgent } from "@/components/presencial/ClinicAgentPanel";
 import { ClinicBrisa } from "@/components/presencial/ClinicBrisa";
+import { ClinicBrisaManagerPanel } from "@/components/presencial/ClinicBrisaManagerPanel";
+import { ClinicCrmPanel } from "@/components/presencial/ClinicCrmPanel";
 import { ReceiptCheck } from "@/components/presencial/ReceiptCheck";
 import { ClinicFinance } from "@/components/presencial/ClinicFinance";
 import { Badge } from "@/components/ui/badge";
@@ -113,6 +115,27 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
     },
   });
 
+  const overviewQ = useQuery({
+    queryKey: ["clinic-overview", clinic.id],
+    queryFn: async () => {
+      const { data, error } = await db.rpc("clinic_overview_stats", { _clinic: clinic.id });
+      if (error) throw error;
+      return data as {
+        opening_hours: string | null;
+        services_count: number;
+        doctor_name: string | null;
+        doctor_crm: string | null;
+        city: string | null;
+        state: string | null;
+        bookings_30d: number;
+        done_30d: number;
+        no_show_30d: number;
+        leads_count: number;
+        crm_contacts_count: number;
+      };
+    },
+  });
+
   const run = async (call: () => PromiseLike<{ error: unknown }>, fail: string) => {
     setBusy(true);
     const { error } = await call();
@@ -140,13 +163,35 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
     : [...new Set([...clinic.slot_hours.map((h) => `${String(h).padStart(2, "0")}:00`), ...(clinic.exam_times ?? []).map((t) => t.slice(0, 5))])].sort();
   const moveWeek = (n: number) => { const w = addDays(week, n); setWeek(w); setDay(w); };
 
+  const ov = overviewQ.data;
+  const attendancePct =
+    ov && ov.bookings_30d > 0
+      ? `${Math.round(((ov.bookings_30d - ov.no_show_30d) / ov.bookings_30d) * 100)}%`
+      : "—";
+
   return (
     <>
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-balance text-3xl font-black tracking-tight text-foreground">{clinic.name}</h1>
-          <p className="text-lg font-semibold text-primary">Escritório virtual</p>
-          {clinic.unit_label && <p className="max-w-2xl text-muted-foreground">{clinic.unit_label}</p>}
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-balance text-2xl font-black tracking-tight text-foreground sm:text-3xl">{clinic.name}</h1>
+            <Badge className="bg-emerald-500/15 text-emerald-700 border-emerald-500/30" variant="outline">
+              Unidade Ativa
+            </Badge>
+          </div>
+          <p className="text-base font-semibold text-primary">Escritório virtual · Gestão Clínica</p>
+          {clinic.unit_label && <p className="max-w-2xl text-sm text-muted-foreground">{clinic.unit_label}</p>}
+          {ov && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs text-muted-foreground">
+              {ov.opening_hours && (
+                <span className="inline-flex items-center gap-1"><Clock size={13} className="text-primary" /> {ov.opening_hours}</span>
+              )}
+              <span className="inline-flex items-center gap-1"><HeartPulse size={13} className="text-primary" /> {ov.services_count} serviços ativos</span>
+              {ov.doctor_name && ov.doctor_crm && (
+                <span className="inline-flex items-center gap-1"><Stethoscope size={13} className="text-primary" /> {ov.doctor_name} ({ov.doctor_crm})</span>
+              )}
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <ReceiptCheck clinicId={clinic.id} busy={busy} onArrived={(id) => mark(id, "arrived")} />
@@ -154,14 +199,31 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
         </div>
       </header>
 
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
         {kpis.map(([l, n]) => (
-          <div key={l} className="bg-background p-5"><dt className="text-muted-foreground">{l}</dt><dd className="text-4xl font-black tabular-nums text-foreground">{todayQ.isSuccess ? n : "—"}</dd></div>
+          <div key={l} className="bg-background p-4 sm:p-5"><dt className="text-xs text-muted-foreground">{l}</dt><dd className="text-3xl font-black tabular-nums text-foreground">{todayQ.isSuccess ? n : "—"}</dd></div>
         ))}
+        <div className="bg-background p-4 sm:p-5">
+          <dt className="text-xs text-muted-foreground">Leads / CRM</dt>
+          <dd className="text-3xl font-black tabular-nums text-foreground">
+            {overviewQ.isSuccess ? `${ov?.leads_count ?? 0} / ${ov?.crm_contacts_count ?? 0}` : "—"}
+          </dd>
+        </div>
+        <div className="bg-background p-4 sm:p-5">
+          <dt className="text-xs text-muted-foreground">Comparecimento (30d)</dt>
+          <dd className="text-3xl font-black tabular-nums text-primary">{overviewQ.isSuccess ? attendancePct : "—"}</dd>
+        </div>
       </dl>
 
       <Tabs defaultValue="hoje" className="space-y-4">
-        <TabsList><TabsTrigger value="hoje">Hoje</TabsTrigger><TabsTrigger value="agenda">Agenda</TabsTrigger><TabsTrigger value="financeiro">Financeiro</TabsTrigger><TabsTrigger value="assistente">WhatsApp</TabsTrigger></TabsList>
+        <TabsList className="flex h-auto flex-wrap justify-start gap-1">
+          <TabsTrigger value="hoje">Hoje</TabsTrigger>
+          <TabsTrigger value="agenda">Agenda</TabsTrigger>
+          <TabsTrigger value="crm" className="gap-1.5"><Users size={14} /> CRM & Leads</TabsTrigger>
+          <TabsTrigger value="brisa" className="gap-1.5"><Sparkles size={14} /> Enfª Brisa (Gestão & Laudos)</TabsTrigger>
+          <TabsTrigger value="financeiro">Financeiro</TabsTrigger>
+          <TabsTrigger value="assistente">WhatsApp</TabsTrigger>
+        </TabsList>
 
         <TabsContent value="hoje">
           {todayQ.isPending ? <p className="text-muted-foreground">Carregando</p>
@@ -204,6 +266,8 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
             </div>
           )}
         </TabsContent>
+        <TabsContent value="crm"><ClinicCrmPanel clinicId={clinic.id} /></TabsContent>
+        <TabsContent value="brisa"><ClinicBrisaManagerPanel clinicId={clinic.id} clinicName={clinic.name} /></TabsContent>
         <TabsContent value="financeiro"><ClinicFinance clinicId={clinic.id} /></TabsContent>
         <TabsContent value="assistente"><ClinicAgentPanel clinicId={clinic.id} /></TabsContent>
       </Tabs>

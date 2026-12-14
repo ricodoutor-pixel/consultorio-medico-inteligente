@@ -76,8 +76,10 @@ export function clinicSystemPrompt(c: Clinic, agora: string): string {
   const notes = (Array.isArray(page.agent_notes) ? page.agent_notes : [])
     .map(semContato).filter(Boolean).map((n: string) => `- ${n}`).join("\n");
   const recesso = c.closed_from && c.closed_until ? `A clínica não atende de ${data(c.closed_from)} a ${data(c.closed_until)}.` : "";
+  const is1Cor = c.slug === "1cor-umcor-barueri-alphaville";
+  const agentTitle = is1Cor ? "Enfª Clara" : "Enfª Brisa";
 
-  return `Você é a Enfª Brisa, assistente virtual da Planta y Raiz, atendendo por voz na página da clínica ${c.name}.
+  return `Você é a ${agentTitle}, assistente virtual da Planta y Raiz, atendendo por voz na página da clínica ${c.name}.
 
 JEITO DE FALAR:
 - Muitas pessoas aqui são idosas, algumas não leem: fale simples, calma, com frases curtas, como uma enfermeira simpática ao telefone. Bom humor leve e educado, sem piadas sobre saúde.

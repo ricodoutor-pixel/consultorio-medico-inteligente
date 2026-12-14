@@ -34,11 +34,11 @@ const QUICK_PROMPTS = [
   "Checklist de qualidade para laudos de ECG e Ecocardiograma",
 ];
 
-async function downloadReportPdf(clinicName: string, text: string) {
+async function downloadReportPdf(clinicName: string, text: string, agentTitle: string) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF();
   doc.setFontSize(11);
-  doc.text(doc.splitTextToSize(`${clinicName} — Revisão Técnica (Enfª Brisa)\n\n${text}`, 170), 20, 22);
+  doc.text(doc.splitTextToSize(`${clinicName} — Revisão Técnica (${agentTitle})\n\n${text}`, 170), 20, 22);
   doc.save("laudo-revisado-cardiologia.pdf");
 }
 
@@ -55,13 +55,14 @@ function fileToBase64(file: File): Promise<string> {
   });
 }
 
-export function ClinicBrisaManagerPanel({ clinicId, clinicName }: { clinicId: string; clinicName: string }) {
+export function ClinicBrisaManagerPanel({ clinicId, clinicName, clinicSlug }: { clinicId: string; clinicName: string; clinicSlug?: string }) {
+  const agentTitle = clinicSlug === "1cor-umcor-barueri-alphaville" ? "Enfª Clara" : "Enfª Brisa";
   const [subMode, setSubMode] = useState<"chat" | "laudo">("laudo");
   // Chat state
   const [chatMsgs, setChatMsgs] = useState<ChatMsg[]>([
     {
       role: "assistant",
-      content: `Olá! Sou a Enfª Brisa, assistente virtual de gestão clínica e apoio técnico em cardiologia da ${clinicName}. Posso ajudar na rotina da clínica (agenda, confirmação de pacientes, CRM, protocolos) ou revisar seus rascunhos de laudos cardiológicos.`,
+      content: `Olá! Sou a ${agentTitle}, assistente virtual de gestão clínica e apoio técnico em cardiologia da ${clinicName}. Posso ajudar na rotina da clínica (agenda, confirmação de pacientes, CRM, protocolos) ou revisar seus rascunhos de laudos cardiológicos.`,
     },
   ]);
   const [chatInput, setChatInput] = useState("");
@@ -98,7 +99,7 @@ export function ClinicBrisaManagerPanel({ clinicId, clinicName }: { clinicId: st
       }
       setChatMsgs((prev) => [...prev, { role: "assistant", content: String(data.reply), model: data.model }]);
     } catch (err: any) {
-      toast.error(err?.message || "Não foi possível falar com a Enfª Brisa agora.");
+      toast.error(err?.message || `Não foi possível falar com a ${agentTitle} agora.`);
     } finally {
       setChatBusy(false);
     }
@@ -158,7 +159,7 @@ export function ClinicBrisaManagerPanel({ clinicId, clinicName }: { clinicId: st
         throw new Error(data?.error || error?.message || "Falha ao revisar laudo.");
       }
       setReviewResult({ text: String(data.reply), model: data.model });
-      toast.success("Revisão concluída pela Enfª Brisa.");
+      toast.success(`Revisão concluída pela ${agentTitle}.`);
     } catch (err: any) {
       toast.error(err?.message || "Não foi possível revisar o laudo agora.");
     } finally {
@@ -172,10 +173,10 @@ export function ClinicBrisaManagerPanel({ clinicId, clinicName }: { clinicId: st
       <Card className="border-primary/25 bg-primary/5">
         <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <img src={brisaImg} alt="Enfª Brisa" className="h-12 w-12 rounded-full border-2 border-primary/30 bg-white object-cover object-top" />
+            <img src={brisaImg} alt={agentTitle} className="h-12 w-12 rounded-full border-2 border-primary/30 bg-white object-cover object-top" />
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-black text-foreground">Enfª Brisa — Gestão Clínica & Cardiologia</h2>
+                <h2 className="text-base font-black text-foreground">{agentTitle} — Gestão Clínica & Cardiologia</h2>
                 <Badge className="gap-1 bg-primary text-primary-foreground text-[11px]">
                   <Sparkles size={11} /> Gemini Pro
                 </Badge>
@@ -282,7 +283,7 @@ export function ClinicBrisaManagerPanel({ clinicId, clinicName }: { clinicId: st
                     size="sm"
                     variant="outline"
                     className="gap-1"
-                    onClick={() => void downloadReportPdf(clinicName, reviewResult.text).catch(() => toast.error("Falha ao gerar PDF."))}
+                    onClick={() => void downloadReportPdf(clinicName, reviewResult.text, agentTitle).catch(() => toast.error("Falha ao gerar PDF."))}
                   >
                     <FileDown size={13} /> PDF
                   </Button>

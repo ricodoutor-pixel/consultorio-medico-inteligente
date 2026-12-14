@@ -61,7 +61,7 @@ export async function handleClinicManagerRequest(
   const [memberRes, adminRes, clinicRes] = await Promise.all([
     admin.from("clinic_members").select("clinic_id").eq("clinic_id", clinicId).eq("user_id", userId).maybeSingle(),
     admin.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle(),
-    admin.from("partner_clinics").select("name, city, state, opening_hours, services").eq("id", clinicId).maybeSingle(),
+    admin.from("partner_clinics").select("slug, name, city, state, opening_hours, services").eq("id", clinicId).maybeSingle(),
   ]);
 
   if (!memberRes.data && !adminRes.data) {
@@ -77,7 +77,10 @@ export async function handleClinicManagerRequest(
     return { status: 400, payload: { ok: false, error: "Escreva uma mensagem ou anexe o laudo para revisão." } };
   }
 
-  const clinic = clinicRes.data as { name?: string; city?: string; state?: string; opening_hours?: string; services?: Array<{ name?: string; price?: number }> } | null;
+  const clinic = clinicRes.data as { slug?: string; name?: string; city?: string; state?: string; opening_hours?: string; services?: Array<{ name?: string; price?: number }> } | null;
+  const is1Cor = clinic?.slug === "1cor-umcor-barueri-alphaville";
+  const agentTitle = is1Cor ? "Enfª Clara" : "Enfª Brisa";
+  const effectiveSystemPrompt = is1Cor ? SYSTEM_PROMPT.replaceAll("Enfª Brisa", "Enfª Clara") : SYSTEM_PROMPT;
   const servicesList = Array.isArray(clinic?.services)
     ? clinic!.services.map((s) => `${s.name}${typeof s.price === "number" ? ` (R$ ${s.price})` : ""}`).join(", ")
     : "";
@@ -127,7 +130,7 @@ export async function handleClinicManagerRequest(
           headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
           signal: AbortSignal.timeout(45_000),
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: `${SYSTEM_PROMPT}\n\nCONTEXTO DA CLÍNICA:\n${clinicContext}` }] },
+            systemInstruction: { parts: [{ text: `${effectiveSystemPrompt}\n\nCONTEXTO DA CLÍNICA:\n${clinicContext}` }] },
             contents,
             generationConfig: {
               temperature: body.task === "revisar_laudo" ? 0.2 : 0.45,
@@ -156,6 +159,6 @@ export async function handleClinicManagerRequest(
 
   return {
     status: 502,
-    payload: { ok: false, error: `A Enfª Brisa não conseguiu responder agora (${lastErr}). Tente novamente em instantes.` },
+    payload: { ok: false, error: `A ${agentTitle} não conseguiu responder agora (${lastErr}). Tente novamente em instantes.` },
   };
 }

@@ -220,7 +220,7 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
           <TabsTrigger value="hoje">Hoje</TabsTrigger>
           <TabsTrigger value="agenda">Agenda</TabsTrigger>
           <TabsTrigger value="crm" className="gap-1.5"><Users size={14} /> CRM & Leads</TabsTrigger>
-          <TabsTrigger value="brisa" className="gap-1.5"><Sparkles size={14} /> Enfª Brisa (Gestão & Laudos)</TabsTrigger>
+          <TabsTrigger value="brisa" className="gap-1.5"><Sparkles size={14} /> {clinic.slug === "1cor-umcor-barueri-alphaville" ? "Enfª Clara" : "Enfª Brisa"} (Gestão & Laudos)</TabsTrigger>
           <TabsTrigger value="financeiro">Financeiro</TabsTrigger>
           <TabsTrigger value="assistente">WhatsApp</TabsTrigger>
         </TabsList>
@@ -267,7 +267,7 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
           )}
         </TabsContent>
         <TabsContent value="crm"><ClinicCrmPanel clinicId={clinic.id} /></TabsContent>
-        <TabsContent value="brisa"><ClinicBrisaManagerPanel clinicId={clinic.id} clinicName={clinic.name} /></TabsContent>
+        <TabsContent value="brisa"><ClinicBrisaManagerPanel clinicId={clinic.id} clinicName={clinic.name} clinicSlug={clinic.slug} /></TabsContent>
         <TabsContent value="financeiro"><ClinicFinance clinicId={clinic.id} clinicSlug={clinic.slug} /></TabsContent>
         <TabsContent value="assistente"><ClinicAgentPanel clinicId={clinic.id} /></TabsContent>
       </Tabs>

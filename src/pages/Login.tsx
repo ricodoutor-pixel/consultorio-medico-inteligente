@@ -377,9 +377,20 @@ export default function Login() {
                     disabled={loading}
                   >
                     {loading ? <Loader2 size={16} className="animate-spin mr-2" /> : null}
-                    {forgotMode ? "Enviar Link de Recuperação" : `Entrar no Portal ${selectedPortal.charAt(0).toUpperCase() + selectedPortal.slice(1)}`}
+                    {forgotMode ? "Enviar Link de Recuperação" : redirectTo?.includes("clinica") ? "Entrar no Painel da Clínica" : `Entrar no Portal ${selectedPortal.charAt(0).toUpperCase() + selectedPortal.slice(1)}`}
                     {!loading && <ArrowRight size={16} className="ml-2" />}
                   </Button>
+
+                  {!forgotMode && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full rounded-xl h-10 text-xs font-bold border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
+                      onClick={() => setForgotMode(true)}
+                    >
+                      Esqueci a senha
+                    </Button>
+                  )}
 
                   {forgotMode && (
                     <Button

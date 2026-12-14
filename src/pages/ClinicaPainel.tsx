@@ -8,6 +8,7 @@ import { ClinicAgentPanel, useClinicAgent } from "@/components/presencial/Clinic
 import { ClinicBrisa } from "@/components/presencial/ClinicBrisa";
 import { ClinicBrisaManagerPanel } from "@/components/presencial/ClinicBrisaManagerPanel";
 import { ClinicCrmPanel } from "@/components/presencial/ClinicCrmPanel";
+import { ClinicWhatsappQrModal } from "@/components/presencial/ClinicWhatsappQrModal";
 import { ReceiptCheck } from "@/components/presencial/ReceiptCheck";
 import { ClinicFinance } from "@/components/presencial/ClinicFinance";
 import { Badge } from "@/components/ui/badge";
@@ -165,6 +166,11 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
   const moveWeek = (n: number) => { const w = addDays(week, n); setWeek(w); setDay(w); };
 
   const ov = overviewQ.data;
+  const agentIdentity = resolveClinicAgentName({
+    slug: clinic.slug,
+    pageAgentName: clinic.page?.agent_name,
+    whatsappAgentName: agentQ.data?.agent_name,
+  });
   const attendancePct =
     ov && ov.bookings_30d > 0
       ? `${Math.round(((ov.bookings_30d - ov.no_show_30d) / ov.bookings_30d) * 100)}%`
@@ -194,7 +200,8 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
             </div>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <ClinicWhatsappQrModal clinicId={clinic.id} clinicName={clinic.name} agentTitle={agentIdentity.fullTitle} />
           <ReceiptCheck clinicId={clinic.id} busy={busy} onArrived={(id) => mark(id, "arrived")} />
           <Button variant="outline" asChild className="h-12 gap-2"><Link to={`/presencial/${clinic.slug}`}><ExternalLink size={16} /> Ver a página da clínica</Link></Button>
         </div>

@@ -45,15 +45,33 @@ function crumbs(path: string, name: string) {
   return list;
 }
 
+function escHtml(s: string): string {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
 function doctorRoute(path: string, id: string): SeoRoute | null {
   const p = professionals.find((x) => x.id === id);
   if (!p || !isPublicProfessionalVisible({ id: p.id, name: p.name, crm: p.crm })) return null;
   const isPhysician = p.category === "Médicos Prescritores" && (p.councilLabel ?? "CRM") === "CRM";
-  const specialty = publicPracticeAreas(p.tags)[0] || (isPhysician ? "Clínica Geral e Saúde Integrativa" : p.category);
+  const areas = publicPracticeAreas(p.tags);
+  const specialty = areas[0] || (isPhysician ? "Clínica Geral e Saúde Integrativa" : p.category);
   const council = councilOfCategory(p.category);
   const title = isPhysician || !council ? buildDoctorTitle(p.name, specialty) : buildProfessionalTitle(p.name);
   let description = isPhysician || !council ? buildDoctorDescription(p.name, p.crm) : buildProfessionalDescription(p.name, council, p.crm);
   if (description.length > 155) description = `${description.slice(0, 152)}...`;
+  const councilText = council ? `${council} ${p.crm}` : p.crm;
+  const bio = clean(p.bio || "");
+  const location = clean(p.location || "Atendimento online para todo o Brasil");
+  const staticBody =
+    `<noscript><main>` +
+    `<nav><a href="/">Início</a> › <a href="/profissionais">Profissionais</a> › ${escHtml(clean(p.name))}</nav>` +
+    `<h1>${escHtml(clean(p.name))} — ${escHtml(specialty)}</h1>` +
+    `<p><strong>Registro profissional verificado:</strong> ${escHtml(councilText)} · <strong>Categoria:</strong> ${escHtml(p.category)} · <strong>Atendimento:</strong> ${escHtml(location)}.</p>` +
+    (bio ? `<section><h2>Sobre o profissional</h2><p>${escHtml(bio)}</p></section>` : "") +
+    (areas.length ? `<section><h2>Áreas de atuação</h2><ul>${areas.map((a) => `<li>${escHtml(a)}</li>`).join("")}</ul></section>` : "") +
+    `<section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section>` +
+    `<p><a href="/profissionais">Ver todos os profissionais</a> · <a href="/orientacao-tecnica">Orientação Técnica (R$ 30)</a> · <a href="/presencial/1cor-umcor-barueri-alphaville">Atendimento presencial 1Cor (UMCOR)</a></p>` +
+    `</main></noscript>`;
   return {
     path,
     title,
@@ -62,6 +80,7 @@ function doctorRoute(path: string, id: string): SeoRoute | null {
     ogType: "profile",
     breadcrumbs: crumbs(path, clean(p.name)),
     jsonLd: isPhysician ? buildPhysicianJsonLd({ name: p.name, specialty, crm: p.crm, url: `${SITE}${path}` }) : undefined,
+    staticBody,
   };
 }
 

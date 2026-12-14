@@ -722,38 +722,62 @@
        "name": "Como será minha vida depois da cirurgia cardíaca?",
        "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A maioria das pessoas retoma a rotina gradualmente com acompanhamento cardiológico, reabilitação supervisionada na 1Cor (UMCOR) e controle rigoroso de pressão, colesterol, diabetes, sono e saúde emocional."
+        "text": "A maioria das pessoas conquista mais autonomia e qualidade de vida, retomando trabalho, caminhadas, viagens e rotina familiar de forma progressiva, com acompanhamento cardiológico, reabilitação supervisionada na 1Cor (UMCOR) e controle rigoroso de pressão, colesterol e diabetes."
        }
       },
       {
        "@type": "Question",
-       "name": "Quanto custa a reabilitação cardíaca?",
+       "name": "Quanto tempo leva a recuperação depois da cirurgia do coração?",
        "acceptedAnswer": {
         "@type": "Answer",
-        "text": "O programa completo custa R$ 3.060."
+        "text": "A fase inicial de cicatrização costuma levar de 4 a 6 semanas (podendo chegar a 60 dias para recuperação mais ampla das forças), variando conforme o tipo de cirurgia e a avaliação do cirurgião cardiovascular."
        }
       },
       {
        "@type": "Question",
-       "name": "Quanto tempo dura?",
+       "name": "Quando posso voltar a dirigir, trabalhar e fazer exercícios após cirurgia cardíaca?",
        "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Depende de cada pessoa. A equipe informa na avaliação."
+        "text": "O retorno é gradual e depende da liberação do cardiologista e do cirurgião. Exercícios orientados em programa de reabilitação cardíaca ajudam a recuperar o fôlego e a confiança com segurança monitorada."
        }
       },
       {
        "@type": "Question",
-       "name": "Como peço informações?",
+       "name": "Onde fazer reabilitação cardíaca em Barueri e Alphaville?",
        "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Fale com a Planta y Raiz pelo WhatsApp (11) 99136-3154 ou pelo chat do site."
+        "text": "Na Clínica 1Cor (UMCOR — União de Médicos do Coração), localizada na Av. Henriqueta Mendes Guerra, 616, ao lado da estação Barueri da CPTM, atendendo pacientes de Barueri, Alphaville, Tamboré e região."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Quanto custa a reabilitação cardíaca na Clínica 1Cor?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "O programa completo de reabilitação cardíaca custa R$ 3.060, com acompanhamento multidisciplinar (cardiologista, educador físico, fisioterapeuta, psicólogo e nutricionista)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Quais sinais de alerta exigem pronto-socorro no pós-operatório cardíaco?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Dor no peito, falta de ar forte, desmaio, febre, calafrios ou secreção/vermelhidão na cicatriz exigem atendimento imediato no pronto-socorro ou ligação para o 192 (SAMU)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Como agendar avaliação ou tirar dúvidas sobre o programa?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Fale com a equipe da Planta y Raiz pelo WhatsApp (11) 99136-3154 ou acesse a página da Clínica 1Cor (UMCOR) para agendar exames do coração online."
        }
       }
      ]
     }
    ]
   },
-  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/presencial\">Presencial</a> › Vida depois da cirurgia cardíaca e reabilitação em Barueri</nav><h1>Vida depois da cirurgia cardíaca: reabilitação na 1Cor (UMCOR) em Barueri</h1><p>Guia prático sobre a vida depois da cirurgia cardíaca e o programa de reabilitação supervisionada na Clínica 1Cor (UMCOR), em Barueri e Alphaville, com cardiologista, educador físico, fisioterapeuta, psicólogo e nutricionista.</p><p>Valor do programa completo: R$ 3.060.</p><section><h2>Para quem é indicado</h2><ul><li>Pessoas de risco cardiovascular moderado a alto</li><li>Insuficiência coronariana ou cardíaca</li><li>Pré e pós-transplante cardíaco e pós-operatório de cirurgia do coração</li><li>Desmaio reflexo (disautonomia)</li><li>Idosos com síndrome da fragilidade</li><li>Pacientes oncológicos</li></ul></section><section><h2>Como começa</h2><p>O início depende da liberação do cardiologista. O teste ergométrico ou a ergoespirometria ajudam a definir uma intensidade adequada para cada pessoa.</p></section><section><h2>As primeiras semanas depois da cirurgia</h2><p>Cansaço é comum. Caminhadas curtas, sono e alimentação leve costumam ajudar. Quem teve o osso do peito aberto não deve carregar peso nem forçar os braços pelo tempo que o cirurgião definir. Dirigir, trabalhar, viajar e voltar à vida íntima são combinados com o médico.</p></section><section><h2>Cuidar também do humor e do sono</h2><p>Medo, tristeza e insônia depois de um problema no coração são frequentes e merecem tratamento. A cannabis medicinal pode interagir com anticoagulantes e outros remédios do coração e nunca deve ser iniciada por conta própria.</p></section><section><h2>Quando pedir ajuda</h2><p>Dor no peito, falta de ar, desmaio, batimento muito acelerado, febre ou secreção na cicatriz: ligue 192 ou vá ao pronto-socorro.</p></section><section><h2>Perguntas frequentes</h2><h3>Como será minha vida depois da cirurgia cardíaca?</h3><p>A maioria das pessoas retoma a rotina gradualmente com acompanhamento cardiológico, reabilitação supervisionada na 1Cor (UMCOR) e controle rigoroso de pressão, colesterol, diabetes, sono e saúde emocional.</p><h3>Quanto custa a reabilitação cardíaca?</h3><p>O programa completo custa R$ 3.060.</p><h3>Quanto tempo dura?</h3><p>Depende de cada pessoa. A equipe informa na avaliação.</p><h3>Como peço informações?</h3><p>Fale com a Planta y Raiz pelo WhatsApp (11) 99136-3154 ou pelo chat do site.</p></section><ul><li><a href=\"/presencial/1cor-umcor-barueri-alphaville\">Clínica 1Cor (UMCOR) em Barueri</a></li><li><a href=\"/telemedicina\">Telemedicina</a></li><li><a href=\"/presencial/barueri/teste-ergometrico\">Teste ergométrico em Barueri</a></li><li><a href=\"/presencial/barueri/holter-mapa\">Holter e MAPA 24h em Barueri</a></li><li><a href=\"/presencial/barueri/canabidiol\">Canabidiol em Barueri</a></li></ul></main></noscript>"
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/presencial\">Presencial</a> › Vida depois da cirurgia cardíaca e reabilitação em Barueri</nav><h1>Vida depois da cirurgia cardíaca: reabilitação na 1Cor (UMCOR) em Barueri</h1><p>Como é a vida depois da cirurgia cardíaca (ponte de safena, troca de válvula, revascularização ou implante de marca-passo): guia completo sobre cicatrização, volta às atividades, alimentação, medicamentos e reabilitação supervisionada.</p><p>Na Clínica 1Cor (UMCOR — União de Médicos do Coração), ao lado da estação Barueri da CPTM (atendendo Barueri, Alphaville e Tamboré), o Programa de Reabilitação Cardíaca reúne cardiologista, educador físico, fisioterapeuta, psicólogo e nutricionista. Valor do programa completo: R$ 3.060.</p><section><h2>Como é a vida depois da cirurgia cardíaca nas primeiras 4 a 6 semanas</h2><p>As primeiras semanas depois da cirurgia cardíaca são de reconstrução gradual. O cansaço, a alteração leve do sono e a sensibilidade na região do peito são esperados porque o organismo direciona energia para a cicatrização.</p><p>Quem passou por abertura do osso do peito (esternotomia) precisa evitar carregar peso, empurrar objetos ou forçar os braços pelo prazo determinado pelo cirurgião cardiovascular. Caminhadas curtas em terreno plano, respeitando os sinais do corpo, estimulam a circulação sem sobrecarregar o coração.</p></section><section><h2>Reabilitação cardíaca supervisionada na Clínica 1Cor (UMCOR)</h2><p>A reabilitação cardíaca supervisionada é o principal fator de segurança para retomar autonomia e reduzir o risco de novos eventos após uma cirurgia no coração. O início acontece com liberação do cardiologista assistente.</p><p>Na Clínica 1Cor (UMCOR) em Barueri e Alphaville, exames como teste ergométrico e ergoespirometria definem a faixa segura de esforço para cada paciente, enquanto a equipe acompanha pressão arterial, frequência cardíaca e sintomas durante cada sessão.</p></section><section><h2>Alimentação cardioprotetora, medicamentos e rotina diária</h2><ul><li>Adesão rigorosa aos medicamentos prescritos na alta (anticoagulantes, remédios para pressão, batimentos e colesterol) — nunca suspenda nem altere doses por conta própria.</li><li>Alimentação cardioprotetora: redução de sódio (sal), controle de gorduras saturadas e ultraprocessados, priorizando verduras, frutas, fibras e hidratação conforme orientação médica.</li><li>Proibição total do cigarro: cessar o tabagismo protege as artérias e preserva o resultado da cirurgia.</li><li>Cuidados com a cicatriz cirúrgica: mantenha a região limpa e seca segundo o protocolo da alta hospitalar.</li></ul></section><section><h2>Quando voltar a trabalhar, dirigir, viajar e à vida íntima</h2><p>A maioria dos pacientes retoma uma vida ativa, independente e com menos falta de ar ou dor no peito do que antes da operação. O prazo para voltar a dirigir, trabalhar, fazer viagens longas e retomar a vida sexual depende do tipo de cirurgia e da evolução clínica, sempre liberado nas consultas de retorno com o cardiologista.</p></section><section><h2>Saúde emocional, sono e cuidado com interações medicamentosas</h2><p>Medo de esforço, ansiedade, tristeza ou insônia são frequentes na vida depois da cirurgia cardíaca e merecem acolhimento médico e psicológico.</p><p>A cannabis medicinal pode interagir com anticoagulantes e outros remédios cardiológicos; por isso, nunca deve ser iniciada sem avaliação conjunta do médico prescritor e do cardiologista.</p></section><section><h2>Para quem a reabilitação cardíaca na 1Cor (UMCOR) é indicada</h2><ul><li>Pós-operatório de cirurgia cardíaca (ponte de safena, revascularização, troca ou reparo valvar)</li><li>Pré e pós-transplante cardíaco</li><li>Insuficiência coronariana ou insuficiência cardíaca</li><li>Pessoas com risco cardiovascular moderado a alto</li><li>Desmaio reflexo (disautonomia)</li><li>Idosos com síndrome da fragilidade e pacientes oncológicos em acompanhamento</li></ul></section><section><h2>Sinais de alerta depois da cirurgia cardíaca (procure emergência)</h2><p>Dor no peito, falta de ar súbita ou intensa, desmaio, palpitação muito acelerada, febre, calafrios, inchaço súbito ou vermelhidão/secreção na cicatriz: ligue imediatamente para 192 (SAMU) ou procure o pronto-socorro.</p></section><section><h2>Perguntas frequentes</h2><h3>Como será minha vida depois da cirurgia cardíaca?</h3><p>A maioria das pessoas conquista mais autonomia e qualidade de vida, retomando trabalho, caminhadas, viagens e rotina familiar de forma progressiva, com acompanhamento cardiológico, reabilitação supervisionada na 1Cor (UMCOR) e controle rigoroso de pressão, colesterol e diabetes.</p><h3>Quanto tempo leva a recuperação depois da cirurgia do coração?</h3><p>A fase inicial de cicatrização costuma levar de 4 a 6 semanas (podendo chegar a 60 dias para recuperação mais ampla das forças), variando conforme o tipo de cirurgia e a avaliação do cirurgião cardiovascular.</p><h3>Quando posso voltar a dirigir, trabalhar e fazer exercícios após cirurgia cardíaca?</h3><p>O retorno é gradual e depende da liberação do cardiologista e do cirurgião. Exercícios orientados em programa de reabilitação cardíaca ajudam a recuperar o fôlego e a confiança com segurança monitorada.</p><h3>Onde fazer reabilitação cardíaca em Barueri e Alphaville?</h3><p>Na Clínica 1Cor (UMCOR — União de Médicos do Coração), localizada na Av. Henriqueta Mendes Guerra, 616, ao lado da estação Barueri da CPTM, atendendo pacientes de Barueri, Alphaville, Tamboré e região.</p><h3>Quanto custa a reabilitação cardíaca na Clínica 1Cor?</h3><p>O programa completo de reabilitação cardíaca custa R$ 3.060, com acompanhamento multidisciplinar (cardiologista, educador físico, fisioterapeuta, psicólogo e nutricionista).</p><h3>Quais sinais de alerta exigem pronto-socorro no pós-operatório cardíaco?</h3><p>Dor no peito, falta de ar forte, desmaio, febre, calafrios ou secreção/vermelhidão na cicatriz exigem atendimento imediato no pronto-socorro ou ligação para o 192 (SAMU).</p><h3>Como agendar avaliação ou tirar dúvidas sobre o programa?</h3><p>Fale com a equipe da Planta y Raiz pelo WhatsApp (11) 99136-3154 ou acesse a página da Clínica 1Cor (UMCOR) para agendar exames do coração online.</p></section><ul><li><a href=\"/presencial/1cor-umcor-barueri-alphaville\">Clínica 1Cor (UMCOR) em Barueri</a></li><li><a href=\"/telemedicina\">Telemedicina</a></li><li><a href=\"/presencial/barueri/teste-ergometrico\">Teste ergométrico em Barueri</a></li><li><a href=\"/presencial/barueri/holter-mapa\">Holter e MAPA 24h em Barueri</a></li><li><a href=\"/presencial/barueri/canabidiol\">Canabidiol em Barueri</a></li></ul></main></noscript>"
  },
  {
   "path": "/medico-presencial",
@@ -1538,7 +1562,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Milton Dimas Tadeu Urban</nav><h1>Dr. Milton Dimas Tadeu Urban — Pediatria</h1><p><strong>Registro profissional verificado:</strong> 58169/SP · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico graduado pela tradicional Universidade Federal do Rio de Janeiro (UFRJ) em 1986, com 38 anos de sólida atuação médica e pediátrica. Devidamente inscrito no CRM 58169/SP em situação regular, possui especialização voltada para neurodesenvolvimento e acolhimento dedicado a pacientes com Transtorno do Espectro Autista (TEA). Prescritor experiente de fitocanabinoides, oferece acompanhamento humanizado e próximo para famílias e pacientes com planos terapêuticos individualizados.</p></section><section><h2>Áreas de atuação</h2><ul><li>Pediatria</li><li>Autismo Infantil (TEA)</li><li>Cannabis Medicinal</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-barbara-matos",
@@ -1585,7 +1610,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Barbara Eliane Matos</nav><h1>Dra. Barbara Eliane Matos — Cannabis Medicinal</h1><p><strong>Registro profissional verificado:</strong> 12361/SC (Regular) · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Graduada em Medicina pela Universidade de Taubaté, com 22 anos de atuação em Medicina da Comunidade e Família, pós-graduada em Psiquiatria e Medicina Canabinoide e especialização em Transtorno do Espectro Autista (TEA). Ampla experiência na prescrição de canabinoides em ansiedade, insônia, dores crônicas e neuropáticas, doenças degenerativas, saúde da mulher e dependência química.</p></section><section><h2>Áreas de atuação</h2><ul><li>Cannabis Medicinal</li><li>Medicina de Família</li><li>Psiquiatria</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-geovana-torres",
@@ -1632,7 +1658,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Geovana Torres Mozaner</nav><h1>Dra. Geovana Torres Mozaner — Clínica Geral</h1><p><strong>Registro profissional verificado:</strong> 98083/MG • 247790/SP · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médica graduada pela Faculdade de Ciências Médicas e da Saúde de Juiz de Fora (FCMS/JF) em 2023. Inscrita no CRM 98083/MG e CRM 247790/SP (situação regular no CFM). Atuação focada em Clínica Geral, Medicina Canabinoide, acolhimento humanizado, manejo integrativo e promoção da qualidade de vida.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Geral</li><li>Medicina Integrativa</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-daniel-kobayashi",
@@ -1679,7 +1706,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Daniel Kobayashi Colombo</nav><h1>Dr. Daniel Kobayashi Colombo — Clínica Geral</h1><p><strong>Registro profissional verificado:</strong> 5460/RO • 10346/MT · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico graduado pela Fundação Universidade Federal de Rondônia (UNIR) em 2018, com registro regular no CRM 10346/MT e CRM 5460/RO. Possui sólida trajetória em atenção primária e medicina comunitária pelo programa Mais Médicos, além de ampla experiência em urgência, emergência e pronto atendimento no Centro-Oeste e Norte do país. Atua em Clínica Geral Integrativa e Medicina Canabinoide, dedicando-se ao tratamento humanizado e baseado em evidências de dores crônicas, estresse, ansiedade e insônia. Destaca-se pela comunicação clara, acessibilidade e acolhimento caloroso, ajudando o paciente a reconquistar bem-estar e vitalidade.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Geral</li><li>Medicina Integrativa</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-jose-geraldo",
@@ -1726,7 +1754,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. José Geraldo Barbugli Abbade Filho</nav><h1>Dr. José Geraldo Barbugli Abbade Filho — Medicina do Trabalho</h1><p><strong>Registro profissional verificado:</strong> 32584/MG · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico graduado pela tradicional Escola Superior de Ciências da Santa Casa de Misericórdia de Vitória (EMESCAM) em 1989, com 37 anos de dedicação à medicina. Inscrito no CRM 32584/MG, é Especialista com RQE Nº 12598 em Medicina do Trabalho, com trajetória consolidada no Hospital São Domingos e Unimed Uberaba. Atua de forma pioneira na aplicação de fitocanabinoides voltada para a saúde ocupacional e qualidade de vida na maturidade, oferecendo cuidado humanizado para dores osteomusculares crônicas (LER/DORT, coluna, fibromialgia), burnout, estresse e distúrbios do sono. Seus pacientes destacam sua postura atenciosa, didática e profundamente acolhedora.</p></section><section><h2>Áreas de atuação</h2><ul><li>Medicina do Trabalho</li><li>Medicina Integrativa</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-ana-karoliny",
@@ -1773,7 +1802,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Ana Karoliny Martins</nav><h1>Dra. Ana Karoliny Martins — Medicina de Família</h1><p><strong>Registro profissional verificado:</strong> 13942/RN · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médica com atuação em Medicina de Família e Comunidade e Medicina Canabinoide, graduada pela Universidad de Aquino Bolivia em 2018 com diploma revalidado pelo Centro Universitário UNIRG. Devidamente inscrita no CRM 13942/RN em situação regular, dedica-se ao cuidado humanizado, ciência e acolhimento, com foco no uso terapêutico consciente dos canabinoides e na promoção da qualidade de vida com planos terapêuticos individualizados.</p></section><section><h2>Áreas de atuação</h2><ul><li>Medicina de Família</li><li>Cuidado Humanizado</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-albert-machado",
@@ -1820,7 +1850,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Albert Machado Tenorio</nav><h1>Dr. Albert Machado Tenorio — Medicina de Família</h1><p><strong>Registro profissional verificado:</strong> 16118/PB • 34660/PE (RQE: 19896) · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Especialista em Medicina de Família e Comunidade (RQE Nº 19896). Formado pelo Centro Universitário de João Pessoa em 2023. Atua com o CRM 16118/PB (Situação Regular) e CRM 34660/PE (Situação Regular). Dedicado ao acompanhamento contínuo e acolhimento focado na saúde integrativa e no bem-estar do paciente, com expertise na adoção de terapias canabinoides.</p></section><section><h2>Áreas de atuação</h2><ul><li>Medicina de Família</li><li>Cannabis Medicinal</li><li>Saúde Integrativa</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-sadi-menta",
@@ -1867,7 +1898,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Sadi Roberto Menta</nav><h1>Dr. Sadi Roberto Menta — Psiquiatria</h1><p><strong>Registro profissional verificado:</strong> 16301/SC · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>UFPEL 1999. Pós-graduação em Psiquiatria, Autismo, Cannabis Medicinal e Psicanálise. Especialista em Medicina Legal e Perícia Médica (RQE Nº 21448). Atendimento humanizado e foco no acolhimento ao paciente.</p></section><section><h2>Áreas de atuação</h2><ul><li>Psiquiatria</li><li>Autismo</li><li>Perícia Médica</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-mariana-alves",
@@ -1914,7 +1946,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Mariana Alves Rezende</nav><h1>Dra. Mariana Alves Rezende — Clínica Geral</h1><p><strong>Registro profissional verificado:</strong> 135012-9/RJ · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médica graduada pela Universidade Federal do Acre (UFAC) e inscrita no CRM 135012-9/RJ, com atuação destacada em Medicina Canabinoide, Fitoterapia, Medicina Preventiva e Saúde Integrativa. Desenvolveu pesquisas em práticas integrativas e participou de projetos de saúde comunitária e intercultural em aldeias da Amazônia (Projeto Ixmin Rua / aldeia Shanenawá), unindo rigor científico à sabedoria terapêutica das plantas medicinais. Seu atendimento diferencia-se pelo acolhimento afetuoso, investigação minuciosa do estilo de vida e planos terapêuticos personalizados com fitocanabinoides para reequilíbrio físico e bem-estar integral.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Geral</li><li>Fitoterapia</li><li>Prescritora</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-breno-boueri",
@@ -1961,7 +1994,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Breno Boueri Affonso</nav><h1>Dr. Breno Boueri Affonso — Diagnóstico por Imagem</h1><p><strong>Registro profissional verificado:</strong> 75492/SP · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico graduado pela Universidade de Mogi das Cruzes (UMC) em 1992, com mais de 32 anos de sólida atuação médica. Devidamente inscrito no CRM 75492/SP em situação regular, é Especialista com RQE Nº 58756 em Diagnóstico por Imagem, com atuação de destaque em Radiologia Intervencionista e Angiorradiologia. Aliando vasta experiência clínica e precisão diagnóstica ao potencial terapêutico da Medicina Endocanabinoide, dedica-se ao tratamento humanizado e baseado em evidências de dores crônicas, distúrbios inflamatórios e melhora global da qualidade de vida. Seus pacientes encontram acolhimento, conduta ética e acompanhamento longitudinal próximo.</p></section><section><h2>Áreas de atuação</h2><ul><li>Diagnóstico por Imagem</li><li>Radiologia Intervencionista</li><li>Cannabis Medicinal</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-joao-pedro",
@@ -2008,7 +2042,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. João Pedro Girardello Detoni</nav><h1>Dr. João Pedro Girardello Detoni — Clínica Médica</h1><p><strong>Registro profissional verificado:</strong> 42912/RS (Regular) RQE: 35641 · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico formado pela Universidade de Passo Fundo (UPF) em 2016, com Especialização e RQE Nº 35641 em Clínica Médica e CRM 42912/RS. Atua como Professor Preceptor do curso de Medicina da URI (Erechim), exercendo papel ativo na formação de novos médicos, além de integrar o corpo clínico hospitalar da região. Une sólida vivência clínica à medicina canabinoide e integrativa, sendo referência no manejo seguro de dor crônica, fibromialgia, ansiedade, insônia e otimização da longevidade, sempre com um acompanhamento personalizado, acolhedor e fundamentado na ciência.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Médica</li><li>Dor Crônica</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-grace-conceicao",
@@ -2055,7 +2090,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Grace Adriana Lopes Conceição</nav><h1>Dra. Grace Adriana Lopes Conceição — Psiquiatria</h1><p><strong>Registro profissional verificado:</strong> 190386/SP • 10372/BA · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médica graduada pela Escola Bahiana de Medicina e Saúde Pública (EBMSP, CRM 190.386/SP), pós-graduada em Psiquiatria pelo IPEMED e com extensão em Saúde Mental pela UNIFESP. Membro prescritora da Sociedade Brasileira de Estudos da Cannabis (SBEC), possui mais de duas décadas de liderança na psiquiatria brasileira, tendo atuado como Diretora Geral do Hospital Juliano Moreira e com destacada prática em psiquiatria hospitalar e forense. Sua abordagem integra a psicofarmacologia moderna à modulação do sistema endocanabinoide, oferecendo um acolhimento ético, empático e transformador no tratamento de ansiedade, depressão, insônia crônica, estresse pós-traumático e equilíbrio emocional.</p></section><section><h2>Áreas de atuação</h2><ul><li>Psiquiatria</li><li>Saúde Mental</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-raissa-chagas",
@@ -2102,7 +2138,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Raíssa Ruperto Souza das Chagas</nav><h1>Dra. Raíssa Ruperto Souza das Chagas — Clínica Geral</h1><p><strong>Registro profissional verificado:</strong> 26470/DF · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médica graduada pela Universidade Federal de Alagoas, com pós-graduação em Medicina Integrativa pela UNIUBE, especialização em Cuidados Paliativos e Terapia da Dor pela PUC-MG, e Mestra em Saúde da População e Comunidade pela Universidade de Saskatchewan no Canadá. Devidamente inscrita no CRM 26470/DF em situação regular, é prescritora de fitocanabinoides há mais de 4 anos, oferecendo atendimento empático, acolhedor e com sólido embasamento científico focado no controle de dor crônica, ansiedade e qualidade de vida.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Geral</li><li>Medicina Integrativa</li><li>Terapia da Dor</li><li>Cannabis Medicinal</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-diego-cartaxo",
@@ -2149,7 +2186,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Diego Cartaxo Jacome</nav><h1>Dr. Diego Cartaxo Jacome — Clínica Geral</h1><p><strong>Registro profissional verificado:</strong> 14828/PB (Regular) · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico graduado pela Faculdade de Ciências Médicas da Paraíba (FCMPB, CRM 14828/PB), com mais de 5 anos de experiência clínica em assistência hospitalar, urgência e emergência e medicina do trabalho. Dedica sua prática à Nutrologia, saúde metabólica, emagrecimento saudável, fitoterapia e suplementação individualizada, integrando de maneira pioneira a medicina canabinoide ao cuidado global. Através da modulação do sistema endocanabinoide, atua eficazmente no controle da inflamação crônica, estresse, regulação do sono e resgate da vitalidade do paciente, oferecendo um atendimento meticuloso e acolhedor.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Geral</li><li>Nutrologia</li><li>Cannabis Medicinal</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-luiz-medina",
@@ -2196,7 +2234,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Prof. Dr. Luiz Roberto Medina dos Santos</nav><h1>Prof. Dr. Luiz Roberto Medina dos Santos — Cirurgia de Cabeça e Pescoço</h1><p><strong>Registro profissional verificado:</strong> 11496/SC (Regular) · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Professor Livre-Docente e Doutor em Medicina pela Faculdade de Medicina da USP (FMUSP - turma 1975), com residência no Hospital das Clínicas (HC-FMUSP). Com 50 anos de trajetória médica exemplar, foi Coordenador de Cirurgia de Cabeça e Pescoço do Hospital Gov. Celso Ramos, Supervisor de Residência Médica no CEPON e Vice-Presidente da SBCCP. Uma das maiores referências do país em medicina canabinoide, é Coordenador da Comissão Temática de Prescrição da Sociedade Brasileira de Estudo da Cannabis (SBEC) e autor do Guia Prático de Prescrição de Cannabis. Com formação complementar pela UNIFESP, UNICAMP e WeCann Academy, une autoridade científica incontestável a um atendimento humanizado no manejo de dor crônica, suporte oncológico e cuidados paliativos.</p></section><section><h2>Áreas de atuação</h2><ul><li>Cirurgia de Cabeça e Pescoço</li><li>Cannabis Medicinal</li><li>Oncologia</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-ingrid-chiullo",
@@ -2243,7 +2282,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Ingrid Chiullo Miranda</nav><h1>Dra. Ingrid Chiullo Miranda — Clínica Geral</h1><p><strong>Registro profissional verificado:</strong> 216629/SP (Regular) · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médica formada pela Universidad Tecnica Privada Cosmos (2018), com revalidação pela UFMG. Atua nos estados de São Paulo (CRM 216629/SP - Regular) e Minas Gerais (CRM 84187/MG). Presta atendimento focado na melhoria da qualidade de vida dos pacientes por meio do acolhimento humano e orientações voltadas à medicina canabinoide e clínica geral.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Geral</li><li>Cannabis Medicinal</li><li>Saúde e Bem-estar</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-arthur-barretto",
@@ -2264,7 +2304,8 @@
     "name": "Dr. Arthur de Vasconcelos Paes Barretto",
     "path": "/profissionais/med-arthur-barretto"
    }
-  ]
+  ],
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Arthur de Vasconcelos Paes Barretto</nav><h1>Dr. Arthur de Vasconcelos Paes Barretto — Medicina Veterinária Integrativa</h1><p><strong>Registro profissional verificado:</strong> CRMV CRMV-SP 06871 · <strong>Categoria:</strong> Médico Veterinário Prescritor · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico Veterinário graduado pela Universidade de São Paulo (USP) em 1992, com mais de 34 anos de sólida trajetória profissional. Inscrito no CRMV-SP 06871 e CRMV-MG 10684 em situação regular. Editor da renomada Revista Clínica Veterinária, palestrante da UNIFESP e membro atuante da Sociedade Brasileira de Estudos da Cannabis (SBEC). Especialista lato sensu em Cannabis Medicinal com mais de 1.000 horas de formação em Endocanabinologia, além de formação avançada em acupuntura veterinária, eletroacupuntura, laserterapia e fitoterapia chinesa. Dedica-se ao cuidado integrativo de cães e gatos com dores crônicas, distúrbios neurológicos (epilepsia), oncologia e doenças degenerativas, unindo ciência de ponta ao acolhimento amoroso de cada paciente e família.</p></section><section><h2>Áreas de atuação</h2><ul><li>Medicina Veterinária Integrativa</li><li>Cannabis Medicinal</li><li>Acupuntura Veterinária</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-rafaella-soletti",
@@ -2285,7 +2326,8 @@
     "name": "Dra. Rafaella da Rocha Soletti",
     "path": "/profissionais/med-rafaella-soletti"
    }
-  ]
+  ],
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Rafaella da Rocha Soletti</nav><h1>Dra. Rafaella da Rocha Soletti — Medicina Veterinária</h1><p><strong>Registro profissional verificado:</strong> CRMV CRMV-SC 13542 · <strong>Categoria:</strong> Médico Veterinário Prescritor · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médica Veterinária graduada pela Universidade do Estado de Santa Catarina (UDESC) e pós-graduada em Cannabis Medicinal pela Faculdade Iguaçu. Atuante em Clínica Médica de Pequenos Animais e Endocanabinologia há mais de 2 anos, inscrita no CRMV-SC 13542 em situação regular. Dedica-se ao tratamento integrativo e controle de dor crônica, distúrbios neurológicos e melhora da qualidade de vida de cães e gatos através da modulação do sistema endocanabinoide.</p></section><section><h2>Áreas de atuação</h2><ul><li>Medicina Veterinária</li><li>Cannabis Medicinal</li><li>Pequenos Animais</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-otavio-bassete",
@@ -2306,7 +2348,8 @@
     "name": "Dr. Otávio Paiva Bassete",
     "path": "/profissionais/med-otavio-bassete"
    }
-  ]
+  ],
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Otávio Paiva Bassete</nav><h1>Dr. Otávio Paiva Bassete — Medicina Veterinária</h1><p><strong>Registro profissional verificado:</strong> CRMV CRMV-PR 21907 · <strong>Categoria:</strong> Médico Veterinário Prescritor · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico Veterinário atuante em Medicina Veterinária Integrativa e Terapia Canabinoide. Inscrito no CRMV 21907/PR (situação regular e ativo no CFMV). Foco em terapias complementares, modulação do sistema endocanabinoide veterinário, controle de dor crônica, inflamação e qualidade de vida para animais de pequeno e grande porte.</p></section><section><h2>Áreas de atuação</h2><ul><li>Medicina Veterinária</li><li>Medicina Integrativa</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-edna-marlisia",
@@ -2353,7 +2396,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Edna Marlisia Bezerra Costa</nav><h1>Dra. Edna Marlisia Bezerra Costa — Infectologia (RQE 5416)</h1><p><strong>Registro profissional verificado:</strong> 3227/RN (Regular) RQE: 5416 · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médica graduada pela Universidade Federal do Rio Grande do Norte (UFRN - Campus Natal) em 1993, com 33 anos de sólida trajetória médica. Devidamente inscrita no CRM 3227/RN (Situação Regular) e Especialista em Infectologia com RQE Nº 5416, alia sua vasta vivência clínica e imunológica à Medicina Canabinoide e Integrativa. Dedica-se ao acolhimento humanizado e acompanhamento contínuo de pacientes no manejo de dores crônicas, processos inflamatórios, ansiedade, distúrbios do sono e promoção integral da saúde.</p></section><section><h2>Áreas de atuação</h2><ul><li>Infectologia (RQE 5416)</li><li>Clínica Médica</li><li>Prescritora</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-julio-sacomori",
@@ -2400,7 +2444,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Julio Cesar Sacomori</nav><h1>Dr. Julio Cesar Sacomori — Acupuntura Médica (RQE 45303)</h1><p><strong>Registro profissional verificado:</strong> 44830/RS (Regular) RQE: 45303 · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico formado pela Universidade Estadual de Londrina (UEL, turma 2016), inscrito no CRM 44830/RS em situação regular. Com 10 anos de experiência clínica, possui especialização médica com RQE Nº 45303 em Acupuntura, além de ampla vivência como clínico geral e plantonista em UBS e SAMU. Prescritor de Cannabis Medicinal desde 2021 com certificação pela SBEC (Sociedade Brasileira de Estudos da Cannabis), centra sua prática no cuidado integral da pessoa humana, combinando o rigor da neurociência e da Acupuntura Médica à modulação do Sistema Endocanabinoide no manejo de dores crônicas, distúrbios osteomusculares, ansiedade, insônia e promoção de bem-estar integral.</p></section><section><h2>Áreas de atuação</h2><ul><li>Acupuntura Médica (RQE 45303)</li><li>Cannabis Medicinal</li><li>Dor Crônica</li><li>Clínica Geral</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-veronica-silva",
@@ -2447,7 +2492,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Verônica Christine de Paiva Silva</nav><h1>Dra. Verônica Christine de Paiva Silva — Medicina de Família (RQE 12197)</h1><p><strong>Registro profissional verificado:</strong> 20984/SC • 22902/PR (RQE: 12197) · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médica graduada pela Faculdade Evangélica Mackenzie do Paraná em 2006, com 20 anos de sólida trajetória médica. Devidamente inscrita no CRM 20984/SC (Regular) e CRM 22902/PR (Regular), é Especialista em Medicina de Família e Comunidade com RQE Nº 12197 (SC) e RQE Nº 1536 (PR). Dedica sua prática ao cuidado longitudinal, acolhimento humanizado e Medicina Canabinoide baseada em evidências, promovendo saúde integral, controle de dores crônicas, ansiedade, insônia e qualidade de vida para pacientes e famílias.</p></section><section><h2>Áreas de atuação</h2><ul><li>Medicina de Família (RQE 12197)</li><li>Saúde Integral</li><li>Prescritora</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-amir-hayel-ali",
@@ -2494,7 +2540,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Amir Hayel Ali</nav><h1>Dr. Amir Hayel Ali — Clínica Geral</h1><p><strong>Registro profissional verificado:</strong> 38430/SC • 57711/PR · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico graduado pela Universidad Sudamericana, Facultad de Ciencias de la Salud, em 2024, com diploma revalidado pelo Centro Universitário UNIRG. Inscrições regulares no CRM 38430/SC e CRM 57711/PR, conforme consulta ao CFM apresentada. Médico sem especialidade registrada no CFM.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Geral</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/perguntas-frequentes",
@@ -2957,7 +3004,8 @@
     "name": "Dr. Jorge Luiz de Brito Melo",
     "path": "/profissionais/dent-jorge-luiz"
    }
-  ]
+  ],
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Jorge Luiz de Brito Melo</nav><h1>Dr. Jorge Luiz de Brito Melo — Dor Orofacial &amp; DTM</h1><p><strong>Registro profissional verificado:</strong> CRO CRO-PB 11867 · <strong>Categoria:</strong> Dentista Prescritor · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Cirurgião-Dentista graduado pela UNIESP e pós-graduado em Cannabis Medicinal pela UNIFESP, inscrito regularmente no CRO-PB 11867 (situação Ativo no CFO). Habilitado na prescrição de fitocanabinoides em Odontologia Integrativa, com atuação dedicada ao manejo clínico de dores orofaciais, disfunções temporomandibulares (DTM), bruxismo, neuralgia do trigêmeo, ansiedade odontológica e inflamações crônicas.</p></section><section><h2>Áreas de atuação</h2><ul><li>Dor Orofacial &amp; DTM</li><li>Bruxismo</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/dent-franceane-castanheira",
@@ -2978,7 +3026,8 @@
     "name": "Dra. Franceane Britto Castanheira",
     "path": "/profissionais/dent-franceane-castanheira"
    }
-  ]
+  ],
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Franceane Britto Castanheira</nav><h1>Dra. Franceane Britto Castanheira — Odontologia do Sono</h1><p><strong>Registro profissional verificado:</strong> CRO 25238/RS · <strong>Categoria:</strong> Dentista Prescritor · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Cirurgiã-Dentista graduada pela ULBRA (2007), com graduação sanduíche pela James Cook University (Austrália) e inscrição principal ativa no CRO-RS 25238 (desde 27/07/2017 no CFO/CRO-RS). Especialista em Ortodontia, pós-graduada em Saúde Pública e Saúde da Família, mestranda em Ensino na Saúde (UFRGS) e capacitada em Odontologia do Sono e Práticas Integrativas. Prescritora de cannabis medicinal desde 2022, com foco em dor orofacial, DTM e odontologia do sono.</p></section><section><h2>Áreas de atuação</h2><ul><li>Odontologia do Sono</li><li>Dor Orofacial &amp; DTM</li><li>Ortodontia</li><li>Prescritora</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/dent-isabella-araujo",
@@ -2999,7 +3048,8 @@
     "name": "Dra. Isabella Araújo Soares da Silva",
     "path": "/profissionais/dent-isabella-araujo"
    }
-  ]
+  ],
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Isabella Araújo Soares da Silva</nav><h1>Dra. Isabella Araújo Soares da Silva — Odontologia Hospitalar</h1><p><strong>Registro profissional verificado:</strong> CRO 11370/MT · <strong>Categoria:</strong> Dentista Prescritor · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Cirurgiã-Dentista regularmente inscrita no CRO-MT 11370 (situação Ativa no CFO/CRO-MT desde 18/06/2024). Atua em Odontologia Hospitalar, Saúde Integrativa e prescrição responsável em Odontologia Canabinoide.</p></section><section><h2>Áreas de atuação</h2><ul><li>Odontologia Hospitalar</li><li>Saúde Integrativa</li><li>Prescritora</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-anderson-mikalauskas",
@@ -3046,7 +3096,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Anderson Mikalauskas</nav><h1>Dr. Anderson Mikalauskas — Clínica Geral</h1><p><strong>Registro profissional verificado:</strong> 235755/SP • 3709/SE · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico graduado pela Escuela Latinoamericana de Medicina (2007), com diploma revalidado pela Universidade Federal de Mato Grosso (UFMT). Inscrito regularmente no CRM 235755/SP e CRM 3709/SE (situação Regular no CFM). Com 19 anos de experiência médica em Clínica Geral, Saúde da Família e Medicina Integrativa e Canabinoide, realiza atendimento humanizado com foco no controle de dor crônica, saúde mental, distúrbios do sono e qualidade de vida.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Geral</li><li>Saúde Integrativa</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-geisell-torres",
@@ -3093,7 +3144,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Geisell Martinez Torres</nav><h1>Dra. Geisell Martinez Torres — Clínica Geral</h1><p><strong>Registro profissional verificado:</strong> 31192/BA · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médica graduada pelo Instituto Superior de Ciências Médicas de Havana em 2002, com diploma revalidado pela Universidade Federal do Acre (UFAC). Inscrita no CRM 31192/BA (situação regular no CFM), com pós-graduação em Emergências Pediátricas e 24 anos de prática clínica. Atua em Clínica Geral e Medicina Canabinoide, com acolhimento humanizado e cuidado integrativo voltado à qualidade de vida.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Geral</li><li>Emergências Pediátricas</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-geraldo-abreu",
@@ -3140,7 +3192,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Geraldo Natividade de Abreu Júnior</nav><h1>Dr. Geraldo Natividade de Abreu Júnior — Clínica Geral</h1><p><strong>Registro profissional verificado:</strong> 119072/MG · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico graduado pela Universidad Privada María Serrana (2023), com diploma revalidado pela Universidade Federal de Ouro Preto (UFOP). Inscrito no CRM 119072/MG (inscrição principal desde 20/10/2026), com situação regular no Conselho Federal de Medicina (CFM). Atua em Clínica Geral.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Geral</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-alexandre-castro",
@@ -3187,7 +3240,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Alexandre Ribeiro de Castro</nav><h1>Dr. Alexandre Ribeiro de Castro — Medicina de Família e Comunidade</h1><p><strong>Registro profissional verificado:</strong> 17099/PB (RQE: 10752) · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico graduado pela Faculdade de Ciências Médicas da Paraíba (2023), inscrito no CRM 17099/PB (inscrição principal desde 11/01/2024), com situação regular no Conselho Federal de Medicina (CFM). Especialista em Medicina de Família e Comunidade (RQE 10752), com atuação voltada à saúde mental e ao cuidado integrativo individualizado.</p></section><section><h2>Áreas de atuação</h2><ul><li>Medicina de Família e Comunidade</li><li>Saúde Mental Integrativa</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-leonardo-magalhaes",
@@ -3208,7 +3262,8 @@
     "name": "Dr. Leonardo Alves de Magalhães",
     "path": "/profissionais/med-leonardo-magalhaes"
    }
-  ]
+  ],
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Leonardo Alves de Magalhães</nav><h1>Dr. Leonardo Alves de Magalhães — Medicina Veterinária Integrativa</h1><p><strong>Registro profissional verificado:</strong> CRMV 2281/BA · <strong>Categoria:</strong> Médico Veterinário Prescritor · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico Veterinário graduado pela Universidade Estadual do Ceará (UECE) em 1999, regularmente inscrito no CRMV-BA 02281 (situação Ativo no CFMV/CRMV-BA). Especialista em Acupuntura Veterinária (2000), Diagnóstico e Cirurgia de Equinos (2008), Ozonioterapia e Medicina Canabinoide Veterinária (2019), com atuação em pequenos animais e medicina veterinária integrativa.</p></section><section><h2>Áreas de atuação</h2><ul><li>Medicina Veterinária Integrativa</li><li>Pequenos Animais</li><li>Acupuntura &amp; Ozonioterapia</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/psi-peterson-tavares",
@@ -3229,7 +3284,8 @@
     "name": "Psic. Peterson Merlugo Tavares",
     "path": "/profissionais/psi-peterson-tavares"
    }
-  ]
+  ],
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Psic. Peterson Merlugo Tavares</nav><h1>Psic. Peterson Merlugo Tavares — Terapia Cognitivo-Comportamental (TCC)</h1><p><strong>Registro profissional verificado:</strong> CRP 06/142840/SP · <strong>Categoria:</strong> Psicologia &amp; Terapias · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Psicólogo clínico inscrito no CRP 06/142840 (06ª Região — SP, ativo desde 05/03/2018 no Conselho Federal de Psicologia), com mais de 10 anos de atuação em saúde mental. Especialista em Terapia Cognitivo-Comportamental (TCC) e pós-graduado em Psicologia e Sexualidade. Atuação prática, acolhedora e orientada a resultados para compreensão e transformação de padrões de pensamento, emoção e comportamento.</p></section><section><h2>Áreas de atuação</h2><ul><li>Terapia Cognitivo-Comportamental (TCC)</li><li>Terapia Sexual</li><li>Saúde Mental</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-rafaella-morais-santana",
@@ -3276,7 +3332,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Rafaella Morais Santana</nav><h1>Dra. Rafaella Morais Santana — Atendimento médico geral</h1><p><strong>Registro profissional verificado:</strong> 40659/GO · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médica com CRM 40659/GO em situação regular no CFM, graduada pela Faculdade Morgana Potrich em 2026. Sem especialidade registrada no Conselho. A disponibilização de atendimento depende da aprovação cadastral e documental pela plataforma.</p></section><section><h2>Áreas de atuação</h2><ul><li>Atendimento médico geral</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-caio-bonfa",
@@ -3323,7 +3380,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Caio Victor Lopes Bonfa</nav><h1>Dr. Caio Victor Lopes Bonfa — Clínica Geral</h1><p><strong>Registro profissional verificado:</strong> 222711/SP · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Olá! Que bom ter você por aqui. Sou o Caio, médico formado pela Universidade Federal de Minas Gerais (UFMG) em 2021. Atuo em clínica geral e medicina de família e trabalho com medicina canábica desde 2023. Acredito que a medicina está em constante evolução, por isso estou sempre debruçado em novas evidências e estudos para construir o melhor plano de cuidado junto com cada paciente. Meu foco é o atendimento humanizado e centrado em você: mais do que tratar sintomas isolados, quero entender sua rotina, sua história e seus objetivos de vida para traçarmos um caminho que faça sentido de verdade. Será um prazer te ajudar nessa jornada rumo a mais qualidade de vida e bem-estar.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Geral</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-alessandra-adami",
@@ -3370,7 +3428,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Alessandra Adami</nav><h1>Dra. Alessandra Adami — Medicina de Família e Comunidade</h1><p><strong>Registro profissional verificado:</strong> 184252/SP (RQE: 119789) · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médica de Família e Comunidade (CRM-SP 184.252 | RQE 119.789), formada pela PUC-Campinas, com 9 anos de experiência clínica no SUS e na atenção primária, cuidando de pessoas de todas as idades com doenças crônicas, dor, ansiedade, insônia e múltiplas condições ao mesmo tempo. Pós-graduada em Saúde Digital pelo HCFMUSP e atuando em telemedicina desde 2021. Na terapêutica canabinoide, faço uma avaliação integral antes de qualquer prescrição: história clínica completa, medicações em uso, possíveis interações e objetivos reais do paciente. Quando há indicação, inicio com doses baixas e ajuste gradual, com acompanhamento próximo para avaliar resposta, efeitos adversos e, sempre que possível, reduzir medicamentos que já não fazem sentido. Meu cuidado é baseado em evidência, sem promessas milagrosas, e com escuta de verdade, para que cada pessoa entenda o próprio tratamento e participe das decisões.</p></section><section><h2>Áreas de atuação</h2><ul><li>Medicina de Família e Comunidade</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-adeonis-oliveira",
@@ -3417,7 +3476,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Adeonis Oliveira Lima</nav><h1>Dr. Adeonis Oliveira Lima — Clínica Geral</h1><p><strong>Registro profissional verificado:</strong> 9060/SE (Regular) · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico formado pela Universidad Privada Maria Serrana em 2019, com revalidação pela Universidade Estadual do Maranhão. Atua com o CRM 9060/SE (Situação Regular). Foco no cuidado integral e humanizado, buscando o bem-estar dos pacientes através de medicina avançada e abordagens terapêuticas como a medicina canabinoide.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Geral</li><li>Cannabis Medicinal</li><li>Saúde e Bem-estar</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-alexandre-stramandinoli",
@@ -3464,7 +3524,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Alexandre Stramandinoli Correa da Silva</nav><h1>Dr. Alexandre Stramandinoli Correa da Silva — Clínica Geral</h1><p><strong>Registro profissional verificado:</strong> 17266/PB (Regular) · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico formado pela Universidad Nuestra Señora de La Paz em 2016, com revalidação pelo Centro Universitário UNIRG. Atua com o CRM 17266/PB (Situação Regular). Foco em atendimento clínico geral humanizado, buscando promover o bem-estar através da medicina integrativa e suporte no uso de terapias avançadas, como a medicina canabinoide.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Geral</li><li>Cannabis Medicinal</li><li>Saúde e Bem-estar</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-gustavo-simoes",
@@ -3511,7 +3572,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Gustavo Simoes Llivi Ibanez</nav><h1>Dr. Gustavo Simoes Llivi Ibanez — Clínica Geral</h1><p><strong>Registro profissional verificado:</strong> 7684/RO (Regular) · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico formado pela Universidad Privada Abierta Latino Americana (UPAL) em 2019, com revalidação pelo Centro Universitário UNIRG. Atua com o CRM 7684/RO (Situação Regular). Presta atendimento humanizado e cuidado integral aos pacientes, incluindo orientações com terapias canabinoides.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Geral</li><li>Cannabis Medicinal</li><li>Saúde Integral</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-jose-roberto",
@@ -3558,7 +3620,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. José Roberto Silva Coutinho</nav><h1>Dr. José Roberto Silva Coutinho — Psiquiatria</h1><p><strong>Registro profissional verificado:</strong> 5266864-8/RJ (Regular) RQE: 19693 · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Psiquiatra com ampla experiência clínica. Formado pela Escola de Medicina Souza Marques (1998). CRM 5266864-8/RJ (Situação Regular). Especialista em Psiquiatria (RQE Nº 19693). Atendimento focado no acolhimento de transtornos mentais, ansiedade, depressão e manejo de qualidade de vida com terapias avançadas e fitocanabinoides.</p></section><section><h2>Áreas de atuação</h2><ul><li>Psiquiatria</li><li>Cannabis Medicinal</li><li>Saúde Mental</li><li>Ansiedade</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-angela-beatriz",
@@ -3605,7 +3668,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Angela Beatriz Mercado Acevedo</nav><h1>Dra. Angela Beatriz Mercado Acevedo — Psiquiatria</h1><p><strong>Registro profissional verificado:</strong> 5258084-6/RJ (Regular) RQEs: 5874, 24753 · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médica Psiquiatra e Médica de Família e Comunidade, com graduação pela Universidad Nacional de Assuncion e revalidação pela UFF. CRM 5258084-6/RJ (Situação Regular). Especialista com duplos RQEs (Psiquiatria Nº 5874 e Med. Família Nº 24753). Ampla vivência em psiquiatria e medicina integrativa familiar, proporcionando um acolhimento completo e tratamentos avançados com fitocanabinoides.</p></section><section><h2>Áreas de atuação</h2><ul><li>Psiquiatria</li><li>Medicina de Família</li><li>Cannabis Medicinal</li><li>Saúde Integral</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-marianna",
@@ -3652,7 +3716,8 @@
     "@type": "PostalAddress",
     "addressCountry": "BR"
    }
-  }
+  },
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Marianna Coimbra Arzamendia</nav><h1>Dra. Marianna Coimbra Arzamendia — Clínica Médica</h1><p><strong>Registro profissional verificado:</strong> 12110/MS (Regular) · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médica formada pela Universidade Anhembi Morumbi (Campus São Paulo, 2021), CRM 12110/MS — situação regular no CFM, com Área de Atuação em Medicina do Tráfego (RQE nº 9445). Atua em avaliação clínica e orientação técnica em terapias com fitocanabinoides, com foco em qualidade de vida, sono e dor crônica.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Médica</li><li>Medicina do Tráfego</li><li>Cannabis Medicinal</li><li>Dor Crônica</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/med-eduardo-correa",
@@ -3673,7 +3738,8 @@
     "name": "Dr. Eduardo Migueis Correa",
     "path": "/profissionais/med-eduardo-correa"
    }
-  ]
+  ],
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Eduardo Migueis Correa</nav><h1>Dr. Eduardo Migueis Correa — Medicina Veterinária</h1><p><strong>Registro profissional verificado:</strong> CRMV CRMV-SP 19333 · <strong>Categoria:</strong> Médico Veterinário Prescritor · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico Veterinário formado e atuante. Inscrito no CRMV 19333/SP (Data de Inscrição: 15/06/2005). Especialista em cuidado, manejo e tratamento integrativo para animais com Fitocanabinoides.</p></section><section><h2>Áreas de atuação</h2><ul><li>Medicina Veterinária</li><li>Bem-estar Animal</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/nutri-stella-martinelli",
@@ -3694,7 +3760,8 @@
     "name": "Dra. Stella Martinelli Fonseca",
     "path": "/profissionais/nutri-stella-martinelli"
    }
-  ]
+  ],
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Stella Martinelli Fonseca</nav><h1>Dra. Stella Martinelli Fonseca — Nutrição Clínica</h1><p><strong>Registro profissional verificado:</strong> CRN CRN-4 21102111/RJ · <strong>Categoria:</strong> Nutricionistas · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Nutricionista graduada em 2021, com sólida experiência em Nutrição Clínica e pós-graduação especializada em Cirurgia Bariátrica e Transtornos Alimentares. Inscrita no Conselho Regional de Nutricionistas da 4ª Região sob o CRN-4 21102111/RJ. Sua atuação é focada em emagrecimento consciente, reeducação alimentar, saúde da mulher e acompanhamento nutricional individualizado pré e pós-operatório, incluindo pacientes em suporte metabólico e terapêutica integrativa. Promove uma relação leve, acolhedora e sustentável com a alimentação, sem dietas restritivas extremas.</p></section><section><h2>Áreas de atuação</h2><ul><li>Nutrição Clínica</li><li>Bariátrica</li><li>Transtornos Alimentares</li><li>Emagrecimento</li><li>CRN-4 21102111/RJ</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/psi-silmara-kamla",
@@ -3715,7 +3782,8 @@
     "name": "Psic. Silmara Fernanda Ayres Kamla",
     "path": "/profissionais/psi-silmara-kamla"
    }
-  ]
+  ],
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Psic. Silmara Fernanda Ayres Kamla</nav><h1>Psic. Silmara Fernanda Ayres Kamla — Psicologia Junguiana</h1><p><strong>Registro profissional verificado:</strong> CRP 06/219220/SP · <strong>Categoria:</strong> Psicologia &amp; Terapias · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Psicóloga clínica inscrita no CRP 06/219220 (06ª Região — SP, situação ATIVO no Cadastro Nacional de Psicólogas(os) do CFP, com inscrição desde 06/03/2025). Atuação orientada pela Psicologia Analítica (Psicologia Junguiana) e Psicoterapia Breve em São Paulo - SP, pautada na escuta qualificada, no acolhimento e na compreensão integral da subjetividade humana.</p></section><section><h2>Áreas de atuação</h2><ul><li>Psicologia Junguiana</li><li>Psicoterapia Breve</li><li>Saúde Mental</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/psi-luiz-henrique-merlugo-tavares",
@@ -3736,7 +3804,8 @@
     "name": "Psic. Luiz Henrique Merlugo Tavares",
     "path": "/profissionais/psi-luiz-henrique-merlugo-tavares"
    }
-  ]
+  ],
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Psic. Luiz Henrique Merlugo Tavares</nav><h1>Psic. Luiz Henrique Merlugo Tavares — Terapia Cognitivo-Comportamental (TCC)</h1><p><strong>Registro profissional verificado:</strong> CRP 06/138068/SP · <strong>Categoria:</strong> Psicologia &amp; Terapias · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Psicólogo inscrito no CRP 06/138068 (06ª Região — SP), situação ATIVO no Cadastro Nacional de Psicólogas(os) do CFP, com inscrição desde 15/05/2017. Atua em Terapia Cognitivo-Comportamental (TCC), em São José do Rio Preto - SP. A disponibilização de atendimento depende da aprovação cadastral e documental pela plataforma.</p></section><section><h2>Áreas de atuação</h2><ul><li>Terapia Cognitivo-Comportamental (TCC)</li><li>Saúde Mental</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
   "path": "/profissionais/fisio-lucas-ferreira",
@@ -3756,6 +3825,245 @@
    {
     "name": "Dr. Lucas Ferreira",
     "path": "/profissionais/fisio-lucas-ferreira"
+   }
+  ],
+  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Lucas Ferreira</nav><h1>Dr. Lucas Ferreira — Fisioterapia na Dor</h1><p><strong>Registro profissional verificado:</strong> CREFITO CREFITO-3 189423-F/SP · <strong>Categoria:</strong> Fisioterapeutas · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Fisioterapeuta especialista em Manejo da Dor Crônica e Reabilitação Traumato-Ortopédica, pós-graduado pela USP e inscrito no CREFITO-3 189423-F. Possui mais de 10 anos de experiência clínica no tratamento de fibromialgia, hérnia de disco, lombalgias crônicas e artrose. Utiliza protocolos integrativos associados à modulação terapêutica e exercícios clínicos supervisionados por teleatendimento, devolvendo funcionalidade, flexibilidade e qualidade de vida.</p></section><section><h2>Áreas de atuação</h2><ul><li>Fisioterapia na Dor</li><li>Reabilitação Ortopédica</li><li>Fibromialgia</li><li>Coluna &amp; Postura</li><li>CREFITO-3 189423-F</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
+ },
+ {
+  "path": "/monitoramento-saude",
+  "title": "Monitoramento de Saúde pelo Celular: 11 Exames | Planta y Raiz",
+  "description": "Faça 11 exames gratuitos de triagem pelo celular: batimentos cardíacos, estetoscópio digital, oximetria, ausculta pulmonar, pele e mobilidade.",
+  "h1": "Monitoramento de Saúde pelo Celular — 11 Exames de Triagem",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Monitoramento de Saúde pelo Celular: 11 Exames",
+    "path": "/monitoramento-saude"
+   }
+  ]
+ },
+ {
+  "path": "/produtos-anvisa",
+  "title": "Produtos de Cannabis Medicinal ANVISA (RDC 327/660) | Planta y Raiz",
+  "description": "Entenda as regras da ANVISA (RDC 327 e RDC 660) para óleos de CBD, produtos à base de cannabis medicinal e dispensação mediante receita.",
+  "h1": "Produtos de Cannabis Medicinal e Conformidade ANVISA (RDC 327 e 660)",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Produtos de Cannabis Medicinal ANVISA (RDC 327/660)",
+    "path": "/produtos-anvisa"
+   }
+  ]
+ },
+ {
+  "path": "/advogados",
+  "title": "Advogados de Direito Canábico e Saúde (OAB) | Planta y Raiz",
+  "description": "Encontre advogados com OAB verificada para orientação em direito à saúde, fornecimento pelo SUS/plano e regulamentação de cannabis medicinal.",
+  "h1": "Advogados Especialistas em Direito à Saúde e Cannabis Medicinal",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Advogados de Direito Canábico e Saúde (OAB)",
+    "path": "/advogados"
+   }
+  ]
+ },
+ {
+  "path": "/precos",
+  "title": "Preços: Orientação R$30 e Consultas | Planta y Raiz",
+  "description": "Tabela oficial: orientação técnica R$30, retorno R$90, consulta por chat R$100 e consulta por vídeo R$150 com receita assinada digitalmente.",
+  "h1": "Preços: Orientação R$30 e Consultas",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Preços: Orientação R$30 e Consultas",
+    "path": "/precos"
+   }
+  ]
+ },
+ {
+  "path": "/download",
+  "title": "Baixar Aplicativo Planta y Raiz (Android e iPhone) | Planta y Raiz",
+  "description": "Instale o aplicativo Planta y Raiz direto no seu celular Android ou iPhone para acessar consultas online, receitas digitais e exames.",
+  "h1": "Instalar o Aplicativo Planta y Raiz no Celular",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Baixar Aplicativo Planta y Raiz (Android e iPhone)",
+    "path": "/download"
+   }
+  ]
+ },
+ {
+  "path": "/dispensario",
+  "title": "Dispensário e Acesso Legal à Cannabis Medicinal | Planta y Raiz",
+  "description": "Como funciona o acesso legal a produtos de cannabis medicinal via farmácias e associações autorizadas, sempre mediante receita médica.",
+  "h1": "Dispensário e Acesso Legal a Produtos de Cannabis Medicinal",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Dispensário e Acesso Legal à Cannabis Medicinal",
+    "path": "/dispensario"
+   }
+  ]
+ },
+ {
+  "path": "/cadastro-farmacia",
+  "title": "Cadastrar Farmácia Parceira na Plataforma | Planta y Raiz",
+  "description": "Cadastro gratuito em 2 etapas para farmácias de manipulação e drogarias aparecerem para pacientes com receita na região.",
+  "h1": "Cadastro de Farmácia Parceira na Planta y Raiz",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Cadastrar Farmácia Parceira na Plataforma",
+    "path": "/cadastro-farmacia"
+   }
+  ]
+ },
+ {
+  "path": "/saude-verde/empresas",
+  "title": "Saúde Verde para Empresas e Benefícios | Planta y Raiz",
+  "description": "Ofereça telemedicina, exames presenciais e acompanhamento em saúde digital para colaboradores com o programa Saúde Verde Empresas.",
+  "h1": "Programa Saúde Verde para Empresas",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Saúde Verde para Empresas e Benefícios",
+    "path": "/saude-verde/empresas"
+   }
+  ]
+ },
+ {
+  "path": "/saude-verde/seja-parceiro",
+  "title": "Seja Parceiro da Rede Saúde Verde | Planta y Raiz",
+  "description": "Clínicas, laboratórios, farmácias e profissionais: integre a Rede Saúde Verde e receba agendamentos com pagamento antecipado.",
+  "h1": "Seja Parceiro da Rede Saúde Verde",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Seja Parceiro da Rede Saúde Verde",
+    "path": "/saude-verde/seja-parceiro"
+   }
+  ]
+ },
+ {
+  "path": "/quiz-triagem",
+  "title": "Quiz de Triagem em Cannabis Medicinal Online | Planta y Raiz",
+  "description": "Responda ao questionário inicial online para entender seu perfil de sintomas e iniciar o caminho com Orientação Técnica ou médico prescritor.",
+  "h1": "Quiz de Triagem Inicial em Cannabis Medicinal",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Quiz de Triagem em Cannabis Medicinal Online",
+    "path": "/quiz-triagem"
+   }
+  ]
+ },
+ {
+  "path": "/iomt",
+  "title": "Dispositivos IoMT e Monitoramento Remoto | Planta y Raiz",
+  "description": "Integração de monitoramento remoto de sinais vitais, telecardiologia e acompanhamento contínuo entre consultas médicas.",
+  "h1": "Monitoramento Remoto de Saúde e Dispositivos IoMT",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Dispositivos IoMT e Monitoramento Remoto",
+    "path": "/iomt"
+   }
+  ]
+ },
+ {
+  "path": "/compliance",
+  "title": "Conformidade CFM, ANVISA e LGPD em Saúde | Planta y Raiz",
+  "description": "Conheça os pilares jurídicos, regulatórios e de segurança da informação da Planta y Raiz: CFM 2.314/2022, ANVISA RDC 327/660 e LGPD.",
+  "h1": "Conformidade Regulatória CFM, ANVISA e LGPD",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Conformidade CFM, ANVISA e LGPD em Saúde",
+    "path": "/compliance"
+   }
+  ]
+ },
+ {
+  "path": "/lgpd",
+  "title": "Direitos do Titular e Proteção de Dados (LGPD) | Planta y Raiz",
+  "description": "Saiba como a Planta y Raiz protege seus dados pessoais e clínicos conforme a Lei nº 13.709/2018 e como exercer seus direitos.",
+  "h1": "LGPD e Direitos do Titular de Dados",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Direitos do Titular e Proteção de Dados (LGPD)",
+    "path": "/lgpd"
+   }
+  ]
+ },
+ {
+  "path": "/atendimento",
+  "title": "Como Funciona o Atendimento na Plataforma | Planta y Raiz",
+  "description": "Veja o passo a passo completo do atendimento: Orientação Técnica por R$ 30, consulta médica por vídeo ou chat e emissão de receita digital.",
+  "h1": "Fluxo de Atendimento Médico e Orientação Técnica",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Como Funciona o Atendimento na Plataforma",
+    "path": "/atendimento"
    }
   ]
  }

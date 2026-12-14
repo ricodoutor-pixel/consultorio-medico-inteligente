@@ -43,7 +43,9 @@ export interface ClinicPageContent {
   units?: ClinicUnit[];
   /** Origem do preparo dos exames. */
   prep_note?: string;
-  /** O que a Enfª Brisa sabe a mais sobre a clínica (não aparece na página). Sem preços novos nem contatos. */
+  /** Nome próprio da agente virtual desta clínica (ex.: "Clara", "Helena"). */
+  agent_name?: string;
+  /** O que a agente sabe a mais sobre a clínica (não aparece na página). Sem preços novos nem contatos. */
   agent_notes?: string[];
 }
 

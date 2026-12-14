@@ -2,6 +2,7 @@
 // Mesma persona do fluxo WhatsApp, com consciência de tempo e leitura de BPM.
 
 import { clinicSystemPrompt, geminiSpeech, lastTtsError, loadClinic } from "../_shared/brisa-clinic-voice.ts";
+import { handleClinicManagerRequest, type ClinicManagerRequest } from "../_shared/brisa-clinic-manager.ts";
 import { processar_triagem_brisa } from "../_shared/brisa-ai.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { GATEWAY_GEMINI_PRIMARY, GATEWAY_NO_REASONING } from "../_shared/gemini.ts";
@@ -70,6 +71,14 @@ interface ChatBody {
   speak?: string;
   /** Voz opcional da lista permitida (padrão Aoede) para amostra/seleção. */
   voice?: "Aoede" | "Kore" | "Leda";
+  /** Modo gerente da clínica + revisor de laudos de cardiologia (autenticado). */
+  mode?: "clinic_manager";
+  clinicId?: string;
+  clinicName?: string;
+  task?: "chat" | "revisar_laudo";
+  examType?: string;
+  message?: string;
+  attachment?: { mimeType: string; base64: string; name?: string } | null;
 }
 
 function classificarBpm(bpm: number): string {
@@ -177,6 +186,10 @@ Deno.serve(async (req) => {
     const isSpeak = typeof body.speak === "string";
     if (!rateLimit(isSpeak ? "voz:" + ip : ip, isSpeak ? RL_SPEAK_MAX : RL_MAX)) {
       return json({ ok: false, error: "rate_limited" }, 429);
+    }
+    if (body.mode === "clinic_manager") {
+      const result = await handleClinicManagerRequest(req, body as unknown as ClinicManagerRequest, GEMINI_API_KEY);
+      return json(result.payload, result.status);
     }
     if (typeof body.speak === "string") {
       const voice = await geminiSpeech(body.speak, GEMINI_API_KEY, body.voice);

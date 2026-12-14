@@ -5,6 +5,7 @@ import { BrisaVoiceAssistant } from "@/components/diagnostics/BrisaVoiceAssistan
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { PartnerClinic } from "@/data/partner-clinics";
+import { clinicAgentFromRecord } from "@/lib/clinic-agent-name";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import brisaImg from "@/assets/brisa-enfermeira.webp";
@@ -35,8 +36,9 @@ function Phrases() {
 
 /** Antes da conversa gratuita: nome, perfil, WhatsApp e e-mail, em forma de chat. */
 function LeadChat({ clinic, onDone, onClose }: { clinic: PartnerClinic; onDone: (name: string) => void; onClose: () => void }) {
+  const { shortName: agentShort, fullTitle: agentTitle } = clinicAgentFromRecord(clinic);
   const [step, setStep] = useState<Step>("name");
-  const [msgs, setMsgs] = useState<Msg[]>([{ text: "Que bom ter você por aqui! Sou a Enfª Brisa, assistente virtual." }, { text: "Qual é o seu nome?" }]);
+  const [msgs, setMsgs] = useState<Msg[]>([{ text: `Que bom ter você por aqui! Sou a ${agentTitle}, assistente virtual.` }, { text: "Qual é o seu nome?" }]);
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   const [consent, setConsent] = useState(false);
@@ -70,7 +72,7 @@ function LeadChat({ clinic, onDone, onClose }: { clinic: PartnerClinic; onDone: 
       const email = v.replace(/\s+arroba\s+/gi, "@").replace(/\s+ponto\s+/gi, ".").replace(/\s/g, "").toLowerCase();
       if (!validEmail(email)) return setError("Confira o e-mail, por exemplo nome@gmail.com.");
       data.current.email = email.slice(0, 160);
-      say(email, "Obrigada! Para continuar, confirme abaixo e toque em Falar com a Brisa.");
+      say(email, `Obrigada! Para continuar, confirme abaixo e toque em Falar com a ${agentShort}.`);
       setStep("consent");
     }
     setValue("");
@@ -113,7 +115,7 @@ function LeadChat({ clinic, onDone, onClose }: { clinic: PartnerClinic; onDone: 
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <img src={brisaImg} alt="" className="h-9 w-9 shrink-0 rounded-full bg-white object-cover object-top sm:h-10 sm:w-10" />
           <div className="min-w-0">
-            <DialogTitle className="truncate text-sm font-black text-white sm:text-base">Enfª Brisa</DialogTitle>
+            <DialogTitle className="truncate text-sm font-black text-white sm:text-base">{agentTitle}</DialogTitle>
             <DialogDescription className="truncate text-[11px] text-white/85 sm:text-xs">Assistente virtual da Planta y Raiz</DialogDescription>
           </div>
         </div>
@@ -134,7 +136,7 @@ function LeadChat({ clinic, onDone, onClose }: { clinic: PartnerClinic; onDone: 
               <Checkbox id="lead-consent" checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-0.5 h-5 w-5 shrink-0" />
               <label htmlFor="lead-consent" className="text-xs leading-snug text-foreground sm:text-sm">Concordo que a Planta y Raiz guarde meu nome, WhatsApp e e-mail para me atender e me enviar novidades. Posso pedir para apagar quando quiser. <Link to="/privacidade" target="_blank" className="font-semibold underline">Privacidade</Link></label>
             </div>
-            <button type="button" onClick={finish} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[hsl(152_80%_38%)] text-base font-black text-white hover:bg-[hsl(152_80%_32%)] sm:h-14 sm:text-lg"><Mic size={20} /> Falar com a Brisa <ArrowRight size={18} /></button>
+            <button type="button" onClick={finish} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[hsl(152_80%_38%)] text-base font-black text-white hover:bg-[hsl(152_80%_32%)] sm:h-14 sm:text-lg"><Mic size={20} /> Falar com a {agentShort} <ArrowRight size={18} /></button>
           </div>
         )}
         {error && <p role="alert" className="text-sm font-semibold text-destructive sm:text-base">{error}</p>}

@@ -7,6 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { primeHumanVoice as primeBrisaVoice, speakHuman, stopHumanVoice as stopBrisaVoice } from '@/lib/brisa-human-voice';
 import { clinicFallback, clinicLinksFor } from '@/lib/clinic-brisa';
 import type { PartnerClinic } from '@/data/partner-clinics';
+import { clinicAgentFromRecord } from '@/lib/clinic-agent-name';
 import { brisaLinksFor, type BrisaLink } from '@/lib/brisa-links';
 import { BRISA_VOICE_FALLBACK_CONTEXT, cleanFallbackReply, getBrisaRepertoireAnswer } from '@/lib/brisa-voice-fallback';
 
@@ -169,6 +170,7 @@ interface Props {
 }
 
 export const BrisaVoiceAssistant = ({ activeExam, clinic, trigger, visitorName }: Props) => {
+  const { shortName: agentShort, fullTitle: agentTitle } = clinicAgentFromRecord(clinic);
   const [open, setOpen] = useState(false);
   const [phase, setPhaseState] = useState<Phase>('idle');
   const [heard, setHeard] = useState('');
@@ -496,7 +498,7 @@ export const BrisaVoiceAssistant = ({ activeExam, clinic, trigger, visitorName }
                   <div className="flex items-center gap-3">
                     <img src={brisaImg} alt="" className="h-10 w-10 rounded-full object-cover object-top bg-slate-800" />
                     <div>
-                      <p className="text-sm font-black leading-tight">Enfª Brisa</p>
+                      <p className="text-sm font-black leading-tight">{agentTitle}</p>
                       <p className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-300">
                         <AudioLines size={12} className="text-sky-300" /> Ao vivo
                         {activeExam ? ` · ${activeExam}` : ''}
@@ -595,7 +597,7 @@ export const BrisaVoiceAssistant = ({ activeExam, clinic, trigger, visitorName }
                         onChange={(e) => setTyped(e.target.value)}
                         maxLength={500}
                         placeholder="Ou escreva sua pergunta"
-                        aria-label="Escreva sua pergunta para a Brisa"
+                        aria-label={`Escreva sua pergunta para a ${agentShort}`}
                         className="h-12 min-w-0 flex-1 rounded-full border border-white/20 bg-white/10 px-5 text-base text-white placeholder:text-slate-300 backdrop-blur focus:border-white/60 focus:outline-none"
                       />
                       <button
@@ -609,7 +611,7 @@ export const BrisaVoiceAssistant = ({ activeExam, clinic, trigger, visitorName }
                     </form>
 
                     <p className="text-center text-[11px] text-slate-300/80">
-                      A Brisa explica e orienta. Ela não dá diagnóstico nem substitui a consulta com o médico.
+                      A {agentShort} explica e orienta. Ela não dá diagnóstico nem substitui a consulta com o médico.
                     </p>
                   </div>
                 </div>

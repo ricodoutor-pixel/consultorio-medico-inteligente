@@ -18,8 +18,8 @@ const EVO_BASE = (() => {
   const u = (Deno.env.get("EVOLUTION_API_URL") || "").trim().replace(/\/+$/, "");
   return u && !/^https?:\/\//.test(u) ? `https://${u}` : u;
 })();
-/** Números da própria plataforma: conectá-los aqui derrubaria o atendimento da Brisa. */
-const RESERVED = [Deno.env.get("ADMIN_WHATSAPP"), Deno.env.get("ADMIN_PHONE_BR"), Deno.env.get("BRISA_WHATSAPP"), "5511987131241"]
+/** Número principal da Enfª Brisa da plataforma: não pode ser conectado aqui para não derrubar o atendimento geral. */
+const RESERVED = [Deno.env.get("BRISA_WHATSAPP"), "5511987131241"]
   .map((p) => (p || "").replace(/\D/g, "").slice(-8)).filter(Boolean);
 
 const ACTIONS = ["provision_number", "clinic_status", "disconnect_number", "send_daily_report", "run_due_daily_reports"];
@@ -101,7 +101,10 @@ async function provision(sb: Sb, clinic: any, agent: any, rawPhone: unknown) {
     return { status: 502, body: { error: "O servidor de WhatsApp não respondeu. Tente de novo." } };
   }
   let qr = created.data?.qrcode?.base64 as string | undefined;
-  if (!qr) qr = (await evo("GET", `/instance/connect/${encodeURIComponent(instance)}`)).data?.base64;
+  if (!qr) {
+    const conn = await evo("GET", `/instance/connect/${encodeURIComponent(instance)}`);
+    qr = conn.data?.base64 ?? conn.data?.qrcode?.base64;
+  }
   if (!qr) return { status: 502, body: { error: "Não foi possível gerar o QR Code agora. Tente de novo." } };
   await sb.from("clinic_ai_agents").update({ connection_status: "qr_pending" }).eq("id", agent.id);
   await log(sb, clinic.id, "qr_generated", "QR Code gerado para conectar o WhatsApp");

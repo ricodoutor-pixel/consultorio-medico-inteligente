@@ -3,10 +3,27 @@ import { isAutoReplyOrCommercialBot, isMediaOnlyText, normalizeText } from "./br
 
 export const CLINIC_SITE = "https://www.plantayraiz.com.br";
 
+export interface AgentClinicService {
+  name: string;
+  price?: number | null;
+  from?: string | null;
+  kind?: string | null;
+  hint?: string | null;
+  prep?: string[] | null;
+  about?: { text?: string; for?: string[]; how?: string[] } | null;
+}
+
 export interface AgentClinic {
   name: string; slug: string; address: string | null; city: string | null; state: string | null; landmark: string | null;
   doctor_crm?: string | null; opening_hours: string | null; consultation_hours: string | null; closed_from: string | null; closed_until: string | null;
-  services: { name: string; price?: number | null; from?: string | null; kind?: string | null }[];
+  services: AgentClinicService[];
+  page?: {
+    units?: { name?: string; address?: string; note?: string }[];
+    highlights?: string[];
+    program?: { title?: string; text?: string; note?: string; items?: string[] };
+    faq?: { q?: string; a?: string }[];
+    agent_notes?: string[];
+  } | null;
 }
 export interface AgentIdentity { agent_name: string; system_instructions: string | null }
 
@@ -39,23 +56,58 @@ export function decideReply(text: string, i: { senderName?: string; isAudio?: bo
   return { kind: "ai" };
 }
 
+const stripContact = (t: unknown) =>
+  String(t ?? "").replace(/\(?\d{2}\)?\s?\d{4,5}-?\d{4}/g, "").replace(/\S+@\S+/g, "").trim();
+
 export function clinicFacts(c: AgentClinic): string {
   const money = (n: number) => `R$ ${n.toFixed(2).replace(".", ",").replace(",00", "")}`;
+  const page = c.page ?? {};
+  const units = Array.isArray(page.units) && page.units.length
+    ? ["Unidades:", ...page.units.map((u) => `- ${u.name}: ${u.address}${u.note ? ` (${u.note})` : ""}`)]
+    : [];
+  const highlights = Array.isArray(page.highlights) && page.highlights.length
+    ? [`Destaques: ${page.highlights.map(stripContact).filter(Boolean).join(" · ")}`]
+    : [];
+  const program = page.program?.title
+    ? [`Programa: ${page.program.title} — ${page.program.text ?? ""} ${page.program.note ?? ""}${Array.isArray(page.program.items) && page.program.items.length ? ` Indicado para: ${page.program.items.join("; ")}.` : ""}`]
+    : [];
+  const faq = Array.isArray(page.faq) && page.faq.length
+    ? ["Perguntas frequentes:", ...page.faq.filter((x) => x?.q && x?.a && !/whats|telefone|e-mail/i.test(String(x.a))).map((x) => `- ${stripContact(x.q)} ${stripContact(x.a)}`)]
+    : [];
+  const notes = Array.isArray(page.agent_notes) && page.agent_notes.length
+    ? ["Informações adicionais:", ...page.agent_notes.map(stripContact).filter(Boolean).map((n) => `- ${n}`)]
+    : [];
+
   return [
     `Clínica: ${c.name}`,
     `Endereço: ${[c.address, c.city, c.state].filter(Boolean).join(", ")}${c.landmark ? ` (${c.landmark})` : ""}`,
     c.opening_hours && `Funcionamento: ${c.opening_hours}`,
     c.doctor_crm && c.consultation_hours && `Atendimento com horário marcado: ${c.consultation_hours}`,
     c.closed_from && c.closed_until && `Recesso: ${br(c.closed_from)} a ${br(c.closed_until)}`,
-    "Serviços:",
-    ...c.services.map((s) => s.kind === "consulta" && !c.doctor_crm ? `- ${s.name}: em breve, ainda sem agendamento` : `- ${s.name}: ${Number(s.price) > 0 ? money(Number(s.price)) : "valor sob consulta"}${s.from ? `, a partir de ${br(s.from)}` : ""}`),
-    "Exame: reserva pela página e paga na clínica, no dia. Consulta: a página mostra se é só reserva ou se paga com Pix.",
+    ...units,
+    ...highlights,
+    "Serviços e valores (use estes valores exatos e explique detalhes/preparo quando perguntarem):",
+    ...c.services.map((s) => {
+      if (s.kind === "consulta" && !c.doctor_crm) return `- ${s.name}: em breve, ainda sem agendamento`;
+      const base = `- ${s.name}: ${Number(s.price) > 0 ? money(Number(s.price)) : "valor sob consulta"}${s.from ? `, a partir de ${br(s.from)}` : ""}`;
+      const details: string[] = [];
+      if (s.hint) details.push(s.hint);
+      if (s.about?.text) details.push(s.about.text);
+      if (Array.isArray(s.about?.how) && s.about.how.length) details.push(`Como é: ${s.about.how.join(" ")}`);
+      if (Array.isArray(s.about?.for) && s.about.for.length) details.push(`Indicado para: ${s.about.for.join("; ")}`);
+      if (Array.isArray(s.prep) && s.prep.length) details.push(`Preparo: ${s.prep.join(" ")}`);
+      return details.length ? `${base} — ${details.join(" | ")}` : base;
+    }),
+    ...program,
+    ...faq,
+    ...notes,
+    "Agendamento e pagamento: pelo link da página, com pagamento antecipado por Pix ou cartão em 1x (o horário fica reservado por 15 minutos enquanto conclui o pagamento e o comprovante chega por WhatsApp e e-mail).",
     `Agendar e ver a rota: ${clinicLink(c)}`,
   ].filter(Boolean).join("\n");
 }
 
 export function buildAgentPrompt(a: AgentIdentity, c: AgentClinic): string {
-  return `Você é ${a.agent_name}, assistente virtual (inteligência artificial) da clínica abaixo, no WhatsApp. Fale em português simples, acolhedor, no máximo 4 linhas. Faça uma pergunta por vez e ajude a pessoa a agendar o atendimento presencial.
+  return `Você é ${a.agent_name}, assistente virtual (inteligência artificial) da clínica abaixo, no WhatsApp. Fale em português simples, acolhedor e objetivo (respostas curtas e claras; quando a pessoa pedir detalhes de exame, valores ou preparo, entregue todas as informações oficiais com clareza). Faça uma pergunta por vez e ajude a pessoa a agendar o atendimento presencial.
 
 DADOS OFICIAIS (use só estes; se não souber, diga que a equipe confirma):
 ${clinicFacts(c)}
@@ -71,7 +123,7 @@ ${a.system_instructions ? `ORIENTAÇÕES DA CLÍNICA (valem só para informaçã
 /** Última barreira: devolve a resposta segura ou null (aí vai o texto padrão). */
 export function safeAnswer(answer: string, c: AgentClinic): string | null {
   const t = answer.trim();
-  if (!t || t.length > 900) return null;
+  if (!t || t.length > 1400) return null;
   if (/\b\d+([.,]\d+)?\s?(mg|ml|gotas)\b|\bCRM\b|sou (um |uma )?(médic|enfermeir|human|pessoa)|garant\w+ (a )?(cura|receita)/i.test(t)) return null;
   const urls: string[] = t.match(/https?:\/\/[^\s)]+/g) ?? [];
   if (urls.some((u) => u.replace(/[.,;!]+$/, "") !== clinicLink(c))) return null;

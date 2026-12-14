@@ -7,6 +7,7 @@ import { Navbar } from "@/components/Navbar";
 import { ClinicAgentPanel, useClinicAgent } from "@/components/presencial/ClinicAgentPanel";
 import { ClinicBrisa } from "@/components/presencial/ClinicBrisa";
 import { ClinicBrisaManagerPanel } from "@/components/presencial/ClinicBrisaManagerPanel";
+import { ClinicContractModal } from "@/components/presencial/ClinicContractModal";
 import { ClinicCrmPanel } from "@/components/presencial/ClinicCrmPanel";
 import { ClinicProtocolsPanel } from "@/components/presencial/ClinicProtocolsPanel";
 import { ClinicClinicalSupportPanel } from "@/components/presencial/ClinicClinicalSupportPanel";
@@ -19,6 +20,7 @@ import { ClinicFinance } from "@/components/presencial/ClinicFinance";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { ClinicPartnershipContract } from "@/data/partner-clinics";
 import { useAccount } from "@/contexts/AccountContext";
 import { useLightPage } from "@/hooks/useLightPage";
 import { supabase } from "@/integrations/supabase/client";
@@ -42,7 +44,7 @@ const APPLICATION: Record<string, string> = {
   suspended: "cadastro suspenso. Fale com a equipe.",
 };
 
-interface Clinic { id: string; name: string; slug: string; unit_label: string | null; slot_hours: number[]; exam_times: string[] | null; exam_times_saturday: string[]; closed_from: string | null; closed_until: string | null; page?: { agent_name?: string } | null }
+interface Clinic { id: string; name: string; slug: string; unit_label: string | null; slot_hours: number[]; exam_times: string[] | null; exam_times_saturday: string[]; closed_from: string | null; closed_until: string | null; page?: { agent_name?: string; partnership_contract?: ClinicPartnershipContract | null } | null }
 interface Booking {
   id: string; code: string; patient_name: string; service_name: string; kind: string; amount: number;
   scheduled_at: string; status: string; attendance: string | null; paid: boolean;
@@ -210,6 +212,7 @@ function Dashboard({ clinic, userEmail }: { clinic: Clinic; userEmail?: string |
           <ReceiptCheck clinicId={clinic.id} busy={busy} onArrived={(id) => mark(id, "arrived")} />
           <ClinicPasswordModal email={userEmail} />
           <Button variant="outline" asChild className="h-12 gap-2"><Link to={`/presencial/${clinic.slug}`}><ExternalLink size={16} /> Ver a página da clínica</Link></Button>
+          <ClinicContractModal clinicName={clinic.name} clinicSlug={clinic.slug} customContract={clinic.page?.partnership_contract} />
         </div>
       </header>
 

@@ -26,11 +26,25 @@ export interface ClinicImage { src: string; alt: string; srcset?: string; mobile
 export interface ClinicAudience { title: string; text: string; service_ids: string[] }
 export interface ClinicUnit { name: string; address: string; note?: string }
 
+export interface ClinicContractClause {
+  heading: string;
+  paragraphs: string[];
+}
+
+export interface ClinicPartnershipContract {
+  title: string;
+  preamble: string[];
+  clauses: ClinicContractClause[];
+  updated_at?: string;
+}
+
 /** Conteúdo da página pública, cadastrado no painel. */
 export interface ClinicPageContent {
   logo?: ClinicImage;
   /** Instagram oficial da clínica (abre ao clicar no logotipo no topo da página). */
   instagram_url?: string;
+  /** Contrato operacional específico da unidade para consulta e download em PDF no painel da clínica. */
+  partnership_contract?: ClinicPartnershipContract;
   title?: string;
   badge?: string;
   /** Carrossel do topo; sem ele, entram as fotos da clínica. */

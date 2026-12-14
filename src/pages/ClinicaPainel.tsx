@@ -8,6 +8,7 @@ import { ClinicAgentPanel, useClinicAgent } from "@/components/presencial/Clinic
 import { ClinicBrisa } from "@/components/presencial/ClinicBrisa";
 import { ClinicBrisaManagerPanel } from "@/components/presencial/ClinicBrisaManagerPanel";
 import { ClinicCrmPanel } from "@/components/presencial/ClinicCrmPanel";
+import { ClinicPasswordModal } from "@/components/presencial/ClinicPasswordModal";
 import { ClinicWhatsappQrModal } from "@/components/presencial/ClinicWhatsappQrModal";
 import { ReceiptCheck } from "@/components/presencial/ReceiptCheck";
 import { ClinicFinance } from "@/components/presencial/ClinicFinance";
@@ -90,7 +91,7 @@ function BookingRow({ b, now, onMark, busy }: { b: Booking; now: number; busy: b
   );
 }
 
-function Dashboard({ clinic }: { clinic: Clinic }) {
+function Dashboard({ clinic, userEmail }: { clinic: Clinic; userEmail?: string | null }) {
   const cache = useQueryClient();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(t); }, []);
@@ -203,6 +204,7 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
         <div className="flex flex-wrap items-center gap-2">
           <ClinicWhatsappQrModal clinicId={clinic.id} clinicName={clinic.name} agentTitle={agentIdentity.fullTitle} />
           <ReceiptCheck clinicId={clinic.id} busy={busy} onArrived={(id) => mark(id, "arrived")} />
+          <ClinicPasswordModal email={userEmail} />
           <Button variant="outline" asChild className="h-12 gap-2"><Link to={`/presencial/${clinic.slug}`}><ExternalLink size={16} /> Ver a página da clínica</Link></Button>
         </div>
       </header>
@@ -318,7 +320,7 @@ export default function ClinicaPainel() {
         {q.data && q.data.length > 1 && (
           <div className="flex flex-wrap gap-2">{q.data.map((c) => <Button key={c.id} size="sm" variant={c.id === clinic?.id ? "default" : "outline"} onClick={() => setPicked(c.id)}>{c.name}</Button>)}</div>
         )}
-        {clinic ? <Dashboard key={clinic.id} clinic={clinic} /> : (
+        {clinic ? <Dashboard key={clinic.id} clinic={clinic} userEmail={user?.email} /> : (
           <div className="space-y-3 py-16 text-center">
             <h1 className="text-2xl font-black text-foreground">{q.isPending ? "Carregando o painel" : q.isError ? "O painel não respondeu" : "Esta conta não tem clínica vinculada"}</h1>
             {q.isError && <Button onClick={() => void q.refetch()}>Tentar de novo</Button>}

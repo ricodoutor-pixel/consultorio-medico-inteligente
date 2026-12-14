@@ -20,6 +20,79 @@ function json(data: unknown, status = 200) {
   });
 }
 
+async function clinicPayout(userClient: any, admin: any, userId: string, clinicId: string): Promise<Response> {
+  if (!/^[0-9a-f-]{36}$/i.test(clinicId)) return json({ error: "Clínica inválida" }, 400);
+  const { data: reqData, error: reqErr } = await userClient.rpc("request_clinic_pix_payout", { _clinic: clinicId });
+  if (reqErr) return json({ error: reqErr.message === "forbidden" ? "Sem permissão para esta clínica" : reqErr.message }, 422);
+  const w = reqData as { withdrawal_id: string; amount: number; pix_key: string } | null;
+  if (!w?.withdrawal_id) return json({ error: "Falha ao registrar o saque" }, 500);
+
+  const net = Number(w.amount);
+  const rawKey = String(w.pix_key ?? "");
+  const masked = rawKey.length >= 8 ? `${rawKey.slice(0, 4)}****${rawKey.slice(-4)}` : "****";
+  const mpToken = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN");
+  const MONEY_OUT_READY = Deno.env.get("MP_PIX_PAYOUT_ENABLED") === "true";
+  let status: "simulado" | "paid" | "processing" = "simulado";
+
+  if (mpToken && MONEY_OUT_READY) {
+    let mpBody: ReturnType<typeof mpPixPayoutBody> | null = null;
+    try {
+      mpBody = mpPixPayoutBody({ withdrawalId: w.withdrawal_id, net, pixKey: rawKey, notificationUrl: Deno.env.get("MP_PIX_PAYOUT_NOTIFICATION_URL") || undefined });
+    } catch (e) {
+      await admin.rpc("settle_clinic_pix_payout", { _withdrawal_id: w.withdrawal_id, _status: "failed", _reason: (e as Error).message });
+      return json({ error: `Chave Pix inválida: ${(e as Error).message}` }, 422);
+    }
+    let mpRes: Response | null = null;
+    let mpData: Record<string, unknown> = {};
+    try {
+      mpRes = await fetch(MP_PIX_PAYOUT_URL, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${mpToken}`, "Content-Type": "application/json", "X-Idempotency-Key": `pyr-saque-clinica-${w.withdrawal_id}` },
+        body: JSON.stringify(mpBody),
+      });
+      mpData = await mpRes.json().catch(() => ({}));
+    } catch {
+      mpRes = null;
+    }
+    const outcome = mpRes?.ok ? mpPayoutOutcome(mpData?.status) : "failed";
+    const definitiveRefusal = mpRes !== null && mpRes.status >= 400 && mpRes.status < 500;
+    if (outcome === "failed" && (definitiveRefusal || (mpRes?.ok ?? false))) {
+      const reason = String(mpData?.message || mpData?.error || mpData?.status || `HTTP ${mpRes?.status}`);
+      await admin.rpc("settle_clinic_pix_payout", { _withdrawal_id: w.withdrawal_id, _status: "failed", _reason: reason });
+      return json({ error: `O Mercado Pago recusou o Pix: ${reason}. O valor voltou ao saldo.` }, 502);
+    }
+    status = outcome === "paid" ? "paid" : "processing";
+    await admin.rpc("settle_clinic_pix_payout", {
+      _withdrawal_id: w.withdrawal_id,
+      _status: status,
+      _reason: outcome === "failed"
+        ? `mp_payout:desconhecido:HTTP ${mpRes?.status ?? "sem resposta"} (conciliar no painel Mercado Pago)`
+        : `mp_payout:${mpData?.id ?? ""}:${String(mpData?.status ?? "")}`,
+    });
+  } else {
+    await admin.rpc("settle_clinic_pix_payout", { _withdrawal_id: w.withdrawal_id, _status: "simulado", _reason: "envio real desligado (MP_PIX_PAYOUT_ENABLED)" });
+  }
+
+  await admin.from("audit_log").insert({
+    user_id: userId,
+    action: status === "simulado" ? "clinic_payout_simulado" : "clinic_payout_automatic",
+    table_name: "clinic_withdrawals",
+    record_id: w.withdrawal_id,
+    new_data: { clinic_id: clinicId, amount: net, masked_pix_key: masked, status },
+  });
+  const { data: admins } = await admin.from("user_roles").select("user_id").eq("role", "admin");
+  if (admins?.length) {
+    await admin.from("notifications").insert(admins.map((r: { user_id: string }) => ({
+      user_id: r.user_id,
+      title: status === "simulado" ? "Saque de clínica registrado (simulado)" : "Saque de clínica enviado",
+      message: `Saque ${w.withdrawal_id.slice(0, 8)} · R$ ${net.toFixed(2)} para Pix ${masked} · ${status}.`,
+      type: "withdrawal_admin",
+      action_url: "/admin",
+    })));
+  }
+  return json({ success: true, status, withdrawal: { id: w.withdrawal_id, amount: net, masked_pix_key: masked, status } });
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -39,6 +112,12 @@ Deno.serve(async (req) => {
 
     let body: Record<string, unknown> = {};
     try { body = await req.json(); } catch { /* corpo vazio */ }
+
+    // Saque da clínica parceira (14/12/2026): mesmo envio, saldo já com a comissão descontada e sem taxa de saque.
+    if (typeof body.clinicId === "string") {
+      return await clinicPayout(userClient, createClient(SUPABASE_URL, SERVICE), userData.user.id, body.clinicId);
+    }
+
     const amount = Number(body.amount);
 
     if (!Number.isFinite(amount) || amount <= 0) return json({ error: "Valor inválido" }, 400);

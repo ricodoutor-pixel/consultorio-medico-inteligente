@@ -13,6 +13,7 @@ import { ClinicProtocolsPanel } from "@/components/presencial/ClinicProtocolsPan
 import { ClinicClinicalSupportPanel } from "@/components/presencial/ClinicClinicalSupportPanel";
 import { ClinicSchedulePanel } from "@/components/presencial/ClinicSchedulePanel";
 import { ClinicInsightsPanel } from "@/components/presencial/ClinicInsightsPanel";
+import { ClinicWithdrawPanel } from "@/components/presencial/ClinicWithdrawPanel";
 import { ClinicPasswordModal } from "@/components/presencial/ClinicPasswordModal";
 import { ClinicWhatsappQrModal } from "@/components/presencial/ClinicWhatsappQrModal";
 import { ReceiptCheck } from "@/components/presencial/ReceiptCheck";
@@ -293,7 +294,7 @@ function Dashboard({ clinic, userEmail }: { clinic: Clinic; userEmail?: string |
         <TabsContent value="apoio"><ClinicClinicalSupportPanel clinicId={clinic.id} clinicName={clinic.name} /></TabsContent>
         <TabsContent value="escala"><ClinicSchedulePanel clinicId={clinic.id} /></TabsContent>
         <TabsContent value="numeros"><ClinicInsightsPanel clinicId={clinic.id} /></TabsContent>
-        <TabsContent value="financeiro"><ClinicFinance clinicId={clinic.id} clinicSlug={clinic.slug} /></TabsContent>
+        <TabsContent value="financeiro" className="space-y-6"><ClinicWithdrawPanel clinicId={clinic.id} /><ClinicFinance clinicId={clinic.id} clinicSlug={clinic.slug} /></TabsContent>
         <TabsContent value="assistente"><ClinicAgentPanel clinicId={clinic.id} /></TabsContent>
       </Tabs>
       <ClinicBrisa clinicId={clinic.id} clinicName={clinic.name} agentName={agentQ.data?.agent_name} />

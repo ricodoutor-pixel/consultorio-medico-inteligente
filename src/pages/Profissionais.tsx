@@ -21,7 +21,19 @@ import { DoctorServiceMenu } from "@/components/doctor/DoctorServiceMenu";
 import { SERVICE_MENU, PREMIUM_SUGGESTED_PRICE, formatBRL } from "@/lib/pricing";
 import { buildDoctorDescription, buildDoctorTitle, buildPhysicianJsonLd, buildProfessionalDescription, buildProfessionalTitle, councilOfCategory } from "@/lib/doctor-seo";
 import { cityPageForDoctor } from "@/data/cidades";
-import { conditionsForDoctor } from "@/lib/condition-doctors";
+import { conditionsForDoctor, CONDITION_AREAS } from "@/lib/condition-doctors";
+import { publicPracticeAreas } from "@/lib/practice-areas";
+
+// Botões de sintoma (14/12): filtram só pelas áreas que constam no cadastro do médico.
+const SYMPTOM_CHIPS: Array<{ slug: string; label: string }> = [
+  { slug: "insonia", label: "Insônia" },
+  { slug: "ansiedade", label: "Ansiedade" },
+  { slug: "dor-cronica", label: "Dor crônica" },
+  { slug: "fibromialgia", label: "Fibromialgia" },
+  { slug: "autismo", label: "Autismo" },
+  { slug: "parkinson", label: "Parkinson" },
+  { slug: "epilepsia", label: "Epilepsia" },
+];
 import { CONDITIONS } from "@/data/condicoes";
 
 const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
@@ -397,6 +409,7 @@ const Profissionais = () => {
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState(categories[0]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [symptom, setSymptom] = useState<string | null>(null);
   const { professionals: mergedPros, realCount } = useRealProfessionals();
   const professionals = useRotatingOnline(mergedPros);
 
@@ -449,6 +462,13 @@ const Profissionais = () => {
   const filtered = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
 
+    if (symptom && CONDITION_AREAS[symptom]) {
+      const re = CONDITION_AREAS[symptom];
+      return professionals.filter((p) =>
+        p.category === "Médicos Prescritores" &&
+        [...publicPracticeAreas(p.tags), ...(p.tags || [])].some((a) => re.test(a)));
+    }
+
     if (q) {
       return professionals.filter((p) => {
         if (!HEALTH_CATEGORIES.includes(p.category)) return false;
@@ -463,7 +483,7 @@ const Profissionais = () => {
 
     // A ordem dos assinantes (pagamento em dia primeiro) vem de useRealProfessionals.
     return professionals.filter((p) => p.category === activeCategory);
-  }, [professionals, activeCategory, searchQuery]);
+  }, [professionals, activeCategory, searchQuery, symptom]);
 
   if (id) {
     return (
@@ -534,6 +554,30 @@ const Profissionais = () => {
                   Limpar filtro
                 </button>
               </div>
+            )}
+          </div>
+
+          {/* Botões de sintoma: atalho para médicos com a área no cadastro */}
+          <div className="mb-6 -mt-2 max-w-3xl">
+            <p className="mb-2 text-xs font-bold text-muted-foreground">O que você procura?</p>
+            <div className="flex flex-wrap gap-2">
+              {SYMPTOM_CHIPS.map((c) => (
+                <button
+                  key={c.slug}
+                  type="button"
+                  onClick={() => { setSymptom(symptom === c.slug ? null : c.slug); setSearchQuery(""); }}
+                  className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ${symptom === c.slug ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card/60 text-foreground hover:border-primary/50"}`}
+                  aria-pressed={symptom === c.slug}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+            {symptom && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                {filtered.length} médico(s) com essa área no cadastro.{" "}
+                <button type="button" className="font-bold text-primary hover:underline" onClick={() => setSymptom(null)}>Ver todos</button>
+              </p>
             )}
           </div>
 

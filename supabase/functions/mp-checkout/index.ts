@@ -1,5 +1,6 @@
 import { decidePixReuse, fetchMpPayment, pixExpirationIso, PIX_MAX_REUSE_AGE_MS } from "../_shared/pix-reuse.ts";
 import { checkoutClinicBooking } from "../_shared/clinic-booking.ts";
+import { recordWhatsAppOptins } from "../_shared/checkout-recovery.ts";
 import { safeOrigin, safeReturnUrl } from "../_shared/safe-return.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
@@ -485,6 +486,17 @@ Deno.serve(async (req) => {
 
     // Pagamento primeiro: pedido persistido antes da chamada MP; triagem após webhook.
     const isOrientacaoOrder = type === "sku" && isOrientacaoSku(sku);
+    // Autorização marcada pelo próprio paciente no pagamento: ajuda se o Pix não concluir e lembretes da consulta.
+    if (requestBody.whatsapp_optin === true && (isOrientacaoOrder || typeof appointmentId === "string")) {
+      try {
+        const { data: prof } = await supabase.from("profiles").select("whatsapp, phone").eq("id", userId).maybeSingle();
+        const optinPhone = String((prof as any)?.whatsapp || (prof as any)?.phone || userMeta.phone || userMeta.whatsapp || "");
+        await recordWhatsAppOptins(supabase, optinPhone, { recovery: true, appointment: typeof appointmentId === "string" });
+      } catch {
+        console.warn("[mp-checkout] whatsapp_optin_not_saved");
+      }
+    }
+
     // Reaproveita o Pix pendente e ainda válido do mesmo paciente, em vez de criar outro.
     if (isOrientacaoOrder && isPixDirect) {
       const since = new Date(Date.now() - PIX_MAX_REUSE_AGE_MS).toISOString();

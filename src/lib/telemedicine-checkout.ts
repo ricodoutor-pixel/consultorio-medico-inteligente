@@ -87,6 +87,7 @@ export async function createConsultationCheckout(
     paymentMethod?: "pix" | "card";
     returnUrl?: string;
     requestedAmount?: number | null;
+    whatsappOptin?: boolean;
   },
 ) {
   const { data: sessionData } = await supabase.auth.getSession();
@@ -177,6 +178,7 @@ export async function createConsultationCheckout(
       sku,
       triageId,
       payment_method: paymentMethod,
+      ...(options?.whatsappOptin ? { whatsapp_optin: true } : {}),
       ...(typeof window !== "undefined" && readAttribution(window.location.search).indicacao
         ? { refCode: readAttribution(window.location.search).indicacao }
         : {}),

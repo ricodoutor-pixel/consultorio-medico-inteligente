@@ -162,6 +162,7 @@ export default function OrientacaoTecnicaAgente() {
     receiver_name?: string;
   } | null>(null);
   const [copiedPix, setCopiedPix] = useState(false);
+  const [whatsappOptin, setWhatsappOptin] = useState(false);
   const [awaitingSince, setAwaitingSince] = useState<number>(Date.now());
 
   const [otState, setOtState] = useState<OtState>("none");
@@ -602,7 +603,7 @@ export default function OrientacaoTecnicaAgente() {
     try {
       const requestedSku = searchParams.get("sku") || "orientacao_tecnica";
       const { data, error } = await supabase.functions.invoke("mp-checkout", { body: {
-        sku: requestedSku, payment_method: method,
+        sku: requestedSku, payment_method: method, whatsapp_optin: whatsappOptin,
         attribution: readAttribution(window.location.search),
         ...(readAttribution(window.location.search).indicacao ? { refCode: readAttribution(window.location.search).indicacao } : {}),
         returnUrl: `${window.location.origin}/orientacao-tecnica?paid=1`,
@@ -1226,6 +1227,11 @@ export default function OrientacaoTecnicaAgente() {
                       </div>
                       <p className="text-3xl font-display font-black text-gradient-green">R$ 30</p>
                     </div>
+
+                    <label className="flex items-start gap-2 mb-4 text-xs text-muted-foreground cursor-pointer">
+                      <input type="checkbox" className="mt-0.5 h-4 w-4 accent-emerald-600" checked={whatsappOptin} onChange={(e) => setWhatsappOptin(e.target.checked)} />
+                      <span>Se o pagamento não concluir, quero receber ajuda da Enfª Brisa pelo WhatsApp (uma mensagem; responda SAIR para parar).</span>
+                    </label>
 
                     {authed === false || expressStartingRef.current ? (
                       <ExpressCheckoutForm

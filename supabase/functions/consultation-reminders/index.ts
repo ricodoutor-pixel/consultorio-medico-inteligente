@@ -15,6 +15,7 @@ import {
   normalizePhone,
 } from "../_shared/whatsapp-suppression.ts";
 import { resolveConsultationSku } from "../_shared/payment-catalog.ts";
+import { runCheckoutRecovery, verifyMercadoPagoPending } from "../_shared/checkout-recovery.ts";
 import {
   brasiliaParts,
   dailyAgendaDue,
@@ -66,7 +67,28 @@ Deno.serve(async (req) => {
   if (!allowed) return json({ error: "Unauthorized" }, 401);
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey);
-  const clinicOnly = new URL(req.url).searchParams.get("scope") === "clinic";
+  const scope = new URL(req.url).searchParams.get("scope");
+  const clinicOnly = scope === "clinic";
+
+  // Pix da Orientação não pago: ajuda única pelo WhatsApp (limite de 100 funções: roda aqui).
+  if (scope === "checkout") {
+    const token = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN");
+    if (!token) return json({ error: "Recovery service is not configured" }, 503);
+    let jids: string[];
+    try {
+      jids = await listWhatsAppOptOutJids(sb);
+    } catch {
+      return json({ error: "Unable to verify WhatsApp suppression" }, 503);
+    }
+    const result = await runCheckoutRecovery({
+      sb,
+      now: new Date(),
+      optOutJids: jids,
+      verifyPayment: (id, ref, amount) => verifyMercadoPagoPending(id, ref, amount, token),
+      notifyOnce: (input) => notifyRecipientOnce(sb, input),
+    });
+    return json({ ok: result.errors.length === 0, scope: "checkout", ...result });
+  }
   let optOutJids: string[] | null = null;
   try {
     optOutJids = await listWhatsAppOptOutJids(sb);

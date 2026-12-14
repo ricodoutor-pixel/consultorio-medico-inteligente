@@ -413,7 +413,7 @@ const Telemedicina = () => {
       } catch {}
 
       const id = appointmentId || (pending.mode === mode ? pending.appointmentId : null);
-      const checkout = await createConsultationCheckout(mode, triageId || "", id);
+      const checkout = await createConsultationCheckout(mode, triageId || "", id, undefined, { whatsappOptin });
       setAppointmentId(checkout.appointmentId);
       setConsultPix(checkout.pix);
     } catch (error) {
@@ -530,6 +530,8 @@ const Telemedicina = () => {
       setAiLoading(false);
     }
   };
+
+  const [whatsappOptin, setWhatsappOptin] = useState(false);
 
   const handleStartPayment = (mode: "video" | "chat") => {
     setSelectedServiceMode(mode);
@@ -787,6 +789,10 @@ const Telemedicina = () => {
 
                     {/* Botão de Ação Principal */}
                     <div className="pt-2">
+                      <label className="flex items-start gap-2 mb-3 text-xs text-muted-foreground cursor-pointer">
+                        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-emerald-600" checked={whatsappOptin} onChange={(e) => setWhatsappOptin(e.target.checked)} />
+                        <span>Quero lembretes da consulta e ajuda com o pagamento pela Enfª Brisa no WhatsApp (responda SAIR para parar).</span>
+                      </label>
                       <Button
                         size="lg"
                         className="w-full h-14 font-black rounded-2xl bg-primary text-primary-foreground text-base sm:text-lg shadow-lg hover:shadow-xl hover:scale-[1.01] transition-all flex items-center justify-center gap-2"

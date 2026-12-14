@@ -59,18 +59,18 @@ export const routeSEOMap: Record<string, PageSEO> = {
     h1: "Cannabis Medicinal em São Paulo e Brasil — Médicos Prescritores Especialistas",
   },
   "/presencial/1cor-umcor-barueri-alphaville": {
-    title: "1Cor (UMCOR) Barueri e Alphaville | Exames e Pós-Cirurgia",
+    title: "1Cor (UMCOR) — União de Médicos do Coração | Barueri",
     description:
-      "1Cor (UMCOR) em Barueri e Alphaville: cardiologia, ECG, Holter, MAPA, Teste Ergométrico e vida depois da cirurgia cardíaca. Agende online.",
-    keywords: "1Cor, UMCOR, Clínica 1Cor, Clínica UMCOR, Clínica Um Cor, 1Cor Barueri, UMCOR Barueri, 1Cor Alphaville, vida depois da cirurgia cardíaca, vida após cirurgia cardíaca, reabilitação cardíaca Barueri, cardiologia Barueri, ECG Barueri, holter Barueri, teste ergométrico Barueri, médico prescritor Barueri, cannabis medicinal Barueri",
+      "Clínica 1Cor (UMCOR — União de Médicos do Coração) em Barueri e Alphaville: cardiologia, ECG, Holter, MAPA, Teste Ergométrico e pós-cirurgia cardíaca.",
+    keywords: "1Cor, UMCOR, União de Médicos do Coração, Umcor União de Médicos do Coração, Clínica 1Cor, Clínica UMCOR, Clínica Um Cor, 1Cor Barueri, UMCOR Barueri, 1Cor Alphaville, vida depois da cirurgia cardíaca, vida após cirurgia cardíaca, reabilitação cardíaca Barueri, cardiologia Barueri, ECG Barueri, holter Barueri, teste ergométrico Barueri, médico prescritor Barueri",
     canonical: `${BASE}/presencial/1cor-umcor-barueri-alphaville`,
     h1: "1Cor + Planta y Raiz: Cardiologia, Exames do Coração e Médico Prescritor de Cannabis Medicinal, de segunda a sexta, em Barueri e Alphaville, São Paulo",
   },
   "/presencial": {
-    title: "Clínicas presenciais parceiras: agende em Barueri e Alphaville | Planta y Raiz",
+    title: "Rede de Clínicas Presenciais Parceiras | Planta y Raiz",
     description:
-      "Veja no mapa as clínicas parceiras da Planta y Raiz e agende seu atendimento presencial. Tem uma clínica? Conheça nossa proposta.",
-    keywords: "médico prescritor em Barueri, médico prescritor Alphaville SP, cannabis medicinal Alphaville, Clínica 1Cor, Clínica UMCOR, Clínica Um Cor, teste ergométrico Barueri, avaliação cardiológica Barueri, saúde do atleta Barueri, vacinas Barueri Alphaville",
+      "Veja no mapa as clínicas presenciais parceiras da Planta y Raiz para exames e consultas, ou cadastre sua clínica na rede.",
+    keywords: "rede presencial saúde, clínicas parceiras Brasil, agendamento presencial exames, cadastrar clínica parceira, médico presencial parceiro",
     canonical: `${BASE}/presencial`,
     h1: "Clínicas presenciais parceiras da Planta y Raiz",
   },

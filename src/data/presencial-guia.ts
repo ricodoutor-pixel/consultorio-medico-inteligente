@@ -18,7 +18,7 @@ export const GUIA_H1 = "Clínicas presenciais parceiras da Planta y Raiz";
 export const GUIA = {
   h1: "Exames do coração em Barueri e Alphaville, na Clínica 1Cor (UMCOR)",
   intro:
-    "A Clínica 1Cor (UMCOR, também procurada como Clínica Um Cor) fica ao lado da estação Barueri da CPTM. O paciente escolhe o horário, paga pela internet e é atendido com hora marcada.",
+    "A Clínica 1Cor — UMCOR (União de Médicos do Coração, também procurada como Clínica Um Cor) fica ao lado da estação Barueri da CPTM e atende Barueri, Alphaville e Tamboré. O paciente escolhe o horário, paga pela internet e é atendido com hora marcada.",
   cta: "Escolha o exame, pague por Pix ou cartão e confirme seu horário.",
 
   coracaoSecao: "Reabilitação cardíaca: a vida depois da cirurgia do coração",
@@ -96,9 +96,9 @@ export function clinicJsonLd(site: string): Record<string, unknown> {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "MedicalClinic", "@id": clinic, name: "Clínica 1Cor (UMCOR) Barueri / Alphaville", telephone: "+55 11 99136-3154",
+        "@type": "MedicalClinic", "@id": clinic, name: "Clínica 1Cor (UMCOR — União de Médicos do Coração) Barueri / Alphaville", legalName: "UMCOR — União de Médicos do Coração e Serviços Ltda", telephone: "+55 11 99136-3154",
         sameAs: ["https://umcorsaude.com.br/", "https://www.instagram.com/umcor_/"],
-        alternateName: ["1Cor", "UMCOR", "Clínica 1Cor", "Clínica UMCOR", "Clínica Um Cor", "1Cor Barueri", "UMCOR Barueri", "1Cor Alphaville"],
+        alternateName: ["1Cor", "UMCOR", "União de Médicos do Coração", "Umcor - União de Médicos do Coração", "Clínica 1Cor", "Clínica UMCOR", "Clínica Um Cor", "1Cor Barueri", "UMCOR Barueri", "1Cor Alphaville"],
         priceRange: "R$ 75–580", url: `${site}${CLINIC_PATH}`, image: GALLERY.map((i) => ({ "@type": "ImageObject", contentUrl: `${site}${i.src}`, url: `${site}${i.src}`, caption: i.alt })), logo: `${site}/clinicas/1cor/logo.webp`, medicalSpecialty: "Cardiovascular",
         address: { "@type": "PostalAddress", streetAddress: "Av. Henriqueta Mendes Guerra, 616, Vila São João", addressLocality: "Barueri", addressRegion: "SP", postalCode: "06402-215", addressCountry: "BR" },
         geo: { "@type": "GeoCoordinates", latitude: -23.5113, longitude: -46.8763 },

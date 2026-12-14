@@ -22,7 +22,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getStoredUtm } from "@/lib/utm";
 import { useSiteGoogleFromQuery } from "@/lib/google-signin";
 import { GoogleSiteButton } from "@/components/auth/GoogleSiteButton";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, trackSignUp } from "@/lib/analytics";
 import { InteractiveTour3DModal, openGlobalTour } from "@/components/InteractiveTour3DModal";
 import * as Flags from "country-flag-icons/react/3x2";
 import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
@@ -441,6 +441,7 @@ const Cadastro = () => {
         if (isPatient) {
           trackEvent("cadastro_paciente_concluido", { ...utm });
         }
+        trackSignUp(isPatient ? "paciente" : "outro", { ...utm });
         // Sem sessão no signUp: tenta entrar (só funciona se a confirmação de e-mail estiver desligada).
         if (!session) {
           try {

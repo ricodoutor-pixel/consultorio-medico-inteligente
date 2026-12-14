@@ -63,6 +63,34 @@ export function trackEvent(eventName: string, properties?: EventProperties): voi
   }
 }
 
+// ─── Conversões padrão do GA4 (usadas pelo Google Ads) ────────────────
+
+/** Cadastro concluído (evento padrão "sign_up" do GA4). */
+export function trackSignUp(profile: string, properties: EventProperties = {}) {
+  trackEvent("sign_up", { method: "email", perfil: profile, ...properties });
+}
+
+/**
+ * Pagamento confirmado pelo servidor (evento padrão "purchase" do GA4).
+ * Só chame depois de confirmação do servidor; envia uma vez por referência neste navegador.
+ */
+export function trackPurchaseOnce(transactionId: string, item: string, value?: number) {
+  if (!transactionId) return;
+  const key = `pyr_purchase_${transactionId}`;
+  try {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+  } catch {
+    /* sem armazenamento: envia mesmo assim */
+  }
+  trackEvent("purchase", {
+    transaction_id: transactionId,
+    currency: "BRL",
+    item,
+    ...(typeof value === "number" && value > 0 ? { value } : {}),
+  });
+}
+
 // ─── Medical KYC Funnel Events ─────────────────────────────────────────
 
 export function trackMedicalSignupStarted() {

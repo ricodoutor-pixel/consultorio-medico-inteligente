@@ -19,7 +19,8 @@ const EXPECTED_SERVICES = [
   'partner-meeting-scheduler',
   'organic-analytics-reporter',
   'email-bounce-guardian',
-  'brevo-multi-pipeline'
+  'brevo-multi-pipeline',
+  'brevo-whatsapp-inviter' // religado pelo dono em 14/12/2026 (20/dia, só cadastrados com conselho)
 ];
 
 function log(msg) {

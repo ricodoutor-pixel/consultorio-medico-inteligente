@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { isPaymentConfirmed } from "@/lib/payment-confirmation";
+import { trackPurchaseOnce } from "@/lib/analytics";
 import { setVisibleInterval } from "@/lib/visible-interval";
 
 export function usePaymentConfirmation(reference: string, paymentId = "") {
@@ -30,6 +31,7 @@ export function usePaymentConfirmation(reference: string, paymentId = "") {
           setStatus("approved");
           setMethod(data.payment_method === "pix" ? "pix" : "other");
           setConfirmedReference(typeof data.external_reference === "string" ? data.external_reference : "");
+          trackPurchaseOnce(typeof data.external_reference === "string" ? data.external_reference : (paymentId || reference), "pagamento");
         } else setStatus("pending");
       } catch { if (alive) setStatus("error"); }
       finally { busy = false; }

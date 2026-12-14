@@ -36,6 +36,7 @@ import {
   trackKYCValidationFailed,
   trackKYCValidationSuccess,
   trackEvent,
+  trackSignUp,
 } from "@/lib/analytics";
 import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
@@ -553,6 +554,7 @@ const CadastroProfissional = () => {
       if (signUpErr) throw signUpErr;
       const userId = signUpData.user?.id;
       if (!userId) throw new Error("Falha ao criar usuário");
+      trackSignUp("medico");
 
       // Colega convidado pelo link de um médico: liga à árvore de indicações (mesmo fluxo do cadastro de paciente).
       // Com sessão, grava agora; sem sessão (confirmação de e-mail), o AccountProvider grava no primeiro login.

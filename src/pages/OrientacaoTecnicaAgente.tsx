@@ -12,6 +12,7 @@ import { loadPermanentReferralCode } from "@/lib/referral-code";
 import { formatPaymentName, normalizeReceiverName, PIX_RECEIVER_NOTICE } from "../../supabase/functions/_shared/payment-catalog";
 import { PaymentConfirmedNotice } from "@/components/payments/PaymentConfirmedNotice";
 import { orientationPaymentConfirmed } from "@/lib/payment-confirmation";
+import { trackPurchaseOnce } from "@/lib/analytics";
 // 🌿 Orientação Técnica com a Enfª Brisa, assistente virtual (supervisão técnica: Dra. Suelen Naves Rodrigues)
 // Pagamento R$30 → confirmação do webhook → triagem persistida → sala protegida.
 // Nunca liberamos a sala por botão "Já paguei" nem por retorno do checkout.
@@ -306,6 +307,7 @@ export default function OrientacaoTecnicaAgente() {
   const fetchStatus = useCallback(async () => {
     const d = await callFn<{ state?: OtState; session?: OtSession | null; minutesLeft?: number; order?: { external_reference: string; triagem?: Record<string, string>; qr_code?: string; qr_code_base64?: string; mp_payment_id?: string } }>({ action: "status" });
     const st = applyStatus(d);
+    if (d.order && orientationPaymentConfirmed(st)) trackPurchaseOnce(d.order.external_reference, "orientacao_tecnica", 30);
     if (d.order) {
       orderRefRef.current = d.order.external_reference;
       setOrderRef(d.order.external_reference);

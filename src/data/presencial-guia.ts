@@ -64,10 +64,15 @@ export function guiaStaticHtml(): string {
     `<h3>${esc(o.stepsTitle)}</h3><ol>${o.steps.map((s) => `<li>${esc(s.t)}: ${esc(s.p)}</li>`).join("")}</ol></main></noscript>`;
 }
 
-/** HTML da página da 1Cor para buscadores. */
+/** HTML da página da 1Cor para buscadores (Googlebot lê no primeiro carregamento). */
 export function clinicStaticHtml(h1: string): string {
-  return `<noscript><main><nav><a href="/">Início</a> › <a href="/presencial">Presencial</a> › 1Cor (UMCOR)</nav><h1>${esc(h1)}</h1><p>${esc(GUIA.cta)} A unidade parceira fica ao lado da estação Barueri da CPTM, com cardiologia e exames do coração no mesmo endereço.</p>` +
-    `${GALLERY.map((i) => `<img src="${i.src}" alt="${esc(i.alt)}" loading="lazy">`).join("")}<h2>Serviços e valores</h2><ul>${GUIA.servicos.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><h2>${esc(GUIA.faqTitulo)}</h2>${CLINIC_FAQ.map((x) => `<h3>${esc(x.q)}</h3><p>${esc(x.a)}</p>`).join("")}` +
+  const allFaq = [...CLINIC_FAQ, ...GUIA.faq.filter((g) => !CLINIC_FAQ.some((c) => c.q === g.q))];
+  return `<noscript><main><nav><a href="/">Início</a> › <a href="/presencial">Presencial</a> › Clínica 1Cor (UMCOR) Barueri e Alphaville</nav><h1>${esc(h1)}</h1><p>${esc(GUIA.intro)} ${esc(GUIA.cta)}</p>` +
+    `${GALLERY.map((i) => `<img src="${i.src}" alt="${esc(i.alt)}" loading="lazy">`).join("")}` +
+    `<section><h2>${esc(GUIA.coracaoSecao)}</h2><p>${esc(GUIA.coracaoTitulo)}</p>${GUIA.coracao.map((c) => `<h3>${esc(c.t)}</h3><p>${esc(c.p)}</p>`).join("")}<p>${esc(GUIA.alerta)}</p><p>${esc(GUIA.aviso)}</p></section>` +
+    `<section><h2>${esc(GUIA.servicosTitulo)}</h2><ul>${GUIA.servicos.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` +
+    `<section><h2>${esc(GUIA.bairrosTitulo)}</h2><p>${esc(GUIA.bairros.join(", "))}.</p></section>` +
+    `<section><h2>${esc(GUIA.faqTitulo)}</h2>${allFaq.map((x) => `<h3>${esc(x.q)}</h3><p>${esc(x.a)}</p>`).join("")}</section>` +
     `<ul>${TEMA_LINKS.map((t) => `<li><a href="${t.path}">${esc(t.name)}</a></li>`).join("")}</ul><p><a href="/presencial">Mapa da rede presencial</a> · <a href="/medicos-canabidiol/sao-paulo">Médicos em São Paulo</a></p></main></noscript>`;
 }
 
@@ -86,11 +91,14 @@ export function clinicPreload(): string {
 export function clinicJsonLd(site: string): Record<string, unknown> {
   const hours = (days: string[], opens: string, closes: string) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: days, opens, closes });
   const clinic = `${site}${CLINIC_PATH}#clinica`;
+  const allFaq = [...CLINIC_FAQ, ...GUIA.faq.filter((g) => !CLINIC_FAQ.some((c) => c.q === g.q))];
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "MedicalClinic", "@id": clinic, name: "Clínica 1Cor (UMCOR) Barueri / Alphaville", telephone: "+55 11 99136-3154", sameAs: ["https://umcorsaude.com.br/"], alternateName: ["Clínica 1Cor", "Clínica UMCOR", "Clínica Um Cor"],
+        "@type": "MedicalClinic", "@id": clinic, name: "Clínica 1Cor (UMCOR) Barueri / Alphaville", telephone: "+55 11 99136-3154",
+        sameAs: ["https://umcorsaude.com.br/", "https://www.instagram.com/umcor_/"],
+        alternateName: ["1Cor", "UMCOR", "Clínica 1Cor", "Clínica UMCOR", "Clínica Um Cor", "1Cor Barueri", "UMCOR Barueri", "1Cor Alphaville"],
         priceRange: "R$ 75–580", url: `${site}${CLINIC_PATH}`, image: GALLERY.map((i) => ({ "@type": "ImageObject", contentUrl: `${site}${i.src}`, url: `${site}${i.src}`, caption: i.alt })), logo: `${site}/clinicas/1cor/logo.webp`, medicalSpecialty: "Cardiovascular",
         address: { "@type": "PostalAddress", streetAddress: "Av. Henriqueta Mendes Guerra, 616, Vila São João", addressLocality: "Barueri", addressRegion: "SP", postalCode: "06402-215", addressCountry: "BR" },
         geo: { "@type": "GeoCoordinates", latitude: -23.5113, longitude: -46.8763 },
@@ -98,10 +106,18 @@ export function clinicJsonLd(site: string): Record<string, unknown> {
         department: { "@type": "MedicalClinic", "@id": `${site}${CLINIC_PATH}#alphaville`, name: "Clínica 1Cor (UMCOR), Unidade Alphaville (consultório)", telephone: "+55 11 99136-3154", address: { "@type": "PostalAddress", streetAddress: "Alameda Madeira, 258, Sala 308, Alphaville", addressLocality: "Barueri", addressRegion: "SP", postalCode: "06454-010", addressCountry: "BR" } },
         areaServed: GUIA.bairros.map((name) => ({ "@type": "Place", name })),
       },
+      {
+        "@type": "MedicalWebPage",
+        name: "Vida depois da cirurgia cardíaca — Reabilitação e Cardiologia na Clínica 1Cor (UMCOR) Barueri e Alphaville",
+        url: `${site}${CLINIC_PATH}`,
+        inLanguage: "pt-BR",
+        about: { "@id": clinic },
+        keywords: "1Cor, UMCOR, vida depois da cirurgia cardíaca, reabilitação cardíaca Barueri, cardiologia Alphaville",
+      },
       ...([["Eletrocardiograma (ECG)", 75], ["Teste ergométrico", 175], ["Holter 24h", 175], ["MAPA 24h", 175], ["Ecocardiograma transtorácico com Doppler colorido", 250], ["Ergoespirometria", 580]] as const).map(([name, price]) => ({
         "@type": "Offer", price: price.toFixed(2), priceCurrency: "BRL", url: `${site}${CLINIC_PATH}`, offeredBy: { "@id": clinic }, itemOffered: { "@type": "MedicalTest", name },
       })),
-      faqLd(CLINIC_FAQ),
+      faqLd(allFaq),
     ],
   };
 }

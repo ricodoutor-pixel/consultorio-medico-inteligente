@@ -93,11 +93,11 @@ export const TEMAS: Tema[] = [
   },
   {
     path: "/presencial/barueri/reabilitacao-cardiaca",
-    short: "Reabilitação cardíaca em Barueri",
-    h1: "Reabilitação cardíaca em Barueri",
+    short: "Vida depois da cirurgia cardíaca e reabilitação em Barueri",
+    h1: "Vida depois da cirurgia cardíaca: reabilitação na 1Cor (UMCOR) em Barueri",
     intro: [
-      "Programa de exercícios individualizado, com equipe de cardiologista, educador físico, fisioterapeuta, psicólogo e nutricionista, na Clínica 1Cor (UMCOR), ao lado da estação Barueri da CPTM.",
-      "Valor do programa: R$ 3.060.",
+      "Guia prático sobre a vida depois da cirurgia cardíaca e o programa de reabilitação supervisionada na Clínica 1Cor (UMCOR), em Barueri e Alphaville, com cardiologista, educador físico, fisioterapeuta, psicólogo e nutricionista.",
+      "Valor do programa completo: R$ 3.060.",
     ],
     cta: { label: "Fale com a Planta y Raiz", to: "whatsapp" },
     blocks: [
@@ -108,6 +108,7 @@ export const TEMAS: Tema[] = [
       { h: "Quando pedir ajuda", p: ["Dor no peito, falta de ar, desmaio, batimento muito acelerado, febre ou secreção na cicatriz: ligue 192 ou vá ao pronto-socorro."] },
     ],
     faq: [
+      { q: "Como será minha vida depois da cirurgia cardíaca?", a: "A maioria das pessoas retoma a rotina gradualmente com acompanhamento cardiológico, reabilitação supervisionada na 1Cor (UMCOR) e controle rigoroso de pressão, colesterol, diabetes, sono e saúde emocional." },
       { q: "Quanto custa a reabilitação cardíaca?", a: "O programa completo custa R$ 3.060." },
       { q: "Quanto tempo dura?", a: "Depende de cada pessoa. A equipe informa na avaliação." },
       { q: "Como peço informações?", a: "Fale com a Planta y Raiz pelo WhatsApp (11) 99136-3154 ou pelo chat do site." },

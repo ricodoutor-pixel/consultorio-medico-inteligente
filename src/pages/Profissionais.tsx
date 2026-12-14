@@ -22,7 +22,6 @@ import { SERVICE_MENU, PREMIUM_SUGGESTED_PRICE, formatBRL } from "@/lib/pricing"
 import { buildDoctorDescription, buildDoctorTitle, buildPhysicianJsonLd, buildProfessionalDescription, buildProfessionalTitle, councilOfCategory } from "@/lib/doctor-seo";
 import { cityPageForDoctor } from "@/data/cidades";
 import { conditionsForDoctor, CONDITION_AREAS } from "@/lib/condition-doctors";
-import { publicPracticeAreas } from "@/lib/practice-areas";
 
 // Botões de sintoma (14/12): filtram só pelas áreas que constam no cadastro do médico.
 const SYMPTOM_CHIPS: Array<{ slug: string; label: string }> = [

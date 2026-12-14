@@ -29,6 +29,8 @@ export interface ClinicUnit { name: string; address: string; note?: string }
 /** Conteúdo da página pública, cadastrado no painel. */
 export interface ClinicPageContent {
   logo?: ClinicImage;
+  /** Instagram oficial da clínica (abre ao clicar no logotipo no topo da página). */
+  instagram_url?: string;
   title?: string;
   badge?: string;
   /** Carrossel do topo; sem ele, entram as fotos da clínica. */
@@ -159,6 +161,7 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
         src: "/clinicas/1cor/logo.webp",
         alt: "Logotipo da clínica 1Cor"
       },
+      instagram_url: "https://www.instagram.com/umcor_/",
       title: "1Cor + Planta y Raiz: Cardiologia, Exames do Coração e Médico Prescritor de Cannabis Medicinal, de segunda a sexta, em Barueri e Alphaville, São Paulo",
       badge: "Ao lado da estação Barueri (CPTM)",
       slides: [

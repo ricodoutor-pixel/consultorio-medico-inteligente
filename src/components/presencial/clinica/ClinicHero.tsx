@@ -58,7 +58,22 @@ export function ClinicHero({ clinic, whatsapp, onBook }: Props) {
       </div>
 
       <div className="container pointer-events-none mx-auto max-w-6xl space-y-3 px-4 pb-3 pt-28 md:space-y-5 md:py-12 [&>*]:pointer-events-auto">
-        {page.logo && <img src={page.logo.src} alt={page.logo.alt} width={333} height={100} className="h-10 w-auto rounded-lg bg-white px-2.5 py-1.5 md:h-12 md:px-3 md:py-2" />}
+        {page.logo && (
+          page.instagram_url && /^https:\/\//i.test(page.instagram_url) ? (
+            <a
+              href={page.instagram_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Abrir Instagram oficial de ${clinic.name}`}
+              title={`Instagram oficial — ${clinic.name}`}
+              className="inline-block rounded-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <img src={page.logo.src} alt={page.logo.alt} width={333} height={100} className="h-10 w-auto rounded-lg bg-white px-2.5 py-1.5 md:h-12 md:px-3 md:py-2" />
+            </a>
+          ) : (
+            <img src={page.logo.src} alt={page.logo.alt} width={333} height={100} className="h-10 w-auto rounded-lg bg-white px-2.5 py-1.5 md:h-12 md:px-3 md:py-2" />
+          )
+        )}
         <h1 className="max-w-xl text-balance text-xl font-black leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">{page.title || `${clinic.name} + Planta y Raiz`}</h1>
         {(page.badge || clinic.landmark) && (
           <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-bold text-[hsl(158_85%_20%)] md:px-4 md:py-2"><TrainFront size={18} aria-hidden /> {page.badge || clinic.landmark}</p>

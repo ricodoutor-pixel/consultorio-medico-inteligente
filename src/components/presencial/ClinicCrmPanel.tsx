@@ -37,7 +37,11 @@ export interface ClinicCapturedLead {
 const STAGES: Array<{ id: string; label: string; color: string }> = [
   { id: "novo", label: "Novo", color: "bg-sky-500/15 text-sky-700 border-sky-500/30" },
   { id: "em_contato", label: "Em contato", color: "bg-amber-500/15 text-amber-800 border-amber-500/30" },
+  { id: "orcamento", label: "Orçamento enviado", color: "bg-orange-500/15 text-orange-800 border-orange-500/30" },
+  { id: "pix_pendente", label: "Aguardando Pix", color: "bg-yellow-500/15 text-yellow-800 border-yellow-500/30" },
   { id: "agendado", label: "Agendado", color: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30" },
+  { id: "compareceu", label: "Compareceu", color: "bg-teal-500/15 text-teal-700 border-teal-500/30" },
+  { id: "retorno", label: "Retorno pendente", color: "bg-indigo-500/15 text-indigo-700 border-indigo-500/30" },
   { id: "fidelizado", label: "Fidelizado", color: "bg-violet-500/15 text-violet-700 border-violet-500/30" },
   { id: "arquivado", label: "Arquivado", color: "bg-muted text-muted-foreground border-border" },
 ];
@@ -181,7 +185,7 @@ export function ClinicCrmPanel({ clinicId }: { clinicId: string }) {
   return (
     <div className="space-y-6">
       {/* Resumo de funil estilo Doctoralia */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
         {STAGES.map((st) => {
           const count = contacts.filter((c) => c.stage === st.id).length;
           const active = stageFilter === st.id;

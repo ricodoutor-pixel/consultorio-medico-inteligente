@@ -349,6 +349,19 @@ export function ClinicBrisaManagerPanel({ clinicId, clinicName, clinicSlug, agen
               )}
             </div>
 
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                "Quem está agendado para hoje?",
+                "Quais agendamentos ainda estão aguardando Pix?",
+                "Resumo da semana: agendados, realizados e faltas",
+                "Como está o funil do CRM?",
+              ].map((q) => (
+                <Button key={q} type="button" size="sm" variant="outline" className="h-7 text-[11px]" disabled={chatBusy} onClick={() => void sendChat(q)}>
+                  {q}
+                </Button>
+              ))}
+            </div>
+
             <form
               className="flex gap-2"
               onSubmit={(e) => {

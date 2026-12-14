@@ -8,6 +8,7 @@ import { ClinicAgentPanel, useClinicAgent } from "@/components/presencial/Clinic
 import { ClinicBrisa } from "@/components/presencial/ClinicBrisa";
 import { ClinicBrisaManagerPanel } from "@/components/presencial/ClinicBrisaManagerPanel";
 import { ClinicCrmPanel } from "@/components/presencial/ClinicCrmPanel";
+import { ClinicProtocolsPanel } from "@/components/presencial/ClinicProtocolsPanel";
 import { ClinicWhatsappQrModal } from "@/components/presencial/ClinicWhatsappQrModal";
 import { ReceiptCheck } from "@/components/presencial/ReceiptCheck";
 import { ClinicFinance } from "@/components/presencial/ClinicFinance";
@@ -229,6 +230,7 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
           <TabsTrigger value="agenda">Agenda</TabsTrigger>
           <TabsTrigger value="crm" className="gap-1.5"><Users size={14} /> CRM & Leads</TabsTrigger>
           <TabsTrigger value="brisa" className="gap-1.5"><Sparkles size={14} /> {resolveClinicAgentName({ slug: clinic.slug, pageAgentName: clinic.page?.agent_name, whatsappAgentName: agentQ.data?.agent_name }).fullTitle} (Gestão & Laudos)</TabsTrigger>
+          <TabsTrigger value="protocolos">Protocolos</TabsTrigger>
           <TabsTrigger value="financeiro">Financeiro</TabsTrigger>
           <TabsTrigger value="assistente">WhatsApp</TabsTrigger>
         </TabsList>
@@ -276,6 +278,7 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
         </TabsContent>
         <TabsContent value="crm"><ClinicCrmPanel clinicId={clinic.id} /></TabsContent>
         <TabsContent value="brisa"><ClinicBrisaManagerPanel clinicId={clinic.id} clinicName={clinic.name} clinicSlug={clinic.slug} agentName={clinic.page?.agent_name || agentQ.data?.agent_name} /></TabsContent>
+        <TabsContent value="protocolos"><ClinicProtocolsPanel clinicId={clinic.id} /></TabsContent>
         <TabsContent value="financeiro"><ClinicFinance clinicId={clinic.id} clinicSlug={clinic.slug} /></TabsContent>
         <TabsContent value="assistente"><ClinicAgentPanel clinicId={clinic.id} /></TabsContent>
       </Tabs>

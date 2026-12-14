@@ -26,6 +26,73 @@ REGRAS INVIOLÁVEIS:
    - Encerre sempre lembrando de forma breve que se trata de apoio à revisão textual/técnica e que a interpretação clínica, o diagnóstico definitivo e a assinatura cabem exclusivamente ao médico cardiologista com CRM ativo.
 3. Em dúvidas de gestão da clínica: dê recomendações práticas (agenda, confirmação de exames, preparo do paciente, organização do CRM de leads, experiência na recepção e conformidade LGPD/CFM). Nunca prometa faturamento garantido.`;
 
+const BOOKING_STATUS: Record<string, string> = {
+  pending_payment: "aguardando Pix",
+  reserved: "reservado",
+  paid: "pago",
+  done: "realizado",
+  cancelled: "cancelado",
+  refunded: "reembolsado",
+  paid_conflict: "pago com conflito de horário",
+};
+
+function brasiliaLabel(iso: string): string {
+  return new Date(iso).toLocaleString("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    weekday: "short",
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+/**
+ * Dados reais da clínica para o copiloto da secretária/gestor: agenda (só código, horário,
+ * serviço e situação — sem nome, telefone ou CPF do paciente), funil do CRM e protocolos da unidade.
+ */
+export async function loadClinicOperationalContext(admin: any, clinicId: string, now = new Date()): Promise<string> {
+  const from = new Date(now.getTime() - 24 * 3_600_000).toISOString();
+  const to = new Date(now.getTime() + 7 * 24 * 3_600_000).toISOString();
+  const [bookingsRes, crmRes, protoRes] = await Promise.all([
+    admin.from("clinic_bookings").select("code, service_name, kind, scheduled_at, status, attendance")
+      .eq("clinic_id", clinicId).gte("scheduled_at", from).lte("scheduled_at", to)
+      .order("scheduled_at", { ascending: true }).limit(150),
+    admin.from("clinic_crm_contacts").select("stage").eq("clinic_id", clinicId).limit(5000),
+    admin.from("clinic_protocols").select("title, category, content").eq("clinic_id", clinicId)
+      .order("updated_at", { ascending: false }).limit(40),
+  ]);
+
+  const parts: string[] = [];
+  if (bookingsRes.error) {
+    parts.push("AGENDA: indisponível agora (diga isso se perguntarem; nunca invente horários).");
+  } else {
+    const rows = (bookingsRes.data ?? []) as Array<{ code: string; service_name: string; kind: string; scheduled_at: string; status: string; attendance: string | null }>;
+    parts.push(rows.length
+      ? `AGENDA REAL (de ontem até 7 dias à frente; identifique cada paciente só pelo código):\n${rows.map((b) =>
+        `- ${brasiliaLabel(b.scheduled_at)} · código ${b.code} · ${b.kind === "exame" ? "exame" : "consulta"}: ${b.service_name} · ${BOOKING_STATUS[b.status] ?? b.status}${b.attendance === "no_show" ? " · faltou" : b.attendance ? ` · presença: ${b.attendance}` : ""}`).join("\n")}`
+      : "AGENDA REAL: nenhum agendamento de ontem até os próximos 7 dias.");
+  }
+  if (!crmRes.error) {
+    const counts = new Map<string, number>();
+    for (const c of (crmRes.data ?? []) as Array<{ stage: string }>) counts.set(c.stage, (counts.get(c.stage) ?? 0) + 1);
+    parts.push(`FUNIL DO CRM (contatos por etapa): ${counts.size ? Array.from(counts, ([k, v]) => `${k}: ${v}`).join(", ") : "nenhum contato cadastrado"}.`);
+  }
+  if (!protoRes.error && (protoRes.data ?? []).length) {
+    let budget = 12_000;
+    const lines: string[] = [];
+    for (const p of protoRes.data as Array<{ title: string; category: string; content: string }>) {
+      const text = `### ${p.title} (${p.category})\n${p.content}`;
+      if (text.length > budget) break;
+      lines.push(text);
+      budget -= text.length;
+    }
+    parts.push(`PROTOCOLOS DA UNIDADE (escritos pela equipe; siga-os ao responder):\n${lines.join("\n\n")}`);
+  }
+  parts.push("Responda perguntas sobre agenda, faltas e funil SOMENTE com os dados acima; se algo não estiver aqui, diga que não está disponível.");
+  return parts.join("\n\n");
+}
+
 export async function handleClinicManagerRequest(
   req: Request,
   body: ClinicManagerRequest,
@@ -88,10 +155,13 @@ export async function handleClinicManagerRequest(
     ? clinic!.services.map((s) => `${s.name}${typeof s.price === "number" ? ` (R$ ${s.price})` : ""}`).join(", ")
     : "";
 
+  const operational = body.task === "revisar_laudo" ? "" : await loadClinicOperationalContext(admin, clinicId);
+
   const clinicContext = [
     `Clínica atual: ${clinic?.name || body.clinicName || "Clínica Parceira"} (${clinic?.city || ""}/${clinic?.state || ""}).`,
     clinic?.opening_hours ? `Horários: ${clinic.opening_hours}.` : "",
     servicesList ? `Serviços ativos: ${servicesList}.` : "",
+    operational,
     body.task === "revisar_laudo"
       ? `TAREFA ATUAL: Revisão e correção de laudo de cardiologia${body.examType ? ` (${body.examType})` : ""}.`
       : "TAREFA ATUAL: Consultoria de gestão clínica, atendimento e apoio cardiológico.",

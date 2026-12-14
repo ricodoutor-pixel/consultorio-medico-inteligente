@@ -59,10 +59,10 @@ export const routeSEOMap: Record<string, PageSEO> = {
     h1: "Cannabis Medicinal em São Paulo e Brasil — Médicos Prescritores Especialistas",
   },
   "/presencial/1cor-umcor-barueri-alphaville": {
-    title: `Clínica 1Cor (UMCOR) Barueri: exames do coração | ${BRAND}`,
+    title: "1Cor (UMCOR) Barueri e Alphaville | Exames e Pós-Cirurgia",
     description:
-      "Clínica 1Cor (UMCOR) em Barueri: ECG R$ 75, teste ergométrico, Holter e MAPA R$ 175, ao lado da estação da CPTM. Sábados até 13h.",
-    keywords: "Clínica 1Cor, 1Cor Barueri, UMCOR Barueri, Clínica Um Cor, médico prescritor Barueri, médico prescritor Alphaville, cannabis medicinal Barueri, clínica Alphaville, cardiologia Barueri, holter Barueri, teste ergométrico Barueri, consulta presencial",
+      "1Cor (UMCOR) em Barueri e Alphaville: cardiologia, ECG, Holter, MAPA, Teste Ergométrico e vida depois da cirurgia cardíaca. Agende online.",
+    keywords: "1Cor, UMCOR, Clínica 1Cor, Clínica UMCOR, Clínica Um Cor, 1Cor Barueri, UMCOR Barueri, 1Cor Alphaville, vida depois da cirurgia cardíaca, vida após cirurgia cardíaca, reabilitação cardíaca Barueri, cardiologia Barueri, ECG Barueri, holter Barueri, teste ergométrico Barueri, médico prescritor Barueri, cannabis medicinal Barueri",
     canonical: `${BASE}/presencial/1cor-umcor-barueri-alphaville`,
     h1: "1Cor + Planta y Raiz: Cardiologia, Exames do Coração e Médico Prescritor de Cannabis Medicinal, de segunda a sexta, em Barueri e Alphaville, São Paulo",
   },
@@ -99,12 +99,12 @@ export const routeSEOMap: Record<string, PageSEO> = {
     h1: "Holter e MAPA 24h em Barueri",
   },
   "/presencial/barueri/reabilitacao-cardiaca": {
-    title: `Reabilitação cardíaca em Barueri | ${BRAND}`,
+    title: "Vida Depois da Cirurgia Cardíaca | 1Cor (UMCOR) Barueri",
     description:
-      "Programa de reabilitação cardíaca em Barueri, na Clínica 1Cor (UMCOR): exercícios individualizados com equipe completa. Valor do programa: R$ 3.060.",
-    keywords: "reabilitação cardíaca Barueri, reabilitação cardiológica Alphaville",
+      "Como é a vida depois da cirurgia cardíaca: recuperação, exercícios seguros e reabilitação cardíaca na Clínica 1Cor (UMCOR) em Barueri e Alphaville.",
+    keywords: "vida depois da cirurgia cardíaca, vida após cirurgia cardíaca, recuperação cirurgia do coração, reabilitação cardíaca Barueri, 1Cor, UMCOR, Clínica 1Cor Barueri, reabilitação cardiológica Alphaville",
     canonical: `${BASE}/presencial/barueri/reabilitacao-cardiaca`,
-    h1: "Reabilitação cardíaca em Barueri",
+    h1: "Vida depois da cirurgia cardíaca: reabilitação na 1Cor (UMCOR) em Barueri",
   },
   "/medico-presencial": {
     title: `Médico: atenda presencialmente | ${BRAND}`,

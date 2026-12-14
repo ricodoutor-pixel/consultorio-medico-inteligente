@@ -85,6 +85,7 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
   const units = page.units?.length ? page.units : [{ name: clinic.name, address: clinicFullAddress(clinic), note: clinic.landmark ?? undefined }];
   const gallery = page.gallery?.length ? page.gallery : clinic.photos.map((src, i) => ({ src, alt: `${clinic.name}, foto ${i + 1}` }));
   const program = page.program?.title ? page.program : null;
+  const guide = page.guide?.heading && page.guide?.items?.length ? page.guide : null;
   const askProgram = program && pyrWhatsapp(`Olá, vim pelo site da Planta y Raiz e quero saber sobre: ${program.title}.`);
   const contacts = ([[Clock, clinic.opening_hours], [Wallet, contact.payment]] as const).filter(([, v]) => v);
 
@@ -203,6 +204,29 @@ function ClinicPage({ clinic, clinics }: { clinic: PartnerClinic; clinics: Partn
                 <ul className="list-disc space-y-1 pl-5 md:space-y-2">{program.items.map((x) => <li key={x}>{x}</li>)}</ul>
               </div>
             ) : null}
+          </section>
+        )}
+
+        {guide && (
+          <section id="vida-depois-cirurgia-cardiaca" aria-labelledby="guia-clinica-t" className="space-y-5 rounded-2xl border border-border bg-muted/40 p-5 md:rounded-3xl md:p-8">
+            <div className="max-w-3xl space-y-2">
+              <h2 id="guia-clinica-t" className={H2}>{guide.heading}</h2>
+              <p className="text-sm text-muted-foreground md:text-base">{guide.intro}</p>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              {guide.items.map((item) => (
+                <article key={item.title} className="space-y-1.5 rounded-2xl border border-border bg-background p-4">
+                  <h3 className="text-base font-bold text-foreground">{item.title}</h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+                </article>
+              ))}
+            </div>
+            {guide.alert && (
+              <p className="rounded-xl border border-amber-500/30 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-950 md:text-sm">
+                {guide.alert}
+              </p>
+            )}
+            {guide.note && <p className="text-xs text-muted-foreground">{guide.note}</p>}
           </section>
         )}
 

@@ -38,6 +38,14 @@ export interface ClinicPartnershipContract {
   updated_at?: string;
 }
 
+export interface ClinicGuideSection {
+  heading: string;
+  intro: string;
+  items: { title: string; text: string }[];
+  alert?: string;
+  note?: string;
+}
+
 /** Conteúdo da página pública, cadastrado no painel. */
 export interface ClinicPageContent {
   logo?: ClinicImage;
@@ -45,6 +53,8 @@ export interface ClinicPageContent {
   instagram_url?: string;
   /** Contrato operacional específico da unidade para consulta e download em PDF no painel da clínica. */
   partnership_contract?: ClinicPartnershipContract;
+  /** Guia educativo estruturado da especialidade da unidade (ex.: vida depois da cirurgia cardíaca). */
+  guide?: ClinicGuideSection;
   title?: string;
   badge?: string;
   /** Carrossel do topo; sem ele, entram as fotos da clínica. */
@@ -287,6 +297,18 @@ export const FALLBACK_CLINICS: PartnerClinic[] = [
           "Pacientes oncológicos"
         ],
         note: "Início com liberação do cardiologista. Valor do programa: R$ 3.060."
+      },
+      guide: {
+        heading: "Vida depois da cirurgia cardíaca: reabilitação na Clínica 1Cor (UMCOR)",
+        intro: "Guia educativo para pacientes e familiares que passaram por cirurgia do coração (ponte de safena, troca de válvula ou procedimentos cardíacos) e buscam recuperação segura em Barueri e Alphaville.",
+        items: [
+          { title: "As primeiras semanas pós-cirurgia", text: "O corpo utiliza muita energia na cicatrização e o cansaço é esperado. Caminhadas curtas, sono regular e alimentação leve ajudam na recuperação. Quem passou por esternotomia deve evitar carregar peso e forçar os braços pelo prazo orientado pelo cirurgião." },
+          { title: "Reabilitação cardíaca supervisionada", text: "Após liberação do cardiologista, o retorno aos exercícios é feito de forma gradual na 1Cor (UMCOR), com pressão arterial, batimentos e sintomas monitorados. O teste ergométrico ou a ergoespirometria definem a zona segura de esforço." },
+          { title: "Trabalho, direção, viagens e rotina", text: "Cada atividade tem seu momento certo, conforme o tipo de cirurgia e a evolução clínica. A volta ao trabalho, à direção e à vida ativa acontece de maneira progressiva e alinhada com o cardiologista." },
+          { title: "Cuidados diários e saúde emocional", text: "Controlar pressão, colesterol e diabetes, não fumar e manter os medicamentos exatamente como receitados protegem o resultado da cirurgia. Medo, ansiedade ou tristeza no pós-operatório são frequentes e merecem acolhimento médico e psicológico." },
+        ],
+        alert: "Sinais de alerta: dor no peito, falta de ar intensa, desmaio, febre ou secreção na cicatriz exigem atendimento imediato — ligue 192 (SAMU) ou procure o pronto-socorro.",
+        note: "Conteúdo educativo da Clínica 1Cor (UMCOR) + Planta y Raíz. Não substitui a consulta nem as orientações do seu cirurgião cardiovascular.",
       },
       whatsapp_text: "Olá, vim pelo site da Planta y Raiz e quero agendar um exame",
       faq: CLINIC_FAQ,

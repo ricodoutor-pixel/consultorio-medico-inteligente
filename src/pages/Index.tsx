@@ -21,6 +21,7 @@ import testimonialAntonio from "@/assets/testimonial-antonio.webp";
 import { GlobalComplianceBadge } from "@/components/GlobalComplianceBadge";
 import { PWAInstallSection } from "@/components/PWAInstallSection";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { generateBrisaWhatsAppURL, trackBrisaClick } from "@/lib/whatsapp-brisa";
 import { ScientificBadge } from "@/components/ScientificBadge";
 import { ProtocolCalculator } from "@/components/ProtocolCalculator";
 import { EbookGate } from "@/components/EbookGate";
@@ -157,6 +158,37 @@ const Index = () => {
                 <div className="text-base md:text-lg text-muted-foreground leading-relaxed font-medium">
                   Democratizando a telemedicina e terapias canabinoides para transformar vidas, no mundo todo. 🌎<span className="inline-flex align-middle ml-1"><GlobalComplianceBadge /></span>
                 </div>
+              </motion.div>
+
+              {/* Acréscimo 14/12: triagem rápida e WhatsApp com a Enfª Brisa (linguagem informativa, sem promessa de resultado) */}
+              <motion.div variants={heroFadeUp} className="max-w-2xl mb-5">
+                <p className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary mb-3">
+                  Telemedicina legal no Brasil · médicos com CRM ativo
+                </p>
+                <p className="text-base md:text-lg font-bold text-foreground mb-3">
+                  Sono, dor, ansiedade: entenda seus caminhos de cuidado em 1 minuto.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <a
+                    href="#triagem-rapida"
+                    onClick={() => trackBrisaClick("capa_triagem_rapida")}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 h-12 text-sm font-black text-primary-foreground shadow-lg shadow-primary/30 hover:bg-primary/90 transition-all"
+                  >
+                    Fazer triagem rápida (1 min) <ArrowRight size={16} />
+                  </a>
+                  <a
+                    href={generateBrisaWhatsAppURL({ section: "capa" })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackBrisaClick("capa_whatsapp")}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-primary/40 bg-background/60 px-5 h-12 text-sm font-bold text-foreground hover:bg-primary/10 transition-all"
+                  >
+                    Falar com a Enfª Brisa no WhatsApp
+                  </a>
+                </div>
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  Sem cadastro longo no início · Orientação transparente · A Orientação Técnica (R$ 30) é só o início do cuidado
+                </p>
               </motion.div>
 
               {/* Texto institucional - visível apenas em desktop */}
@@ -449,7 +481,9 @@ const Index = () => {
       </section>
 
       {/* Calculadora de Protocolo — lead-gate público (Item E auditoria) */}
-      <ProtocolCalculator />
+      <div id="triagem-rapida" className="scroll-mt-28">
+        <ProtocolCalculator />
+      </div>
 
       {/* Depoimentos (imagens ilustrativas) */}
       <section className="section-padding bg-card/10 border-y border-border">

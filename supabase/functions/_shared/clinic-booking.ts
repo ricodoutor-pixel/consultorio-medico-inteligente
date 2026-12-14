@@ -7,7 +7,7 @@ import { pixExpirationIso } from "./pix-reuse.ts";
 
 declare const Deno: { env: { get(name: string): string | undefined } };
 
-type Sb = { from: (t: string) => any };
+type Sb = { from: (t: string) => any; rpc?: (fn: string, args?: Record<string, unknown>) => any };
 
 export const CLINIC_REF = "clinic_booking:";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -175,7 +175,81 @@ export function buildReminder(b: any): string {
     ...(prep.length ? ["Como se preparar:", ...prep] : []),
     `Endereço: ${clinicAddress(c)}`, `Rota: ${routeLink(clinicAddress(c))}`,
     `Apresente o comprovante na recepção. Código: ${b.code}`,
+    CLINIC_CONFIRM_LINE,
   ].join("\n");
+}
+
+/** Linha acrescentada ao lembrete: o robô do WhatsApp registra a presença quando o paciente responde "1". */
+export const CLINIC_CONFIRM_LINE = "Para confirmar sua presença, responda 1.";
+
+/** Ajuda única para o Pix de agendamento presencial ainda não pago (sem nome de exame). */
+export function buildPendingPixHelp(b: any): string {
+  const c = b.partner_clinics ?? {};
+  return [
+    `Planta y Raiz: seu horário na ${c.name ?? "clínica parceira"}, ${when(b.scheduled_at)}, está reservado por poucos minutos aguardando o pagamento.`,
+    "Ficou alguma dúvida com o Pix? É só responder aqui.",
+    `Para concluir: ${SITE}/dashboard`,
+    "",
+    "Se não quiser receber, responda SAIR.",
+  ].join("\n");
+}
+
+/** Pix gerado há 3 a 13 minutos (a reserva dura 15): uma única ajuda por agendamento. */
+export async function helpPendingClinicPix(sb: Sb, now: Date, isSuppressed: (phone: string) => boolean): Promise<number> {
+  const { data, error } = await sb.from("clinic_bookings").select(COLUMNS).eq("status", "pending_payment")
+    .gte("created_at", new Date(now.getTime() - 13 * 60_000).toISOString())
+    .lte("created_at", new Date(now.getTime() - 3 * 60_000).toISOString()).limit(100);
+  if (error) throw new Error(`clinic_pix_help:${error.code}`);
+  let sent = 0;
+  for (const b of (data ?? []) as any[]) {
+    if (!b.payment_id) continue;
+    const phone = brazilPhone(String(b.patient_whatsapp ?? ""));
+    if (!phone || isSuppressed(phone)) continue;
+    const ok = await notifyRecipientOnce(sb, { key: `${CLINIC_REF}${b.id}:patient:pix-ajuda`, phone, text: buildPendingPixHelp(b), service: "Rede presencial" });
+    if (ok) sent++;
+  }
+  return sent;
+}
+
+/** Resumo das 19h para a equipe da clínica: só contagens e valores, nenhum dado de paciente. */
+export function buildClinicDailySummary(clinicName: string, s: Record<string, number | string>): string {
+  const brl = (v: unknown) => `R$ ${Number(v ?? 0).toFixed(2).replace(".", ",")}`;
+  return [
+    `Planta y Raiz · resumo do dia · ${clinicName}`,
+    `• Agendados hoje: ${s.scheduled ?? 0} · realizados: ${s.done ?? 0} · faltas: ${s.no_show ?? 0}`,
+    `• Novos pagamentos: ${s.new_paid ?? 0} (${brl(s.paid_gross)} bruto)`,
+    `• Pix sem pagamento hoje: ${s.pix_unpaid ?? 0}`,
+    `• Amanhã: ${s.tomorrow ?? 0} agendados · ${s.tomorrow_confirmed ?? 0} já confirmaram`,
+    `Detalhes no painel: ${SITE}/clinica/painel`,
+  ].join("\n");
+}
+
+export async function sendClinicDailySummaries(sb: Sb, now: Date, isSuppressed: (phone: string) => boolean): Promise<number> {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" })
+    .formatToParts(now);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  if (Number(get("hour")) !== 19) return 0;
+  const day = `${get("year")}-${get("month")}-${get("day")}`;
+  const { data: clinics, error } = await sb.from("partner_clinics").select("id, name").eq("status", "active").eq("kyc_status", "approved");
+  if (error) throw new Error(`clinic_daily_summary:${error.code}`);
+  let sent = 0;
+  for (const c of (clinics ?? []) as Array<{ id: string; name: string }>) {
+    const { data: members } = await sb.from("clinic_members").select("user_id").eq("clinic_id", c.id);
+    if (!members?.length) continue;
+    const { data: summary, error: sErr } = await sb.rpc!("clinic_daily_summary", { _clinic: c.id, _day: day });
+    if (sErr || !summary) continue;
+    const text = buildClinicDailySummary(c.name, summary as Record<string, number>);
+    for (const m of members as Array<{ user_id: string }>) {
+      const { data: prof } = await sb.from("profiles").select("whatsapp, phone").eq("id", m.user_id).maybeSingle();
+      const raw = String((prof as any)?.whatsapp || (prof as any)?.phone || "").replace(/\D/g, "");
+      if (!/^\d{10,13}$/.test(raw)) continue;
+      const phone = brazilPhone(raw);
+      if (isSuppressed(phone)) continue;
+      const ok = await notifyRecipientOnce(sb, { key: `clinic-daily:${c.id}:${day}:${m.user_id}`, phone, text, service: "Rede presencial" });
+      if (ok) sent++;
+    }
+  }
+  return sent;
 }
 
 /** Chamado pelo consultation-reminders (cron). Cada lembrete sai uma vez por canal. */

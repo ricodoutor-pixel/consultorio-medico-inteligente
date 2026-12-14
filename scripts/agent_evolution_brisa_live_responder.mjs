@@ -2289,6 +2289,28 @@ async function loop() {
             continue;
           }
 
+          // ✅ "1" em resposta ao lembrete da clínica: registra a presença do próximo horário pago (até 26 h).
+          if (
+            lastMsg && !lastMsg.key?.fromMe && lastMsgText === '1' && supabaseAdmin &&
+            lastMsg.key?.id && !processed.has(lastMsg.key.id)
+          ) {
+            const phoneDigits = [altJid, jid, canonical]
+              .map((v) => String(v || ''))
+              .find((v) => v.includes('@s.whatsapp.net') || /^\d{10,13}$/.test(v))?.replace(/\D/g, '') || '';
+            if (phoneDigits) {
+              const { data: confirmed, error: confirmErr } = await supabaseAdmin.rpc('clinic_confirm_by_phone', { _phone: phoneDigits });
+              if (!confirmErr && confirmed?.scheduled_at) {
+                processed.add(lastMsg.key.id);
+                saveProcessed(processed);
+                const at = new Date(confirmed.scheduled_at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+                const target = jid.includes('@lid') ? jid : jid.replace('@s.whatsapp.net', '').replace(/\D/g, '');
+                await sendWhatsApp(target, `Presença confirmada para ${at} na ${confirmed.clinic_name}. Até lá!\n\nEnfª Brisa, assistente virtual · Planta y Raiz`);
+                log(`✅ [CLÍNICA] Presença confirmada pelo "1" (${canonical}).`);
+                continue;
+              }
+            }
+          }
+
           const lastIsAutoReply = !lastMsg?.key?.fromMe && isAutoReplyBot(lastMsgText, jid, contactDisplayName(chat.pushName, chat.name));
           const isExplicitPause = !lastIsAutoReply && isPauseRequested(normLastText);
           const isHumanDemand = !lastIsAutoReply && /(humano|atendente|pessoa real|pessoa de verdade|preciso falar com|quero falar com|falar com (humano|atendente|alguem|uma pessoa|o dr|a dra|o doutor|a doutora|o edilson|a equipe|o suporte)|equipe humana|nao quero (falar com )?(robo|bot|ia))/i.test(normLastText);

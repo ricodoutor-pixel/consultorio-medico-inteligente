@@ -4,7 +4,7 @@
  * Cada aviso sai uma única vez (notifyRecipientOnce, chave por consulta e tipo).
  * Aceita apenas o cron (x-cron-secret / LOVABLE_CRON_SECRET), service-role ou administrador.
  */
-import { remindClinicBookings } from "../_shared/clinic-booking.ts";
+import { helpPendingClinicPix, remindClinicBookings, sendClinicDailySummaries } from "../_shared/clinic-booking.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { getCallerUserId, isAdmin } from "../_shared/admin-auth.ts";
@@ -130,8 +130,23 @@ Deno.serve(async (req) => {
   } catch (e) {
     errors.push((e as Error).message);
   }
+  // Acréscimos de 14/12: ajuda única com o Pix pendente e resumo das 19h para a equipe (só números).
+  let clinicPixHelp = 0;
+  let clinicSummaries = 0;
+  if (optOutJids) {
+    try {
+      clinicPixHelp = await helpPendingClinicPix(sb, now, isSuppressed);
+    } catch (e) {
+      errors.push((e as Error).message);
+    }
+    try {
+      clinicSummaries = await sendClinicDailySummaries(sb, now, isSuppressed);
+    } catch (e) {
+      errors.push((e as Error).message);
+    }
+  }
   if (clinicOnly) {
-    return json({ whatsapp: optOutJids ? "ok" : "sem_lista_de_saida", ok: errors.length === 0, checked_at: now.toISOString(), clinic_sent: clinicSent, errors });
+    return json({ whatsapp: optOutJids ? "ok" : "sem_lista_de_saida", ok: errors.length === 0, checked_at: now.toISOString(), clinic_sent: clinicSent, clinic_pix_help: clinicPixHelp, clinic_daily_summaries: clinicSummaries, errors });
   }
 
   const due: { appt: Appt; kind: ReminderKind }[] = [];

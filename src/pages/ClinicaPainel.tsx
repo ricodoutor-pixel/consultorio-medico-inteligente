@@ -268,7 +268,7 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
         </TabsContent>
         <TabsContent value="crm"><ClinicCrmPanel clinicId={clinic.id} /></TabsContent>
         <TabsContent value="brisa"><ClinicBrisaManagerPanel clinicId={clinic.id} clinicName={clinic.name} /></TabsContent>
-        <TabsContent value="financeiro"><ClinicFinance clinicId={clinic.id} /></TabsContent>
+        <TabsContent value="financeiro"><ClinicFinance clinicId={clinic.id} clinicSlug={clinic.slug} /></TabsContent>
         <TabsContent value="assistente"><ClinicAgentPanel clinicId={clinic.id} /></TabsContent>
       </Tabs>
       <ClinicBrisa clinicId={clinic.id} clinicName={clinic.name} agentName={agentQ.data?.agent_name} />

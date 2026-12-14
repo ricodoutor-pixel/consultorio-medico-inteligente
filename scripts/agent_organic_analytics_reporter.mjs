@@ -138,7 +138,7 @@ export async function collectDailyMetrics() {
   if (fs.existsSync(brevoStateFile)) {
     try {
       const bs = JSON.parse(fs.readFileSync(brevoStateFile, 'utf8'));
-      brevoEmailsToday = `${bs.dailyBrevoCount ?? 0}/300`;
+      brevoEmailsToday = `${bs.dailyBrevoCount ?? 0}/20`;
       brevoTotalUnique = String(bs.metrics?.totalUniqueSent ?? Object.keys(bs.pipelineProgress || {}).length);
       if (bs.lastProviderBlockedReason) {
         brevoBlockedNote = ` (⚠️ ${bs.lastProviderBlockedReason.slice(0, 60)})`;
@@ -155,8 +155,16 @@ export async function collectDailyMetrics() {
     } catch (_) {}
   }
 
+  // 7. Acessos do dia (logins de médicos e pacientes, cadastros e pagamentos), horário de Brasília
+  let activity = null;
+  try {
+    const { data, error } = await supabase.rpc('daily_activity_summary');
+    if (!error && data) activity = data;
+  } catch (_) {}
+
   return {
-    date: new Date().toLocaleDateString('pt-BR'),
+    activity,
+    date: new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
     newDoctorsToday,
     newTriagesToday,
     vipSubscriptions,
@@ -169,6 +177,19 @@ export async function collectDailyMetrics() {
   };
 }
 
+/** Bloco de acessos; sem o registro de logins mostra "—", nunca um zero inventado. */
+export function formatActivity(a) {
+  const v = (k) => (a && a[k] !== undefined && a[k] !== null && Number.isFinite(Number(a[k])) ? Number(a[k]) : '—');
+  return [
+    `• Logins realizados: ${v('logins_total')} (${v('logins_people')} pessoas)`,
+    `• Médicos que fizeram login: ${v('logins_doctors')}`,
+    `• Pacientes que fizeram login: ${v('logins_patients')}`,
+    `• Novos cadastros: ${v('signups_total')} (médicos: ${v('signups_doctors')})`,
+    `• Orientações pagas: ${v('ot_paid')} · Pix sem pagamento: ${v('ot_pix_unpaid')}`,
+    `• Consultas pagas: ${v('consultations_paid')}`,
+  ].join('\n');
+}
+
 // ─── 3. Disparo de Relatório no WhatsApp do Fundador ───
 export async function sendDailyFounderReport() {
   const m = await collectDailyMetrics();
@@ -176,6 +197,9 @@ export async function sendDailyFounderReport() {
 
   const reportText = `🌿 *RELATÓRIO DIÁRIO DE GROWTH & PERFORMANCE*
 Planta y Raíz Ltda · ${m.date}
+
+👥 *Acessos de Hoje:*
+${formatActivity(m.activity)}
 
 📈 *Tração & Engajamento Social (Meta / Google):*
 • Comentários Respondidos no Post: ${m.metaMetrics.commentsReplied}
@@ -188,7 +212,7 @@ Planta y Raíz Ltda · ${m.date}
 
 📣 *Convites a Médicos (Dados Reais do Disco VPS):*
 • E-mails Brevo hoje: ${m.brevoEmailsToday}${m.brevoBlockedNote} (únicos acumulados: ${m.brevoTotalUnique})
-• Convites WhatsApp (15 min) acumulados: ${m.wppInvitedTotal}
+• Convites WhatsApp: pausados (acumulados: ${m.wppInvitedTotal})
 
 🎯 *Pacientes & Conversão:*
 • Sessões de Triagem / Enfª Brisa: ${m.newTriagesToday}

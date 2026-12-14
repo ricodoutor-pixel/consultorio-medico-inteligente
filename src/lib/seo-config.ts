@@ -446,7 +446,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
     title: `Programa de indicações | ${BRAND}`,
     description:
       "Como funciona o programa de indicações da Planta y Raiz e suas regras.",
-    keywords: "",
+    keywords: "programa de indicações telemedicina, indicar paciente cannabis medicinal, código de indicação Planta y Raiz",
     canonical: `${BASE}/indicacoes`,
     h1: "Programa de indicações",
   },
@@ -454,7 +454,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
     title: `Manual da plataforma: passo a passo | ${BRAND}`,
     description:
       "Guia passo a passo para usar a Planta y Raiz: Orientação Técnica, consulta online, pagamento e receita digital.",
-    keywords: "",
+    keywords: "manual Planta y Raiz, como fazer consulta online cannabis medicinal, guia receita digital ANVISA, como usar telemedicina",
     canonical: `${BASE}/manual`,
     h1: "Guia passo a passo",
   },
@@ -462,7 +462,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
     title: `Programa Médico Sócio | ${BRAND}`,
     description:
       "Conheça o Programa Médico Sócio da Planta y Raiz para médicos com CRM ativo.",
-    keywords: "",
+    keywords: "médico sócio telemedicina, consultório virtual médico gratuito, plataforma para médicos prescritores, CRM telemedicina Brasil",
     canonical: `${BASE}/medsocio`,
     h1: "Programa Médico Sócio",
   },
@@ -470,7 +470,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
     title: `Planos de saúde digital | ${BRAND}`,
     description:
       "Conheça os planos de saúde digital da Planta y Raiz e o que cada um inclui.",
-    keywords: "",
+    keywords: "planos de saúde digital, telemedicina por assinatura, plano consultas online cannabis medicinal",
     canonical: `${BASE}/saude-digital`,
     h1: "Planos de Saúde Digital",
   },
@@ -478,7 +478,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
     title: `Rede Saúde Verde | ${BRAND}`,
     description:
       "Conheça a Rede Saúde Verde, rede de parceiros da Planta y Raiz.",
-    keywords: "",
+    keywords: "Rede Saúde Verde, clínicas e exames com desconto, rede credenciada cardiologia e cannabis medicinal",
     canonical: `${BASE}/saude-verde/rede`,
     h1: "Rede Saúde Verde",
   },
@@ -486,7 +486,7 @@ export const routeSEOMap: Record<string, PageSEO> = {
     title: `Médicos voluntários | ${BRAND}`,
     description:
       "Conheça o programa de médicos voluntários da Planta y Raiz.",
-    keywords: "",
+    keywords: "médicos voluntários telemedicina, atendimento social saúde integrativa, voluntariado médico Brasil",
     canonical: `${BASE}/voluntarios`,
     h1: "Médicos Voluntários",
   },
@@ -494,9 +494,113 @@ export const routeSEOMap: Record<string, PageSEO> = {
     title: `Webinars sobre cannabis medicinal | ${BRAND}`,
     description:
       "Encontros online e educativos sobre cannabis medicinal com profissionais de saúde.",
-    keywords: "",
+    keywords: "webinar cannabis medicinal, aulas sobre CBD e THC, educação médica continuada canabinoides",
     canonical: `${BASE}/webinars`,
     h1: "Webinars Semanais",
+  },
+  "/monitoramento-saude": {
+    title: `Monitoramento de Saúde pelo Celular: 11 Exames | ${BRAND}`,
+    description:
+      "Faça 11 exames gratuitos de triagem pelo celular: batimentos cardíacos, estetoscópio digital, oximetria, ausculta pulmonar, pele e mobilidade.",
+    keywords: "monitor cardíaco celular, medir batimentos pelo celular, estetoscópio digital online, triagem de saúde IA, exames pelo celular gratuito, monitoramento cardíaco",
+    canonical: `${BASE}/monitoramento-saude`,
+    h1: "Monitoramento de Saúde pelo Celular — 11 Exames de Triagem",
+  },
+  "/produtos-anvisa": {
+    title: `Produtos de Cannabis Medicinal ANVISA (RDC 327/660) | ${BRAND}`,
+    description:
+      "Entenda as regras da ANVISA (RDC 327 e RDC 660) para óleos de CBD, produtos à base de cannabis medicinal e dispensação mediante receita.",
+    keywords: "produtos cannabis medicinal ANVISA, RDC 327 ANVISA, RDC 660 importação CBD, óleo de canabidiol autorizado ANVISA, comprar CBD legalmente Brasil",
+    canonical: `${BASE}/produtos-anvisa`,
+    h1: "Produtos de Cannabis Medicinal e Conformidade ANVISA (RDC 327 e 660)",
+  },
+  "/advogados": {
+    title: `Advogados de Direito Canábico e Saúde (OAB) | ${BRAND}`,
+    description:
+      "Encontre advogados com OAB verificada para orientação em direito à saúde, fornecimento pelo SUS/plano e regulamentação de cannabis medicinal.",
+    keywords: "advogado cannabis medicinal, habeas corpus cultivo cannabis, advogado direito à saúde CBD, fornecer canabidiol plano de saúde SUS, OAB direito canábico",
+    canonical: `${BASE}/advogados`,
+    h1: "Advogados Especialistas em Direito à Saúde e Cannabis Medicinal",
+  },
+  "/download": {
+    title: `Baixar Aplicativo Planta y Raiz (Android e iPhone) | ${BRAND}`,
+    description:
+      "Instale o aplicativo Planta y Raiz direto no seu celular Android ou iPhone para acessar consultas online, receitas digitais e exames.",
+    keywords: "baixar app Planta y Raiz, aplicativo telemedicina cannabis medicinal, instalar PWA saúde digital",
+    canonical: `${BASE}/download`,
+    h1: "Instalar o Aplicativo Planta y Raiz no Celular",
+  },
+  "/dispensario": {
+    title: `Dispensário e Acesso Legal à Cannabis Medicinal | ${BRAND}`,
+    description:
+      "Como funciona o acesso legal a produtos de cannabis medicinal via farmácias e associações autorizadas, sempre mediante receita médica.",
+    keywords: "dispensário cannabis medicinal Brasil, onde conseguir óleo CBD com receita, farmácia manipulação cannabis medicinal, associações cannabis Brasil",
+    canonical: `${BASE}/dispensario`,
+    h1: "Dispensário e Acesso Legal a Produtos de Cannabis Medicinal",
+  },
+  "/cadastro-farmacia": {
+    title: `Cadastrar Farmácia Parceira na Plataforma | ${BRAND}`,
+    description:
+      "Cadastro gratuito em 2 etapas para farmácias de manipulação e drogarias aparecerem para pacientes com receita na região.",
+    keywords: "cadastrar farmácia manipulação, farmácia parceira cannabis medicinal, receber receitas digitais CBD, plataforma para farmácias",
+    canonical: `${BASE}/cadastro-farmacia`,
+    h1: "Cadastro de Farmácia Parceira na Planta y Raiz",
+  },
+  "/saude-verde/empresas": {
+    title: `Saúde Verde para Empresas e Benefícios | ${BRAND}`,
+    description:
+      "Ofereça telemedicina, exames presenciais e acompanhamento em saúde digital para colaboradores com o programa Saúde Verde Empresas.",
+    keywords: "telemedicina para empresas, benefício saúde corporativa, Saúde Verde empresas, exames cardiológicos corporativos",
+    canonical: `${BASE}/saude-verde/empresas`,
+    h1: "Programa Saúde Verde para Empresas",
+  },
+  "/saude-verde/seja-parceiro": {
+    title: `Seja Parceiro da Rede Saúde Verde | ${BRAND}`,
+    description:
+      "Clínicas, laboratórios, farmácias e profissionais: integre a Rede Saúde Verde e receba agendamentos com pagamento antecipado.",
+    keywords: "parceria clínica médica, credenciamento laboratório saúde, rede parceira telemedicina, seja parceiro Planta y Raiz",
+    canonical: `${BASE}/saude-verde/seja-parceiro`,
+    h1: "Seja Parceiro da Rede Saúde Verde",
+  },
+  "/quiz-triagem": {
+    title: `Quiz de Triagem em Cannabis Medicinal Online | ${BRAND}`,
+    description:
+      "Responda ao questionário inicial online para entender seu perfil de sintomas e iniciar o caminho com Orientação Técnica ou médico prescritor.",
+    keywords: "quiz cannabis medicinal, teste indicação canabidiol, triagem dor crônica ansiedade insônia, avaliação inicial CBD",
+    canonical: `${BASE}/quiz-triagem`,
+    h1: "Quiz de Triagem Inicial em Cannabis Medicinal",
+  },
+  "/iomt": {
+    title: `Dispositivos IoMT e Monitoramento Remoto | ${BRAND}`,
+    description:
+      "Integração de monitoramento remoto de sinais vitais, telecardiologia e acompanhamento contínuo entre consultas médicas.",
+    keywords: "IoMT saúde digital, monitoramento remoto paciente, telecardiologia Brasil, dispositivos médicos conectados",
+    canonical: `${BASE}/iomt`,
+    h1: "Monitoramento Remoto de Saúde e Dispositivos IoMT",
+  },
+  "/compliance": {
+    title: `Conformidade CFM, ANVISA e LGPD em Saúde | ${BRAND}`,
+    description:
+      "Conheça os pilares jurídicos, regulatórios e de segurança da informação da Planta y Raiz: CFM 2.314/2022, ANVISA RDC 327/660 e LGPD.",
+    keywords: "compliance telemedicina CFM 2314, LGPD dados de saúde, conformidade ANVISA cannabis medicinal, segurança prontuário médico",
+    canonical: `${BASE}/compliance`,
+    h1: "Conformidade Regulatória CFM, ANVISA e LGPD",
+  },
+  "/lgpd": {
+    title: `Direitos do Titular e Proteção de Dados (LGPD) | ${BRAND}`,
+    description:
+      "Saiba como a Planta y Raiz protege seus dados pessoais e clínicos conforme a Lei nº 13.709/2018 e como exercer seus direitos.",
+    keywords: "LGPD telemedicina, proteção de dados clínicos, direitos do titular LGPD saúde, privacidade prontuário eletrônico",
+    canonical: `${BASE}/lgpd`,
+    h1: "LGPD e Direitos do Titular de Dados",
+  },
+  "/atendimento": {
+    title: `Como Funciona o Atendimento na Plataforma | ${BRAND}`,
+    description:
+      "Veja o passo a passo completo do atendimento: Orientação Técnica por R$ 30, consulta médica por vídeo ou chat e emissão de receita digital.",
+    keywords: "como funciona consulta cannabis medicinal, passo a passo telemedicina, atendimento online médico prescritor, receita digital Brasil",
+    canonical: `${BASE}/atendimento`,
+    h1: "Fluxo de Atendimento Médico e Orientação Técnica",
   },
 };
 

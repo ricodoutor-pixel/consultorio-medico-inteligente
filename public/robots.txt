@@ -11,6 +11,7 @@ Disallow: /prontuario/
 Disallow: /medico/
 Disallow: /carteira
 Disallow: /lojistas
+Disallow: /clinica/painel
 Disallow: /saude-verde/cartao
 Disallow: /sala-espera
 Disallow: /pagar/

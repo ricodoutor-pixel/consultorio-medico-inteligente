@@ -7,6 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { primeHumanVoice as primeBrisaVoice, speakHuman, stopHumanVoice as stopBrisaVoice } from '@/lib/brisa-human-voice';
 import { clinicFallback, clinicLinksFor } from '@/lib/clinic-brisa';
 import type { PartnerClinic } from '@/data/partner-clinics';
+import { clinicAgentFromRecord } from '@/lib/clinic-agent-name';
 import { brisaLinksFor, type BrisaLink } from '@/lib/brisa-links';
 import { BRISA_VOICE_FALLBACK_CONTEXT, cleanFallbackReply, getBrisaRepertoireAnswer } from '@/lib/brisa-voice-fallback';
 
@@ -169,9 +170,7 @@ interface Props {
 }
 
 export const BrisaVoiceAssistant = ({ activeExam, clinic, trigger, visitorName }: Props) => {
-  const is1Cor = clinic?.slug === '1cor-umcor-barueri-alphaville';
-  const agentTitle = is1Cor ? 'Enfª Clara' : 'Enfª Brisa';
-  const agentShort = is1Cor ? 'Clara' : 'Brisa';
+  const { shortName: agentShort, fullTitle: agentTitle } = clinicAgentFromRecord(clinic);
   const [open, setOpen] = useState(false);
   const [phase, setPhaseState] = useState<Phase>('idle');
   const [heard, setHeard] = useState('');

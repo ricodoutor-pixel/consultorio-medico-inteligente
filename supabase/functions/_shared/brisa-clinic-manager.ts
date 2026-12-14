@@ -61,7 +61,7 @@ export async function handleClinicManagerRequest(
   const [memberRes, adminRes, clinicRes] = await Promise.all([
     admin.from("clinic_members").select("clinic_id").eq("clinic_id", clinicId).eq("user_id", userId).maybeSingle(),
     admin.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle(),
-    admin.from("partner_clinics").select("slug, name, city, state, opening_hours, services").eq("id", clinicId).maybeSingle(),
+    admin.from("partner_clinics").select("slug, name, city, state, opening_hours, services, page").eq("id", clinicId).maybeSingle(),
   ]);
 
   if (!memberRes.data && !adminRes.data) {
@@ -77,10 +77,13 @@ export async function handleClinicManagerRequest(
     return { status: 400, payload: { ok: false, error: "Escreva uma mensagem ou anexe o laudo para revisão." } };
   }
 
-  const clinic = clinicRes.data as { slug?: string; name?: string; city?: string; state?: string; opening_hours?: string; services?: Array<{ name?: string; price?: number }> } | null;
-  const is1Cor = clinic?.slug === "1cor-umcor-barueri-alphaville";
-  const agentTitle = is1Cor ? "Enfª Clara" : "Enfª Brisa";
-  const effectiveSystemPrompt = is1Cor ? SYSTEM_PROMPT.replaceAll("Enfª Brisa", "Enfª Clara") : SYSTEM_PROMPT;
+  const clinic = clinicRes.data as { slug?: string; name?: string; city?: string; state?: string; opening_hours?: string; services?: Array<{ name?: string; price?: number }>; page?: { agent_name?: string } | null } | null;
+  const rawAgent = String(clinic?.page?.agent_name ?? "").replace(/^enf[ªa.]?\s*/i, "").trim();
+  const agentShort = rawAgent && !/^assistente$/i.test(rawAgent)
+    ? rawAgent
+    : clinic?.slug === "1cor-umcor-barueri-alphaville" ? "Clara" : "Brisa";
+  const agentTitle = `Enfª ${agentShort}`;
+  const effectiveSystemPrompt = agentTitle !== "Enfª Brisa" ? SYSTEM_PROMPT.replaceAll("Enfª Brisa", agentTitle) : SYSTEM_PROMPT;
   const servicesList = Array.isArray(clinic?.services)
     ? clinic!.services.map((s) => `${s.name}${typeof s.price === "number" ? ` (R$ ${s.price})` : ""}`).join(", ")
     : "";

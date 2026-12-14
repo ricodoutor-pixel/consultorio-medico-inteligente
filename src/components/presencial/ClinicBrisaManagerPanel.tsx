@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveClinicAgentName } from "@/lib/clinic-agent-name";
 import brisaImg from "@/assets/brisa-enfermeira.webp";
 import { cn } from "@/lib/utils";
 
@@ -55,8 +56,8 @@ function fileToBase64(file: File): Promise<string> {
   });
 }
 
-export function ClinicBrisaManagerPanel({ clinicId, clinicName, clinicSlug }: { clinicId: string; clinicName: string; clinicSlug?: string }) {
-  const agentTitle = clinicSlug === "1cor-umcor-barueri-alphaville" ? "Enfª Clara" : "Enfª Brisa";
+export function ClinicBrisaManagerPanel({ clinicId, clinicName, clinicSlug, agentName }: { clinicId: string; clinicName: string; clinicSlug?: string; agentName?: string | null }) {
+  const { fullTitle: agentTitle } = resolveClinicAgentName({ slug: clinicSlug, pageAgentName: agentName });
   const [subMode, setSubMode] = useState<"chat" | "laudo">("laudo");
   // Chat state
   const [chatMsgs, setChatMsgs] = useState<ChatMsg[]>([

@@ -5,6 +5,7 @@ import { BrisaVoiceAssistant } from "@/components/diagnostics/BrisaVoiceAssistan
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { PartnerClinic } from "@/data/partner-clinics";
+import { clinicAgentFromRecord } from "@/lib/clinic-agent-name";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import brisaImg from "@/assets/brisa-enfermeira.webp";
@@ -35,9 +36,7 @@ function Phrases() {
 
 /** Antes da conversa gratuita: nome, perfil, WhatsApp e e-mail, em forma de chat. */
 function LeadChat({ clinic, onDone, onClose }: { clinic: PartnerClinic; onDone: (name: string) => void; onClose: () => void }) {
-  const is1Cor = clinic.slug === "1cor-umcor-barueri-alphaville";
-  const agentTitle = is1Cor ? "Enfª Clara" : "Enfª Brisa";
-  const agentShort = is1Cor ? "Clara" : "Brisa";
+  const { shortName: agentShort, fullTitle: agentTitle } = clinicAgentFromRecord(clinic);
   const [step, setStep] = useState<Step>("name");
   const [msgs, setMsgs] = useState<Msg[]>([{ text: `Que bom ter você por aqui! Sou a ${agentTitle}, assistente virtual.` }, { text: "Qual é o seu nome?" }]);
   const [value, setValue] = useState("");

@@ -76,8 +76,11 @@ export function clinicSystemPrompt(c: Clinic, agora: string): string {
   const notes = (Array.isArray(page.agent_notes) ? page.agent_notes : [])
     .map(semContato).filter(Boolean).map((n: string) => `- ${n}`).join("\n");
   const recesso = c.closed_from && c.closed_until ? `A clínica não atende de ${data(c.closed_from)} a ${data(c.closed_until)}.` : "";
-  const is1Cor = c.slug === "1cor-umcor-barueri-alphaville";
-  const agentTitle = is1Cor ? "Enfª Clara" : "Enfª Brisa";
+  const rawAgent = String(c.page?.agent_name ?? "").replace(/^enf[ªa.]?\s*/i, "").trim();
+  const agentShort = rawAgent && !/^assistente$/i.test(rawAgent)
+    ? rawAgent
+    : c.slug === "1cor-umcor-barueri-alphaville" ? "Clara" : "Brisa";
+  const agentTitle = `Enfª ${agentShort}`;
 
   return `Você é a ${agentTitle}, assistente virtual da Planta y Raiz, atendendo por voz na página da clínica ${c.name}.
 

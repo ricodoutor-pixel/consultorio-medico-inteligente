@@ -17,6 +17,7 @@ import { useAccount } from "@/contexts/AccountContext";
 import { useLightPage } from "@/hooks/useLightPage";
 import { supabase } from "@/integrations/supabase/client";
 import { addDays, mondayOf, todaySP } from "@/lib/clinic-report";
+import { resolveClinicAgentName } from "@/lib/clinic-agent-name";
 import { formatKm, formatMinutes } from "@/lib/clinic-route";
 import { formatBRL } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
@@ -35,7 +36,7 @@ const APPLICATION: Record<string, string> = {
   suspended: "cadastro suspenso. Fale com a equipe.",
 };
 
-interface Clinic { id: string; name: string; slug: string; unit_label: string | null; slot_hours: number[]; exam_times: string[] | null; exam_times_saturday: string[]; closed_from: string | null; closed_until: string | null }
+interface Clinic { id: string; name: string; slug: string; unit_label: string | null; slot_hours: number[]; exam_times: string[] | null; exam_times_saturday: string[]; closed_from: string | null; closed_until: string | null; page?: { agent_name?: string } | null }
 interface Booking {
   id: string; code: string; patient_name: string; service_name: string; kind: string; amount: number;
   scheduled_at: string; status: string; attendance: string | null; paid: boolean;
@@ -220,7 +221,7 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
           <TabsTrigger value="hoje">Hoje</TabsTrigger>
           <TabsTrigger value="agenda">Agenda</TabsTrigger>
           <TabsTrigger value="crm" className="gap-1.5"><Users size={14} /> CRM & Leads</TabsTrigger>
-          <TabsTrigger value="brisa" className="gap-1.5"><Sparkles size={14} /> {clinic.slug === "1cor-umcor-barueri-alphaville" ? "Enfª Clara" : "Enfª Brisa"} (Gestão & Laudos)</TabsTrigger>
+          <TabsTrigger value="brisa" className="gap-1.5"><Sparkles size={14} /> {resolveClinicAgentName({ slug: clinic.slug, pageAgentName: clinic.page?.agent_name, whatsappAgentName: agentQ.data?.agent_name }).fullTitle} (Gestão & Laudos)</TabsTrigger>
           <TabsTrigger value="financeiro">Financeiro</TabsTrigger>
           <TabsTrigger value="assistente">WhatsApp</TabsTrigger>
         </TabsList>
@@ -267,7 +268,7 @@ function Dashboard({ clinic }: { clinic: Clinic }) {
           )}
         </TabsContent>
         <TabsContent value="crm"><ClinicCrmPanel clinicId={clinic.id} /></TabsContent>
-        <TabsContent value="brisa"><ClinicBrisaManagerPanel clinicId={clinic.id} clinicName={clinic.name} clinicSlug={clinic.slug} /></TabsContent>
+        <TabsContent value="brisa"><ClinicBrisaManagerPanel clinicId={clinic.id} clinicName={clinic.name} clinicSlug={clinic.slug} agentName={clinic.page?.agent_name || agentQ.data?.agent_name} /></TabsContent>
         <TabsContent value="financeiro"><ClinicFinance clinicId={clinic.id} clinicSlug={clinic.slug} /></TabsContent>
         <TabsContent value="assistente"><ClinicAgentPanel clinicId={clinic.id} /></TabsContent>
       </Tabs>
@@ -287,7 +288,7 @@ export default function ClinicaPainel() {
     enabled: Boolean(user),
     queryFn: async () => {
       const { data, error } = await db.from("clinic_members")
-        .select("partner_clinics(id, name, slug, unit_label, slot_hours, exam_times, exam_times_saturday, closed_from, closed_until)").eq("user_id", user!.id);
+        .select("partner_clinics(id, name, slug, unit_label, slot_hours, exam_times, exam_times_saturday, closed_from, closed_until, page)").eq("user_id", user!.id);
       if (error) throw error;
       return (data as any[]).map((r) => r.partner_clinics).filter(Boolean) as Clinic[];
     },

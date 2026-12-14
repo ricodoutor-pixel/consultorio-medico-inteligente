@@ -328,6 +328,7 @@ const Admin = () => {
     { label: "Aprovações KYC", path: "/admin/aprovacoes-medicas", icon: UserCheck },
     { label: "KYC Lojas / Farmácias", path: "/admin/aprovacoes-farmacias", icon: Building2 },
     { label: "KYC Clínicas", path: "/admin/kyc-clinicas", icon: Building2 },
+    { label: "Curadoria da Brisa", path: "/admin/brisa-curadoria", icon: Bot },
     { label: "KYC Pacientes", path: "/admin/aprovacoes-pacientes", icon: Users },
     { label: "KYC Agentes & IAs", path: "/admin/kyc-agentes", icon: Bot },
     { label: "💳 Comprovantes de Pagamento", path: "/admin/comprovantes-pagamento", icon: CreditCard },

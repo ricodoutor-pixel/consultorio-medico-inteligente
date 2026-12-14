@@ -13,6 +13,7 @@ import { hasPendingPaymentForPhone } from "../_shared/pending-payment-context.ts
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { getCorsHeaders } from "../_shared/cors.ts"
+import { buildCuratedBlock, loadCuratedAnswers, stripNoAnswerMarker } from "../_shared/brisa-curation.ts"
 import { requireServiceAuth } from "../_shared/service-auth.ts"
 import { requireAdminOrService } from "../_shared/admin-auth.ts"
 import {
@@ -312,6 +313,11 @@ ENCAMINHE PARA HUMANO (responda "Vou passar para nossa equipe humana. Retornamos
 - Reclamação, pedido de reembolso, caso clínico complexo, menor de idade, urgência (oriente SAMU 192 imediatamente antes de tudo), pedido jurídico ou qualquer dúvida sobre repasse a médico.`;
     }
 
+    // Curadoria da direção (14/12): respostas oficiais e marca de pergunta sem resposta.
+    if (!isColdContact) {
+      systemInstruction += buildCuratedBlock(supabase ? await loadCuratedAnswers(supabase) : []);
+    }
+
     const historyContext = history.length > 0
       ? `\nHISTÓRICO RECENTE DA CONVERSA:\n` + history.map((h: { role?: string; text?: string }) => `${h.role === 'brisa' ? 'Assistente' : senderName}: ${h.text}`).join('\n') + `\n\nLEMBRETE: Não repita frases já ditas no histórico. Avance para o próximo passo.\n`
       : "";
@@ -365,6 +371,15 @@ ENCAMINHE PARA HUMANO (responda "Vou passar para nossa equipe humana. Retornamos
       const res = await callGeminiApiWithFallback(GEMINI_API_KEY, requestBody, GEMINI_PRIMARY_MODEL);
       answer = res.ok ? (res.data?.candidates?.[0]?.content?.parts?.[0]?.text || "") : "";
       usedModel = res.usedModel;
+    }
+
+    // Pergunta sem boa resposta vai para a caixa de curadoria (sem telefone, e-mail ou CPF).
+    const marked = stripNoAnswerMarker(answer);
+    answer = marked.text;
+    if (supabase && !isColdContact && (marked.flagged || !answer)) {
+      try {
+        await supabase.rpc("brisa_inbox_record", { _question: question, _channel: senderJid ? "whatsapp" : "site", _reason: marked.flagged ? "sem_resposta" : "ia_indisponivel" });
+      } catch { /* a caixa nunca atrapalha a resposta */ }
     }
 
     // 3. Fallback de Ouro: nunca oferece Orientação Técnica para empresas ou contatos frios

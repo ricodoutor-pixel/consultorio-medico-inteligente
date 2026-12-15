@@ -51,3 +51,16 @@ describe("voz neural das agentes (Google Chirp 3 HD)", () => {
     expect(voice.indexOf("googleNeuralSpeech(")).toBeLessThan(voice.indexOf("for (const model of TTS_MODELS)"));
   });
 });
+
+describe("nota de voz da Brisa no WhatsApp", () => {
+  it("o robô usa a mesma saudação fixa do servidor e pede o áudio pela função de voz pública", async () => {
+    const { BRISA_WELCOME_VOICE } = await import("../../supabase/functions/_shared/google-tts");
+    const responder = fs.readFileSync("scripts/agent_evolution_brisa_live_responder.mjs", "utf8");
+    expect(responder).toContain(BRISA_WELCOME_VOICE);
+    expect(responder).toContain("functions/v1/brisa-voice-chat");
+    expect(responder).toContain("channel: 'whatsapp'");
+    const fn = fs.readFileSync("supabase/functions/brisa-voice-chat/index.ts", "utf8");
+    expect(fn).toContain('body.channel === "whatsapp"');
+    expect(fn.indexOf("cfg.whatsapp")).toBeLessThan(fn.indexOf("isWhatsAppVoiceSafe(body.speak)"));
+  });
+});

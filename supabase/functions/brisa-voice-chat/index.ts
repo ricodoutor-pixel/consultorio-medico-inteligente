@@ -2,7 +2,10 @@
 // Mesma persona do fluxo WhatsApp, com consciência de tempo e leitura de BPM.
 
 import { clinicSystemPrompt, geminiSpeech, lastTtsError, loadClinic } from "../_shared/brisa-clinic-voice.ts";
-import { ADMIN_WAITING_KEY_STATUS, googleTtsCredentialDiagnosis, googleTtsCredentialKind, lastGoogleTtsError, loadVoiceConfig, voiceForAgent } from "../_shared/google-tts.ts";
+import {
+  ADMIN_WAITING_KEY_STATUS, BRISA_WELCOME_VOICE, WHATSAPP_VOICE_MAX, googleNeuralSpeech, googleTtsCredentialDiagnosis,
+  googleTtsCredentialKind, isWhatsAppVoiceSafe, lastGoogleTtsError, loadVoiceConfig, removeGreetingName, speechSafeText, voiceForAgent,
+} from "../_shared/google-tts.ts";
 import { handleClinicManagerRequest, type ClinicManagerRequest } from "../_shared/brisa-clinic-manager.ts";
 import { processar_triagem_brisa } from "../_shared/brisa-ai.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -76,6 +79,8 @@ interface ChatBody {
   agent?: string;
   /** Painel do admin: estado da voz neural (sem valores de chaves). */
   voiceStatus?: boolean;
+  /** "whatsapp": nota de voz MP3 com as regras do WhatsApp. */
+  channel?: "whatsapp";
   /** Modo gerente da clínica + revisor de laudos de cardiologia (autenticado). */
   mode?: "clinic_manager";
   clinicId?: string;
@@ -209,6 +214,17 @@ Deno.serve(async (req) => {
         lastError: lastGoogleTtsError || null,
         diagnosis: googleTtsCredentialDiagnosis(),
       });
+    }
+    if (typeof body.speak === "string" && body.channel === "whatsapp") {
+      // Nota de voz do WhatsApp (robô da Brisa e agentes): só voz neural do Google, só com a chave
+      // do admin ligada, só resposta curta sem assunto clínico; a saudação fixa pula o filtro.
+      const cfg = await loadVoiceConfig();
+      if (!cfg.whatsapp) return json({ ok: false, skipped: "neural_whatsapp_disabled" });
+      if (!googleTtsCredentialKind()) return json({ ok: false, skipped: "missing_google_tts_key" });
+      const institutional = body.speak === BRISA_WELCOME_VOICE;
+      if (!institutional && !isWhatsAppVoiceSafe(body.speak)) return json({ ok: false, skipped: "text_not_voice_safe" });
+      const out = await googleNeuralSpeech(speechSafeText(removeGreetingName(body.speak), WHATSAPP_VOICE_MAX), voiceForAgent(body.agent), "MP3");
+      return json(out ? { ok: true, audio: out.audio, mime: "audio/mpeg", voice: out.voice } : { ok: false, error: lastGoogleTtsError || "sem_audio" });
     }
     if (typeof body.speak === "string") {
       const voice = await geminiSpeech(body.speak, GEMINI_API_KEY, body.voice ?? (body.agent ? voiceForAgent(body.agent) : undefined));

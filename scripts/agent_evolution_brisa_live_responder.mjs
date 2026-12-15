@@ -1315,28 +1315,26 @@ async function sendWhatsApp(recipient, text, sendOptions = {}) {
   return result;
 }
 
-// Voz neural da Enfª Brisa (Google Chirp 3 HD), gerada pela função brisa-tts-elevenlabs (provider google).
-// A função só devolve áudio com a chave "Voz da Enfª Brisa" ligada no /admin e só para resposta curta
-// sem termo clínico; a saudação usa uma frase fixa, guardada e reaproveitada (custo quase zero).
+// Voz neural da Enfª Brisa (Google Chirp 3 HD), gerada pela função brisa-voice-chat (channel whatsapp),
+// com a chave pública do site. A função só devolve áudio com a chave "Voz da Enfª Brisa" ligada no /admin
+// e só para resposta curta sem termo clínico; a saudação fixa fica em cache no servidor (custo quase zero).
 const BRISA_WELCOME_VOICE = 'Olá! Eu sou a Enfermeira Brisa, assistente virtual da Planta y Raiz. Pode me contar, por escrito, como posso ajudar.';
 let neuralVoiceOffUntil = 0;
 async function maybeSendNeuralVoice(recipient, reply, { greeting = false } = {}) {
-  if (!SERVICE_KEY || Date.now() < neuralVoiceOffUntil) return;
+  if (!ANON_KEY || Date.now() < neuralVoiceOffUntil) return;
   if (!greeting && String(reply || '').length > 350) return;
   try {
-    const body = greeting
-      ? { provider: 'google', agent: 'brisa', institutional: true, text: BRISA_WELCOME_VOICE }
-      : { provider: 'google', agent: 'brisa', text: reply };
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/brisa-tts-elevenlabs`, {
+    const body = { channel: 'whatsapp', agent: 'brisa', speak: greeting ? BRISA_WELCOME_VOICE : reply };
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/brisa-voice-chat`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${SERVICE_KEY}`, apikey: SERVICE_KEY, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${ANON_KEY}`, apikey: ANON_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(15000),
     });
     const data = await res.json().catch(() => null);
     if (!data?.ok || !data.audio) {
       // Desligada no painel, sem chave ou sem acesso: não pergunta de novo por 5 minutos.
-      if (!res.ok || ['neural_whatsapp_disabled', 'missing_google_tts_key', 'budget_reached'].includes(data?.skipped)) {
+      if (!res.ok || ['neural_whatsapp_disabled', 'missing_google_tts_key'].includes(data?.skipped)) {
         neuralVoiceOffUntil = Date.now() + 5 * 60 * 1000;
       }
       return;

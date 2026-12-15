@@ -228,3 +228,6 @@ export async function loadVoiceConfig(): Promise<VoiceConfig> {
     return fallback;
   }
 }
+
+/** Saudação fixa da Enfª Brisa em nota de voz (frase institucional, sem dado de ninguém). */
+export const BRISA_WELCOME_VOICE = "Olá! Eu sou a Enfermeira Brisa, assistente virtual da Planta y Raiz. Pode me contar, por escrito, como posso ajudar.";

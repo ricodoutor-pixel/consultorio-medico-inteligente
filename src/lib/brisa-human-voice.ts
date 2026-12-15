@@ -10,6 +10,8 @@ import { primeBrisaVoice, speakBrisa, stopBrisaVoice } from "@/lib/brisa-voice";
 
 const WAIT_MS = 6000;
 const CHUNK_MAX = 600;
+/** Acima disto, a primeira frase vira um áudio separado (começa a tocar mais cedo). */
+const FIRST_SPLIT = 220;
 /** Depois de uma falha da voz humana, usa só a voz do navegador por este tempo. */
 const PAUSE_MS = 10 * 60_000;
 // WAV de 1 amostra em silêncio: tocado dentro do toque, libera o áudio no iPhone.
@@ -55,15 +57,17 @@ async function fetchAudio(text: string, agent = "brisa"): Promise<string | null>
 export function speechParts(text: string): string[] {
   const all = text.replace(/\s+/g, " ").trim();
   if (!all) return [];
-  if (all.length <= CHUNK_MAX) return [all];
+  if (all.length <= FIRST_SPLIT) return [all];
   const sentences = all.match(/[^.!?…]+[.!?…]+["”']?(\s|$)|[^.!?…]+$/g)?.map((s) => s.trim()).filter(Boolean) ?? [all];
-  const parts: string[] = [];
+  // Resposta longa: a primeira frase vai sozinha, para a voz começar logo; o resto segue em blocos.
+  const head = sentences.length > 1 && sentences[0].length <= CHUNK_MAX ? [sentences.shift() as string] : [];
+  const rest: string[] = [];
   for (const s of sentences) {
-    const last = parts[parts.length - 1];
-    if (last && last.length + s.length + 1 <= CHUNK_MAX) parts[parts.length - 1] = `${last} ${s}`;
-    else parts.push(s);
+    const last = rest[rest.length - 1];
+    if (last && last.length + s.length + 1 <= CHUNK_MAX) rest[rest.length - 1] = `${last} ${s}`;
+    else rest.push(s);
   }
-  return parts;
+  return [...head, ...rest];
 }
 
 function play(src: string, gen: number): Promise<boolean> {

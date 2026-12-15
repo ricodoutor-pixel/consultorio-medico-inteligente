@@ -1,6 +1,8 @@
 // Enfª Brisa por voz na página de uma clínica da rede presencial, e a voz falada pelo Gemini.
 // Os dados vêm só de partner_clinics (leitura pública): nunca telefone, WhatsApp ou e-mail da clínica.
-import { googleNeuralSpeech, lastGoogleTtsError, speechSafeText, type NeuralVoice } from "./google-tts.ts";
+import {
+  googleNeuralSpeech, lastGoogleTtsError, readVoiceCache, speechSafeText, writeVoiceCache, type NeuralVoice,
+} from "./google-tts.ts";
 
 const SB_URL = Deno.env.get("SUPABASE_URL") || "";
 const SB_ANON = Deno.env.get("SUPABASE_ANON_KEY") || "";
@@ -213,6 +215,12 @@ export async function geminiSpeech(
   const cacheKey = `${voiceName}:${clean}`;
   const saved = spoken.get(cacheKey);
   if (saved) return { ...saved, voice: voiceName };
+  // Frases fixas (saudação, apresentação, aviso de emergência): áudio guardado, sem gastar cota.
+  const stored = await readVoiceCache(voiceName, text, "wav");
+  if (stored) {
+    spoken.set(cacheKey, { audio: stored, model: "cache" });
+    return { audio: stored, model: "cache", voice: voiceName };
+  }
   lastTtsError = lastGoogleTtsError ? ` neural:${lastGoogleTtsError}` : "";
   const keep = (voice: { audio: string; model: string }) => {
     // Frases curtas se repetem (instruções dos exames, saudações): guarda as últimas.
@@ -242,7 +250,7 @@ export async function geminiSpeech(
       if (!res.ok) {
         const detail = await res.text().catch(() => "");
         // Nome da cota esgotada (por minuto ou por dia), sem dados do pedido.
-        const cota = /"quotaId":s*"([^"]+)"/.exec(detail)?.[1] ?? "";
+        const cota = /"quotaId":\s*"([^"]+)"/.exec(detail)?.[1] ?? "";
         lastTtsError += ` ${model}:${res.status}${cota ? "/" + cota : ""}`;
         if (res.status === 429) quota++;
         console.error("[brisa-tts]", model, res.status, detail.slice(0, 160));
@@ -252,7 +260,9 @@ export async function geminiSpeech(
       const part = json?.candidates?.[0]?.content?.parts?.find((p: Clinic) => p?.inlineData?.data);
       if (!part) continue;
       const rate = Number(/rate=(\d+)/.exec(part.inlineData.mimeType || "")?.[1]) || 24000;
-      return keep({ audio: b64encode(wav(b64decode(part.inlineData.data), rate)), model });
+      const audio = b64encode(wav(b64decode(part.inlineData.data), rate));
+      await writeVoiceCache(voiceName, text, "wav", audio);
+      return keep({ audio, model });
     } catch (e) {
       lastTtsError += ` ${model}:${e instanceof Error ? e.name : "erro"}`;
       console.error("[brisa-tts]", model, e instanceof Error ? e.name : "erro");

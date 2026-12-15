@@ -1336,17 +1336,20 @@ async function maybeSendNeuralVoice(recipient, reply, { greeting = false } = {})
       // Desligada no painel, sem chave ou sem acesso: não pergunta de novo por 5 minutos.
       if (!res.ok || ['neural_whatsapp_disabled', 'missing_google_tts_key'].includes(data?.skipped)) {
         neuralVoiceOffUntil = Date.now() + 5 * 60 * 1000;
+      } else if (/429|cota|quota/i.test(String(data?.error || ''))) {
+        // Cota gratuita do Gemini esgotada: deixa a cota para o site por 30 minutos.
+        neuralVoiceOffUntil = Date.now() + 30 * 60 * 1000;
       }
       return;
     }
-    await sendWhatsAppAudio(recipient, data.audio);
+    await sendWhatsAppAudio(recipient, data.audio, data.mime || 'audio/mpeg');
   } catch (err) {
     log(`⚠️ Voz neural indisponível: ${err.message}`);
   }
 }
 
 // Envio de áudio via WhatsApp (ElevenLabs)
-async function sendWhatsAppAudio(recipient, base64Mp3) {
+async function sendWhatsAppAudio(recipient, base64Mp3, mime = 'audio/mp3') {
   const targetNumber = recipient.includes('@lid') ? recipient : recipient.replace(/\D/g, '');
   log(`🎙️ Enviando resposta em áudio humanizado (ElevenLabs) para ${targetNumber}...`);
   try {
@@ -1362,7 +1365,7 @@ async function sendWhatsAppAudio(recipient, base64Mp3) {
       },
       body: JSON.stringify({
         number: targetNumber,
-        audio: `data:audio/mp3;base64,${base64Mp3}`,
+        audio: `data:${mime};base64,${base64Mp3}`,
         options: {
           delay: 2000,
           presence: 'recording'

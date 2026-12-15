@@ -64,3 +64,24 @@ describe("nota de voz da Brisa no WhatsApp", () => {
     expect(fn.indexOf("cfg.whatsapp")).toBeLessThan(fn.indexOf("isWhatsAppVoiceSafe(body.speak)"));
   });
 });
+
+describe("voz humana pelo Gemini (sem a chave do Google)", () => {
+  it("frases fixas ficam guardadas; respostas comuns, não", async () => {
+    const m = await import("../../supabase/functions/_shared/google-tts");
+    expect(m.isFixedVoicePhrase(m.BRISA_INTRO_VOICE)).toBe(true);
+    expect(m.isFixedVoicePhrase(m.EMERGENCY_VOICE)).toBe(true);
+    expect(m.isFixedVoicePhrase(m.BRISA_WELCOME_VOICE)).toBe(true);
+    expect(m.isFixedVoicePhrase("Olá, tudo bem com você?")).toBe(false);
+  });
+
+  it("WhatsApp cai para a voz do Gemini e o robô envia no formato certo", () => {
+    const fn = fs.readFileSync("supabase/functions/brisa-voice-chat/index.ts", "utf8");
+    expect(fn).toContain('mime: "audio/wav"');
+    expect(fn).not.toContain('skipped: "missing_google_tts_key"');
+    const responder = fs.readFileSync("scripts/agent_evolution_brisa_live_responder.mjs", "utf8");
+    expect(responder).toContain("data.mime || 'audio/mpeg'");
+    expect(responder).toContain("data:${mime};base64,");
+    const clinic = fs.readFileSync("supabase/functions/_shared/clinic-agent.ts", "utf8");
+    expect(clinic).toContain("await geminiSpeech(spoken");
+  });
+});

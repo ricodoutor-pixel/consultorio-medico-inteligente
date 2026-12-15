@@ -66,7 +66,7 @@ export function BrisaNeuralVoicePanel() {
       model.startsWith("pt-BR-Chirp3-HD")
         ? `Voz neural do Google funcionando (${model}).`
         : data?.ok
-          ? "A voz neural do Google não respondeu; tocou a voz reserva do Gemini."
+          ? `Voz humana do Gemini funcionando (voz ${String(data?.voice ?? "")}${model === "cache" ? ", áudio guardado" : ""}). A voz do Google ainda não respondeu.`
           : "Nenhuma voz do servidor respondeu; tocou a voz do navegador.",
     );
     speakHuman(SAMPLE[agent], { agent });

@@ -210,7 +210,7 @@ Deno.serve(async (req) => {
         credential: kind,
         whatsapp: cfg.whatsapp,
         web: cfg.web,
-        status: kind ? "Voz neural configurada (Google Chirp 3 HD)" : ADMIN_WAITING_KEY_STATUS,
+        status: kind ? "Voz neural configurada (Google Chirp 3 HD)" : `Voz humana do Gemini ativa · ${ADMIN_WAITING_KEY_STATUS}`,
         lastError: lastGoogleTtsError || null,
         diagnosis: googleTtsCredentialDiagnosis(),
       });
@@ -220,11 +220,17 @@ Deno.serve(async (req) => {
       // do admin ligada, só resposta curta sem assunto clínico; a saudação fixa pula o filtro.
       const cfg = await loadVoiceConfig();
       if (!cfg.whatsapp) return json({ ok: false, skipped: "neural_whatsapp_disabled" });
-      if (!googleTtsCredentialKind()) return json({ ok: false, skipped: "missing_google_tts_key" });
       const institutional = body.speak === BRISA_WELCOME_VOICE;
       if (!institutional && !isWhatsAppVoiceSafe(body.speak)) return json({ ok: false, skipped: "text_not_voice_safe" });
-      const out = await googleNeuralSpeech(speechSafeText(removeGreetingName(body.speak), WHATSAPP_VOICE_MAX), voiceForAgent(body.agent), "MP3");
-      return json(out ? { ok: true, audio: out.audio, mime: "audio/mpeg", voice: out.voice } : { ok: false, error: lastGoogleTtsError || "sem_audio" });
+      const spokenText = institutional ? body.speak : speechSafeText(removeGreetingName(body.speak), WHATSAPP_VOICE_MAX);
+      const wanted = voiceForAgent(body.agent);
+      const out = await googleNeuralSpeech(spokenText, wanted, "MP3");
+      if (out) return json({ ok: true, audio: out.audio, mime: "audio/mpeg", voice: out.voice });
+      // Sem a voz do Google: voz humana do Gemini (WAV). Cota esgotada ou erro: sem áudio, o texto já foi.
+      const gem = await geminiSpeech(spokenText, GEMINI_API_KEY, wanted);
+      return json(gem
+        ? { ok: true, audio: gem.audio, mime: "audio/wav", voice: gem.voice, model: gem.model }
+        : { ok: false, error: lastTtsError.trim() || lastGoogleTtsError || "sem_audio" });
     }
     if (typeof body.speak === "string") {
       const voice = await geminiSpeech(body.speak, GEMINI_API_KEY, body.voice ?? (body.agent ? voiceForAgent(body.agent) : undefined));

@@ -11,6 +11,7 @@ import { requireServiceAuth } from "./service-auth.ts";
 import {
   WHATSAPP_VOICE_MAX, googleNeuralSpeech, isWhatsAppVoiceSafe, loadVoiceConfig, removeGreetingName, speechSafeText, voiceForAgent,
 } from "./google-tts.ts";
+import { geminiSpeech } from "./brisa-clinic-voice.ts";
 
 const SB_URL = Deno.env.get("SUPABASE_URL") || "";
 const SB_ANON = Deno.env.get("SUPABASE_ANON_KEY") || "";
@@ -79,7 +80,11 @@ async function sendVoiceNote(instance: string, number: string, text: string, age
   try {
     const cfg = await loadVoiceConfig();
     if (!cfg.whatsapp || !isWhatsAppVoiceSafe(text)) return;
-    const out = await googleNeuralSpeech(speechSafeText(removeGreetingName(text), WHATSAPP_VOICE_MAX), voiceForAgent(agentName), "MP3");
+    const spoken = speechSafeText(removeGreetingName(text), WHATSAPP_VOICE_MAX);
+    const voice = voiceForAgent(agentName);
+    // Voz do Google; sem ela, a voz humana do Gemini (WAV). Sem nenhuma, fica só o texto.
+    const out = await googleNeuralSpeech(spoken, voice, "MP3")
+      ?? await geminiSpeech(spoken, Deno.env.get("GOOGLE_GENERATIVE_AI_API_KEY") || Deno.env.get("GEMINI_API_KEY") || "", voice);
     if (!out) return;
     await evo("POST", `/message/sendWhatsAppAudio/${encodeURIComponent(instance)}`, { number, audio: out.audio, delay: 1200, encoding: true });
   } catch { /* o texto já foi entregue */ }

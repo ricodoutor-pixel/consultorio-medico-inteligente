@@ -26,3 +26,12 @@ describe("speechParts", () => {
     }
   });
 });
+
+describe("speechParts: começo rápido", () => {
+  it("resposta longa separa a primeira frase para a voz começar logo", () => {
+    const text = "Entendi o que você contou. " + "Vou te explicar com calma como funciona o atendimento e quais são os próximos passos possíveis. ".repeat(3);
+    const parts = speechParts(text.trim());
+    expect(parts[0]).toBe("Entendi o que você contou.");
+    expect(parts.join(" ")).toBe(text.trim().replace(/\s+/g, " "));
+  });
+});

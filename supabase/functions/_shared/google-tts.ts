@@ -231,3 +231,64 @@ export async function loadVoiceConfig(): Promise<VoiceConfig> {
 
 /** Saudação fixa da Enfª Brisa em nota de voz (frase institucional, sem dado de ninguém). */
 export const BRISA_WELCOME_VOICE = "Olá! Eu sou a Enfermeira Brisa, assistente virtual da Planta y Raiz. Pode me contar, por escrito, como posso ajudar.";
+/** Apresentação usada nas amostras de voz e na abertura do chat por voz. */
+export const BRISA_INTRO_VOICE = "Olá! Eu sou a Enfª Brisa, assistente virtual da Planta y Raiz. Como posso te ajudar hoje?";
+/** Aviso fixo de emergência. */
+export const EMERGENCY_VOICE = "Se for uma emergência, ligue agora para o 192, o SAMU, ou vá ao pronto-socorro mais próximo.";
+
+const FIXED_VOICE_PHRASES = [BRISA_WELCOME_VOICE, BRISA_INTRO_VOICE, EMERGENCY_VOICE].map((t) => speechSafeText(t));
+
+/** Frase fixa da plataforma? Só essas ficam guardadas para sempre (sem dado de ninguém). */
+export function isFixedVoicePhrase(text: string): boolean {
+  const clean = speechSafeText(text);
+  return FIXED_VOICE_PHRASES.includes(clean);
+}
+
+const VOICE_CACHE_BUCKET = "brisa-voice-cache";
+
+async function voiceCachePath(voice: string, text: string, ext: string): Promise<string> {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(speechSafeText(text)));
+  return `${voice}/${[...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("")}.${ext}`;
+}
+
+function storageAuth(): { url: string; key: string } | null {
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  return url && key ? { url, key } : null;
+}
+
+/** Áudio guardado de uma frase fixa (base64) ou null. */
+export async function readVoiceCache(voice: string, text: string, ext: "wav" | "mp3"): Promise<string | null> {
+  const auth = storageAuth();
+  if (!auth || !isFixedVoicePhrase(text)) return null;
+  try {
+    const res = await fetch(`${auth.url}/storage/v1/object/${VOICE_CACHE_BUCKET}/${await voiceCachePath(voice, text, ext)}`, {
+      headers: { apikey: auth.key, Authorization: `Bearer ${auth.key}` },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return null;
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    let s = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  } catch {
+    return null;
+  }
+}
+
+/** Guarda o áudio de uma frase fixa; erro aqui nunca afeta a fala. */
+export async function writeVoiceCache(voice: string, text: string, ext: "wav" | "mp3", audioB64: string): Promise<void> {
+  const auth = storageAuth();
+  if (!auth || !isFixedVoicePhrase(text)) return;
+  try {
+    await fetch(`${auth.url}/storage/v1/object/${VOICE_CACHE_BUCKET}/${await voiceCachePath(voice, text, ext)}`, {
+      method: "POST",
+      headers: {
+        apikey: auth.key, Authorization: `Bearer ${auth.key}`, "x-upsert": "true",
+        "Content-Type": ext === "wav" ? "audio/wav" : "audio/mpeg",
+      },
+      body: Uint8Array.from(atob(audioB64), (c) => c.charCodeAt(0)),
+      signal: AbortSignal.timeout(5000),
+    });
+  } catch { /* sem cache, segue */ }
+}

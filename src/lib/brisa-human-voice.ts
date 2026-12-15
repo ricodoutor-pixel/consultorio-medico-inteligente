@@ -80,7 +80,7 @@ function play(src: string, gen: number): Promise<boolean> {
   });
 }
 
-/** agent: "brisa" (voz Aoede) ou "clara" (voz Kore). */
+/** agent: "brisa" (voz Aoede) ou "clara" (voz Leda). */
 type SpeakOpts = { onStart?: () => void; onEnd?: () => void; onError?: () => void; agent?: string };
 
 function browserVoice(text: string, opts: SpeakOpts): boolean {

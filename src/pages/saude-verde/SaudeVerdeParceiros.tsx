@@ -22,7 +22,7 @@ export default function SaudeVerdeParceiros() {
     e.preventDefault();
     setSending(true);
     const { error } = await supabase.from("saude_verde_partner_requests" as never).insert({
-      ...form, country: "BR",
+      ...form, contact_email: null, country: "BR",
     } as never);
     setSending(false);
     if (error) { toast.error("Erro ao enviar"); return; }
@@ -85,8 +85,6 @@ export default function SaudeVerdeParceiros() {
             </div>
             <div><Label>Responsável *</Label>
               <Input required value={form.contact_name} onChange={e => setForm({ ...form, contact_name: e.target.value })} /></div>
-            <div><Label>Email *</Label>
-              <Input required type="email" value={form.contact_email} onChange={e => setForm({ ...form, contact_email: e.target.value })} /></div>
             <div><Label>WhatsApp *</Label>
               <Input required value={form.contact_phone} onChange={e => setForm({ ...form, contact_phone: e.target.value })} /></div>
             <div><Label>Cidade</Label>

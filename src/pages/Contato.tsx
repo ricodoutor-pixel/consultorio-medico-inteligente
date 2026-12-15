@@ -18,7 +18,7 @@ const Contato = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const message = `Olá! Meu nome é ${formData.name}.%0A%0AEmail: ${formData.email}%0ATelefone: ${formData.phone}%0A%0AMensagem: ${formData.message}`;
+    const message = `Olá! Meu nome é ${formData.name}.%0A%0ATelefone: ${formData.phone}%0A%0AMensagem: ${formData.message}`;
     window.open(`https://wa.me/5511991363154?text=${message}`, "_blank");
     trackPixelEvent("Lead", { content_name: "contact_form", content_category: "contato" }, {
       leadScore: 30,
@@ -84,10 +84,6 @@ const Contato = () => {
                       <label htmlFor="contato-telefone" className="block text-xs font-bold text-muted-foreground mb-2">Telefone</label>
                       <Input id="contato-telefone" name="telefone" required type="tel" placeholder="(11) 99999-9999" className="bg-muted border-border" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} />
                     </div>
-                  </div>
-                  <div>
-                    <label htmlFor="contato-email" className="block text-xs font-bold text-muted-foreground mb-2">Email</label>
-                    <Input id="contato-email" name="email" required type="email" placeholder="seu@email.com" className="bg-muted border-border" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
                   </div>
                   <div>
                     <label htmlFor="contato-mensagem" className="block text-xs font-bold text-muted-foreground mb-2">Mensagem</label>

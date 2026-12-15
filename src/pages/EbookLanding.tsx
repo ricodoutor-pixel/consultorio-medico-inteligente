@@ -264,16 +264,6 @@ const EbookLanding = () => {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-bold mb-2">Email (opcional)</label>
-                      <input
-                        type="email"
-                        placeholder="seu@email.com"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full px-4 py-3 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary"
-                      />
-                    </div>
-                    <div>
                       <label className="block text-sm font-bold mb-2">Profissão</label>
                       <select
                         value={formData.profession}

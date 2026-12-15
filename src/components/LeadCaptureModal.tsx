@@ -40,7 +40,8 @@ export const LeadCaptureModal = ({
   categoria,
 }: LeadCaptureModalProps) => {
   const [nome, setNome] = useState("");
-  const [email, setEmail] = useState("");
+  // Decisão do dono (15/12/2026): coletores de contato pedem só nome e telefone.
+  const email = "";
   const [telefone, setTelefone] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -214,14 +215,6 @@ export const LeadCaptureModal = ({
                     value={nome}
                     onChange={(e) => setNome(e.target.value)}
                     maxLength={100}
-                    className="w-full bg-muted border border-border rounded-xl px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[#39FF14]/50 transition-colors"
-                  />
-                  <input
-                    type="email"
-                    placeholder="seu@email.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    maxLength={120}
                     className="w-full bg-muted border border-border rounded-xl px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-[#39FF14]/50 transition-colors"
                   />
                   <input

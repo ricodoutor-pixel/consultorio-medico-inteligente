@@ -22,7 +22,7 @@ export default function SaudeVerdeEmpresas() {
     e.preventDefault();
     setSending(true);
     const { error } = await supabase.from("saude_verde_partner_requests" as never).insert({
-      ...form, category: "empresa", country: "BR",
+      ...form, contact_email: null, category: "empresa", country: "BR",
     } as never);
     setSending(false);
     if (error) { toast.error("Erro ao enviar. Tente novamente."); return; }
@@ -74,8 +74,6 @@ export default function SaudeVerdeEmpresas() {
               <Input value={form.cnpj} onChange={e => setForm({ ...form, cnpj: e.target.value })} /></div>
             <div><Label>Nome do contato *</Label>
               <Input required value={form.contact_name} onChange={e => setForm({ ...form, contact_name: e.target.value })} /></div>
-            <div><Label>Email *</Label>
-              <Input required type="email" value={form.contact_email} onChange={e => setForm({ ...form, contact_email: e.target.value })} /></div>
             <div><Label>WhatsApp *</Label>
               <Input required value={form.contact_phone} onChange={e => setForm({ ...form, contact_phone: e.target.value })} /></div>
             <div><Label>Cidade</Label>

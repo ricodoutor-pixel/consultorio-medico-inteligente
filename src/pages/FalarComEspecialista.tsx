@@ -201,10 +201,6 @@ const FalarComEspecialista = () => {
                           </div>
                         </div>
 
-                        <div className="space-y-2">
-                          <Label htmlFor="email">E-mail (opcional)</Label>
-                          <Input id="email" type="email" placeholder="seu@email.com" value={form.email} onChange={(e) => handleChange("email", e.target.value)} />
-                        </div>
 
                         <div className="space-y-2">
                           <Label htmlFor="objetivo">Objetivo principal *</Label>

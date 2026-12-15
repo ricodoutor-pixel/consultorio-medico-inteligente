@@ -5,10 +5,10 @@ import {
 } from "../../supabase/functions/_shared/google-tts";
 
 describe("voz neural das agentes (Google Chirp 3 HD)", () => {
-  it("Brisa fala com Aoede e Clara com Kore, em pt-BR Chirp 3 HD", () => {
+  it("Brisa fala com Aoede e Clara com Leda, em pt-BR Chirp 3 HD", () => {
     expect(voiceForAgent("Brisa")).toBe("Aoede");
-    expect(voiceForAgent("Enfª Clara")).toBe("Kore");
-    expect(voiceForAgent("clara")).toBe("Kore");
+    expect(voiceForAgent("Enfª Clara")).toBe("Leda");
+    expect(voiceForAgent("clara")).toBe("Leda");
     expect(voiceForAgent(undefined)).toBe("Aoede");
     expect(chirpVoiceName("Kore")).toBe("pt-BR-Chirp3-HD-Kore");
   });

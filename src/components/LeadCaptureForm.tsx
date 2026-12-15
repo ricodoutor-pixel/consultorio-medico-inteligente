@@ -12,7 +12,6 @@ import { useNavigate } from 'react-router-dom';
 
 const leadSchema = z.object({
   name: z.string().min(3, 'Nome completo é obrigatório'),
-  email: z.string().email('E-mail inválido'),
   phone: z.string().min(10, 'WhatsApp inválido'),
   crm: z.string().min(4, 'CRM é obrigatório'),
 });
@@ -34,7 +33,6 @@ export function LeadCaptureForm() {
       // 1. Inserir no CRM do Supabase
       const { error } = await (supabase as any).from('leads_crm').insert({
         name: data.name,
-        email: data.email,
         phone: data.phone,
         crm: data.crm,
         status: 'lead_inbound',
@@ -84,11 +82,6 @@ export function LeadCaptureForm() {
           {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>}
         </div>
 
-        <div className="space-y-1">
-          <Label htmlFor="email" className="text-slate-700">E-mail Principal</Label>
-          <Input id="email" type="email" placeholder="medico@exemplo.com" {...register('email')} className={errors.email ? 'border-red-500' : 'bg-slate-50 border-slate-200 focus-visible:ring-emerald-500'} />
-          {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
-        </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1">

@@ -18,7 +18,7 @@ const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((fn) => fn());
 
 /**
- * Botão "Ouvir resposta": lê a mensagem com a voz neural da agente (Brisa = Aoede, Clara = Kore);
+ * Botão "Ouvir resposta": lê a mensagem com a voz neural da agente (Brisa = Aoede, Clara = Leda);
  * sem a voz neural, usa a voz do navegador. Só um áudio toca por vez.
  */
 export function ListenToReply({ id, text, agent = "brisa" }: { id: string; text: string; agent?: string }) {

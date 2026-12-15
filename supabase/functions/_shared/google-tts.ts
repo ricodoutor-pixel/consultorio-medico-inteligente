@@ -11,8 +11,8 @@
 export type NeuralVoice = "Aoede" | "Kore" | "Leda";
 export type NeuralEncoding = "LINEAR16" | "MP3" | "OGG_OPUS";
 
-/** Voz de cada agente: Brisa = Aoede, Clara = Kore. */
-export const AGENT_VOICE: Record<string, NeuralVoice> = { brisa: "Aoede", clara: "Kore" };
+/** Voz de cada agente: Brisa = Aoede, Clara = Leda (troca pedida pelo dono em 15/12/2026). */
+export const AGENT_VOICE: Record<string, NeuralVoice> = { brisa: "Aoede", clara: "Leda" };
 const ALLOWED: ReadonlySet<string> = new Set(["Aoede", "Kore", "Leda"]);
 export const SPEAKING_RATE = 1.02;
 /** Respostas curtas que podem virar nota de voz no WhatsApp. */

@@ -20,7 +20,8 @@ const EXPECTED_SERVICES = [
   'organic-analytics-reporter',
   'email-bounce-guardian',
   'brevo-multi-pipeline',
-  'brevo-whatsapp-inviter' // religado pelo dono em 14/12/2026 (20/dia, só cadastrados com conselho)
+  'brevo-whatsapp-inviter', // religado pelo dono em 14/12/2026 (20/dia, só cadastrados com conselho)
+  'lista-convite-whatsapp' // lista entregue pelo dono em 15/12/2026 (1 a cada 15 min, seg–sáb 9h–19h)
 ];
 
 function log(msg) {

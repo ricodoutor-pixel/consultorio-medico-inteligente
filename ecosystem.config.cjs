@@ -192,6 +192,23 @@ module.exports = {
       }
     },
     {
+      // Lista de profissionais entregue pelo dono em 15/12/2026 (números só no CRM, source lista-convite-20261215)
+      name: 'lista-convite-whatsapp',
+      script: 'scripts/agent_lista_convite_whatsapp.mjs',
+      cwd: '/opt/plantayraiz',
+      instances: 1,
+      exec_mode: 'fork',
+      autorestart: true,
+      watch: false,
+      max_memory_restart: '300M',
+      restart_delay: 30000,
+      env: {
+        NODE_ENV: 'production',
+        BRISA_DRY_RUN: 'false',
+        LISTA_CONVITE_CADENCE_MS: '900000'
+      }
+    },
+    {
       name: 'hostinger-email-dispatcher',
       node_args: '--dns-result-order=ipv4first',
       script: 'scripts/agent_hostinger_email_dispatcher.mjs',

@@ -178,4 +178,5 @@ async function main() {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+// Sob o PM2 o argv[1] é o contêiner do PM2, então só não roda quando importado pelos testes.
+if (!process.env.VITEST) main();

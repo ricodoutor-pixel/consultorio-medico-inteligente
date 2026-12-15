@@ -118,8 +118,16 @@ A PLANTA Y RAIZ: plataforma de telemedicina com foco em cannabis medicinal, com 
 // ── Voz falada pelo Gemini ─────────────────────────────────────────────
 const TTS_MODELS = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
 /** Vozes femininas PT-BR permitidas; padrão atual Aoede até escolha final. */
-const ALLOWED_VOICES = new Set(["Aoede", "Kore", "Leda"]);
+const ALLOWED_VOICES = new Set(["Aoede", "Kore", "Leda", "Cleo"]);
 const TTS_VOICE = "Aoede";
+/**
+ * Voz "Cleo" (escolhida pelo dono no Google AI Studio em 15/12/2026): só existe no modelo novo do Gemini,
+ * com o texto no formato "## Transcript:". Se falhar ou acabar a cota, a fala volta para a voz atual (reserva).
+ */
+export const CLEO_VOICE = "Cleo";
+export const CLEO_MODELS = ["gemini-3.8-flash-tts"];
+export const cleoPrompt = (clean: string) => `${TTS_STYLE}\n\n## Transcript:\n${clean}`;
+let cleoOffUntil = 0;
 /** Direção de fala, igual em todo trecho, para a voz soar como a mesma pessoa do começo ao fim. */
 const TTS_STYLE = "Leia o texto abaixo em voz alta, em português do Brasil, como uma enfermeira brasileira de verdade conversando ao telefone com um paciente: tom acolhedor, calmo, ritmo natural de conversa, sotaque brasileiro, pausas naturais entre as frases, nunca monótona, nunca robótica. Leia só o texto, sem acrescentar nada:";
 /** Motivo da última falha da voz (só código HTTP ou nome do erro), para diagnóstico. */
@@ -199,6 +207,56 @@ function normalizeForSpeech(raw: string): string {
     .slice(0, 700);
 }
 
+/** Voz Cleo pelo modelo novo do Gemini, com cache das frases fixas. null em erro, demora ou cota esgotada. */
+async function cleoSpeech(text: string, clean: string, apiKey: string): Promise<{ audio: string; model: string; voice: string } | null> {
+  const cacheKey = `${CLEO_VOICE}:${clean}`;
+  const saved = spoken.get(cacheKey);
+  if (saved) return { ...saved, voice: CLEO_VOICE };
+  const stored = await readVoiceCache(CLEO_VOICE, text, "wav");
+  if (stored) {
+    spoken.set(cacheKey, { audio: stored, model: "cache" });
+    return { audio: stored, model: "cache", voice: CLEO_VOICE };
+  }
+  if (!apiKey || Date.now() < cleoOffUntil) return null;
+  for (const model of CLEO_MODELS) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        signal: AbortSignal.timeout(12000),
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: cleoPrompt(clean) }] }],
+          generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: CLEO_VOICE } } } },
+        }),
+      });
+      if (!res.ok) {
+        const detail = await res.text().catch(() => "");
+        const cota = /"quotaId":\s*"([^"]+)"/.exec(detail)?.[1] ?? "";
+        lastTtsError = ` ${model}:${res.status}${cota ? "/" + cota : ""}`;
+        console.error("[brisa-tts]", model, res.status, detail.slice(0, 160));
+        // Cota esgotada ou modelo indisponível: fica de lado um tempo e a reserva assume.
+        cleoOffUntil = Date.now() + (res.status === 429 ? 5 * 60_000 : 60_000);
+        continue;
+      }
+      const json = await res.json();
+      const part = json?.candidates?.[0]?.content?.parts?.find((p: Clinic) => p?.inlineData?.data);
+      if (!part) continue;
+      const rate = Number(/rate=(\d+)/.exec(part.inlineData.mimeType || "")?.[1]) || 24000;
+      const audio = b64encode(wav(b64decode(part.inlineData.data), rate));
+      await writeVoiceCache(CLEO_VOICE, text, "wav", audio);
+      if (clean.length <= 220) {
+        spoken.set(cacheKey, { audio, model });
+        if (spoken.size > 40) spoken.delete(spoken.keys().next().value as string);
+      }
+      return { audio, model, voice: CLEO_VOICE };
+    } catch (e) {
+      lastTtsError = ` ${model}:${e instanceof Error ? e.name : "erro"}`;
+      console.error("[brisa-tts]", model, e instanceof Error ? e.name : "erro");
+    }
+  }
+  return null;
+}
+
 /** Texto → áudio WAV em base64, com a voz feminina do Gemini. null se nenhum modelo responder a tempo. */
 export async function geminiSpeech(
   text: string,
@@ -208,6 +266,11 @@ export async function geminiSpeech(
   const voiceName = requestedVoice && ALLOWED_VOICES.has(requestedVoice) ? requestedVoice : TTS_VOICE;
   const clean = normalizeForSpeech(speechSafeText(text));
   if (!clean) return null;
+  if (voiceName === CLEO_VOICE) {
+    const cleo = await cleoSpeech(text, clean, apiKey);
+    // Reserva: a voz atual, sem travar a conversa.
+    return cleo ?? (await geminiSpeech(text, apiKey, TTS_VOICE));
+  }
   // Voz neural do Google Cloud (Chirp 3 HD) com a credencial própria; sem ela, segue como antes.
   const neural = await googleNeuralSpeech(clean, voiceName as NeuralVoice, "LINEAR16");
   if (neural) return { audio: neural.audio, model: neural.voice, voice: voiceName };

@@ -8,6 +8,9 @@ import {
 } from "./clinic-agent-reply.ts";
 import { callGeminiApiWithFallback, GEMINI_PRIMARY_MODEL } from "./gemini.ts";
 import { requireServiceAuth } from "./service-auth.ts";
+import {
+  WHATSAPP_VOICE_MAX, googleNeuralSpeech, isWhatsAppVoiceSafe, loadVoiceConfig, removeGreetingName, speechSafeText, voiceForAgent,
+} from "./google-tts.ts";
 
 const SB_URL = Deno.env.get("SUPABASE_URL") || "";
 const SB_ANON = Deno.env.get("SUPABASE_ANON_KEY") || "";
@@ -67,6 +70,20 @@ async function connectionState(instance: string): Promise<"connected" | "qr_pend
 
 const sendText = (instance: string, number: string, text: string) =>
   evo("POST", `/message/sendText/${encodeURIComponent(instance)}`, { number, text });
+
+/**
+ * Nota de voz da agente da clínica (voz neural do Google) depois do texto, só com a chave do admin
+ * ligada e só para resposta curta sem termo clínico. Falha aqui nunca afeta o texto já enviado.
+ */
+async function sendVoiceNote(instance: string, number: string, text: string, agentName: string) {
+  try {
+    const cfg = await loadVoiceConfig();
+    if (!cfg.whatsapp || !isWhatsAppVoiceSafe(text)) return;
+    const out = await googleNeuralSpeech(speechSafeText(removeGreetingName(text), WHATSAPP_VOICE_MAX), voiceForAgent(agentName), "MP3");
+    if (!out) return;
+    await evo("POST", `/message/sendWhatsAppAudio/${encodeURIComponent(instance)}`, { number, audio: out.audio, delay: 1200, encoding: true });
+  } catch { /* o texto já foi entregue */ }
+}
 
 async function provision(sb: Sb, clinic: any, agent: any, rawPhone: unknown) {
   const phone = brPhone(rawPhone);
@@ -228,6 +245,7 @@ async function inbound(sb: Sb, agentId: string, req: Request): Promise<void> {
     return;
   }
   await log(sb, agent.clinic_id, "patient_inquiry", "Mensagem de paciente respondida", { contact });
+  if (d.kind === "ai") await sendVoiceNote(instance, phone.length > 13 ? jid : phone, answer, String(agent.agent_name ?? ""));
   if (d.kind === "opt_out") await log(sb, agent.clinic_id, "opt_out", "Um contato pediu para não receber mensagens", { contact });
   if (d.kind === "emergency") await log(sb, agent.clinic_id, "emergency", "Possível emergência: pessoa orientada a ligar 192", { contact });
   if (d.kind === "handoff") await log(sb, agent.clinic_id, "human_takeover", "Um paciente pediu para falar com a equipe", { contact });

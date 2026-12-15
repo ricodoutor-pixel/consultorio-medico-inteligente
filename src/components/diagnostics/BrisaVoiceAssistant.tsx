@@ -228,6 +228,7 @@ export const BrisaVoiceAssistant = ({ activeExam, clinic, trigger, visitorName }
         else setPhase('idle');
       };
       speakHuman(text, {
+        agent: agentShort,
         onEnd: finish,
         onError: () => {
           if (openRef.current && phaseRef.current === 'speaking') setPhase('idle');

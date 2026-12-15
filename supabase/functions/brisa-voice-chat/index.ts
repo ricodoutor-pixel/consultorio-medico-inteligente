@@ -2,6 +2,7 @@
 // Mesma persona do fluxo WhatsApp, com consciência de tempo e leitura de BPM.
 
 import { clinicSystemPrompt, geminiSpeech, lastTtsError, loadClinic } from "../_shared/brisa-clinic-voice.ts";
+import { ADMIN_WAITING_KEY_STATUS, googleTtsCredentialKind, lastGoogleTtsError, loadVoiceConfig, voiceForAgent } from "../_shared/google-tts.ts";
 import { handleClinicManagerRequest, type ClinicManagerRequest } from "../_shared/brisa-clinic-manager.ts";
 import { processar_triagem_brisa } from "../_shared/brisa-ai.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -71,6 +72,10 @@ interface ChatBody {
   speak?: string;
   /** Voz opcional da lista permitida (padrão Aoede) para amostra/seleção. */
   voice?: "Aoede" | "Kore" | "Leda";
+  /** Agente que fala (brisa ou clara): escolhe a voz quando voice não vem. */
+  agent?: string;
+  /** Painel do admin: estado da voz neural (sem valores de chaves). */
+  voiceStatus?: boolean;
   /** Modo gerente da clínica + revisor de laudos de cardiologia (autenticado). */
   mode?: "clinic_manager";
   clinicId?: string;
@@ -191,8 +196,21 @@ Deno.serve(async (req) => {
       const result = await handleClinicManagerRequest(req, body as unknown as ClinicManagerRequest, GEMINI_API_KEY);
       return json(result.payload, result.status);
     }
+    if (body.voiceStatus === true) {
+      const kind = googleTtsCredentialKind();
+      const cfg = await loadVoiceConfig();
+      return json({
+        ok: true,
+        neural: Boolean(kind),
+        credential: kind,
+        whatsapp: cfg.whatsapp,
+        web: cfg.web,
+        status: kind ? "Voz neural configurada (Google Chirp 3 HD)" : ADMIN_WAITING_KEY_STATUS,
+        lastError: lastGoogleTtsError || null,
+      });
+    }
     if (typeof body.speak === "string") {
-      const voice = await geminiSpeech(body.speak, GEMINI_API_KEY, body.voice);
+      const voice = await geminiSpeech(body.speak, GEMINI_API_KEY, body.voice ?? (body.agent ? voiceForAgent(body.agent) : undefined));
       return json(voice ? { ok: true, ...voice, ...(lastTtsError.trim() ? { tried: lastTtsError.trim() } : {}) } : { ok: false, reason: lastTtsError.trim() || "sem_audio" });
     }
     const transcript = (body.transcript || "").trim().slice(0, MAX_TRANSCRIPT);

@@ -1,5 +1,6 @@
 // Enfª Brisa por voz na página de uma clínica da rede presencial, e a voz falada pelo Gemini.
 // Os dados vêm só de partner_clinics (leitura pública): nunca telefone, WhatsApp ou e-mail da clínica.
+import { googleNeuralSpeech, lastGoogleTtsError, speechSafeText, type NeuralVoice } from "./google-tts.ts";
 
 const SB_URL = Deno.env.get("SUPABASE_URL") || "";
 const SB_ANON = Deno.env.get("SUPABASE_ANON_KEY") || "";
@@ -203,12 +204,16 @@ export async function geminiSpeech(
   requestedVoice?: string,
 ): Promise<{ audio: string; model: string; voice: string } | null> {
   const voiceName = requestedVoice && ALLOWED_VOICES.has(requestedVoice) ? requestedVoice : TTS_VOICE;
-  const clean = normalizeForSpeech(text);
-  if (!clean || !apiKey) return null;
+  const clean = normalizeForSpeech(speechSafeText(text));
+  if (!clean) return null;
+  // Voz neural do Google Cloud (Chirp 3 HD) com a credencial própria; sem ela, segue como antes.
+  const neural = await googleNeuralSpeech(clean, voiceName as NeuralVoice, "LINEAR16");
+  if (neural) return { audio: neural.audio, model: neural.voice, voice: voiceName };
+  if (!apiKey) return null;
   const cacheKey = `${voiceName}:${clean}`;
   const saved = spoken.get(cacheKey);
   if (saved) return { ...saved, voice: voiceName };
-  lastTtsError = "";
+  lastTtsError = lastGoogleTtsError ? ` neural:${lastGoogleTtsError}` : "";
   const keep = (voice: { audio: string; model: string }) => {
     // Frases curtas se repetem (instruções dos exames, saudações): guarda as últimas.
     if (clean.length <= 220) {

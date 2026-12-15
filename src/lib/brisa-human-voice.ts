@@ -35,16 +35,17 @@ export function stopHumanVoice(): void {
   if (player) { player.pause(); player.removeAttribute("src"); }
 }
 
-async function fetchAudio(text: string): Promise<string | null> {
-  const hit = cache.get(text);
+async function fetchAudio(text: string, agent = "brisa"): Promise<string | null> {
+  const key = `${agent}:${text}`;
+  const hit = cache.get(key);
   if (hit) return hit;
   const timeout = new Promise<null>((r) => setTimeout(() => r(null), WAIT_MS));
-  const call = supabase.functions.invoke("brisa-voice-chat", { body: { speak: text } })
+  const call = supabase.functions.invoke("brisa-voice-chat", { body: { speak: text, agent } })
     .then(({ data, error }) => (!error && data?.ok && data.audio ? `data:audio/wav;base64,${data.audio}` : null))
     .catch(() => null);
   const src = await Promise.race([call, timeout]);
   if (src && text.length <= 220) {
-    cache.set(text, src);
+    cache.set(key, src);
     if (cache.size > 30) cache.delete(cache.keys().next().value as string);
   }
   return src;
@@ -75,7 +76,8 @@ function play(src: string, gen: number): Promise<boolean> {
   });
 }
 
-type SpeakOpts = { onStart?: () => void; onEnd?: () => void; onError?: () => void };
+/** agent: "brisa" (voz Aoede) ou "clara" (voz Kore). */
+type SpeakOpts = { onStart?: () => void; onEnd?: () => void; onError?: () => void; agent?: string };
 
 function browserVoice(text: string, opts: SpeakOpts): boolean {
   if (speakBrisa(text, { onStart: opts.onStart, onEnd: opts.onEnd, onError: opts.onError })) return true;
@@ -91,7 +93,7 @@ export function speakHuman(text: string, opts: SpeakOpts = {}): boolean {
   if (!parts.length) return false;
   if (Date.now() < humanPausedUntil) return browserVoice(text, opts);
   player ??= typeof Audio === "undefined" ? null : new Audio();
-  const audios = parts.map(fetchAudio);
+  const audios = parts.map((p) => fetchAudio(p, (opts.agent || "brisa").toLowerCase()));
   void (async () => {
     for (let i = 0; i < parts.length; i++) {
       const src = await audios[i];

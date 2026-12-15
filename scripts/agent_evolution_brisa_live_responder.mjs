@@ -1315,6 +1315,38 @@ async function sendWhatsApp(recipient, text, sendOptions = {}) {
   return result;
 }
 
+// Voz neural da Enfª Brisa (Google Chirp 3 HD), gerada pela função brisa-tts-elevenlabs (provider google).
+// A função só devolve áudio com a chave "Voz da Enfª Brisa" ligada no /admin e só para resposta curta
+// sem termo clínico; a saudação usa uma frase fixa, guardada e reaproveitada (custo quase zero).
+const BRISA_WELCOME_VOICE = 'Olá! Eu sou a Enfermeira Brisa, assistente virtual da Planta y Raiz. Pode me contar, por escrito, como posso ajudar.';
+let neuralVoiceOffUntil = 0;
+async function maybeSendNeuralVoice(recipient, reply, { greeting = false } = {}) {
+  if (!SERVICE_KEY || Date.now() < neuralVoiceOffUntil) return;
+  if (!greeting && String(reply || '').length > 350) return;
+  try {
+    const body = greeting
+      ? { provider: 'google', agent: 'brisa', institutional: true, text: BRISA_WELCOME_VOICE }
+      : { provider: 'google', agent: 'brisa', text: reply };
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/brisa-tts-elevenlabs`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${SERVICE_KEY}`, apikey: SERVICE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(15000),
+    });
+    const data = await res.json().catch(() => null);
+    if (!data?.ok || !data.audio) {
+      // Desligada no painel, sem chave ou sem acesso: não pergunta de novo por 5 minutos.
+      if (!res.ok || ['neural_whatsapp_disabled', 'missing_google_tts_key', 'budget_reached'].includes(data?.skipped)) {
+        neuralVoiceOffUntil = Date.now() + 5 * 60 * 1000;
+      }
+      return;
+    }
+    await sendWhatsAppAudio(recipient, data.audio);
+  } catch (err) {
+    log(`⚠️ Voz neural indisponível: ${err.message}`);
+  }
+}
+
 // Envio de áudio via WhatsApp (ElevenLabs)
 async function sendWhatsAppAudio(recipient, base64Mp3) {
   const targetNumber = recipient.includes('@lid') ? recipient : recipient.replace(/\D/g, '');
@@ -2809,6 +2841,7 @@ async function loop() {
                 await sendWhatsApp(recipient, reply);
                 lastRepliedAt.set(canonical, Date.now());
                 lastRepliedAt.set(recipient, Date.now());
+                await maybeSendNeuralVoice(recipient, reply, { greeting: isPureGreeting(combinedText) });
               }
             }
           } catch (chatErr) {

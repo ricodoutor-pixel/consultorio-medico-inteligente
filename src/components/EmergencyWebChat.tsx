@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
+import { ListenToReply } from "@/components/ListenToReply";
 
 type Message = { id: string; role: "assistant" | "user" | "system"; content: string; timestamp: Date };
 
@@ -211,6 +212,7 @@ export function EmergencyWebChat() {
                             <ReactMarkdown>{m.content}</ReactMarkdown>
                           </div>
                         )}
+                        {m.role === "assistant" && <ListenToReply id={`emergency-${m.id}`} text={m.content} />}
                         <span className={`block text-[9px] mt-1.5 text-right ${m.role === "user" ? "text-white/70" : "text-muted-foreground"}`}>
                           {m.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>

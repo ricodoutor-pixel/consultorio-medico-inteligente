@@ -6,6 +6,7 @@ import ReactMarkdown from "react-markdown";
 import brisaAvatar from "@/assets/brisa-whatsapp-icon.webp";
 import { supabase } from "@/integrations/supabase/client";
 import { AgenticCommerceCard } from "@/components/checkout/AgenticCommerceCard";
+import { ListenToReply } from "@/components/ListenToReply";
 
 interface Message {
   id: string;
@@ -353,6 +354,7 @@ export const BrisaChatModal = () => {
                           />
                         );
                       })()}
+                      <ListenToReply id={`modal-${message.id}`} text={message.text} />
                     </div>
                   ) : (
                     <p className="whitespace-pre-wrap">{message.text}</p>

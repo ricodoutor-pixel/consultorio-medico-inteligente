@@ -8,6 +8,10 @@ import { requireServiceAuth } from "../_shared/service-auth.ts";
 import { encodeBase64 as base64Encode } from "https://deno.land/std@0.224.0/encoding/base64.ts";
 import { BRISA_VOICE_ID } from "../_shared/brisa-persona.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import {
+  GOOGLE_TTS_COST_BRL_PER_CHAR, WHATSAPP_VOICE_MAX, googleNeuralSpeech, googleTtsCredentialKind, isWhatsAppVoiceSafe,
+  lastGoogleTtsError, loadVoiceConfig, removeGreetingName, speechSafeText, voiceForAgent,
+} from "../_shared/google-tts.ts";
 
 // ElevenLabs Turbo v2.5 ≈ US$ 0.00018 / char → ~R$ 0.0009 / char @ R$ 5/USD
 const COST_BRL_PER_CHAR = 0.0009;
@@ -21,6 +25,66 @@ interface TtsRequest {
   channel?: string;
 }
 
+interface GoogleVoiceRequest {
+  provider?: "google";
+  text?: string;
+  /** brisa ou clara */
+  agent?: string;
+  /** Frase fixa da plataforma (boas-vindas): áudio guardado e reaproveitado. */
+  institutional?: boolean;
+}
+
+const CACHE_BUCKET = "brisa-voice-cache";
+
+async function sha256Hex(s: string): Promise<string> {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function googleVoice(body: GoogleVoiceRequest, cors: Record<string, string>): Promise<Response> {
+  const reply = (payload: unknown, status = 200) =>
+    new Response(JSON.stringify(payload), { status, headers: { ...cors, "Content-Type": "application/json" } });
+  const cfg = await loadVoiceConfig();
+  if (!cfg.whatsapp) return reply({ ok: false, skipped: "neural_whatsapp_disabled" });
+  if (!googleTtsCredentialKind()) return reply({ ok: false, skipped: "missing_google_tts_key" });
+  const raw = String(body.text ?? "");
+  if (!body.institutional && !isWhatsAppVoiceSafe(raw)) return reply({ ok: false, skipped: "text_not_voice_safe" });
+  const text = speechSafeText(removeGreetingName(raw), WHATSAPP_VOICE_MAX);
+  if (!text) return reply({ ok: false, skipped: "empty_text" });
+  const voice = voiceForAgent(body.agent);
+  const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+  // Orçamento mensal comum a todo áudio da Brisa.
+  const { data: budgetCfg } = await supabase.from("brisa_audio_config").select("monthly_budget_brl").eq("id", true).maybeSingle();
+  const monthStart = new Date(); monthStart.setUTCDate(1); monthStart.setUTCHours(0, 0, 0, 0);
+  const { data: usage } = await supabase.from("brisa_audio_usage").select("cost_brl").gte("created_at", monthStart.toISOString());
+  const spent = (usage ?? []).reduce((s: number, r: { cost_brl: number | null }) => s + Number(r.cost_brl || 0), 0);
+  if (budgetCfg && spent >= Number(budgetCfg.monthly_budget_brl || 0)) return reply({ ok: false, skipped: "budget_reached" });
+
+  const path = `${voice}/${await sha256Hex(text)}.mp3`;
+  if (body.institutional) {
+    const { data: file } = await supabase.storage.from(CACHE_BUCKET).download(path);
+    if (file) {
+      const audio = base64Encode(new Uint8Array(await file.arrayBuffer()));
+      return reply({ ok: true, audio, mime: "audio/mpeg", voice, cached: true });
+    }
+  }
+  const out = await googleNeuralSpeech(text, voice, "MP3");
+  await supabase.from("brisa_audio_usage").insert({
+    phone: null, contact_id: null, text_length: text.length, success: Boolean(out),
+    cost_brl: out ? +(text.length * GOOGLE_TTS_COST_BRL_PER_CHAR).toFixed(4) : 0,
+    intent: body.institutional ? "neural_institucional" : "neural_resposta_curta",
+    reason: out ? null : (lastGoogleTtsError || "sem_audio"), channel: "whatsapp_google",
+    error: out ? null : (lastGoogleTtsError || "sem_audio"),
+  });
+  if (!out) return reply({ ok: false, error: lastGoogleTtsError || "sem_audio" });
+  if (body.institutional) {
+    const bytes = Uint8Array.from(atob(out.audio), (c) => c.charCodeAt(0));
+    await supabase.storage.from(CACHE_BUCKET).upload(path, bytes, { contentType: "audio/mpeg", upsert: true });
+  }
+  return reply({ ok: true, audio: out.audio, mime: "audio/mpeg", voice, cached: false });
+}
+
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -28,6 +92,10 @@ Deno.serve(async (req) => {
   if (__unauth) return __unauth;
 
   try {
+    // Voz neural do Google (Chirp 3 HD): devolve o áudio para quem chamou enviar; o caminho ElevenLabs abaixo fica igual.
+    const peek = await req.clone().json().catch(() => ({})) as GoogleVoiceRequest;
+    if (peek?.provider === "google") return await googleVoice(peek, corsHeaders);
+
     const ELEVEN_KEY = Deno.env.get("ELEVENLABS_API_KEY");
     const EVO_URL = Deno.env.get("EVOLUTION_API_URL");
     const EVO_KEY = Deno.env.get("EVOLUTION_API_KEY");

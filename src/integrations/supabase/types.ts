@@ -1094,25 +1094,31 @@ export type Database = {
           audio_enabled: boolean
           id: boolean
           monthly_budget_brl: number
+          neural_whatsapp_enabled: boolean
           paused_reason: string | null
           updated_at: string
           updated_by: string | null
+          web_listen_enabled: boolean
         }
         Insert: {
           audio_enabled?: boolean
           id?: boolean
           monthly_budget_brl?: number
+          neural_whatsapp_enabled?: boolean
           paused_reason?: string | null
           updated_at?: string
           updated_by?: string | null
+          web_listen_enabled?: boolean
         }
         Update: {
           audio_enabled?: boolean
           id?: boolean
           monthly_budget_brl?: number
+          neural_whatsapp_enabled?: boolean
           paused_reason?: string | null
           updated_at?: string
           updated_by?: string | null
+          web_listen_enabled?: boolean
         }
         Relationships: []
       }

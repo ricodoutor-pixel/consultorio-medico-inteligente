@@ -14,6 +14,7 @@ type Status = {
   web: boolean;
   status: string;
   lastError: string | null;
+  diagnosis?: string;
 };
 
 const SAMPLE = {
@@ -84,6 +85,7 @@ export function BrisaNeuralVoicePanel() {
           {s?.credential === "service_account" && " · credencial: conta de serviço"}
           {s?.credential === "api_key" && " · credencial: chave GOOGLE_TTS_API_KEY"}
         </p>
+        {s?.diagnosis && <p className="text-xs text-muted-foreground">Credencial: {s.diagnosis}</p>}
         {s?.lastError && <p className="text-xs text-muted-foreground">Último aviso do Google: {s.lastError}</p>}
 
         <div className="flex items-center justify-between gap-3">

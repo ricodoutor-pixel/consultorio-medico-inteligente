@@ -2,7 +2,7 @@
 // Mesma persona do fluxo WhatsApp, com consciência de tempo e leitura de BPM.
 
 import { clinicSystemPrompt, geminiSpeech, lastTtsError, loadClinic } from "../_shared/brisa-clinic-voice.ts";
-import { ADMIN_WAITING_KEY_STATUS, googleTtsCredentialKind, lastGoogleTtsError, loadVoiceConfig, voiceForAgent } from "../_shared/google-tts.ts";
+import { ADMIN_WAITING_KEY_STATUS, googleTtsCredentialDiagnosis, googleTtsCredentialKind, lastGoogleTtsError, loadVoiceConfig, voiceForAgent } from "../_shared/google-tts.ts";
 import { handleClinicManagerRequest, type ClinicManagerRequest } from "../_shared/brisa-clinic-manager.ts";
 import { processar_triagem_brisa } from "../_shared/brisa-ai.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -207,6 +207,7 @@ Deno.serve(async (req) => {
         web: cfg.web,
         status: kind ? "Voz neural configurada (Google Chirp 3 HD)" : ADMIN_WAITING_KEY_STATUS,
         lastError: lastGoogleTtsError || null,
+        diagnosis: googleTtsCredentialDiagnosis(),
       });
     }
     if (typeof body.speak === "string") {

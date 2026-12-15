@@ -82,6 +82,20 @@ function credential(): Cred {
   return null;
 }
 
+/** Diagnóstico para o painel, sem valores: o que há em cada credencial. */
+export function googleTtsCredentialDiagnosis(): string {
+  if ((Deno.env.get("GOOGLE_TTS_API_KEY") || "").trim()) return "chave GOOGLE_TTS_API_KEY presente";
+  const raw = (Deno.env.get("GOOGLE_TTS_SERVICE_ACCOUNT_JSON") || "").trim();
+  if (!raw) return "sem GOOGLE_TTS_API_KEY e sem conta de serviço";
+  try {
+    const j = JSON.parse(raw);
+    if (!j?.client_email || !j?.private_key) return "conta de serviço guardada, mas sem client_email ou private_key";
+    return "conta de serviço válida";
+  } catch {
+    return `conta de serviço guardada, mas não é um JSON válido (${raw.length} caracteres)`;
+  }
+}
+
 /** Qual credencial existe (nunca o valor). */
 export function googleTtsCredentialKind(): "api_key" | "service_account" | null {
   return credential()?.kind ?? null;

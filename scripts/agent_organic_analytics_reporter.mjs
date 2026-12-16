@@ -181,6 +181,8 @@ export async function collectDailyMetrics() {
 export function formatActivity(a) {
   const v = (k) => (a && a[k] !== undefined && a[k] !== null && Number.isFinite(Number(a[k])) ? Number(a[k]) : '—');
   return [
+    `• Usuários usando a plataforma hoje: ${v('active_people')}`,
+    `• Usuários nos últimos 10 dias: ${v('active_people_10d')}`,
     `• Logins realizados: ${v('logins_total')} (${v('logins_people')} pessoas)`,
     `• Médicos que fizeram login: ${v('logins_doctors')}`,
     `• Pacientes que fizeram login: ${v('logins_patients')}`,

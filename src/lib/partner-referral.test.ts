@@ -18,7 +18,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
-import { partnerAudienceForPath, persistPartnerReferralOnAccount } from "@/hooks/useReferralTracking";
+import { partnerAudienceForPath, persistPartnerReferralOnAccount, trackPartnerReferralClick } from "@/hooks/useReferralTracking";
 
 describe("Wecann partner attribution", () => {
   beforeEach(() => {
@@ -34,6 +34,14 @@ describe("Wecann partner attribution", () => {
   it("persists only through the existing profile and doctor tables", async () => {
     await persistPartnerReferralOnAccount("account-1", "wecann");
     expect(update).toHaveBeenCalledTimes(2);
+  });
+
+  it("click tracking never throws, even though the query builder has no catch()", () => {
+    // Same shape as the real Supabase builder: a thenable without catch().
+    rpc.mockReturnValue({ then: (_ok: unknown, fail: (e: unknown) => unknown) => Promise.resolve(fail(new Error("offline"))) });
+    expect(() => trackPartnerReferralClick("WECANN", "paciente")).not.toThrow();
+    rpc.mockImplementation(() => { throw new Error("client not ready"); });
+    expect(() => trackPartnerReferralClick("WECANN", "medico")).not.toThrow();
   });
 
   it("counts the doctor link as a doctor click even after its redirect", () => {

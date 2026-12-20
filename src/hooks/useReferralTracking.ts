@@ -36,14 +36,24 @@ export function useReferralTracking() {
             expiresAt: Date.now() + REFERRAL_COOKIE_DAYS * 864e5,
           }));
         }
-        const audience = partnerAudienceForPath(window.location.pathname);
-        void supabase.rpc("track_partner_referral_click", {
-          p_code: partnerCode,
-          p_audience: audience,
-        }).catch(() => undefined);
+        trackPartnerReferralClick(partnerCode, partnerAudienceForPath(window.location.pathname));
       }
     }
   }, [searchParams]);
+}
+
+/**
+ * The Supabase query builder only implements then(), not catch(): calling .catch()
+ * on it throws and takes the page down. Never let click tracking break navigation.
+ */
+export function trackPartnerReferralClick(partnerCode: string, audience: "medico" | "paciente"): void {
+  try {
+    void supabase
+      .rpc("track_partner_referral_click" as any, { p_code: partnerCode, p_audience: audience } as any)
+      .then(undefined, () => undefined);
+  } catch {
+    // tracking is best-effort
+  }
 }
 
 /**

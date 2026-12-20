@@ -36,9 +36,7 @@ export function useReferralTracking() {
             expiresAt: Date.now() + REFERRAL_COOKIE_DAYS * 864e5,
           }));
         }
-        const audience = window.location.pathname.startsWith("/medico-cadastro-gratis")
-          ? "medico"
-          : "paciente";
+        const audience = partnerAudienceForPath(window.location.pathname);
         void supabase.rpc("track_partner_referral_click", {
           p_code: partnerCode,
           p_audience: audience,
@@ -46,6 +44,16 @@ export function useReferralTracking() {
       }
     }
   }, [searchParams]);
+}
+
+/**
+ * /medico-cadastro-gratis redirects to /cadastro-profissional before this hook's
+ * effect runs, so both paths count as a doctor click.
+ */
+export function partnerAudienceForPath(pathname: string): "medico" | "paciente" {
+  return pathname.startsWith("/medico-cadastro-gratis") || pathname.startsWith("/cadastro-profissional")
+    ? "medico"
+    : "paciente";
 }
 
 /**

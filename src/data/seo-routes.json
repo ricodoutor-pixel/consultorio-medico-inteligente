@@ -3776,5 +3776,278 @@
     "path": "/ebook"
    }
   ]
+ },
+ {
+  "path": "/tratamentos/insonia",
+  "title": "Cannabis medicinal e insônia | Planta y Raiz",
+  "description": "Informações sobre canabinoides e sono e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Insônia e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Insônia e cannabis medicinal",
+    "path": "/tratamentos/insonia"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/parkinson",
+  "title": "Cannabis medicinal e Parkinson | Planta y Raiz",
+  "description": "Informações sobre canabinoides no Parkinson e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Parkinson e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Parkinson e cannabis medicinal",
+    "path": "/tratamentos/parkinson"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/epilepsia",
+  "title": "Cannabis medicinal e epilepsia | Planta y Raiz",
+  "description": "Informações sobre o uso de canabidiol em algumas epilepsias e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Epilepsia e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Epilepsia e cannabis medicinal",
+    "path": "/tratamentos/epilepsia"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/autismo",
+  "title": "Cannabis medicinal e autismo (TEA) | Planta y Raiz",
+  "description": "Informações sobre canabidiol no Transtorno do Espectro Autista e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Autismo (TEA) e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Autismo (TEA) e cannabis medicinal",
+    "path": "/tratamentos/autismo"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/fibromialgia",
+  "title": "Cannabis medicinal e fibromialgia | Planta y Raiz",
+  "description": "Informações sobre canabinoides na fibromialgia e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Fibromialgia e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Fibromialgia e cannabis medicinal",
+    "path": "/tratamentos/fibromialgia"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/ansiedade",
+  "title": "Cannabis medicinal e ansiedade | Planta y Raiz",
+  "description": "Informações sobre o uso de canabidiol na ansiedade e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Ansiedade e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Ansiedade e cannabis medicinal",
+    "path": "/tratamentos/ansiedade"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/dor-cronica",
+  "title": "Cannabis medicinal e dor crônica | Planta y Raiz",
+  "description": "Informações sobre o uso de canabinoides na dor crônica e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Dor crônica e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Dor crônica e cannabis medicinal",
+    "path": "/tratamentos/dor-cronica"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/depressao",
+  "title": "Cannabis medicinal e depressão | Planta y Raiz",
+  "description": "Informações sobre canabidiol e depressão e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Depressão e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Depressão e cannabis medicinal",
+    "path": "/tratamentos/depressao"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/esclerose-multipla",
+  "title": "Cannabis medicinal e esclerose múltipla | Planta y Raiz",
+  "description": "Informações sobre canabinoides na esclerose múltipla e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Esclerose múltipla e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Esclerose múltipla e cannabis medicinal",
+    "path": "/tratamentos/esclerose-multipla"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/tdah",
+  "title": "Cannabis medicinal e TDAH | Planta y Raiz",
+  "description": "Informações sobre canabinoides e TDAH e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "TDAH e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "TDAH e cannabis medicinal",
+    "path": "/tratamentos/tdah"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/dor-neuropatica",
+  "title": "Dor neuropática e cannabis medicinal | Planta y Raiz",
+  "description": "Informações sobre canabinoides na dor neuropática e como agendar avaliação médica online. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Dor neuropática e cannabis medicinal: o que saber antes da consulta",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Dor neuropática e cannabis medicinal",
+    "path": "/tratamentos/dor-neuropatica"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/renovacao-receita-especial",
+  "title": "Renovação de receita de controle especial online | Planta y Raiz",
+  "description": "Como funciona a renovação de receita de controle especial por telemedicina, com assinatura digital ICP-Brasil. Consulta por vídeo R$ 150, por chat R$ 100.",
+  "h1": "Renovação de receita de controle especial online: passo a passo",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "Renovação de receita de controle especial online",
+    "path": "/tratamentos/renovacao-receita-especial"
+   }
+  ]
+ },
+ {
+  "path": "/tratamentos/regulamentacao-anvisa-rdc-660",
+  "title": "RDC 660/2022 da Anvisa: o que o paciente precisa saber | Planta y Raiz",
+  "description": "Como funciona a autorização da Anvisa para importação de produto de cannabis por pessoa física, com prescrição médica.",
+  "h1": "RDC 660/2022 da Anvisa: o que o paciente precisa saber",
+  "ogType": "article",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Tratamentos",
+    "path": "/tratamentos"
+   },
+   {
+    "name": "RDC 660/2022 da Anvisa",
+    "path": "/tratamentos/regulamentacao-anvisa-rdc-660"
+   }
+  ]
  }
 ]

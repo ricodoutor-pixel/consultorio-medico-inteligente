@@ -161,6 +161,15 @@ const BlogPost = () => {
                 </ol>
               </section>
             )}
+            <aside className="mt-12 rounded-2xl border border-primary/20 bg-primary/5 p-6">
+              <h2 className="text-xl font-bold mb-2">Guia prático da ANVISA</h2>
+              <p className="text-sm text-muted-foreground mb-4">
+                Receba conteúdo educativo sobre os caminhos legais e a organização documental para um tratamento medicinal.
+              </p>
+              <Button asChild>
+                <Link to="/ebook">Baixar guia gratuito</Link>
+              </Button>
+            </aside>
           </article>
         )}
       </main>

@@ -166,15 +166,15 @@ const Index = () => {
                   Telemedicina legal no Brasil · médicos com CRM ativo
                 </p>
                 <p className="text-base md:text-lg font-bold text-foreground mb-3">
-                  Sono, dor, ansiedade: entenda seus caminhos de cuidado em 1 minuto.
+                  Dor crônica, ansiedade ou insônia: entenda o próximo passo do seu cuidado.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-2.5">
                   <a
-                    href="#triagem-rapida"
+                    href="/orientacao-tecnica"
                     onClick={() => trackBrisaClick("capa_triagem_rapida")}
                     className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 h-12 text-sm font-black text-primary-foreground shadow-lg shadow-primary/30 hover:bg-primary/90 transition-all"
                   >
-                    Fazer triagem rápida (1 min) <ArrowRight size={16} />
+                    Fazer Triagem com a Enfª Brisa <ArrowRight size={16} />
                   </a>
                   <a
                     href={generateBrisaWhatsAppURL({ section: "capa" })}
@@ -215,16 +215,16 @@ const Index = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }} 
               transition={{ duration: isMobile ? 0.45 : 1, delay: 0.15, ease: "easeOut" }}
             >
-              {/* Cadastro Gratuito Button - Above Phone */}
+              {/* Cadastro e triagem — CTA principal acima do mockup */}
               <div className="flex justify-center self-center">
-                <Link to="/cadastro">
+              <Link to="/orientacao-tecnica">
                   <motion.span 
                     className="inline-flex items-center justify-center gap-1.5 bg-primary text-primary-foreground rounded-full px-6 py-2.5 text-sm font-black hover:bg-primary/90 transition-all transform hover:scale-105 cursor-pointer shadow-xl shadow-primary/30 w-full sm:w-auto"
                     animate={{ scale: [1, 1.05, 1] }}
                     transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
                   >
                     <UserPlus size={20} />
-                    CADASTRO GRATUITO
+                    INICIAR ORIENTAÇÃO TÉCNICA · R$ 30
                   </motion.span>
                 </Link>
               </div>

@@ -18,12 +18,16 @@ Deno.serve(async (req) => {
     const whatsappRaw = String(body.whatsapp || "").replace(/\D/g, "");
     const email = body.email ? String(body.email).trim().toLowerCase().slice(0, 255) : null;
     const profession = body.profession ? String(body.profession).slice(0, 60) : null;
+    const consent = body.consent === true;
 
     if (!name || name.length < 2) {
       return json({ error: "Nome inválido" }, 400);
     }
     if (!/^\d{10,15}$/.test(whatsappRaw)) {
       return json({ error: "WhatsApp inválido" }, 400);
+    }
+    if (!consent) {
+      return json({ error: "Consentimento necessário para contato educativo pelo WhatsApp" }, 400);
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -85,15 +89,23 @@ Deno.serve(async (req) => {
     }).then(() => {}).catch((e: any) => console.warn("[ebook-capture] leads_contatos:", e?.message));
 
     // 3) Dispara WhatsApp com o PDF e mensagem da Brisa
+    const { data: optOut } = await supabase
+      .from("whatsapp_optouts")
+      .select("phone")
+      .eq("phone", whatsappRaw)
+      .maybeSingle();
+    if (optOut) return ebookResponse();
+
     const firstName = name.split(" ")[0];
     const msg =
       `Olá ${firstName}! 🌿 Aqui é a *Enfª Brisa* da Planta y Raiz.\n\n` +
       `Recebi sua solicitação do *Guia Completo de Cannabis Medicinal 2026*. ` +
       `Segue o PDF para download imediato:\n\n` +
       `📘 ${EBOOK_PDF_URL}\n\n` +
-      `✨ Bônus: você desbloqueou *acesso prioritário* à Orientação Técnica com a Enfª Brisa (assistente virtual, com supervisão técnica da Dra. Suelen Naves Rodrigues, CRM 49354/PR; educativa, primeiro passo antes da consulta). ` +
-      `Em 24h eu te envio um cupom especial. 💚\n\n` +
-      `Qualquer dúvida sobre dosagem, receita ANVISA ou indicação, é só responder aqui.`;
+      `Conheça a Orientação Técnica com a Enfª Brisa, assistente virtual com supervisão técnica da Dra. Suelen Naves Rodrigues (CRM 49354/PR), por R$ 30. ` +
+      `O relatório educativo é a primeira etapa do cuidado e deve ser revisado antes de qualquer conduta médica:\n\n` +
+      `https://plantayraiz.com.br/orientacao-tecnica\n\n` +
+      `Para não receber mais mensagens, responda SAIR.`;
 
     try {
       const wa = await fetch(`${supabaseUrl}/functions/v1/evolution-api-proxy`, {

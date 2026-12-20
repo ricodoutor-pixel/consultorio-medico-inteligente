@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { trackPixelEvent } from "@/hooks/useFacebookPixel";
-import { getReferralCode } from "@/hooks/useReferralTracking";
+import { getPartnerReferralCode, getReferralCode } from "@/hooks/useReferralTracking";
 import { PENDING_SIGNUP_KEY, runPendingSignup, type PendingSignup } from "@/lib/pending-signup";
 import { forgetGoogleTcle, rememberGoogleTcle } from "@/lib/google-tcle";
 import { Navbar } from "@/components/Navbar";
@@ -338,6 +338,7 @@ const Cadastro = () => {
           user_agent: typeof navigator !== "undefined" ? navigator.userAgent.slice(0, 400) : null,
         },
         ref: getReferralCode(),
+        partnerRef: getPartnerReferralCode(),
         profile: {
           full_name: formData.nome,
           phone: formData.telefone || null,

@@ -15,7 +15,7 @@ import { CheckCircle2, Upload, UserPlus, ArrowRight, ShieldCheck, AlertTriangle,
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { getStoredUtm } from "@/lib/utm";
-import { linkReferralOnSignup, getReferralCode } from "@/hooks/useReferralTracking";
+import { getPartnerReferralCode, linkReferralOnSignup, getReferralCode } from "@/hooks/useReferralTracking";
 import { PENDING_SIGNUP_KEY } from "@/lib/pending-signup";
 import { InteractiveTour3DModal, openGlobalTour } from "@/components/InteractiveTour3DModal";
 import { KYC_ACCEPT, KYC_IMAGE_ACCEPT, KYC_LABELS, kycFileProblem, uploadDoctorDocument, type KycKind } from "@/lib/kyc-docs";
@@ -547,7 +547,11 @@ const CadastroProfissional = () => {
             social_media_advertising_authorized: true,
             ...utm,
             // Indicação: gravada no primeiro login se o cadastro terminar sem sessão (confirmação de e-mail).
-            [PENDING_SIGNUP_KEY]: { v: 1, ref: getReferralCode() },
+            [PENDING_SIGNUP_KEY]: {
+              v: 1,
+              ref: getReferralCode(),
+              partnerRef: getPartnerReferralCode(),
+            },
           },
         },
       });
@@ -561,7 +565,7 @@ const CadastroProfissional = () => {
       setAwaitingEmail(!signUpData.session);
       if (signUpData.session) {
         try {
-          await linkReferralOnSignup(userId);
+          await linkReferralOnSignup(userId, getReferralCode() ?? undefined, getPartnerReferralCode() ?? undefined);
           await supabase.auth.updateUser({ data: { [PENDING_SIGNUP_KEY]: null } });
         } catch (e) {
           console.warn("[CadastroProfissional] referral link", e);

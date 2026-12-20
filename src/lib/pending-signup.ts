@@ -13,6 +13,7 @@ export interface PendingSignup {
   v: 1;
   tcle?: { version: string; accepted_at: string; checks: Record<string, unknown>; user_agent: string | null };
   ref?: string | null;
+  partnerRef?: string | null;
   profile?: Record<string, string | null>;
   vendor?: Record<string, unknown>;
   importer?: Record<string, unknown>;
@@ -69,7 +70,11 @@ export async function runPendingSignup(userId: string, p: PendingSignup): Promis
   }
 
   try {
-    await linkReferralOnSignup(userId, p.ref ?? undefined);
+    if (p.partnerRef) {
+      await linkReferralOnSignup(userId, p.ref ?? undefined, p.partnerRef);
+    } else {
+      await linkReferralOnSignup(userId, p.ref ?? undefined);
+    }
   } catch (e) {
     console.warn("[pending-signup] referral", e);
   }

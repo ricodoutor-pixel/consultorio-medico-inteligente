@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 const REFERRAL_COOKIE_KEY = "plr_ref_id";
 const REFERRAL_COOKIE_DAYS = 30;
+const PARTNER_REFERRAL_COOKIE_KEY = "plr_partner_ref";
+const PARTNER_REFERRAL_LOCAL_KEY = "plr_partner_ref";
 
 /**
  * Hook to capture referral code from URL and store in cookie.
@@ -23,6 +25,25 @@ export function useReferralTracking() {
     if (refCode) {
       setCookie(REFERRAL_COOKIE_KEY, refCode, REFERRAL_COOKIE_DAYS);
       console.log(`[Referral] Captured ref code: ${refCode}`);
+      const partnerCode = /^[A-Z0-9_-]{2,32}$/i.test(refCode.trim())
+        ? refCode.trim().toUpperCase()
+        : null;
+      if (partnerCode) {
+        setCookie(PARTNER_REFERRAL_COOKIE_KEY, partnerCode, REFERRAL_COOKIE_DAYS);
+        if (typeof localStorage !== "undefined") {
+          localStorage.setItem(PARTNER_REFERRAL_LOCAL_KEY, JSON.stringify({
+            code: partnerCode,
+            expiresAt: Date.now() + REFERRAL_COOKIE_DAYS * 864e5,
+          }));
+        }
+        const audience = window.location.pathname.startsWith("/medico-cadastro-gratis")
+          ? "medico"
+          : "paciente";
+        void supabase.rpc("track_partner_referral_click", {
+          p_code: partnerCode,
+          p_audience: audience,
+        }).catch(() => undefined);
+      }
     }
   }, [searchParams]);
 }
@@ -34,11 +55,52 @@ export function getReferralCode(): string | null {
   return getCookie(REFERRAL_COOKIE_KEY);
 }
 
+export function getPartnerReferralCode(): string | null {
+  const cookie = getCookie(PARTNER_REFERRAL_COOKIE_KEY);
+  if (cookie) return cookie.toUpperCase();
+  if (typeof localStorage === "undefined") return null;
+  try {
+    const stored = JSON.parse(localStorage.getItem(PARTNER_REFERRAL_LOCAL_KEY) || "null");
+    if (stored?.code && Number(stored.expiresAt) > Date.now()) return String(stored.code).toUpperCase();
+  } catch {
+    localStorage.removeItem(PARTNER_REFERRAL_LOCAL_KEY);
+  }
+  return null;
+}
+
+export async function persistPartnerReferralOnAccount(newUserId: string, partnerOverride?: string): Promise<void> {
+  const partnerCode = (partnerOverride || getPartnerReferralCode())?.trim().toUpperCase() || null;
+  if (!partnerCode) return;
+  await supabase
+    .from("profiles")
+    .update({ partner_referral_code: partnerCode } as any)
+    .eq("id", newUserId)
+    .is("partner_referral_code", null);
+  await supabase
+    .from("doctors")
+    .update({ partner_referral_code: partnerCode } as any)
+    .eq("user_id", newUserId)
+    .is("partner_referral_code", null);
+}
+
 /**
  * After signup, link the new user to their referrer tree.
  * Call this after successful auth.signUp().
  */
-export async function linkReferralOnSignup(newUserId: string, refOverride?: string) {
+export async function linkReferralOnSignup(newUserId: string, refOverride?: string, partnerOverride?: string) {
+  const partnerCode = (partnerOverride || getPartnerReferralCode())?.trim().toUpperCase() || null;
+  if (partnerCode) {
+    await supabase
+      .from("profiles")
+      .update({ partner_referral_code: partnerCode } as any)
+      .eq("id", newUserId)
+      .is("partner_referral_code", null);
+    await supabase
+      .from("doctors")
+      .update({ partner_referral_code: partnerCode } as any)
+      .eq("user_id", newUserId)
+      .is("partner_referral_code", null);
+  }
   // refOverride: código guardado no cadastro (o login pode acontecer em outro aparelho, sem o cookie).
   const refCode = refOverride || getReferralCode();
   if (!refCode) return;
@@ -151,11 +213,13 @@ export function stripReferralPrefix(code: string): string {
 }
 
 function setCookie(name: string, value: string, days: number) {
+  if (typeof document === "undefined") return;
   const expires = new Date(Date.now() + days * 864e5).toUTCString();
   document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
 }
 
 function getCookie(name: string): string | null {
+  if (typeof document === "undefined") return null;
   const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
   return match ? decodeURIComponent(match[1]) : null;
 }

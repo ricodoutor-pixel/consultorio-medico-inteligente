@@ -125,7 +125,7 @@ describe("selected security findings", () => {
   });
   it("does not disclose or reuse another reader's ebook identifier", async () => {
     const { handle, fetcher } = handler("ebook-capture", database({ ebook_funnel_log: [{ id: "private-reader-id", pdf_sent_at: "2026-11-24", whatsapp: "5511000000000" }] }));
-    const response = await handle(request({ name: "Test", whatsapp: "5511000000000" }));
+    const response = await handle(request({ name: "Test", whatsapp: "5511000000000", consent: true }));
     expect(response.status).toBe(200);
     expect(await response.json()).not.toHaveProperty("funnel_id");
     expect(fetcher).not.toHaveBeenCalled();

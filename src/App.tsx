@@ -148,6 +148,10 @@ const LegacyVideoCallRedirect = () => {
   const location = useLocation();
   return <Navigate to={`/orientacao-video${location.search}`} replace />;
 };
+const MedicoCadastroGratisRedirect = () => {
+  const location = useLocation();
+  return <Navigate to={`/cadastro-profissional${location.search}`} replace />;
+};
 const OrientacaoTecnicaAgente = lazyWithRecovery(() => import("./pages/OrientacaoTecnicaAgente"), { sourceRef: "/orientacao-tecnica" });
 const OrientacaoRelatorio = lazyWithRecovery(() => import("./pages/OrientacaoRelatorio"), { sourceRef: "/orientacao-tecnica/relatorio/:id" });
 const FluxoAtendimento = lazyWithRecovery(() => import("./pages/FluxoAtendimento"), { sourceRef: "/atendimento" });
@@ -188,6 +192,7 @@ const FarmaciasParceiras = lazyWithRecovery(() => import("./pages/FarmaciasParce
 const LojistaDashboard = lazyWithRecovery(() => import("./pages/LojistaDashboard"), { sourceRef: "/lojistas" });
 const EntregadorGPS = lazyWithRecovery(() => import("./pages/EntregadorGPS"), { sourceRef: "/entregador" });
 const ConviteMedico = lazyWithRecovery(() => import("./pages/ConviteMedico"), { sourceRef: "/convite-medico" });
+const PartnerPanel = lazyWithRecovery(() => import("./pages/PartnerPanel"), { sourceRef: "/parceiro/painel" });
 
 // ── Cartão Saúde Verde ──
 const SaudeVerdeLanding = lazyWithRecovery(() => import("./pages/saude-verde/SaudeVerdeLanding"), { sourceRef: "/saude-verde" });
@@ -385,7 +390,7 @@ const App = () => (
                 <Route path="/perguntas-frequentes" element={<PerguntasFrequentes />} />
                 <Route path="/consulta-cannabis-medicinal-online" element={<ConteudoPagina />} />
                 <Route path="/receita-cannabis-medicinal" element={<ConteudoPagina />} />
-                <Route path="/medico-cadastro-gratis" element={<ConteudoPagina />} />
+                <Route path="/medico-cadastro-gratis" element={<MedicoCadastroGratisRedirect />} />
                 <Route path="/medicos-canabidiol" element={<MedicosPorCidade />} />
                 <Route path="/medicos-canabidiol/:cidade" element={<MedicosPorCidade />} />
                 <Route path="/feedback" element={<FeedbackNPS />} />
@@ -564,6 +569,7 @@ const App = () => (
                 <Route path="/admin/cadastros-tempo-real" element={<AdminRoute><CadastrosRealtime /></AdminRoute>} />
                 <Route path="/admin/afiliados" element={<AdminRoute><AdminAfiliados /></AdminRoute>} />
                 <Route path="/admin/indicacoes" element={<AdminRoute><AdminIndicacoes /></AdminRoute>} />
+                <Route path="/parceiro/painel" element={<PartnerPanel />} />
                 <Route path="/admin/global-ops" element={<AdminRoute><AdminGlobalOps /></AdminRoute>} />
                 <Route path="/admin/mapa-global" element={<AdminRoute><AdminGlobalOps /></AdminRoute>} />
                 <Route path="/admin/aprovacoes-medicas" element={<AdminRoute><AdminAprovacoes /></AdminRoute>} />

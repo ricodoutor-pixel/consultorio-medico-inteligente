@@ -23,6 +23,7 @@ const EbookLanding = () => {
     whatsapp: "",
     email: "",
     profession: "",
+    consent: false,
   });
 
   const handleDownload = async () => {
@@ -37,6 +38,10 @@ const EbookLanding = () => {
       toast.error("WhatsApp inválido. Use DDD + número.");
       return;
     }
+    if (!formData.consent) {
+      toast.info("Autorize o contato educativo pelo WhatsApp para receber o guia.");
+      return;
+    }
 
     setIsDownloading(true);
     try {
@@ -47,6 +52,7 @@ const EbookLanding = () => {
           email: formData.email || null,
           profession: formData.profession || null,
           source: "landing",
+          consent: formData.consent,
         },
       });
 
@@ -278,17 +284,26 @@ const EbookLanding = () => {
                         <option value="outro">Outro Profissional de Saúde</option>
                       </select>
                     </div>
+                    <label className="flex items-start gap-3 rounded-lg border border-border p-3 text-xs text-muted-foreground">
+                      <input
+                        type="checkbox"
+                        checked={formData.consent}
+                        onChange={(event) => setFormData({ ...formData, consent: event.target.checked })}
+                        className="mt-0.5 h-4 w-4 accent-primary"
+                      />
+                      <span>Autorizo receber o guia e mensagens educativas da Enfª Brisa pelo WhatsApp. Posso solicitar SAIR a qualquer momento.</span>
+                    </label>
                     <Button 
                       className="w-full h-12 font-black text-base bg-primary hover:bg-primary/90 rounded-lg"
                       onClick={handleDownload}
-                      disabled={isDownloading || !formData.whatsapp || !formData.name}
+                      disabled={isDownloading || !formData.whatsapp || !formData.name || !formData.consent}
                     >
                       <Download size={18} className="mr-2" />
                       {isDownloading ? "Enviando..." : submitted ? "✅ ENVIADO NO WHATSAPP" : "RECEBER NO WHATSAPP"}
                     </Button>
                     {submitted && (
                       <p className="text-xs text-center text-primary font-medium">
-                        Confira seu WhatsApp! Em 24h você recebe um cupom exclusivo. 💚
+                        Confira seu WhatsApp. Você pode solicitar SAIR das mensagens a qualquer momento.
                       </p>
                     )}
                   </div>

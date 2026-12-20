@@ -14,30 +14,25 @@ const AdminIndicacoes = () => {
   const { toast } = useToast();
   const [referrals, setReferrals] = useState<any[]>([]);
   const [stats, setStats] = useState({ total: 0, pendingPayouts: 0, completedPayouts: 0 });
+  const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
 
   useEffect(() => {
     fetchReferrals();
-  }, []);
+  }, [month]);
 
   const fetchReferrals = async () => {
-    // In a real scenario, this would query a 'referrals' or 'affiliate_sales' table
-    // For now, we mock it or fetch from users that have a referrer_id
-    const mockData = [
-      { id: 1, type: "Pacientes", referrer_name: "Dr. João", user_name: "Maria S.", amount: 100, commission: 20, status: "pending", created_at: new Date().toISOString() },
-      { id: 2, type: "Médicos", referrer_name: "Lojista Vida", user_name: "Dr. Carlos", amount: 99, commission: 15, status: "paid", created_at: new Date(Date.now() - 86400000).toISOString() },
-      { id: 3, type: "Lojistas", referrer_name: "Ana (Paciente)", user_name: "Farmácia Verde", amount: 300, commission: 50, status: "pending", created_at: new Date(Date.now() - 86400000 * 2).toISOString() },
-    ];
-    setReferrals(mockData);
+    const { data, error } = await supabase.rpc("get_admin_partner_referral_stats", { p_month: month });
+    if (error) {
+      toast({ title: "Não foi possível carregar", description: "Os totais de parceiros não estão disponíveis agora.", variant: "destructive" });
+      return;
+    }
+    const rows = Array.isArray(data) ? data : [];
+    setReferrals(rows);
     setStats({
-      total: mockData.length,
-      pendingPayouts: mockData.filter(m => m.status === "pending").reduce((acc, curr) => acc + curr.commission, 0),
-      completedPayouts: mockData.filter(m => m.status === "paid").reduce((acc, curr) => acc + curr.commission, 0),
+      total: rows.reduce((sum, row: any) => sum + Number(row.stats?.clicks?.total || 0), 0),
+      pendingPayouts: 0,
+      completedPayouts: 0,
     });
-  };
-
-  const handlePayout = (id: number) => {
-    setReferrals(prev => prev.map(r => r.id === id ? { ...r, status: "paid" } : r));
-    toast({ title: "Repasse Confirmado", description: "O valor foi marcado como pago no sistema." });
   };
 
   return (
@@ -47,8 +42,17 @@ const AdminIndicacoes = () => {
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl font-black font-display tracking-tight text-foreground">Painel de Indicações (Admin)</h1>
-            <p className="text-muted-foreground mt-2">Monitore os repasses e benefícios de médicos, pacientes e lojistas.</p>
+            <p className="text-muted-foreground mt-2">Totais mensais de parceiros — sem dados pessoais de pacientes ou profissionais.</p>
           </div>
+          <label className="text-sm font-bold">
+            Mês
+            <input
+              type="month"
+              value={month}
+              onChange={(event) => setMonth(event.target.value)}
+              className="ml-3 rounded-lg border border-border bg-background px-3 py-2"
+            />
+          </label>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -70,8 +74,10 @@ const AdminIndicacoes = () => {
                 <DollarSign className="text-amber-500 h-6 w-6" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground font-medium">Repasses Pendentes</p>
-                <h3 className="text-2xl font-bold">R$ {stats.pendingPayouts.toFixed(2)}</h3>
+                <p className="text-sm text-muted-foreground font-medium">Cadastros de médicos</p>
+                <h3 className="text-2xl font-bold">
+                  {referrals.reduce((sum, row: any) => sum + Number(row.stats?.doctor_signups || 0), 0)}
+                </h3>
               </div>
             </CardContent>
           </Card>
@@ -82,8 +88,10 @@ const AdminIndicacoes = () => {
                 <CheckCircle className="text-green-500 h-6 w-6" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground font-medium">Repasses Concluídos</p>
-                <h3 className="text-2xl font-bold">R$ {stats.completedPayouts.toFixed(2)}</h3>
+                <p className="text-sm text-muted-foreground font-medium">Cadastros de pacientes</p>
+                <h3 className="text-2xl font-bold">
+                  {referrals.reduce((sum, row: any) => sum + Number(row.stats?.patient_signups || 0), 0)}
+                </h3>
               </div>
             </CardContent>
           </Card>
@@ -91,49 +99,35 @@ const AdminIndicacoes = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>Histórico de Conversões</CardTitle>
-            <CardDescription>Acompanhe quem indicou quem e gerencie os pagamentos.</CardDescription>
+            <CardTitle>Conversões por parceiro</CardTitle>
+            <CardDescription>Somente totais mensais. Nenhum dado pessoal é exibido nesta tela.</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Data</TableHead>
-                    <TableHead>Indicador (Referrer)</TableHead>
-                    <TableHead>Indicado (Novo Usuário)</TableHead>
-                    <TableHead>Categoria</TableHead>
-                    <TableHead>Valor Venda</TableHead>
-                    <TableHead>Comissão</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Ação</TableHead>
+                    <TableHead>Parceiro</TableHead>
+                    <TableHead>Código</TableHead>
+                    <TableHead>Cliques</TableHead>
+                    <TableHead>Médicos</TableHead>
+                    <TableHead>Aprovados</TableHead>
+                    <TableHead>Pacientes</TableHead>
+                    <TableHead>Orientações pagas</TableHead>
+                    <TableHead>Consultas pagas</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {referrals.map((ref) => (
-                    <TableRow key={ref.id}>
-                      <TableCell>{new Date(ref.created_at).toLocaleDateString()}</TableCell>
-                      <TableCell className="font-medium">{ref.referrer_name}</TableCell>
-                      <TableCell>{ref.user_name}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{ref.type}</Badge>
-                      </TableCell>
-                      <TableCell>R$ {ref.amount.toFixed(2)}</TableCell>
-                      <TableCell className="font-bold text-green-600">R$ {ref.commission.toFixed(2)}</TableCell>
-                      <TableCell>
-                        {ref.status === "paid" ? (
-                          <Badge className="bg-green-500">Pago</Badge>
-                        ) : (
-                          <Badge variant="secondary" className="bg-amber-500 text-white">Pendente</Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {ref.status === "pending" && (
-                          <Button size="sm" onClick={() => handlePayout(ref.id)} className="rounded-xl">
-                            Pagar
-                          </Button>
-                        )}
-                      </TableCell>
+                    <TableRow key={ref.code}>
+                      <TableCell className="font-medium">{ref.name}</TableCell>
+                      <TableCell><Badge variant="outline">{ref.code}</Badge></TableCell>
+                      <TableCell>{ref.stats?.clicks?.total ?? 0}</TableCell>
+                      <TableCell>{ref.stats?.doctor_signups ?? 0}</TableCell>
+                      <TableCell>{ref.stats?.approved_doctors ?? 0}</TableCell>
+                      <TableCell>{ref.stats?.patient_signups ?? 0}</TableCell>
+                      <TableCell>{ref.stats?.orientation_payments ?? 0}</TableCell>
+                      <TableCell>{ref.stats?.consultation_payments ?? 0}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

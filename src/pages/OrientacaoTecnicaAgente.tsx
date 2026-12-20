@@ -139,6 +139,30 @@ export default function OrientacaoTecnicaAgente() {
   const urlOrigem = searchParams.get("origem") || "";
   const returnedFromPayment = searchParams.get("paid") === "1";
 
+  useEffect(() => {
+    const questions = [
+      ["Quanto custa a Orientação Técnica?", "O valor da Orientação Técnica é R$ 30."],
+      ["Quanto tempo leva a resposta?", "O tempo pode variar conforme o andamento da triagem e a complexidade das informações."],
+      ["O relatório é uma prescrição?", "Não. Ao término é gerado um relatório educativo e a revisão médica pode ocorrer em seguida."],
+      ["Como meus dados são protegidos?", "Os dados são tratados pela plataforma conforme suas políticas de privacidade e controles de acesso."],
+      ["A Orientação substitui uma consulta?", "Não. A Orientação Técnica é apenas o início do cuidado e não substitui avaliação médica presencial ou de urgência."],
+    ];
+    const script = document.createElement("script");
+    script.type = "application/ld+json";
+    script.dataset.orientationFaq = "true";
+    script.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: questions.map(([name, acceptedAnswer]) => ({
+        "@type": "Question",
+        name,
+        acceptedAnswer: { "@type": "Answer", text: acceptedAnswer },
+      })),
+    });
+    document.head.appendChild(script);
+    return () => script.remove();
+  }, []);
+
   const [phase, setPhase] = useState<Phase>("loading");
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});

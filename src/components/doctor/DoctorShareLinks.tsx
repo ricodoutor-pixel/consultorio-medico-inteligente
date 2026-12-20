@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Copy, Link2, Loader2, MessageSquare, Stethoscope, Users, Video, Share2, UserPlus, Sparkles, ArrowRight } from "lucide-react";
+import { Copy, Download, Link2, Loader2, MessageSquare, Stethoscope, Users, Video, Share2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import { loadPermanentReferralCode } from "@/lib/referral-code";
 import { doctorShareLinks } from "@/lib/doctor-share-links";
+import { professionals } from "@/data/professionals";
 
 interface Props {
   doctorId: string;
@@ -26,6 +27,10 @@ export function DoctorShareLinks({ doctorId, userId }: Props) {
   }, [userId]);
 
   const links = code ? doctorShareLinks(window.location.origin, doctorId, code) : null;
+  const professional = professionals.find((item) => item.dbId === doctorId);
+  const publicUrl = professional
+    ? `https://www.plantayraiz.com.br/profissionais/${professional.id}`
+    : null;
   const copy = (value: string) => {
     void navigator.clipboard.writeText(value).then(
       () => toast.success("Link copiado!"),
@@ -36,6 +41,38 @@ export function DoctorShareLinks({ doctorId, userId }: Props) {
   const shareWhatsApp = (text: string, url: string) => {
     const full = `${text}\n${url}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(full)}`, "_blank");
+  };
+
+  const downloadKit = () => {
+    if (!professional) {
+      toast.error("Não foi possível localizar seu perfil público nesta sessão.");
+      return;
+    }
+    const name = professional.name;
+    const kit = [
+      `KIT DE DIVULGAÇÃO — ${name}`,
+      "",
+      `Link público: ${publicUrl}`,
+      "",
+      "BIO PARA INSTAGRAM/LINKEDIN",
+      `${name} atende por telemedicina na Plataforma Planta y Raiz. Conheça o consultório digital e consulte os valores antes do agendamento: ${publicUrl}`,
+      "",
+      "MENSAGEM PARA PACIENTES DE RETORNO",
+      `Olá! Gostaria de lembrar que você pode agendar uma consulta online comigo pela Plataforma Planta y Raiz, com confirmação imediata: ${publicUrl}`,
+      "",
+      "ORIENTAÇÃO ÉTICA",
+      "Use somente seu nome, registro profissional, especialidades confirmadas e informações sobre consulta. Não prometer cura, aprovação automática da ANVISA ou prescrição.",
+    ].join("\n");
+    const blob = new Blob([kit], { type: "text/plain;charset=utf-8" });
+    const href = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = href;
+    anchor.download = `kit-divulgacao-${professional.id}.txt`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(href);
+    toast.success("Kit de divulgação baixado.");
   };
 
   const rows = links
@@ -74,6 +111,25 @@ export function DoctorShareLinks({ doctorId, userId }: Props) {
           <Link2 size={18} className="text-emerald-600" />
           <h3 className="font-bold text-foreground">Meus links personalizados</h3>
         </div>
+        {publicUrl && (
+          <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3 space-y-2">
+            <p className="text-xs font-bold text-foreground">Meu link público de atendimento</p>
+            <input
+              readOnly
+              value={publicUrl}
+              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-mono"
+              onFocus={(event) => event.currentTarget.select()}
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" onClick={() => copy(publicUrl)}>
+                <Copy size={14} className="mr-1" /> Copiar meu Link de Atendimento
+              </Button>
+              <Button size="sm" variant="outline" onClick={downloadKit}>
+                <Download size={14} className="mr-1" /> Baixar Kit de Divulgação
+              </Button>
+            </div>
+          </div>
+        )}
         <p className="text-xs text-muted-foreground">
           Compartilhe seu link exclusivo com seus pacientes nas redes sociais e WhatsApp: o checkout seguro já abre com
           você selecionado (repasse de <strong>93%</strong> por consulta concluída; taxa operacional de <strong>7%</strong>).

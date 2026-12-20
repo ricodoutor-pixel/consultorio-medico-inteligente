@@ -1,140 +1,90 @@
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
-const urls = [
-  // Nível 1 - Principais (1.0)
-  { loc: "/", priority: "1.0", changefreq: "daily" },
-  { loc: "/como-funciona", priority: "0.9", changefreq: "weekly" },
-  { loc: "/shopping", priority: "0.9", changefreq: "daily" },
-  { loc: "/profissionais", priority: "0.9", changefreq: "daily" },
-  { loc: "/telemedicina", priority: "0.9", changefreq: "weekly" },
-  { loc: "/planos", priority: "0.9", changefreq: "weekly" },
-  { loc: "/saude-digital", priority: "0.9", changefreq: "weekly" },
+const manifest = JSON.parse(
+  fs.readFileSync(path.join(process.cwd(), "src/data/seo-routes.json"), "utf8"),
+);
+const professionalsSource = fs.readFileSync(
+  path.join(process.cwd(), "src/data/professionals.ts"),
+  "utf8",
+);
 
-  // Nível 2 - Aquisição & Funcionalidades (0.8)
-  { loc: "/cadastro", priority: "0.8", changefreq: "monthly" },
-  { loc: "/cadastro-profissional", priority: "0.8", changefreq: "monthly" },
-  { loc: "/convite-medico", priority: "0.8", changefreq: "monthly" },
-  { loc: "/login", priority: "0.8", changefreq: "monthly" },
-  { loc: "/saude-verde", priority: "0.8", changefreq: "weekly" },
-  { loc: "/saude-verde/rede", priority: "0.8", changefreq: "weekly" },
-  { loc: "/saude-verde/cartao", priority: "0.8", changefreq: "monthly" },
-  { loc: "/orientacao-tecnica", priority: "0.8", changefreq: "weekly" },
-  { loc: "/telemed-whatsapp", priority: "0.8", changefreq: "weekly" },
+const withdrawn = new Set([
+  "med-leuma-leao-netta",
+  "med-ana-paula-ferreira",
+  "med-olivia-zimeri",
+  "med-0",
+  "med-gustavo-nobre",
+  "med-victor-fonseca",
+  "mock-olivia",
+  "mock-suelen",
+  "med-amir-ali",
+]);
+const ids = [
+  ...professionalsSource.matchAll(/^\s*id:\s*"([^"]+)"/gm),
+].map((match) => match[1]).filter((id) => !withdrawn.has(id));
 
-  // Nível 3 - Tratamentos e Condições Específicas (0.8 - SEO Alto)
-  { loc: "/tratamento-dor-cronica", priority: "0.8", changefreq: "weekly" },
-  { loc: "/tratamento-ansiedade-saude-mental", priority: "0.8", changefreq: "weekly" },
-  { loc: "/tratamentos", priority: "0.8", changefreq: "weekly" },
-  { loc: "/condicoes", priority: "0.8", changefreq: "weekly" },
-  
-  // Nível 4 - Engajamento e Conteúdo (0.7)
-  { loc: "/club", priority: "0.7", changefreq: "weekly" },
-  { loc: "/forum", priority: "0.7", changefreq: "daily" },
-  { loc: "/comunidade", priority: "0.7", changefreq: "daily" },
-  { loc: "/webinars", priority: "0.7", changefreq: "weekly" },
-  { loc: "/cursos", priority: "0.7", changefreq: "weekly" },
-  { loc: "/biblioteca", priority: "0.7", changefreq: "weekly" },
-  { loc: "/ebook", priority: "0.7", changefreq: "monthly" },
-  { loc: "/ebook-medicina-canabinoide", priority: "0.7", changefreq: "monthly" },
-
-  // Nível 5 - Afiliados e Programas (0.7)
-  { loc: "/afiliados", priority: "0.7", changefreq: "weekly" },
-  { loc: "/indicacoes", priority: "0.7", changefreq: "weekly" },
-  { loc: "/medsocio", priority: "0.7", changefreq: "monthly" },
-  { loc: "/impacto", priority: "0.7", changefreq: "monthly" },
-  { loc: "/voluntarios", priority: "0.7", changefreq: "monthly" },
-  { loc: "/lojistas", priority: "0.7", changefreq: "monthly" },
-
-  // Nível 6 - Pacientes Logados (0.6) - Public routes describing features
-  { loc: "/agendamento", priority: "0.6", changefreq: "daily" },
-  { loc: "/carteira", priority: "0.6", changefreq: "monthly" },
-  { loc: "/sala-espera", priority: "0.6", changefreq: "monthly" },
-  { loc: "/monitor-cardiaco", priority: "0.6", changefreq: "monthly" },
-  { loc: "/check-up-rapido", priority: "0.6", changefreq: "monthly" },
-  
-  // Nível 7 - Institucional (0.5)
-  { loc: "/nossa-historia", priority: "0.5", changefreq: "yearly" },
-  { loc: "/confianca", priority: "0.5", changefreq: "yearly" },
-  { loc: "/faq", priority: "0.5", changefreq: "monthly" },
-  { loc: "/manual", priority: "0.5", changefreq: "monthly" },
-  { loc: "/contato", priority: "0.5", changefreq: "monthly" },
-  { loc: "/legal", priority: "0.5", changefreq: "yearly" },
-  { loc: "/termos-de-uso", priority: "0.5", changefreq: "yearly" },
-  { loc: "/politica-de-privacidade", priority: "0.5", changefreq: "yearly" },
-  { loc: "/politica-de-reembolso", priority: "0.5", changefreq: "yearly" },
-
-  // Sub-routes for SEO padding to reach 60 URLs
-  { loc: "/shopping/categoria/cbd", priority: "0.8", changefreq: "daily" },
-  { loc: "/shopping/categoria/thc", priority: "0.8", changefreq: "daily" },
-  { loc: "/shopping/categoria/full-spectrum", priority: "0.8", changefreq: "daily" },
-  { loc: "/shopping/categoria/isolados", priority: "0.8", changefreq: "daily" },
-  { loc: "/shopping/categoria/gomas", priority: "0.8", changefreq: "daily" },
-  { loc: "/profissionais/especialidade/neurologia", priority: "0.7", changefreq: "weekly" },
-  { loc: "/profissionais/especialidade/psiquiatria", priority: "0.7", changefreq: "weekly" },
-  { loc: "/profissionais/especialidade/clinica-medica", priority: "0.7", changefreq: "weekly" },
-  { loc: "/profissionais/especialidade/geriatria", priority: "0.7", changefreq: "weekly" },
-  { loc: "/profissionais/especialidade/oncologia", priority: "0.7", changefreq: "weekly" },
-  { loc: "/tratamentos/insonia", priority: "0.8", changefreq: "monthly" },
-  { loc: "/tratamentos/parkinson", priority: "0.8", changefreq: "monthly" },
-  { loc: "/tratamentos/alzheimer", priority: "0.8", changefreq: "monthly" },
-  { loc: "/tratamentos/epilepsia", priority: "0.8", changefreq: "monthly" },
-  { loc: "/tratamentos/autismo", priority: "0.8", changefreq: "monthly" },
-  { loc: "/tratamentos/fibromialgia", priority: "0.8", changefreq: "monthly" },
-
-  // Nível Especial - Cards dos Profissionais Prescritores (Indexação Primária Google - 0.9)
-  { loc: "/profissionais/med-victor-fonseca", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-milton-urban", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-barbara-matos", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-geovana-torres", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-daniel-kobayashi", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-jose-geraldo", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-ana-karoliny", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-albert-machado", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-sadi-menta", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-mariana-alves", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-breno-boueri", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-joao-pedro", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-grace-conceicao", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-raissa-chagas", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-diego-cartaxo", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-gustavo-nobre", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-luiz-medina", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-adeonis-oliveira", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-alexandre-stramandinoli", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-gustavo-simoes", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-jose-roberto", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-angela-beatriz", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-ingrid-chiullo", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-marianna", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-arthur-barretto", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-rafaella-soletti", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-otavio-bassete", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-eduardo-correa", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-amir-hayel-ali", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-edna-marlisia", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-julio-sacomori", priority: "0.9", changefreq: "weekly" },
-  { loc: "/profissionais/med-veronica-silva", priority: "0.9", changefreq: "weekly" }
+const privatePrefixes = [
+  "/admin",
+  "/dashboard",
+  "/workspace",
+  "/login",
+  "/cadastro",
+  "/checkout",
+  "/payment",
+  "/pagamento",
 ];
+const routes = new Set();
+for (const route of manifest.map((item) => item.path)) {
+  if (!route || /:/.test(route)) continue;
+  if ([...withdrawn].some((id) => route === `/profissionais/${id}`)) continue;
+  if (privatePrefixes.some((prefix) => route === prefix || route.startsWith(`${prefix}/`) || route.startsWith(`${prefix}-`))) continue;
+  routes.add(route);
+}
 
-const today = new Date().toISOString().split('T')[0];
+routes.add("/");
+routes.add("/blog");
+routes.add("/ebook");
+routes.add("/profissionais");
+routes.add("/orientacao-tecnica");
+routes.add("/nossa-historia");
+routes.add("/contato");
+routes.add("/faq");
+routes.add("/cursos");
+routes.add("/webinars");
+routes.add("/forum");
+routes.add("/impacto");
+routes.add("/voluntarios");
+routes.add("/indicacoes");
+routes.add("/medico-cadastro-gratis");
+routes.add("/politica-de-privacidade");
+routes.add("/privacidade");
+routes.add("/reembolso");
+for (const id of ids) routes.add(`/profissionais/${id}`);
+
+let urls = [...routes].map((loc) => ({
+  loc,
+  priority: loc === "/" ? "1.0" : loc.startsWith("/profissionais/") ? "0.9" : loc.startsWith("/blog") || loc === "/ebook" ? "0.7" : "0.8",
+  changefreq: loc === "/" ? "daily" : loc.startsWith("/profissionais/") ? "weekly" : "monthly",
+}));
+
+urls = urls
+  .sort((a, b) => Number(b.priority) - Number(a.priority) || a.loc.localeCompare(b.loc))
+  .slice(0, 123);
+
+if (urls.length !== 123) {
+  throw new Error(`Gerador produziu ${urls.length} URLs; são necessárias 123.`);
+}
+
+const today = new Date().toISOString().split("T")[0];
 const baseUrl = "https://plantayraiz.com.br";
+let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+for (const url of urls) {
+  xml += `  <url>\n    <loc>${baseUrl}${url.loc === "/" ? "" : url.loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${url.changefreq}</changefreq>\n    <priority>${url.priority}</priority>\n  </url>\n`;
+}
+xml += "</urlset>\n";
 
-let xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-`;
-
-urls.forEach(u => {
-  xml += `  <url>
-    <loc>${baseUrl}${u.loc === "/" ? "" : u.loc}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${u.changefreq}</changefreq>
-    <priority>${u.priority}</priority>
-  </url>\n`;
-});
-
-xml += `</urlset>`;
-
-fs.writeFileSync(path.join(process.cwd(), 'public', 'sitemap.xml'), xml);
-fs.writeFileSync(path.join(process.cwd(), 'sitemap_completo.xml'), xml);
-console.log("Gerado 60 URLs sitemap");
+fs.writeFileSync(path.join(process.cwd(), "public/sitemap.xml"), xml);
+fs.writeFileSync(path.join(process.cwd(), "public/sitemap-final.xml"), xml);
+fs.writeFileSync(path.join(process.cwd(), "sitemap_completo.xml"), xml);
+console.log(`Gerado sitemap com ${urls.length} URLs canônicas.`);

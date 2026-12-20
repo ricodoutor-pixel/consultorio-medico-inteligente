@@ -370,6 +370,14 @@ export const routeSEOMap: Record<string, PageSEO> = {
     canonical: `${BASE}/politica-de-privacidade`,
     h1: "Política de Privacidade",
   },
+  "/privacidade": {
+    title: `Privacidade e Proteção de Dados | ${BRAND}`,
+    description:
+      "Como a Planta y Raiz coleta, usa e protege dados pessoais e de saúde, conforme a LGPD.",
+    keywords: "",
+    canonical: `${BASE}/privacidade`,
+    h1: "Política de Privacidade",
+  },
   "/termos-de-uso": {
     title: `Termos de Uso | ${BRAND}`,
     description:
@@ -384,6 +392,14 @@ export const routeSEOMap: Record<string, PageSEO> = {
       "Regras de cancelamento e reembolso das consultas e da Orientação Técnica na Planta y Raiz.",
     keywords: "",
     canonical: `${BASE}/politica-de-reembolso`,
+    h1: "Política de Reembolso",
+  },
+  "/reembolso": {
+    title: `Reembolso e Cancelamento | ${BRAND}`,
+    description:
+      "Orientações específicas para solicitar cancelamento ou reembolso de pagamentos realizados na plataforma.",
+    keywords: "",
+    canonical: `${BASE}/reembolso`,
     h1: "Política de Reembolso",
   },
   "/confianca": {

@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter } from "@/components/ui/alert-dialog";
 import { finishPendingSignup } from "@/lib/pending-signup";
+import { persistPartnerReferralOnAccount } from "@/hooks/useReferralTracking";
 
 type Account = { user: User | null; fullName: string; avatarUrl?: string; isAdmin: boolean; loading: boolean; signingOut: boolean; logout: (global?: boolean) => Promise<void> };
 const AccountContext = createContext<Account | null>(null);
@@ -45,6 +46,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       setUser(verified);
       // Cadastro concluído sem sessão (confirmação de e-mail): grava TCLE, loja e indicação no 1º login.
       void finishPendingSignup(verified);
+      void persistPartnerReferralOnAccount(verified.id);
       const [admin, profile] = await Promise.all([
         verifyAndEnsureAdmin(verified),
         supabase.from("profiles").select("full_name,avatar_url").eq("id", verified.id).maybeSingle(),

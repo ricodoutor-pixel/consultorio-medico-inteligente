@@ -34,6 +34,7 @@ import type { Json } from "@/integrations/supabase/types";
 import { DrugInteractionAlertCard } from "@/components/consultation/DrugInteractionAlertCard";
 import { ManualMedicoModal } from "@/components/medico/ManualMedicoModal";
 import { loadDoctorPatientRecords } from "@/components/doctor/DoctorProntuarioImportExportModal";
+import { DoctorShareLinks } from "@/components/doctor/DoctorShareLinks";
 
 const WorkspaceMedico = () => {
   const [searchParams] = useSearchParams();
@@ -473,7 +474,11 @@ const WorkspaceMedico = () => {
 
         {/* Right Side: EMR & Tools */}
         <div className="w-1/2 flex flex-col bg-card/10 overflow-hidden">
-          
+          {doctorId && doctorUserId && (
+            <div className="p-4 border-b border-border shrink-0">
+              <DoctorShareLinks doctorId={doctorId} userId={doctorUserId} />
+            </div>
+          )}
           <div className="p-4 border-b border-border shrink-0 bg-background/50">
              <TriageSummaryCard notes={notes} />
           </div>

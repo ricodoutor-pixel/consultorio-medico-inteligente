@@ -11,18 +11,15 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { safeHttpsUrl, type AdminEducationPartner } from "@/lib/education-partners";
+import {
+  buildEducationPartnerUpdate,
+  safeHttpsUrl,
+  toEducationPartnerDraft,
+  type AdminEducationPartner,
+  type EducationPartnerDraft,
+} from "@/lib/education-partners";
 
-type Draft = {
-  show: boolean;
-  name: string;
-  course_name: string;
-  course_url: string;
-  logo_url: string;
-  course_workload: string;
-  is_free: "" | "true" | "false";
-  commission_note: string;
-};
+type Draft = EducationPartnerDraft;
 
 const ERRORS: Record<string, string> = {
   forbidden: "Somente administradores podem alterar parceiros.",
@@ -31,19 +28,6 @@ const ERRORS: Record<string, string> = {
   invalid_logo_url: "O link do logo precisa começar com https://",
   course_url_required: "Cole o link exclusivo do curso antes de mostrar na página.",
 };
-
-function toDraft(row: AdminEducationPartner): Draft {
-  return {
-    show: row.show_on_education_page,
-    name: row.name || "",
-    course_name: row.course_name || "",
-    course_url: row.course_url || "",
-    logo_url: row.logo_url || "",
-    course_workload: row.course_workload || "",
-    is_free: row.is_free === true ? "true" : row.is_free === false ? "false" : "",
-    commission_note: row.commission_note || "",
-  };
-}
 
 export default function AdminEducacaoContinuada() {
   const { toast } = useToast();
@@ -63,7 +47,7 @@ export default function AdminEducacaoContinuada() {
     }
     const list = data as AdminEducationPartner[];
     setRows(list);
-    setDrafts(Object.fromEntries(list.map((row) => [row.code, toDraft(row)])));
+    setDrafts(Object.fromEntries(list.map((row) => [row.code, toEducationPartnerDraft(row)])));
   }, [month, toast]);
 
   useEffect(() => { void load(); }, [load]);
@@ -83,17 +67,10 @@ export default function AdminEducacaoContinuada() {
       return;
     }
     setSaving(code);
-    const { data, error } = await supabase.rpc("admin_update_education_partner" as any, {
-      p_code: code,
-      p_show: draft.show,
-      p_name: draft.name,
-      p_course_name: draft.course_name,
-      p_course_url: draft.course_url,
-      p_logo_url: draft.logo_url,
-      p_course_workload: draft.course_workload,
-      p_is_free: draft.is_free === "" ? null : draft.is_free === "true",
-      p_commission_note: draft.commission_note,
-    } as any);
+    const { data, error } = await supabase.rpc(
+      "admin_update_education_partner" as any,
+      buildEducationPartnerUpdate(code, draft) as any,
+    );
     setSaving(null);
     const failure = error ? "save_failed" : (data as any)?.error;
     if (failure) {

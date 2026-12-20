@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { Gift, ExternalLink } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -29,6 +30,12 @@ export default function EducacaoContinuada() {
 
   return (
     <div className="min-h-dvh bg-background">
+      {partners.length === 0 && (
+        // Sem curso publicado a página fica fora do Google; entra quando o primeiro parceiro for ligado.
+        <Helmet>
+          <meta name="robots" content="noindex, follow" />
+        </Helmet>
+      )}
       <Navbar />
       <main className="container mx-auto max-w-5xl px-4 pt-28 pb-16">
         <header className="mb-8 max-w-3xl">

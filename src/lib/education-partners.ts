@@ -72,3 +72,60 @@ export function trackEducationClick(code: string): void {
     // o clique é só contagem; nunca impede abrir o curso
   }
 }
+
+/** Rascunho de um parceiro na tela do administrador (campos como strings de formulário). */
+export type EducationPartnerDraft = {
+  show: boolean;
+  name: string;
+  course_name: string;
+  course_url: string;
+  logo_url: string;
+  course_workload: string;
+  is_free: "" | "true" | "false";
+  commission_note: string;
+};
+
+export function toEducationPartnerDraft(row: AdminEducationPartner): EducationPartnerDraft {
+  return {
+    show: row.show_on_education_page,
+    name: row.name || "",
+    course_name: row.course_name || "",
+    course_url: row.course_url || "",
+    logo_url: row.logo_url || "",
+    course_workload: row.course_workload || "",
+    is_free: row.is_free === true ? "true" : row.is_free === false ? "false" : "",
+    commission_note: row.commission_note || "",
+  };
+}
+
+/**
+ * Parâmetros de admin_update_education_partner. A função grava todos os campos de uma vez
+ * (campo em branco apaga o valor salvo), então sempre enviamos o rascunho inteiro, que parte
+ * dos valores atuais do banco: ligar/desligar ou editar um campo nunca apaga os outros.
+ */
+export function buildEducationPartnerUpdate(code: string, draft: EducationPartnerDraft) {
+  return {
+    p_code: code,
+    p_show: draft.show,
+    p_name: draft.name,
+    p_course_name: draft.course_name,
+    p_course_url: draft.course_url,
+    p_logo_url: draft.logo_url,
+    p_course_workload: draft.course_workload,
+    p_is_free: draft.is_free === "" ? null : draft.is_free === "true",
+    p_commission_note: draft.commission_note,
+  };
+}
+
+let publishedCheck: Promise<boolean> | null = null;
+
+/** Se há ao menos um curso publicado (uma consulta por visita; erro conta como "não"). */
+export function hasPublishedEducationPartners(): Promise<boolean> {
+  if (!publishedCheck) {
+    publishedCheck = fetchEducationPartners().then(
+      (rows) => rows.length > 0,
+      () => false,
+    );
+  }
+  return publishedCheck;
+}

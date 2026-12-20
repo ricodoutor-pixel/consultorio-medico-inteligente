@@ -252,6 +252,14 @@ export const routeSEOMap: Record<string, PageSEO> = {
     keywords: "cadastro médico cannabis, médico prescritor cannabis, telemedicina médico cadastro grátis, atender online cannabis",
     canonical: `${BASE}/cadastro-profissional`,
   },
+  "/educacao-continuada": {
+    title: `Educação Continuada em Medicina Canabinoide | ${BRAND}`,
+    description:
+      "Cursos de instituições parceiras para médicos em medicina canabinoide. A Planta y Raiz não é instituição de ensino nem emite certificado.",
+    keywords: "educação continuada médicos, curso medicina canabinoide, curso cannabis medicinal médicos",
+    canonical: `${BASE}/educacao-continuada`,
+    h1: "Educação continuada em medicina canabinoide",
+  },
   "/ebook": {
     title: `Ebook Gratuito de Medicina Canabinoide | ${BRAND}`,
     description:

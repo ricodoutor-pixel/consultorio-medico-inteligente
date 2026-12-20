@@ -4049,5 +4049,22 @@
     "path": "/tratamentos/regulamentacao-anvisa-rdc-660"
    }
   ]
+ },
+ {
+  "path": "/educacao-continuada",
+  "title": "Educação Continuada em Medicina Canabinoide | Planta y Raiz",
+  "description": "Cursos de instituições parceiras para médicos em medicina canabinoide. A Planta y Raiz não é instituição de ensino nem emite certificado.",
+  "h1": "Educação continuada em medicina canabinoide",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Educação Continuada em Medicina Canabinoide",
+    "path": "/educacao-continuada"
+   }
+  ]
  }
 ]

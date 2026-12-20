@@ -193,6 +193,8 @@ const LojistaDashboard = lazyWithRecovery(() => import("./pages/LojistaDashboard
 const EntregadorGPS = lazyWithRecovery(() => import("./pages/EntregadorGPS"), { sourceRef: "/entregador" });
 const ConviteMedico = lazyWithRecovery(() => import("./pages/ConviteMedico"), { sourceRef: "/convite-medico" });
 const PartnerPanel = lazyWithRecovery(() => import("./pages/PartnerPanel"), { sourceRef: "/parceiro/painel" });
+const EducacaoContinuada = lazyWithRecovery(() => import("./pages/EducacaoContinuada"), { sourceRef: "/educacao-continuada" });
+const AdminEducacaoContinuada = lazyWithRecovery(() => import("./pages/AdminEducacaoContinuada"), { sourceRef: "/admin/educacao-continuada" });
 
 // ── Cartão Saúde Verde ──
 const SaudeVerdeLanding = lazyWithRecovery(() => import("./pages/saude-verde/SaudeVerdeLanding"), { sourceRef: "/saude-verde" });
@@ -570,6 +572,8 @@ const App = () => (
                 <Route path="/admin/afiliados" element={<AdminRoute><AdminAfiliados /></AdminRoute>} />
                 <Route path="/admin/indicacoes" element={<AdminRoute><AdminIndicacoes /></AdminRoute>} />
                 <Route path="/parceiro/painel" element={<PartnerPanel />} />
+                <Route path="/educacao-continuada" element={<EducacaoContinuada />} />
+                <Route path="/admin/educacao-continuada" element={<AdminRoute><AdminEducacaoContinuada /></AdminRoute>} />
                 <Route path="/admin/global-ops" element={<AdminRoute><AdminGlobalOps /></AdminRoute>} />
                 <Route path="/admin/mapa-global" element={<AdminRoute><AdminGlobalOps /></AdminRoute>} />
                 <Route path="/admin/aprovacoes-medicas" element={<AdminRoute><AdminAprovacoes /></AdminRoute>} />

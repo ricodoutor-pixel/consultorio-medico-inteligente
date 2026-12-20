@@ -44,6 +44,9 @@ const AdminIndicacoes = () => {
             <h1 className="text-3xl font-black font-display tracking-tight text-foreground">Painel de Indicações (Admin)</h1>
             <p className="text-muted-foreground mt-2">Totais mensais de parceiros — sem dados pessoais de pacientes ou profissionais.</p>
           </div>
+          <Button asChild variant="outline" size="sm">
+            <a href="/admin/educacao-continuada">Educação continuada</a>
+          </Button>
           <label className="text-sm font-bold">
             Mês
             <input

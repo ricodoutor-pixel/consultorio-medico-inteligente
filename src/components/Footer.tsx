@@ -49,6 +49,12 @@ export const Footer = () => {
               <a href="https://www.youtube.com/channel/UC_Azx7mmS0_edjCxv4MXQ1Q" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-border/60 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all duration-200" aria-label="Canal no YouTube — Planta y Raiz">
                 <Youtube size={14} />
               </a>
+              <a href="https://www.tiktok.com/@plantayraizoficial" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-border/60 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all duration-200" aria-label="TikTok — Planta y Raiz">
+                <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43V8.66a8.16 8.16 0 0 0 4.77 1.52V6.73a4.85 4.85 0 0 1-1.84-.04z"/></svg>
+              </a>
+              <a href="https://www.google.com/maps?cid=6992939646316051226" target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full border border-border/60 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 transition-all duration-200" aria-label="Google — Perfil da Empresa Planta y Raiz">
+                <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.35 11.1h-9.17v2.98h5.24c-.23 1.4-1.64 4.1-5.24 4.1-3.15 0-5.72-2.61-5.72-5.83s2.57-5.83 5.72-5.83c1.79 0 2.99.76 3.68 1.42l2.5-2.41C16.76 4.03 14.66 3 12.18 3 7.1 3 3 7.1 3 12.18s4.1 9.18 9.18 9.18c5.3 0 8.81-3.72 8.81-8.97 0-.6-.07-1.06-.15-1.29z"/></svg>
+              </a>
             </div>
           </div>
 

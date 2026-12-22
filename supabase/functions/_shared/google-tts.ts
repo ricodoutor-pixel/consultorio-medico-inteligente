@@ -8,6 +8,8 @@
  * longos) antes de ir ao Google. Nada é gravado aqui; o cache em memória guarda só frases curtas.
  */
 
+declare const Deno: { env: { get(name: string): string | undefined } };
+
 export type NeuralVoice = "Aoede" | "Kore" | "Leda";
 export type NeuralEncoding = "LINEAR16" | "MP3" | "OGG_OPUS";
 

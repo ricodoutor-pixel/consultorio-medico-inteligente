@@ -70,10 +70,6 @@ export const LeadCaptureModal = ({
       setError("Informe seu nome");
       return;
     }
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError("Informe um e-mail válido");
-      return;
-    }
     if (!isValidPhone(telefone)) {
       setError("Informe um telefone válido com DDD");
       return;
@@ -90,7 +86,6 @@ export const LeadCaptureModal = ({
         setRecognized(existingName);
         localStorage.setItem("pr_lead_name", existingName);
         localStorage.setItem("pr_lead_phone", phoneDigits);
-        if (email) localStorage.setItem("pr_lead_email", email.trim());
         if (categoria) localStorage.setItem("pr_lead_categoria", categoria);
         setTimeout(() => {
           onSuccess({ nome: existingName, telefone: phoneDigits, email: email.trim() || undefined, categoria });
@@ -137,7 +132,6 @@ export const LeadCaptureModal = ({
 
       localStorage.setItem("pr_lead_name", nome.trim());
       localStorage.setItem("pr_lead_phone", phoneDigits);
-      if (email) localStorage.setItem("pr_lead_email", email.trim());
       if (categoria) localStorage.setItem("pr_lead_categoria", categoria);
       onSuccess({ nome: nome.trim(), telefone: phoneDigits, email: email.trim() || undefined, categoria });
     } catch (e) {

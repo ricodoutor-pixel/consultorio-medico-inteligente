@@ -21,7 +21,12 @@ const AdminIndicacoes = () => {
   }, [month]);
 
   const fetchReferrals = async () => {
-    const { data, error } = await supabase.rpc("get_admin_partner_referral_stats", { p_month: month });
+    // This RPC is defined in the partner migration; generated types may lag behind it.
+    const rpc = supabase.rpc as unknown as (name: "get_admin_partner_referral_stats", args: { p_month: string }) => PromiseLike<{
+      data: { code: string; name: string; stats?: { clicks?: { total?: number } } }[] | null;
+      error: unknown;
+    }>;
+    const { data, error } = await rpc("get_admin_partner_referral_stats", { p_month: month });
     if (error) {
       toast({ title: "Não foi possível carregar", description: "Os totais de parceiros não estão disponíveis agora.", variant: "destructive" });
       return;

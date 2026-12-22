@@ -95,7 +95,7 @@ describe("recuperação do Pix não pago", () => {
       sb: fakeStore({ orders: [order()], prefs: {} }), now: new Date("2026-12-05T03:00:00.000Z"), optOutJids: [],
       verifyPayment: async () => "pending", notifyOnce: async () => true,
     });
-    expect(r.skipped_reason).toBe("outside_business_window");
+    expect("skipped_reason" in r ? r.skipped_reason : undefined).toBe("outside_business_window");
   });
 
   it("grava a autorização só com telefone válido e algo marcado", async () => {

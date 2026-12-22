@@ -34,7 +34,12 @@ export default function PartnerPanel() {
         setLoading(false);
         return;
       }
-      const { data: result, error } = await supabase.rpc("get_partner_referral_stats", {
+      // This RPC is defined in the partner migration; generated types may lag behind it.
+      const rpc = supabase.rpc as unknown as (name: "get_partner_referral_stats", args: { p_code: string; p_month: string }) => PromiseLike<{
+        data: PartnerStats | null;
+        error: unknown;
+      }>;
+      const { data: result, error } = await rpc("get_partner_referral_stats", {
         p_code: code,
         p_month: month,
       });

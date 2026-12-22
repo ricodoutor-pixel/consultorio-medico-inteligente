@@ -61,7 +61,7 @@ function doctorRoute(path: string, id: string): SeoRoute | null {
   if (description.length > 155) description = `${description.slice(0, 152)}...`;
   const councilText = council ? `${council} ${p.crm}` : p.crm;
   const bio = clean(p.bio || "");
-  const location = clean(p.location || "Atendimento online para todo o Brasil");
+  const location = "Atendimento online para todo o Brasil";
   const staticBody =
     `<noscript><main>` +
     `<nav><a href="/">Início</a> › <a href="/profissionais">Profissionais</a> › ${escHtml(clean(p.name))}</nav>` +

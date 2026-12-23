@@ -1408,19 +1408,32 @@ export async function run() {
   const allowCrmProspecting = process.env.WPP_ALLOW_CRM_PROSPECTING === 'true';
 
   if (allowCrmProspecting) {
-    let queue = await buildUnifiedDoctorQueue({ state });
+    const knownDoctors = loadKnownDoctors();
+    const knownPhones = new Set();
+    const knownNames = new Set();
+    for (const d of knownDoctors) {
+      addPhoneKeysToSet(knownPhones, d?.phone || d?.whatsapp || '');
+      const nk = normalizeNameKey(d?.full_name || d?.name || '');
+      if (nk) knownNames.add(nk);
+    }
+    let queue = await buildUnifiedDoctorQueue({ state, knownDoctors });
     let lastRefreshAt = Date.now();
     logStartupQueueReport(queue, state);
 
     while (true) {
       try {
-        if (!queue || Date.now() - lastRefreshAt >= QUEUE_REFRESH_INTERVAL_MS || queue.candidates.length === 0) {
-          queue = await buildUnifiedDoctorQueue({ state });
+        if (!queue || !Array.isArray(queue.contacts) || Date.now() - lastRefreshAt >= QUEUE_REFRESH_INTERVAL_MS) {
+          queue = await buildUnifiedDoctorQueue({ state, knownDoctors });
           lastRefreshAt = Date.now();
           log(`🔄 Fila unificada atualizada: ${queue.eligiblePending} médicos pendentes elegíveis.`);
         }
-        const result = await runSingleInviteCycle({ queue, state });
-        if (result.queueEmpty) lastRefreshAt = 0;
+        const result = await runOneInviteCycle({
+          allLeads: queue.contacts,
+          knownPhones,
+          knownNames,
+          state,
+        });
+        if (result.reason === 'queue_empty') lastRefreshAt = 0;
         await new Promise((r) => setTimeout(r, result.ms));
       } catch (loopErr) {
         log(`⚠️ Erro no ciclo de convites WhatsApp: ${loopErr.message}`);

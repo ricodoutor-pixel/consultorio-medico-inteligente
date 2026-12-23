@@ -1327,7 +1327,27 @@ export async function runRegisteredProfessionalCycle({ eligible, state, now = ne
 
   const msg = buildRegisteredWelcome(candidate);
   log(`🎯 Profissional cadastrado selecionado (${candidate.councilType || 'conselho'} com registro).`);
-  const sendRes = await sendWhatsApp(candidate.phone, msg, { name: candidate.name, crm: candidate.crm }, now);
+  let sendRes;
+  try {
+    sendRes = await sendWhatsApp(candidate.phone, msg, { name: candidate.name, crm: candidate.crm }, now);
+  } catch (sendErr) {
+    // A Evolution responde 400 com exists:false quando o número não tem WhatsApp. Sem tratar aqui, o erro
+    // subia ao laço principal e o robô repetia o MESMO número para sempre, sem nunca chegar ao próximo.
+    const msgStr = String(sendErr?.message || '');
+    const isNotOnWhatsApp = /exists["']?\s*:\s*false|Bad Request|Erro Evolution \(400\)/i.test(msgStr);
+    const isConnErr = !isNotOnWhatsApp && /(?:Connection Closed|ECONNREFUSED|ETIMEDOUT|\b(?:500|502|503|504)\b)/i.test(
+      msgStr.replace(/\d{10,14}/g, ''),
+    );
+    if (isConnErr) {
+      log(`⚠️ [EVOLUTION INSTABILIDADE] Erro transitório: ${msgStr.replace(/\d{10,14}/g, '[tel]')}. Contato preservado; nova tentativa em 5 min.`);
+      return { action: 'sleep', ms: 5 * 60 * 1000, reason: 'evolution_transient_error' };
+    }
+    const reason = isNotOnWhatsApp ? 'numero_sem_whatsapp' : 'erro_irrecuperavel';
+    log(`❌ Falha permanente no envio (${isNotOnWhatsApp ? 'número sem WhatsApp' : 'erro irrecuperável'}); contato excluído e seguindo para o próximo.`);
+    state.invitedPhones[candidate.phone] = { excluded: true, failed: true, reason, date: new Date().toISOString() };
+    saveState(state);
+    return { action: 'sleep', ms: 5000, reason };
+  }
   if (sendRes.sent) {
     registerQuotaSend(state, now);
     state.totalInvited++;

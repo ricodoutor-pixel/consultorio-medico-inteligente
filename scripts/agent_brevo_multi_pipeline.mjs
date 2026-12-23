@@ -536,7 +536,7 @@ async function sendTransactionalEmail(toEmail, toName, subject, htmlContent, tex
   if (!key) {
     return { ok: false, error: 'BREVO_SEND_API_KEY/BREVO_API_KEY ausente', providerBlocked: true, retryable: true };
   }
-  if (state.dailyBrevoCount >= DAILY_BREVO_LIMIT) {
+  if (state.dailyBrevoCount >= getDailyBrevoLimit()) {
     return { ok: false, error: 'DAILY_QUOTA_REACHED', retryable: true };
   }
 
@@ -881,8 +881,43 @@ export async function runMultiPipelineBatch(maxPerRun = 1, options = {}) {
       return 'sent';
     }
 
+const BLOCK_ALERT_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+
+/** Envia aviso operacional via Enfª Brisa no WhatsApp ao administrador em caso de bloqueio da Brevo (máx. 1x a cada 6h). */
+async function notifyAdminBlockViaBrisa(reason) {
+  if (process.env.VITEST || process.env.NODE_ENV === 'test') return;
+  const nowMs = Date.now();
+  const lastMs = state.lastBlockAlertAt ? new Date(state.lastBlockAlertAt).getTime() : 0;
+  if (lastMs && nowMs - lastMs < BLOCK_ALERT_COOLDOWN_MS) return;
+
+  const evoUrl = String(process.env.EVOLUTION_URL_VPS || process.env.EVOLUTION_URL || 'https://whatsapp.plantayraiz.com.br').replace(/\/+$/, '');
+  const evoKey = String(process.env.EVOLUTION_API_KEY_VPS || process.env.EVOLUTION_API_KEY || '').trim();
+  const instance = String(process.env.EVOLUTION_INSTANCE || 'plantayraiz').trim();
+  const adminPhone = String(process.env.ADMIN_WHATSAPP_PHONE || '5511987131241').replace(/\D/g, '');
+  if (!evoKey || !adminPhone) return;
+
+  const limit = getDailyBrevoLimit();
+  const text = `⚠️ *Alerta operacional — Enfª Brisa, assistente virtual*\n\nO envio automático de e-mails na Brevo pausou por bloqueio ou limite da conta.\n• Motivo: ${String(reason || 'bloqueio do provedor').slice(0, 140)}\n• Enviados hoje: ${state.dailyBrevoCount}/${limit}\n\nO robô pausou 60 min para proteger a conta e tentará retomar automaticamente.`;
+
+  try {
+    const r = await fetch(`${evoUrl}/message/sendText/${encodeURIComponent(instance)}`, {
+      method: 'POST',
+      headers: { apikey: evoKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ number: adminPhone, text }),
+    });
+    if (r.ok) {
+      state.lastBlockAlertAt = new Date().toISOString();
+      saveState();
+      log('📲 Alerta de bloqueio Brevo enviado ao administrador via Enfª Brisa no WhatsApp.');
+    }
+  } catch (e) {
+    log(`⚠️ Falha ao enviar alerta de bloqueio via WhatsApp: ${e.message}`);
+  }
+}
+
     if (res.providerBlocked) {
       log(`🛑 [BREVO BLOQUEADO] ${res.error} — pausando 60 min para proteger conta/reputação.`);
+      await notifyAdminBlockViaBrisa(res.error);
       providerBlocked = true;
       return 'stop';
     }

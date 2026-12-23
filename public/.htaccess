@@ -105,6 +105,21 @@
   # 301 canonical: /tratamento → /tratamentos
   RewriteRule ^tratamento/?$ /tratamentos [R=301,L]
 
+  # Correção de Soft 404 (Search Console, 23/12/2026):
+  # 1) Assets inexistentes (ex.: URLs com :linha:coluna de stack trace) devem retornar 404 real, nunca index.html (200).
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^assets/ - [R=404,L]
+
+  # 2) Rotas legadas sem página própria → 301 permanente para o destino canônico atual.
+  RewriteRule ^profissionais/especialidade(?:/.*)?$ /profissionais [R=301,L]
+  RewriteRule ^medicos/?$ /profissionais [R=301,L]
+  RewriteRule ^medicos/ativar/?$ /cadastro-profissional [R=301,L]
+  RewriteRule ^condicoes/?$ /tratamentos [R=301,L]
+  RewriteRule ^condicao/glaucoma/?$ /tratamentos [R=301,L]
+  RewriteRule ^shopping/categoria(?:/.*)?$ /shopping [R=301,L]
+  RewriteRule ^shopping-dashboard/?$ /dashboard-loja [R=301,L]
+  RewriteRule ^passaporte/?$ /saude-verde [R=301,L]
+
   # Real /api/health → Supabase Edge Function
   RewriteRule ^api/health/?$ https://wodtrijccrliolbsvtyk.supabase.co/functions/v1/health [R=302,L]
 

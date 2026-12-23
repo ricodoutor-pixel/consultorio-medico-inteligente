@@ -7,7 +7,9 @@ Disallow: /admin-ceo
 Disallow: /dashboard/
 Disallow: /dashboard-medico/
 Disallow: /dashboard-paciente
+Disallow: /dashboard-loja
 Disallow: /prontuario/
+Disallow: /passaporte/
 Disallow: /medico/
 Disallow: /carteira
 Disallow: /lojistas

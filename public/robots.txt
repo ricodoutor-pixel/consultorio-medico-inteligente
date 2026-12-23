@@ -4,6 +4,7 @@ Allow: /
 # Áreas administrativas, painéis e fluxos privados (não indexar)
 Disallow: /admin/
 Disallow: /admin-ceo
+Disallow: /login
 Disallow: /dashboard/
 Disallow: /dashboard-medico/
 Disallow: /dashboard-paciente

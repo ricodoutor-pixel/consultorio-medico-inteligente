@@ -119,6 +119,7 @@
   RewriteRule ^shopping/categoria(?:/.*)?$ /shopping [R=301,L]
   RewriteRule ^shopping-dashboard/?$ /dashboard-loja [R=301,L]
   RewriteRule ^passaporte/?$ /saude-verde [R=301,L]
+  RewriteRule ^cartao-saude/?$ /saude-verde [R=301,L]
 
   # Real /api/health → Supabase Edge Function
   RewriteRule ^api/health/?$ https://wodtrijccrliolbsvtyk.supabase.co/functions/v1/health [R=302,L]

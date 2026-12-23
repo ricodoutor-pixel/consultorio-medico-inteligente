@@ -1,5 +1,22 @@
 [
  {
+  "path": "/cadastro-profissional",
+  "title": "Cadastro Grátis para Médicos Prescritores | Planta y Raiz",
+  "description": "Médico, cadastre-se gratuitamente e atenda por chat ou vídeo na Planta y Raiz. Verificação manual do CRM, receita digital ICP-Brasil e taxa de 7% por consulta.",
+  "h1": "Cadastro Grátis para Médicos Prescritores",
+  "ogType": "website",
+  "breadcrumbs": [
+   {
+    "name": "Início",
+    "path": "/"
+   },
+   {
+    "name": "Cadastro Grátis para Médicos Prescritores",
+    "path": "/cadastro-profissional"
+   }
+  ]
+ },
+ {
   "path": "/profissionais/dent-franceane-castanheira",
   "title": "Dra. Franceane Britto Castanheira | Planta y Raiz",
   "description": "Dra. Franceane Britto Castanheira (CRO-RS 25238) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",

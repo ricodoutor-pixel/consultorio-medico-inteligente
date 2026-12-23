@@ -105,10 +105,10 @@ export const T = {
  */
 export function doctorWelcome(salutation = '') {
   return [
-    `${salutation ? `Olá, ${salutation}!` : 'Olá!'} Aqui é a ${BRISA_IDENTITY} da Planta y Raiz.`,
-    'Seu cadastro profissional é gratuito e abre seu consultório virtual: vídeo, chat, prontuário e receita digital, com repasse de 93% de cada consulta paga (taxa de 7%).',
+    `${salutation ? `Olá, ${salutation}!` : 'Olá!'} Conheça a Planta y Raiz — atenda de onde estiver. Aqui você é bem mais que médico prescritor.`,
+    'Cadastro gratuito com consultório virtual (vídeo, chat, prontuário e receita digital) e repasse de 93% de cada consulta paga (taxa de 7%).',
     'Também temos atendimento presencial na clínica parceira 1Cor, em Barueri (SP).',
-    `Seu cadastro: ${DOCTOR_SIGNUP_LINK}`,
+    `Cadastre-se grátis: ${DOCTOR_SIGNUP_LINK}`,
     OPT_OUT_FOOTER,
     BRISA_SIGNATURE,
   ].join('\n');

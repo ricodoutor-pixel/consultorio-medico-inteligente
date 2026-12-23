@@ -1405,6 +1405,30 @@ export async function run() {
   process.on('SIGTERM', () => { releasePidLock(); process.exit(0); });
 
   const state = loadState();
+  const allowCrmProspecting = process.env.WPP_ALLOW_CRM_PROSPECTING === 'true';
+
+  if (allowCrmProspecting) {
+    let queue = await buildUnifiedDoctorQueue({ state });
+    let lastRefreshAt = Date.now();
+    logStartupQueueReport(queue, state);
+
+    while (true) {
+      try {
+        if (!queue || Date.now() - lastRefreshAt >= QUEUE_REFRESH_INTERVAL_MS || queue.candidates.length === 0) {
+          queue = await buildUnifiedDoctorQueue({ state });
+          lastRefreshAt = Date.now();
+          log(`🔄 Fila unificada atualizada: ${queue.eligiblePending} médicos pendentes elegíveis.`);
+        }
+        const result = await runSingleInviteCycle({ queue, state });
+        if (result.queueEmpty) lastRefreshAt = 0;
+        await new Promise((r) => setTimeout(r, result.ms));
+      } catch (loopErr) {
+        log(`⚠️ Erro no ciclo de convites WhatsApp: ${loopErr.message}`);
+        await new Promise((r) => setTimeout(r, 60000));
+      }
+    }
+  }
+
   let eligible = null;
   let lastRefreshAt = 0;
   log('🚀 AGENTE DE CONVITES WHATSAPP PARA MÉDICOS INICIADO — só profissionais cadastrados com registro no conselho, até ' + DAILY_OUTREACH_LIMIT + '/dia, intervalo aleatório, com SAIR.');

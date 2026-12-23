@@ -191,7 +191,8 @@ module.exports = {
         NODE_ENV: 'production',
         BRISA_DRY_RUN: 'false',
         BRISA_COLD_OUTREACH_ENABLED: 'true',
-        WPP_INVITE_CADENCE_MS: '900000'
+        WPP_INVITE_CADENCE_MS: '900000',
+        WPP_ALLOW_CRM_PROSPECTING: 'true'
       }
     },
     {

@@ -34,8 +34,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { InteractiveTour3DModal, openGlobalTour } from "@/components/InteractiveTour3DModal";
 import { DoctorShareLinks } from "@/components/doctor/DoctorShareLinks";
+import { ScreenMirrorPanel } from "@/components/doctor/ScreenMirrorPanel";
+import { useAccount } from "@/contexts/AccountContext";
 
 const Consultorio = () => {
+  const account = useAccount();
   const [doctor, setDoctor] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -288,6 +291,7 @@ const Consultorio = () => {
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <ScreenMirrorPanel userId={account.user?.id ?? null} signingOut={account.signingOut} />
             <button 
               onClick={() => window.history.back()}
               className="px-3 py-1.5 rounded-xl bg-muted/60 hover:bg-muted text-foreground font-bold text-xs flex items-center gap-1 transition-colors"

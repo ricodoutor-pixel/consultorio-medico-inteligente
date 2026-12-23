@@ -1,5 +1,12 @@
 # Roadmap
 
+## Espelhamento assistido — 23/12/2026
+- [x] Adicionar primeira etapa local no Consultório, sem QR fictício, controle remoto, IA sobre imagens ou cobrança
+- [x] Verificar autorização, cancelamento, fim da captura, autorização tardia, fechamento e saída simulada: 6 testes e navegador com stream de teste
+- [x] Conferir compilação e salvar alterações
+- A sessão real do consultório não foi testada: tentativa de acesso autorizado recusada por indisponibilidade do serviço. A janela foi exercitada isoladamente; celular e seletor nativo de tela não foram homologados.
+- Integração entre celular e computador, localização e créditos ficam fora desta primeira etapa; dependem de projeto e permissões específicos.
+
 ## Otimização de visitas e presença no Google — 12/12/2026
 - [x] Conferir Search Console: 123 URLs submetidas sem erros; Orientação e clínica 1Cor indexadas na inspeção individual
 - [x] Remover segundo carregamento do GA4 após aceite de cookies e repetição manual da visita inicial

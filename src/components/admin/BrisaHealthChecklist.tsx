@@ -11,6 +11,77 @@ type Health = {
   checkedAt: string;
 };
 
+function normalizeHealth(raw: unknown): Health {
+  const data = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+
+  const rawOverall = String(data.overall ?? data.health ?? "yellow").toLowerCase();
+  const overall: "green" | "yellow" | "red" =
+    rawOverall === "green" || rawOverall === "yellow" || rawOverall === "red"
+      ? rawOverall
+      : "yellow";
+
+  const secrets: Item[] = Array.isArray(data.secrets)
+    ? (data.secrets as Item[])
+    : data.secrets && typeof data.secrets === "object"
+      ? Object.entries(data.secrets as Record<string, unknown>).map(([name, val]) => ({
+          name,
+          ok: Boolean(val),
+          hint: typeof val === "string" && val.trim() ? val : undefined,
+        }))
+      : [];
+
+  const webhooks: Item[] = Array.isArray(data.webhooks)
+    ? (data.webhooks as Item[])
+    : [
+        ...(data.evolution && typeof data.evolution === "object"
+          ? [
+              {
+                name: `Evolution (${String((data.evolution as Record<string, unknown>).instance ?? "plantayraiz")})`,
+                ok: Boolean((data.evolution as Record<string, unknown>).ok),
+                hint: String(
+                  (data.evolution as Record<string, unknown>).state ??
+                    (data.evolution as Record<string, unknown>).error ??
+                    "",
+                ) || undefined,
+              },
+            ]
+          : []),
+        ...(data.waha && typeof data.waha === "object"
+          ? [
+              {
+                name: "WAHA",
+                ok: Boolean((data.waha as Record<string, unknown>).connected ?? (data.waha as Record<string, unknown>).ok),
+                hint: String(
+                  (data.waha as Record<string, unknown>).session_status ??
+                    (data.waha as Record<string, unknown>).error ??
+                    "",
+                ) || undefined,
+              },
+            ]
+          : []),
+      ];
+
+  const bots: Item[] = Array.isArray(data.bots)
+    ? (data.bots as Item[])
+    : data.database && typeof data.database === "object"
+      ? [
+          {
+            name: "Banco de dados (whatsapp_messages)",
+            ok: Boolean((data.database as Record<string, unknown>).ok),
+            lastSeen: typeof data.timestamp === "string" ? data.timestamp : null,
+          },
+        ]
+      : [];
+
+  return {
+    overall,
+    secrets,
+    webhooks,
+    bots,
+    checkedAt: String(data.checkedAt ?? data.timestamp ?? new Date().toISOString()),
+  };
+}
+
 function relTime(iso: string | null | undefined): string {
   if (!iso) return "nunca";
   const diff = Date.now() - new Date(iso).getTime();
@@ -33,7 +104,7 @@ export default function BrisaHealthChecklist() {
     try {
       const { data, error } = await supabase.functions.invoke("brisa-health-check");
       if (error) throw error;
-      setHealth(data as Health);
+      setHealth(normalizeHealth(data));
     } catch (e: any) {
       setError(e?.message ?? "Falha ao consultar health");
     } finally {

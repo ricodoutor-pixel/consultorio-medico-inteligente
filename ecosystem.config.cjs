@@ -170,7 +170,10 @@ module.exports = {
       env: {
         NODE_ENV: 'production',
         BREVO_DAILY_LIMIT: '300',
-        BREVO_CADENCE_MS: '120000'
+        BREVO_CADENCE_MS: '60000',
+        BREVO_OUTREACH_HOURS: '24x7',
+        BREVO_PRIORITIZE_CRM_LIST: 'true',
+        BREVO_ALLOW_CRM_PROSPECTING: 'true'
       }
     },
     {

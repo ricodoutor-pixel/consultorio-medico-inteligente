@@ -106,6 +106,29 @@ export const DAILY_BREVO_LIMIT = Math.min(
   Math.max(1, Number(process.env.BREVO_DAILY_LIMIT || DAILY_OUTREACH_LIMIT)),
 );
 export const CADENCE_MS = MIN_OUTREACH_GAP_MS;
+
+/**
+ * Modo prospecção CRM Brevo (autorizado pelo dono em 23/12/2026 via ecosystem.config.cjs):
+ * envia até 300 e-mails/dia (cota Brevo), 24h, 1 e-mail/min para a Lista #6 (Prospeccao-Medicos-Prescritores),
+ * mantendo filtro PJ/não-médico, sem "Dr(a)." sem CRM, anti-bounce MX e rodapé SAIR/LGPD.
+ */
+export function isCrmProspectingEnabled() {
+  return process.env.BREVO_ALLOW_CRM_PROSPECTING === 'true';
+}
+
+export function getDailyBrevoLimit() {
+  if (isCrmProspectingEnabled()) {
+    return Math.min(300, Math.max(1, Number(process.env.BREVO_DAILY_LIMIT || 300)));
+  }
+  return DAILY_BREVO_LIMIT;
+}
+
+export function getNextSendDelayMs() {
+  if (isCrmProspectingEnabled()) {
+    return Math.max(60_000, Number(process.env.BREVO_CADENCE_MS || 60_000));
+  }
+  return randomOutreachGapMs();
+}
 const ELIGIBILITY_REFRESH_MS = 60 * 60 * 1000;
 let eligibleEmailCache = { at: 0, emails: null };
 
@@ -710,14 +733,22 @@ export async function runMultiPipelineBatch(maxPerRun = 1, options = {}) {
     log(`🌙 [FORA DO HORÁRIO COMERCIAL] Agora: ${brt.weekdayShort} ${String(brt.hour).padStart(2, '0')}:${String(brt.minute).padStart(2, '0')} BRT (permitido Seg–Sáb 09h–19h BRT).`);
     return { processed: 0, outsideBusinessHours: true };
   }
-  if (state.dailyBrevoCount >= DAILY_BREVO_LIMIT) {
-    log(`✅ Cota diária Brevo atingida (${state.dailyBrevoCount}/${DAILY_BREVO_LIMIT} hoje em BRT). Aguardando próximo dia útil.`);
+  const dailyLimit = getDailyBrevoLimit();
+  if (state.dailyBrevoCount >= dailyLimit) {
+    log(`✅ Cota diária Brevo atingida (${state.dailyBrevoCount}/${dailyLimit} hoje em BRT). Aguardando virada do dia.`);
     return { processed: 0, quotaReached: true };
   }
 
-  // Só profissional cadastrado com registro no conselho; sem banco oficial, nenhum e-mail sai.
-  const eligibleEmails = options.eligibleEmails && typeof options.eligibleEmails.has === 'function' ? options.eligibleEmails : await getEligibleProfessionalEmails();
-  if (!eligibleEmails) {
+  // Por padrão só envia a cadastrados com conselho; quando BREVO_ALLOW_CRM_PROSPECTING=true (autorizado pelo dono),
+  // libera a prospecção na lista de médicos do CRM Brevo mantendo filtro PJ, sem Dr(a). sem CRM, anti-bounce e SAIR.
+  const allowCrmProspecting = Boolean(options.allowCrmProspecting ?? isCrmProspectingEnabled());
+  const hasExplicitEligibleSet = Boolean(options.eligibleEmails && typeof options.eligibleEmails.has === 'function');
+  const eligibleEmails = hasExplicitEligibleSet
+    ? options.eligibleEmails
+    : allowCrmProspecting
+      ? null
+      : await getEligibleProfessionalEmails();
+  if (!allowCrmProspecting && !eligibleEmails) {
     log('🛑 [SEM BANCO OFICIAL] Lista de profissionais cadastrados indisponível: nenhum e-mail enviado.');
     return { processed: 0, eligibilityUnavailable: true };
   }
@@ -737,7 +768,7 @@ export async function runMultiPipelineBatch(maxPerRun = 1, options = {}) {
       return 'skip';
     }
 
-    if (!eligibleEmails.has(email)) return 'skip';
+    if (eligibleEmails && !eligibleEmails.has(email)) return 'skip';
 
     const entry = state.pipelineProgress[email] || { persona: isUniversal ? 'universal' : 'medico', step: 0, lastSentAt: 0, completed: false };
     // No modo universal (todos os públicos), contatos anteriormente pulados só por pj_blocked voltam a ser elegíveis se nunca receberam e-mail
@@ -815,7 +846,7 @@ export async function runMultiPipelineBatch(maxPerRun = 1, options = {}) {
     }
 
     const stepLabel = isUniversal ? 'CONVITE UNIVERSAL' : `ETAPA ${nextStep}/3`;
-    log(`📤 Disparando [${stepLabel}] para ${built.salutation || 'contato'} (${state.dailyBrevoCount + 1}/${DAILY_BREVO_LIMIT} hoje)...`);
+    log(`📤 Disparando [${stepLabel}] para ${built.salutation || 'contato'} (${state.dailyBrevoCount + 1}/${dailyLimit} hoje)...`);
     const res = await sendTransactionalEmail(email, built.salutation || doc.name, built.subject, built.htmlContent, built.textContent, nowDate);
 
     if (res.ok) {
@@ -846,7 +877,7 @@ export async function runMultiPipelineBatch(maxPerRun = 1, options = {}) {
         status: 'invited',
       });
 
-      log(`✅ [${stepLabel}] Enviado via ${res.provider}! Total hoje: ${state.dailyBrevoCount}/${DAILY_BREVO_LIMIT}`);
+      log(`✅ [${stepLabel}] Enviado via ${res.provider}! Total hoje: ${state.dailyBrevoCount}/${dailyLimit}`);
       return 'sent';
     }
 
@@ -867,7 +898,7 @@ export async function runMultiPipelineBatch(maxPerRun = 1, options = {}) {
 
   async function processLocalPool() {
     for (const doc of localDoctors) {
-      if (processedInThisRun >= maxPerRun || state.dailyBrevoCount >= DAILY_BREVO_LIMIT) break;
+      if (processedInThisRun >= maxPerRun || state.dailyBrevoCount >= dailyLimit) break;
       const outcome = await evaluateAndMaybeSend(doc);
       if (outcome === 'stop') break;
     }
@@ -880,7 +911,7 @@ export async function runMultiPipelineBatch(maxPerRun = 1, options = {}) {
     let scanned = 0;
     while (
       processedInThisRun < maxPerRun &&
-      state.dailyBrevoCount < DAILY_BREVO_LIMIT &&
+      state.dailyBrevoCount < dailyLimit &&
       !providerBlocked &&
       scanned < maxCrmScanPerRun
     ) {
@@ -903,12 +934,12 @@ export async function runMultiPipelineBatch(maxPerRun = 1, options = {}) {
   const useCrmFirst = Boolean(options.prioritizeCrmList ?? prioritizeCrmList) || isUniversal;
   if (useCrmFirst) {
     await processBrevoCrmList();
-    if (!providerBlocked && processedInThisRun < maxPerRun && state.dailyBrevoCount < DAILY_BREVO_LIMIT) {
+    if (!providerBlocked && processedInThisRun < maxPerRun && state.dailyBrevoCount < dailyLimit) {
       await processLocalPool();
     }
   } else {
     await processLocalPool();
-    if (!providerBlocked && processedInThisRun < maxPerRun && state.dailyBrevoCount < DAILY_BREVO_LIMIT) {
+    if (!providerBlocked && processedInThisRun < maxPerRun && state.dailyBrevoCount < dailyLimit) {
       await processBrevoCrmList();
     }
   }
@@ -944,11 +975,13 @@ export async function startPipelineDaemon() {
     else readyNowCount++;
   }
 
+  const dailyLimit = getDailyBrevoLimit();
+  const activeCadenceSec = Math.round((isCrmProspectingEnabled() ? Math.max(60_000, Number(process.env.BREVO_CADENCE_MS || 60_000)) : CADENCE_MS) / 1000);
   log('========================================================================');
-  log(`🚀 AGENTE BREVO MULTI-PIPELINE INICIADO (PM2 COMPATÍVEL | COTA: ${DAILY_BREVO_LIMIT}/DIA)`);
-  log(`🔑 SEND_KEY=${env.sendKey ? 'OK' : 'AUSENTE'} | CRM_KEY=${env.crmKey ? 'OK' : 'AUSENTE'} | Remetente=${env.senderEmail} | ReplyTo=${env.replyToEmail} | Modo=${env.universalInviteMode ? 'UNIVERSAL (todos os públicos /v3/contacts)' : `MÉDICOS (Lista #${env.listId})`} | PriorizarListaCRM=${env.prioritizeCrmList}`);
+  log(`🚀 AGENTE BREVO MULTI-PIPELINE INICIADO (PM2 COMPATÍVEL | COTA: ${dailyLimit}/DIA)`);
+  log(`🔑 SEND_KEY=${env.sendKey ? 'OK' : 'AUSENTE'} | CRM_KEY=${env.crmKey ? 'OK' : 'AUSENTE'} | Remetente=${env.senderEmail} | ReplyTo=${env.replyToEmail} | Modo=${env.universalInviteMode ? 'UNIVERSAL (todos os públicos /v3/contacts)' : `MÉDICOS (Lista #${env.listId})`} | PriorizarListaCRM=${env.prioritizeCrmList} | ProspeccaoCRM=${isCrmProspectingEnabled()}`);
   log(`🕒 Agora em BRT: ${brt.weekdayShort} ${String(brt.hour).padStart(2, '0')}:${String(brt.minute).padStart(2, '0')} | Janela (${env.outreachHours || 'Seg–Sáb 09h–19h BRT'}): ${isEmailScheduleAllowed() ? 'ABERTA' : 'FECHADA'}`);
-  log(`⏱️ Cadência suave: 1 e-mail a cada ${Math.round(CADENCE_MS / 1000)}s | Cota hoje: ${state.dailyBrevoCount}/${DAILY_BREVO_LIMIT}`);
+  log(`⏱️ Cadência suave: 1 e-mail a cada ${activeCadenceSec}s | Cota hoje: ${state.dailyBrevoCount}/${dailyLimit}`);
   log(`📋 Base local: ${pool.length} únicos | Prontos agora: ${readyNowCount} | Aguardando 48h: ${waiting48hCount} | Concluídos/descartados: ${completedCount}`);
   if (state.lastProviderBlockedReason) {
     log(`⚠️ Último bloqueio Brevo registrado: ${state.lastProviderBlockedReason}`);
@@ -967,7 +1000,7 @@ export async function startPipelineDaemon() {
         continue;
       }
       if (result.processed > 0) {
-        await sleep(randomOutreachGapMs());
+        await sleep(getNextSendDelayMs());
       } else {
         log('ℹ️ Nenhum e-mail elegível agora (aguardando cadência de 48h ou novos leads). Nova checagem em 15 min...');
         await sleep(15 * 60 * 1000);

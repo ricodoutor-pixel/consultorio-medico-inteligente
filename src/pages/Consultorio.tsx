@@ -281,6 +281,9 @@ const Consultorio = () => {
           </button>
           <div className="w-full -mx-4 sm:mx-0"><FrogMoodBanner /></div>
           <div className="w-full">
+            <ScreenMirrorPanel userId={account.user?.id ?? null} signingOut={account.signingOut} />
+          </div>
+          <div className="w-full">
             <ProfileAvatarCard
               userId={profile?.id}
               fullName={profile?.full_name || doctor.name || "Médico"}
@@ -291,7 +294,6 @@ const Consultorio = () => {
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <ScreenMirrorPanel userId={account.user?.id ?? null} signingOut={account.signingOut} />
             <button 
               onClick={() => window.history.back()}
               className="px-3 py-1.5 rounded-xl bg-muted/60 hover:bg-muted text-foreground font-bold text-xs flex items-center gap-1 transition-colors"

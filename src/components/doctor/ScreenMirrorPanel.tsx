@@ -74,8 +74,8 @@ export function ScreenMirrorPanel({ userId, signingOut = false }: Props) {
   if (!userId || signingOut) return null;
 
   return <>
-    <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-      <Monitor size={16} className="mr-2" /> Espelhamento
+    <Button variant="outline" className="w-full sm:w-auto" onClick={() => setOpen(true)}>
+      <Monitor size={16} className="mr-2" /> Abrir espelhamento
     </Button>
     <Dialog open={open} onOpenChange={value => {
       if (!value) { stop(); setError(''); }

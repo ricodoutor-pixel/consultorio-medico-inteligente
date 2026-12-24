@@ -34,7 +34,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { InteractiveTour3DModal, openGlobalTour } from "@/components/InteractiveTour3DModal";
 import { DoctorShareLinks } from "@/components/doctor/DoctorShareLinks";
-import { ScreenMirrorPanel } from "@/components/doctor/ScreenMirrorPanel";
 import { useAccount } from "@/contexts/AccountContext";
 
 const Consultorio = () => {
@@ -381,7 +380,9 @@ const Consultorio = () => {
                 </span>
               )}
             </button>
-            <ScreenMirrorPanel userId={account.user?.id ?? null} signingOut={account.signingOut} />
+            <Button asChild variant="outline" className="w-auto rounded-full">
+              <Link to="/espelhamento">Abrir espelhamento</Link>
+            </Button>
           </div>
         </div>
       )}

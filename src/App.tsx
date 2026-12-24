@@ -220,6 +220,7 @@ const AdminMonitoramento = lazyWithRecovery(() => import("./pages/AdminMonitoram
 const QuizTriagem = lazyWithRecovery(() => import("./pages/QuizTriagem"), { sourceRef: "/quiz-triagem" });
 const CondicaoTratamento = lazyWithRecovery(() => import("./pages/CondicaoTratamento"), { sourceRef: "/condicao" });
 const Consultorio = lazyWithRecovery(() => import("./pages/Consultorio"), { sourceRef: "/consultorio" });
+const Espelhamento = lazyWithRecovery(() => import("./pages/Espelhamento"), { sourceRef: "/espelhamento" });
 const FastTrackCheckout = lazyWithRecovery(() => import("./pages/FastTrackCheckout"), { sourceRef: "/checkout/fast-track" });
 const PlanosTratamento = lazyWithRecovery(() => import("./pages/PlanosTratamento"), { sourceRef: "/planos-tratamento" });
 const AffiliateDashboard = lazyWithRecovery(() => import("./pages/AffiliateDashboard"), { sourceRef: "/afiliados/dashboard" });
@@ -593,6 +594,8 @@ const App = () => (
                 <Route path="/quiz" element={<QuizTriagem />} />
                 <Route path="/condicao/:condicao" element={<CondicaoTratamento />} />
                 <Route path="/consultorio" element={<PrivateRoute><Consultorio /></PrivateRoute>} />
+                <Route path="/espelhamento" element={<Espelhamento />} />
+                <Route path="/espelhamento/celular" element={<Espelhamento />} />
                 <Route path="/configuracoes-medico" element={<PrivateRoute><ConfiguracoesMedico /></PrivateRoute>} />
                 <Route path="/atualizar-documentos-medico" element={<PrivateRoute><AtualizarDocumentosMedico /></PrivateRoute>} />
                 <Route path="/checkout/fast-track" element={<FastTrackCheckout />} />

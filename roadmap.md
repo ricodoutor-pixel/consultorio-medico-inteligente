@@ -2,7 +2,9 @@
 
 ## Espelhamento assistido — 23/12/2026
 - [x] Mover Abrir espelhamento para imediatamente depois do sino, conforme imagem do proprietário (24/12)
-- [ ] Conectar Android e iPhone reais: escanear QR no consultório → autorizar compartilhamento no celular → exibir tela na página. Aguarda escolha entre atualizar o projeto para adicionar aplicativo móvel aqui ou usar projeto separado; captura e controle precisam de validação própria
+- [x] Criar página /espelhamento com janela quadrada, QR de instruções explicitamente sem pareamento e acesso ao lado do sino (24/12)
+- [x] Explicar autorização: desbloqueio não concede acesso ao agente; exigir confirmação específica de compartilhamento e controle, com encerramento acessível
+- [ ] Conectar Android e iPhone reais: atualização autorizada pelo proprietário; preflight anterior falhou na configuração pública do blog. Transmissão nativa e controle pelo Claude continuam sem integração; QR atual abre apenas instruções e não concede acesso
 - [x] Teste de 24/12: janela real isolada com captura simulada — abertura, prévia, ocultar/mostrar, encerramento e cancelamento aprovados; 6 testes de segurança passaram. Acesso automático à conta recusado pelo serviço, sem homologação no consultório autenticado
 - [x] Adicionar primeira etapa local no Consultório, sem QR fictício, controle remoto, IA sobre imagens ou cobrança
 - [x] Verificar autorização, cancelamento, fim da captura, autorização tardia, fechamento e saída simulada: 6 testes e navegador com stream de teste

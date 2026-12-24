@@ -93,7 +93,7 @@ A ordem importa: sem a migração, a página avisa que o espelhamento ainda não
 3. **TURN:** `infra/turn/README.md`. Sem ele, a transmissão funciona no mesmo Wi-Fi e em parte das redes diferentes.
 4. **Claude:** só depois de definir conta e custo, como descrito acima.
 
-Atenção ao enviar para a `main`: mudanças em `supabase/functions/**` ou `supabase/migrations/**` disparam `deploy-supabase.yml`, que tenta reimplantar todas as funções e grava `JITSI_DOMAIN="meet.jit.si"`. Esse fluxo não aplica migrações.
+Atenção ao enviar para a `main`: mudanças em `supabase/functions/**` ou `supabase/migrations/**` disparam `deploy-supabase.yml`, que tenta reimplantar todas as funções e grava `JITSI_DOMAIN="meet.jit.si"`. Esse fluxo não aplica migrações. Em 24/12/2026 nenhum fluxo do GitHub chega a rodar, porque a conta está bloqueada por uma pendência de cobrança; quando ela for resolvida, este aviso volta a valer.
 
 ## Compilar o aplicativo
 

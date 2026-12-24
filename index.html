@@ -100,6 +100,19 @@
     </script>
 
     <script>
+      // Espelhamento, página do celular: o código do QR sai do endereço antes de qualquer medição carregar e fica só
+      // nesta aba, com a hora da leitura (quem lê: mirrorCodeOnPhone, em src/lib/phone-mirror.ts).
+      if (location.pathname.indexOf('/espelhamento/celular') === 0 && location.hash.length > 1) {
+        try {
+          if ((sessionStorage.getItem('espelho:qr') || '').split('#')[1] !== location.hash.slice(1)) {
+            sessionStorage.setItem('espelho:qr', Date.now() + location.hash);
+          }
+          history.replaceState(null, '', location.pathname + location.search);
+        } catch (e) { /* armazenamento bloqueado: o código continua no endereço */ }
+      }
+    </script>
+
+    <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
 

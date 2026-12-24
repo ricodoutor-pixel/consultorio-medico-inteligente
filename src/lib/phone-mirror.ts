@@ -1,215 +1,299 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { publicChannel } from "@/lib/realtime-channels";
 
 /**
- * Phone → computer mirroring over WebRTC, paired by a one-use QR token.
- * Realtime is used only for the handshake; video goes peer to peer and is never stored,
- * recorded or sent to any agent. Nothing here can control the phone.
+ * Computador: mostra o QR Code, espera o aplicativo Android e exibe a tela que ele transmite.
+ * Quem decide permissão, prazo e uso único é o servidor (supabase/migrations/20261224200000_phone_mirror.sql).
+ * O vídeo vem direto do celular por WebRTC, sem gravação; por aqui passa só a negociação da conexão.
  */
-export type MirrorSource = "screen" | "camera";
-export type MirrorHostState = "preparing" | "waiting" | "connecting" | "live" | "ended" | "error";
-export type MirrorPhoneState = "idle" | "connecting" | "live" | "ended" | "denied" | "no-host" | "error";
+export type MirrorPhase = "preparing" | "waiting" | "connecting" | "live" | "reconnecting" | "ended";
 
-const TOKEN_RE = /^[a-f0-9]{32}$/;
-const ICE_SERVERS: RTCIceServer[] = [{ urls: "stun:stun.l.google.com:19302" }];
-const ANSWER_TIMEOUT_MS = 20_000;
-
-export function createMirrorToken(): string {
-  const bytes = new Uint8Array(new ArrayBuffer(16));
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+export interface AssistAccess {
+  url: string;
+  session: string;
 }
 
-export function isValidMirrorToken(value: unknown): value is string {
-  return typeof value === "string" && TOKEN_RE.test(value);
+export interface MirrorState {
+  phase: MirrorPhase;
+  /** Código do QR. Só existe enquanto ainda pode ser lido. */
+  code: string | null;
+  /** Número igual nos dois aparelhos: confirma que é este computador. */
+  verifyCode: string | null;
+  stream: MediaStream | null;
+  /** O proprietário ligou a assistência do Claude no servidor. */
+  assistAvailable: boolean;
+  /** Preenchido só enquanto a pessoa autoriza o Claude no celular. */
+  assist: AssistAccess | null;
+  endReason: string | null;
 }
 
-/** Token travels in the hash so it never reaches servers or analytics. */
-export function mirrorPhoneUrl(origin: string, token: string): string {
-  return `${origin}/espelhamento/celular#s=${token}`;
+export const MIRROR_START: MirrorState = {
+  phase: "preparing", code: null, verifyCode: null, stream: null, assistAvailable: false, assist: null, endReason: null,
+};
+
+export const MIRROR_APP_ID = "br.com.plantayraiz.espelho";
+const CODE_RE = /^[a-f0-9]{32}$/;
+
+/** O código vai depois do #: não chega a servidores, registros de acesso nem ao Analytics. */
+export function mirrorPhoneUrl(origin: string, code: string): string {
+  return `${origin}/espelhamento/celular#s=${code}`;
 }
 
-export function mirrorTokenFromHash(hash: string): string | null {
+export function mirrorCodeFromHash(hash: string): string | null {
   const value = new URLSearchParams(hash.replace(/^#/, "")).get("s");
-  return isValidMirrorToken(value) ? value : null;
+  return value && CODE_RE.test(value) ? value : null;
 }
 
-export function mirrorChannelName(token: string): string {
-  return publicChannel(`mirror:${token}`);
+/**
+ * No celular: código lido pela câmera e a hora da leitura. O index.html já o tirou do endereço, antes de qualquer
+ * medição carregar, e o guardou só nesta aba: voltar aqui depois de instalar o aplicativo não o perde.
+ */
+export function mirrorCodeOnPhone(hash: string): { code: string; readAt: number } | null {
+  // Outro QR Code lido com esta página já aberta.
+  const fresh = mirrorCodeFromHash(hash);
+  if (fresh) return { code: fresh, readAt: Date.now() };
+  try {
+    const [readAt, stored = ""] = (sessionStorage.getItem("espelho:qr") ?? "").split("#");
+    const code = mirrorCodeFromHash(stored);
+    return code ? { code, readAt: Number(readAt) } : null;
+  } catch {
+    return null; // navegador que bloqueia o armazenamento: basta ler o QR Code de novo
+  }
 }
 
-/** One phone per QR: the first valid offer locks the session, every later one is ignored. */
-export function shouldAcceptOffer(lockedPeer: string | null, peerId: unknown): peerId is string {
-  return lockedPeer === null && isValidMirrorToken(peerId);
+/**
+ * Abre o aplicativo instalado com o código desta página. Sem o aplicativo, o Chrome volta para cá, nas instruções
+ * de instalação e com o mesmo código: o Android não guarda sozinho o endereço da primeira leitura.
+ */
+export function mirrorAppIntent(origin: string, code: string): string {
+  const fallback = encodeURIComponent(`${origin}/espelhamento/celular?instalar=1#s=${code}`);
+  return `intent://parear?s=${code}#Intent;scheme=plantayraizespelho;package=${MIRROR_APP_ID};S.browser_fallback_url=${fallback};end`;
 }
 
-export function phoneScreenShareSupported(): boolean {
-  return typeof navigator !== "undefined" && typeof navigator.mediaDevices?.getDisplayMedia === "function";
+type Signal =
+  | { id: number; kind: "offer"; payload: { sdp: string } }
+  | { id: number; kind: "ice"; payload: { candidates: RTCIceCandidateInit[] } };
+
+// Respostas das funções SQL. Recusa esperada vem em `error`, sem os outros campos.
+interface CreateReply { error?: string; session: string; code: string; verify_code: string }
+interface SendReply { error?: string; reason: string }
+interface PollReply {
+  error?: string;
+  status: "waiting" | "paired" | "ended";
+  reason: string;
+  signals: Signal[];
+  assist_available: boolean;
+  assist_url?: string;
+  ice?: RTCIceServer[];
 }
 
-function waitForIce(pc: RTCPeerConnection, timeoutMs = 2500): Promise<void> {
-  if (pc.iceGatheringState === "complete") return Promise.resolve();
-  return new Promise(resolve => {
-    const done = () => { clearTimeout(timer); pc.removeEventListener("icegatheringstatechange", check); resolve(); };
-    const check = () => { if (pc.iceGatheringState === "complete") done(); };
-    const timer = setTimeout(done, timeoutMs);
-    pc.addEventListener("icegatheringstatechange", check);
-  });
+export interface MirrorDeps {
+  rpc: <T>(name: string, args?: Record<string, unknown>) => Promise<T>;
+  createPeer: (config: RTCConfiguration) => RTCPeerConnection;
 }
 
-type Channel = ReturnType<typeof supabase.channel>;
+const REAL: MirrorDeps = {
+  async rpc(name, args) {
+    // As funções ainda não estão em types.ts, que é gerado e não deve ser editado à mão.
+    const { data, error } = await (supabase as unknown as SupabaseClient).rpc(name, args);
+    if (error) throw error;
+    return data;
+  },
+  createPeer: config => new RTCPeerConnection(config),
+};
 
-function subscribed(channel: Channel): Promise<void> {
-  return new Promise((resolve, reject) => {
-    channel.subscribe(status => {
-      if (status === "SUBSCRIBED") resolve();
-      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") reject(new Error(status));
-    });
-  });
-}
+const PAIRING_POLL_MS = 1_000;
+const LIVE_POLL_MS = 4_000;
+const SILENCE_LIMIT_MS = 25_000;
+const RECONNECT_LIMIT_MS = 25_000;
+const CANDIDATE_BATCH_MS = 200;
+const MAX_CANDIDATES = 20;
+const GOODBYE_MS = 300;
 
-/** Computer side: waits for one phone and shows what it sends. */
+/** Uma sessão, do QR Code ao fim. Não se reutiliza: terminou, só com outro QR Code. */
 export class MirrorHost {
-  private channel: Channel | null = null;
+  private state = MIRROR_START;
+  private session: string | null = null;
+  private cursor = 0;
+  private over = false;
   private pc: RTCPeerConnection | null = null;
-  private locked: string | null = null;
-  private closed = false;
+  private channel: RTCDataChannel | null = null;
+  private lastContact = 0;
+  private downSince: number | null = null;
+  private candidates: RTCIceCandidateInit[] = [];
+  private outbox: { kind: "answer" | "ice"; payload: unknown }[] = [];
+  private flushing = false;
+  private polling = false;
+  private pollTimer?: ReturnType<typeof setTimeout>;
+  private watchTimer?: ReturnType<typeof setInterval>;
 
-  constructor(
-    private readonly token: string,
-    private readonly onState: (state: MirrorHostState) => void,
-    private readonly onStream: (stream: MediaStream | null) => void,
-  ) {}
+  constructor(private readonly onState: (state: MirrorState) => void, private readonly deps: MirrorDeps = REAL) {}
 
-  start() {
-    const channel = supabase.channel(mirrorChannelName(this.token), { config: { broadcast: { self: false } } });
-    this.channel = channel;
-    channel
-      .on("broadcast", { event: "offer" }, ({ payload }) => { void this.handleOffer(payload); })
-      .on("broadcast", { event: "bye" }, ({ payload }) => { if (this.locked && payload?.peer === this.locked) this.finish("ended"); });
-    subscribed(channel).then(
-      () => { if (!this.closed) this.onState("waiting"); },
-      () => { if (!this.closed) this.finish("error"); },
-    );
-  }
-
-  private async handleOffer(payload: any) {
-    if (this.closed || !shouldAcceptOffer(this.locked, payload?.peer) || !payload?.sdp) return;
-    this.locked = payload.peer;
-    this.onState("connecting");
+  async start(): Promise<void> {
+    let reply: CreateReply;
     try {
-      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
-      this.pc = pc;
-      pc.ontrack = event => {
-        if (this.closed) return;
-        this.onStream(event.streams[0] ?? new MediaStream([event.track]));
-        this.onState("live");
-      };
-      pc.onconnectionstatechange = () => {
-        if (["failed", "disconnected", "closed"].includes(pc.connectionState)) this.finish("ended");
-      };
-      await pc.setRemoteDescription(payload.sdp);
-      await pc.setLocalDescription(await pc.createAnswer());
-      await waitForIce(pc);
-      if (this.closed) return;
-      await this.channel?.send({ type: "broadcast", event: "answer", payload: { peer: this.locked, sdp: pc.localDescription } });
-    } catch {
-      this.finish("error");
-    }
-  }
-
-  private finish(state: MirrorHostState) {
-    if (this.closed) return;
-    this.close();
-    this.onState(state);
-  }
-
-  /** Ends the session; the token cannot be reused afterwards. */
-  close() {
-    if (this.closed) return;
-    this.closed = true;
-    if (this.locked) void this.channel?.send({ type: "broadcast", event: "bye", payload: { peer: this.locked } });
-    this.pc?.close();
-    this.pc = null;
-    this.onStream(null);
-    const channel = this.channel;
-    this.channel = null;
-    if (channel) setTimeout(() => { void supabase.removeChannel(channel); }, 300);
-  }
-}
-
-/** Phone side: transmits only after an explicit tap, and stops on demand. */
-export class MirrorPhone {
-  private readonly peer = createMirrorToken();
-  private channel: Channel | null = null;
-  private pc: RTCPeerConnection | null = null;
-  private stream: MediaStream | null = null;
-  private active = false;
-
-  constructor(private readonly token: string, private readonly onState: (state: MirrorPhoneState) => void) {}
-
-  /** Must be called from a tap: the browser shows its own permission prompt. */
-  async start(source: MirrorSource) {
-    if (this.active) return;
-    this.active = true;
-    try {
-      this.stream = source === "screen"
-        ? await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false })
-        : await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-    } catch {
-      this.active = false;
-      this.onState("denied");
-      return;
-    }
-    if (!this.active) { this.stopTracks(); return; }
-    this.onState("connecting");
-    try {
-      const channel = supabase.channel(mirrorChannelName(this.token), { config: { broadcast: { self: false } } });
-      this.channel = channel;
-      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
-      this.pc = pc;
-      const answer = new Promise<RTCSessionDescriptionInit>((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error("no-host")), ANSWER_TIMEOUT_MS);
-        channel.on("broadcast", { event: "answer" }, ({ payload }) => {
-          if (payload?.peer === this.peer && payload?.sdp) { clearTimeout(timer); resolve(payload.sdp); }
-        });
-      });
-      channel.on("broadcast", { event: "bye" }, ({ payload }) => { if (payload?.peer === this.peer) this.end("ended", false); });
-      await subscribed(channel);
-      this.stream.getTracks().forEach(track => {
-        pc.addTrack(track, this.stream!);
-        track.addEventListener("ended", () => this.end("ended"));
-      });
-      pc.onconnectionstatechange = () => {
-        if (pc.connectionState === "connected") this.onState("live");
-        if (["failed", "closed"].includes(pc.connectionState)) this.end("ended");
-      };
-      await pc.setLocalDescription(await pc.createOffer());
-      await waitForIce(pc);
-      await channel.send({ type: "broadcast", event: "offer", payload: { peer: this.peer, sdp: pc.localDescription } });
-      await pc.setRemoteDescription(await answer);
+      reply = await this.deps.rpc<CreateReply>("phone_mirror_create");
     } catch (error) {
-      this.end((error as Error)?.message === "no-host" ? "no-host" : "error");
+      // PGRST202: a migração do espelhamento ainda não foi aplicada neste servidor.
+      return this.finish((error as { code?: string })?.code === "PGRST202" ? "unavailable" : "offline", false);
+    }
+    if (reply.error) return this.finish(reply.error, false);
+    // Fechou a página enquanto o servidor respondia: o QR que ninguém verá não pode ficar valendo.
+    if (this.over) return void this.tell(reply.session, "computer_stopped");
+    this.session = reply.session;
+    this.lastContact = Date.now();
+    this.update({ phase: "waiting", code: reply.code, verifyCode: reply.verify_code });
+    this.watchTimer = setInterval(() => this.watch(), 1_000);
+    void this.poll();
+  }
+
+  /** Encerra nos dois lados e no servidor. */
+  close(reason: "computer_stopped" | "signed_out" = "computer_stopped"): void {
+    this.finish(reason, true);
+  }
+
+  /** Uma consulta por vez: quem chama durante outra só espera a próxima, que já usa o intervalo certo. */
+  private async poll(): Promise<void> {
+    if (this.polling || this.over) return;
+    this.polling = true;
+    clearTimeout(this.pollTimer);
+    let reply: PollReply | null = null;
+    try {
+      await this.flush();
+      if (!this.over) reply = await this.deps.rpc<PollReply>("phone_mirror_host_poll", { p_session: this.session, p_after: this.cursor });
+    } catch {
+      // Sem rede: tenta de novo na próxima; watch() encerra se o silêncio passar do limite.
+    }
+    if (reply && !this.over) {
+      if (reply.status === "ended") this.finish(reply.reason, false);
+      else if (reply.error) this.finish("connection_lost", false);
+      else await this.receive(reply).catch(() => this.finish("browser_error", true));
+    }
+    this.polling = false;
+    if (this.over) return;
+    this.pollTimer = setTimeout(() => void this.poll(), this.state.phase === "live" ? LIVE_POLL_MS : PAIRING_POLL_MS);
+  }
+
+  private async receive(reply: PollReply): Promise<void> {
+    this.lastContact = Date.now();
+    if (reply.assist_available !== this.state.assistAvailable || reply.assist_url !== this.state.assist?.url) {
+      this.update({ assistAvailable: reply.assist_available, assist: reply.assist_url ? { url: reply.assist_url, session: this.session! } : null });
+    }
+    if (reply.status === "paired" && this.state.phase === "waiting") this.update({ phase: "connecting", code: null });
+    for (const signal of reply.signals) {
+      this.cursor = Math.max(this.cursor, signal.id);
+      if (signal.kind === "offer") await this.answer(signal.id, signal.payload.sdp, reply.ice ?? []);
+      if (signal.kind === "ice") {
+        for (const candidate of signal.payload.candidates) await this.pc?.addIceCandidate(candidate).catch(() => {});
+      }
+      if (this.over) return;
     }
   }
 
-  stop() { this.end("ended"); }
-
-  private stopTracks() {
-    this.stream?.getTracks().forEach(track => track.stop());
-    this.stream = null;
+  /** A primeira oferta abre a conexão; as seguintes a refazem quando o celular troca de rede. */
+  private async answer(offer: number, sdp: string, iceServers: RTCIceServer[]): Promise<void> {
+    const pc = this.pc ?? this.connect(iceServers);
+    await pc.setRemoteDescription({ type: "offer", sdp });
+    if (this.over) return;
+    await pc.setLocalDescription(await pc.createAnswer());
+    this.outbox = this.outbox.filter(message => message.kind !== "answer");
+    this.outbox.push({ kind: "answer", payload: { sdp: pc.localDescription!.sdp, offer } });
+    await this.flush().catch(() => {});
   }
 
-  private end(state: MirrorPhoneState, notify = true) {
-    if (!this.active) return;
-    this.active = false;
-    if (notify) void this.channel?.send({ type: "broadcast", event: "bye", payload: { peer: this.peer } });
-    this.stopTracks();
-    this.pc?.close();
-    this.pc = null;
-    const channel = this.channel;
-    this.channel = null;
-    if (channel) setTimeout(() => { void supabase.removeChannel(channel); }, 300);
-    this.onState(state);
+  private connect(iceServers: RTCIceServer[]): RTCPeerConnection {
+    const pc = this.deps.createPeer({ iceServers });
+    this.pc = pc;
+    pc.ontrack = ({ track, streams }) => this.update({ stream: streams[0] ?? new MediaStream([track]) });
+    pc.ondatachannel = ({ channel }) => {
+      this.channel = channel;
+      channel.onmessage = ({ data }) => {
+        try {
+          if (typeof data === "string" && data.length < 4096 && JSON.parse(data)?.t === "bye") this.finish("phone_stopped", true);
+        } catch { /* mensagem desconhecida */ }
+      };
+    };
+    pc.onicecandidate = ({ candidate }) => {
+      if (!candidate?.candidate || this.over) return;
+      this.candidates.push({ candidate: candidate.candidate, sdpMid: candidate.sdpMid, sdpMLineIndex: candidate.sdpMLineIndex });
+      if (this.candidates.length === 1) setTimeout(() => this.sendCandidates(), CANDIDATE_BATCH_MS);
+    };
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === "connected") {
+        this.downSince = null;
+        this.update({ phase: "live" });
+      } else if (["disconnected", "failed"].includes(pc.connectionState) && this.state.phase === "live") {
+        this.downSince = Date.now();
+        this.update({ phase: "reconnecting" });
+        // A nova oferta do celular chega pelo servidor: volta a consultar a cada segundo.
+        void this.poll();
+      }
+    };
+    return pc;
+  }
+
+  private sendCandidates(): void {
+    while (this.candidates.length) {
+      this.outbox.push({ kind: "ice", payload: { candidates: this.candidates.splice(0, MAX_CANDIDATES) } });
+    }
+    this.flush().catch(() => {});
+  }
+
+  /** Envia na ordem. Sem rede, lança e a mensagem fica na fila para a próxima consulta. */
+  private async flush(): Promise<void> {
+    if (this.flushing) return;
+    this.flushing = true;
+    try {
+      while (this.outbox.length && !this.over) {
+        const message = this.outbox[0];
+        const reply = await this.deps.rpc<SendReply>("phone_mirror_host_send", { p_session: this.session, p_kind: message.kind, p_payload: message.payload });
+        this.outbox = this.outbox.filter(other => other !== message);
+        if (reply.error && !this.over) return this.finish(reply.error === "not_paired" ? reply.reason : "browser_error", reply.error !== "not_paired");
+      }
+    } finally {
+      this.flushing = false;
+    }
+  }
+
+  /** Nada fica ativo em silêncio: sem servidor ou sem o celular, encerra sozinho. */
+  private watch(): void {
+    const now = Date.now();
+    if (now - this.lastContact > SILENCE_LIMIT_MS || (this.downSince !== null && now - this.downSince > RECONNECT_LIMIT_MS)) {
+      this.finish("connection_lost", true);
+    }
+  }
+
+  private update(change: Partial<MirrorState>): void {
+    if (this.over) return;
+    this.state = { ...this.state, ...change };
+    this.onState(this.state);
+  }
+
+  private finish(reason: string, tellServer: boolean): void {
+    if (this.over) return;
+    this.over = true;
+    this.state.stream?.getTracks().forEach(track => track.stop());
+    this.state = { ...this.state, phase: "ended", stream: null, code: null, assist: null, endReason: reason };
+    this.onState(this.state);
+    clearTimeout(this.pollTimer);
+    clearInterval(this.watchTimer);
+    try {
+      if (this.channel?.readyState === "open") this.channel.send('{"t":"bye"}');
+    } catch { /* canal já fechado: o celular fica sabendo pelo servidor */ }
+    const pc = this.pc;
+    if (pc) setTimeout(() => pc.close(), GOODBYE_MS);
+    if (tellServer && this.session) void this.tell(this.session, reason);
+  }
+
+  private async tell(session: string, reason: string): Promise<void> {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        await this.deps.rpc("phone_mirror_host_end", { p_session: session, p_reason: reason });
+        return;
+      } catch {
+        await new Promise(resolve => setTimeout(resolve, 1_000));
+      }
+    }
+    // Se nada chegar, o servidor encerra em 30 segundos sem notícia deste computador.
   }
 }

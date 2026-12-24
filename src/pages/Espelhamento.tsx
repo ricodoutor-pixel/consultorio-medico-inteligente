@@ -5,7 +5,9 @@ import { ArrowLeft, Download, ShieldCheck, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/contexts/AccountContext";
 import { MirrorAssist } from "@/components/doctor/MirrorAssist";
+import { AimLayer, MirrorControl } from "@/components/doctor/MirrorControl";
 import { ScreenMirrorPanel } from "@/components/doctor/ScreenMirrorPanel";
+import { useCommanding, type SendOrder } from "@/hooks/useCommanding";
 import {
   MIRROR_START, MirrorHost, mirrorAppIntent, mirrorCodeOnPhone, mirrorPhoneUrl, type MirrorPhase, type MirrorState,
 } from "@/lib/phone-mirror";
@@ -23,6 +25,8 @@ const STATUS: Record<MirrorPhase, string> = {
   reconnecting: "A rede oscilou. Reconectando…",
   ended: "Sem transmissão",
 };
+/** Conectado, mas sem quadro novo: ainda não chegou nenhum, ou a imagem parou. */
+const NO_PICTURE = "Conectado. Esperando a imagem do celular…";
 
 const END_TEXT: Record<string, string> = {
   computer_stopped: "Você encerrou a transmissão.",
@@ -71,25 +75,31 @@ function useMirrorHost(userId: string, signingOut: boolean) {
   return {
     state,
     stop: () => host.current?.close(),
+    order: ((order, picture) => host.current!.order(order, picture)) as SendOrder,
     renew: () => { renewals.current = 0; setRound(value => value + 1); },
   };
 }
 
 function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean }) {
-  const { state, stop, renew } = useMirrorHost(userId, signingOut);
-  const { phase, stream, code, verifyCode, endReason } = state;
+  const { state, stop, renew, order } = useMirrorHost(userId, signingOut);
+  const { phase, stream, pictured, code, verifyCode, endReason } = state;
+  const commanding = useCommanding(state.control, order);
   const video = useRef<HTMLVideoElement>(null);
   const showVideo = stream !== null && (phase === "live" || phase === "reconnecting");
+  const live = phase === "live" && pictured;
 
   return <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(240px,0.55fr)]">
     {/* A janela é sempre quadrada e nunca mais alta que a tela. "Encerrar" fica acima dela, longe dos avisos do rodapé. */}
     <div className="mx-auto w-full space-y-4" style={{ maxWidth: "max(18rem, calc(100dvh - 16rem))" }}>
       <div className="flex min-h-10 flex-wrap items-center justify-between gap-3">
-        <p role="status" className="rounded-full border border-border px-3 py-1 text-sm">{STATUS[phase]}</p>
+        <p role="status" className="rounded-full border border-border px-3 py-1 text-sm">{phase === "live" && !live ? NO_PICTURE : STATUS[phase]}</p>
         {["connecting", "live", "reconnecting"].includes(phase) && <Button variant="destructive" onClick={stop}>Encerrar transmissão</Button>}
       </div>
       <section aria-label="Janela de espelhamento" className="relative aspect-square overflow-hidden rounded-2xl border border-border bg-card">
-        {showVideo ? <PhoneVideo stream={stream} video={video} stale={phase === "reconnecting"} /> : <div className="flex h-full overflow-auto p-5">
+        {showVideo ? <>
+          <PhoneVideo stream={stream} video={video} stale={!live} />
+          {live && commanding.on && <AimLayer video={video} command={commanding.command} />}
+        </> : <div className="flex h-full overflow-auto p-5">
           <div className="m-auto flex flex-col items-center gap-3 text-center">
             {phase === "waiting" && code && <PairingCode code={code} verifyCode={verifyCode} />}
             {phase === "connecting" && <>
@@ -109,6 +119,7 @@ function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean 
     </div>
 
     <div className="space-y-6">
+      {showVideo && state.control && <MirrorControl {...commanding} />}
       {showVideo && state.assistAvailable && <MirrorAssist access={state.assist} video={() => video.current} />}
       <aside className="space-y-5 rounded-2xl border border-border bg-card p-6 text-sm">
         <h2 className="text-lg font-semibold">Como funciona</h2>
@@ -117,8 +128,8 @@ function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean 
           <li>Confira se o número é igual nos dois aparelhos e autorize no Android.</li>
           <li>A tela aparece nesta janela. Encerre quando quiser: aqui, no aplicativo ou na notificação do celular.</li>
         </ol>
-        <p className="text-muted-foreground">Bancos e outros aplicativos protegidos aparecem pretos: o Android não permite capturar essas telas.</p>
-        <div className="flex gap-2 text-muted-foreground"><ShieldCheck className="h-5 w-5 shrink-0 text-primary" /><p>Imagem cifrada, sem som e sem gravação. Esta página não toca nem digita no celular. {state.assistAvailable
+        <p className="text-muted-foreground">Bancos e outros aplicativos protegidos aparecem pretos: o Android não permite capturar essas telas. Do Android 15 em diante, telas com campo de senha também.</p>
+        <div className="flex gap-2 text-muted-foreground"><ShieldCheck className="h-5 w-5 shrink-0 text-primary" /><p>Imagem cifrada, sem som e sem gravação. {!state.control && "Esta página não toca nem digita no celular. "}{state.assistAvailable
           ? "O Claude só recebe uma imagem se a pessoa autorizar no celular e você escolher enviar."
           : "Nenhum agente recebe a imagem."}</p></div>
         {!signingOut && <div className="space-y-3 border-t border-border pt-5">
@@ -130,7 +141,7 @@ function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean 
   </div>;
 }
 
-/** O vídeo se ajusta dentro da janela quadrada sem cortar nem esticar. Sem conexão, a última imagem fica apagada. */
+/** O vídeo se ajusta dentro da janela quadrada sem cortar nem esticar. Sem quadros novos, a última imagem fica apagada. */
 function PhoneVideo({ stream, video, stale }: { stream: MediaStream; video: RefObject<HTMLVideoElement>; stale: boolean }) {
   useEffect(() => {
     const element = video.current;

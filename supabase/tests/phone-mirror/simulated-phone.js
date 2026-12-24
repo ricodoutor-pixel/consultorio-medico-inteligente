@@ -1,6 +1,7 @@
 // Celular simulado para o teste no navegador: o mesmo protocolo do aplicativo Android, com um desenho no lugar da tela.
 // Serve para testar a página e o servidor. Não substitui a homologação em aparelho físico.
-window.startPhone = async (api, code) => {
+// Com relay, usa os servidores que o banco indicou e só aceita o caminho pelo TURN (turn.test.mjs).
+window.startPhone = async (api, code, relay = false) => {
   const call = (name, args) => fetch(`${api}/rest/v1/rpc/phone_mirror_${name}`, {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(args),
   }).then(response => response.json());
@@ -16,17 +17,29 @@ window.startPhone = async (api, code) => {
   turn(576, 1280);
   let frame = 0;
   setInterval(() => {
+    if (phone.frozen) return;
     const [w, h] = [canvas.width / 2, canvas.height / 2];
     COLORS.forEach((color, i) => { paint.fillStyle = color; paint.fillRect((i % 2) * w, Math.floor(i / 2) * h, w, h); });
     paint.fillStyle = frame++ % 2 ? "#fff" : "#000";
     paint.fillRect(w - 8, h - 8, 16, 16);
   }, 66);
 
-  const phone = window.phone = { verifyCode: claimed.verify_code, owner: claimed.owner, ended: null, state: "", turn };
-  const pc = new RTCPeerConnection({ iceServers: [] });
+  const phone = window.phone = { verifyCode: claimed.verify_code, owner: claimed.owner, ended: null, state: "", turn, frozen: false, orders: [], answer: "done" };
+  const pc = new RTCPeerConnection(relay ? { iceServers: claimed.ice, iceTransportPolicy: "relay" } : { iceServers: [] });
   const channel = pc.createDataChannel("espelho");
   const stop = reason => { phone.ended ??= reason; clearInterval(polling); pc.close(); };
-  channel.onmessage = ({ data }) => { if (JSON.parse(data).t === "bye") stop("computer_stopped"); };
+  const say = message => channel.send(JSON.stringify(message));
+  channel.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.t === "bye") stop(message.reason);
+    if (message.t !== "cmd") return;
+    phone.orders.push(message);
+    say({ t: "ack", seq: message.seq, result: phone.answer });
+  };
+  /** A chave de comandos da variante interna de teste. */
+  phone.control = on => say(on
+    ? { t: "control", on, session: claimed.session, epoch: "e", tick: 1, geometry: 1, width: canvas.width, height: canvas.height }
+    : { t: "control", on });
   channel.onclose = () => stop("channel_closed");
   pc.onconnectionstatechange = () => { phone.state = pc.connectionState; };
   pc.addTransceiver(canvas.captureStream(15).getVideoTracks()[0], { direction: "sendonly" });
@@ -58,7 +71,7 @@ window.startPhone = async (api, code) => {
   };
   phone.assist = granted => call("device_assist", { ...key, p_granted: granted });
   phone.end = async reason => {
-    if (channel.readyState === "open") channel.send('{"t":"bye"}');
+    if (channel.readyState === "open") say({ t: "bye", reason });
     await call("device_end", { ...key, p_reason: reason });
     stop(reason);
   };

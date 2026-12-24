@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { ControlLine, type Order, type OrderResult, type PictureSize } from "@/lib/mirror-control";
 
 /**
  * Computador: mostra o QR Code, espera o aplicativo Android e exibe a tela que ele transmite.
@@ -20,6 +21,10 @@ export interface MirrorState {
   /** Número igual nos dois aparelhos: confirma que é este computador. */
   verifyCode: string | null;
   stream: MediaStream | null;
+  /** Chegam quadros novos. Conectado não basta para dizer que a tela está ao vivo. */
+  pictured: boolean;
+  /** A pessoa ligou, no aplicativo de teste interno, os comandos pelo computador. */
+  control: boolean;
   /** O proprietário ligou a assistência do Claude no servidor. */
   assistAvailable: boolean;
   /** Preenchido só enquanto a pessoa autoriza o Claude no celular. */
@@ -28,7 +33,7 @@ export interface MirrorState {
 }
 
 export const MIRROR_START: MirrorState = {
-  phase: "preparing", code: null, verifyCode: null, stream: null, assistAvailable: false, assist: null, endReason: null,
+  phase: "preparing", code: null, verifyCode: null, stream: null, pictured: false, control: false, assistAvailable: false, assist: null, endReason: null,
 };
 
 export const MIRROR_APP_ID = "br.com.plantayraiz.espelho";
@@ -106,6 +111,8 @@ const PAIRING_POLL_MS = 1_000;
 const LIVE_POLL_MS = 4_000;
 const SILENCE_LIMIT_MS = 25_000;
 const RECONNECT_LIMIT_MS = 25_000;
+/** Com a tela parada, o celular repete a imagem a cada segundo. */
+const STILL_LIMIT_MS = 5_000;
 const CANDIDATE_BATCH_MS = 200;
 const MAX_CANDIDATES = 20;
 const GOODBYE_MS = 300;
@@ -120,6 +127,10 @@ export class MirrorHost {
   private channel: RTCDataChannel | null = null;
   private lastContact = 0;
   private downSince: number | null = null;
+  private liveSince = 0;
+  private frames = 0;
+  private lastFrameAt = 0;
+  private readonly control = new ControlLine(message => this.say(message), control => this.update({ control }));
   private candidates: RTCIceCandidateInit[] = [];
   private outbox: { kind: "answer" | "ice"; payload: unknown }[] = [];
   private flushing = false;
@@ -145,6 +156,11 @@ export class MirrorHost {
     this.update({ phase: "waiting", code: reply.code, verifyCode: reply.verify_code });
     this.watchTimer = setInterval(() => this.watch(), 1_000);
     void this.poll();
+  }
+
+  /** Pede uma ação ao celular e espera a resposta dele. */
+  order(order: Order, picture?: PictureSize): Promise<OrderResult> {
+    return this.state.phase === "live" && this.state.pictured ? this.control.order(order, picture) : Promise.resolve("blind");
   }
 
   /** Encerra nos dois lados e no servidor. */
@@ -208,9 +224,11 @@ export class MirrorHost {
     pc.ondatachannel = ({ channel }) => {
       this.channel = channel;
       channel.onmessage = ({ data }) => {
-        try {
-          if (typeof data === "string" && data.length < 4096 && JSON.parse(data)?.t === "bye") this.finish("phone_stopped", true);
-        } catch { /* mensagem desconhecida */ }
+        if (this.over || typeof data !== "string" || data.length > 4096) return;
+        let message: Record<string, unknown> | null;
+        try { message = JSON.parse(data); } catch { return; }
+        if (message?.t === "bye") this.finish(typeof message.reason === "string" ? message.reason : "phone_stopped", true);
+        else if (message) this.control.hear(message);
       };
     };
     pc.onicecandidate = ({ candidate }) => {
@@ -221,6 +239,7 @@ export class MirrorHost {
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === "connected") {
         this.downSince = null;
+        this.liveSince = Date.now();
         this.update({ phase: "live" });
       } else if (["disconnected", "failed"].includes(pc.connectionState) && this.state.phase === "live") {
         this.downSince = Date.now();
@@ -255,11 +274,35 @@ export class MirrorHost {
     }
   }
 
-  /** Nada fica ativo em silêncio: sem servidor ou sem o celular, encerra sozinho. */
+  /** Nada fica ativo em silêncio: sem servidor, sem o celular ou com a imagem parada, encerra sozinho. */
   private watch(): void {
     const now = Date.now();
-    if (now - this.lastContact > SILENCE_LIMIT_MS || (this.downSince !== null && now - this.downSince > RECONNECT_LIMIT_MS)) {
-      this.finish("connection_lost", true);
+    const frozen = this.frames > 0 && this.state.phase === "live" && now - Math.max(this.lastFrameAt, this.liveSince) > RECONNECT_LIMIT_MS;
+    if (frozen || now - this.lastContact > SILENCE_LIMIT_MS || (this.downSince !== null && now - this.downSince > RECONNECT_LIMIT_MS)) {
+      return this.finish("connection_lost", true);
+    }
+    void this.countFrames();
+  }
+
+  private async countFrames(): Promise<void> {
+    const report = await this.pc?.getStats().catch(() => null);
+    report?.forEach(entry => {
+      if (entry.type !== "inbound-rtp" || !(entry.framesDecoded > this.frames)) return;
+      this.frames = entry.framesDecoded;
+      this.lastFrameAt = Date.now();
+    });
+    const pictured = Date.now() - this.lastFrameAt < STILL_LIMIT_MS;
+    if (pictured !== this.state.pictured) this.update({ pictured });
+  }
+
+  /** Fala direto com o celular, sem passar pelo servidor. */
+  private say(message: object): boolean {
+    if (this.channel?.readyState !== "open") return false;
+    try {
+      this.channel.send(JSON.stringify(message));
+      return true;
+    } catch {
+      return false; // fechou neste instante: o celular fica sabendo pelo servidor
     }
   }
 
@@ -273,13 +316,12 @@ export class MirrorHost {
     if (this.over) return;
     this.over = true;
     this.state.stream?.getTracks().forEach(track => track.stop());
-    this.state = { ...this.state, phase: "ended", stream: null, code: null, assist: null, endReason: reason };
+    this.state = { ...this.state, phase: "ended", stream: null, pictured: false, control: false, code: null, assist: null, endReason: reason };
     this.onState(this.state);
+    this.control.close();
     clearTimeout(this.pollTimer);
     clearInterval(this.watchTimer);
-    try {
-      if (this.channel?.readyState === "open") this.channel.send('{"t":"bye"}');
-    } catch { /* canal já fechado: o celular fica sabendo pelo servidor */ }
+    this.say({ t: "bye", reason });
     const pc = this.pc;
     if (pc) setTimeout(() => pc.close(), GOODBYE_MS);
     if (tellServer && this.session) void this.tell(this.session, reason);

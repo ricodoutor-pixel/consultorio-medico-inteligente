@@ -124,6 +124,9 @@ class FakePeer {
   candidates: RTCIceCandidateInit[] = [];
   closed = false;
   rejectOffer = false;
+  /** Imagem parada: a contagem de quadros não anda. */
+  frozen = false;
+  private frames = 0;
   // Preenchidos por MirrorHost, como no RTCPeerConnection de verdade.
   ontrack!: (event: { track: unknown; streams: unknown[] }) => void;
   ondatachannel!: (event: { channel: FakeChannel }) => void;
@@ -138,6 +141,10 @@ class FakePeer {
   async createAnswer() { return { type: "answer", sdp: `v=0 resposta ${this.remote.length}` }; }
   async setLocalDescription(d: RTCSessionDescriptionInit) { this.localDescription = d; }
   async addIceCandidate(c: RTCIceCandidateInit) { this.candidates.push(c); }
+  async getStats() {
+    if (!this.frozen) this.frames += 20;
+    return new Map<string, object>([["par", { type: "candidate-pair" }], ["video", { type: "inbound-rtp", framesDecoded: this.frames }]]);
+  }
   close() { this.closed = true; }
   track = { stop: vi.fn() };
   stream = { getTracks: () => [this.track] };
@@ -170,13 +177,20 @@ describe("sessão no computador", () => {
   });
   afterEach(() => { host.close(); vi.useRealTimers(); });
 
-  async function live() {
+  async function live(frozen = false) {
     await host.start();
     server.status = "paired";
     server.signal("offer", { sdp: "v=0 oferta" });
     await seconds(1);
+    peers[0].frozen = frozen;
     peers[0].change("connected");
     expect(now().phase).toBe("live");
+  }
+
+  function openChannel() {
+    const channel: FakeChannel = { readyState: "open", send: vi.fn(), onmessage: null };
+    peers[0].ondatachannel({ channel });
+    return { channel, says: (message: object) => channel.onmessage!({ data: JSON.stringify(message) }) };
   }
 
   it("mostra o QR, some com ele quando um celular entra e só depois exibe a tela", async () => {
@@ -222,6 +236,65 @@ describe("sessão no computador", () => {
     expect(peers[0].candidates).toHaveLength(1);
   });
 
+  it("conectado sem quadros não é ao vivo; imagem que para deixa de ser, e parada por 25 segundos encerra", async () => {
+    await live(true);
+    await seconds(60);
+    expect(now()).toMatchObject({ phase: "live", pictured: false });
+    peers[0].frozen = false;
+    await seconds(1);
+    expect(now()).toMatchObject({ phase: "live", pictured: true });
+    peers[0].frozen = true;
+    await seconds(4);
+    expect(now().pictured).toBe(true);
+    await seconds(2);
+    expect(now()).toMatchObject({ phase: "live", pictured: false });
+    await seconds(17);
+    expect(now().phase).toBe("live");
+    await seconds(5);
+    expect(now()).toMatchObject({ phase: "ended", stream: null, pictured: false, endReason: "connection_lost" });
+  });
+
+  it("voltar de uma queda longa não encerra só porque a última imagem é velha", async () => {
+    await live();
+    await seconds(2);
+    peers[0].change("disconnected");
+    peers[0].frozen = true;
+    await seconds(24);
+    peers[0].change("connected");
+    await seconds(2);
+    expect(now()).toMatchObject({ phase: "live", pictured: false });
+    peers[0].frozen = false;
+    await seconds(1);
+    expect(now().pictured).toBe(true);
+  });
+
+  it("comandos: só com a chave ligada no celular e imagem ao vivo; encerrar cancela o que faltava", async () => {
+    await live();
+    const { channel, says } = openChannel();
+    const back = { do: "go", to: "back" } as const;
+    says({ t: "control", on: true, session: "sessao", epoch: "e", tick: 1, geometry: 1, width: 576, height: 1280 });
+    expect(now().control).toBe(true);
+    expect(await host.order(back)).toBe("blind");
+    await seconds(1);
+    const done = host.order(back);
+    expect(JSON.parse(channel.send.mock.calls[0][0])).toEqual({ t: "cmd", session: "sessao", epoch: "e", geometry: 1, seq: 1, tick: 1, ...back });
+    says({ t: "ack", seq: 1, result: "done" });
+    expect(await done).toBe("done");
+
+    peers[0].change("disconnected");
+    expect(await host.order(back)).toBe("blind");
+    peers[0].change("connected");
+    const pending = host.order(back);
+    host.close();
+    expect(await pending).toBe("cancelled");
+    expect(now()).toMatchObject({ phase: "ended", control: false });
+    // Mensagem que ainda estava a caminho não religa nada.
+    says({ t: "control", on: true, session: "sessao", epoch: "e2", tick: 9, geometry: 1, width: 576, height: 1280 });
+    expect(now().control).toBe(false);
+    expect(await host.order(back)).toBe("blind");
+    expect(channel.send.mock.calls.map(([text]) => JSON.parse(text).t)).toEqual(["cmd", "cmd", "bye"]);
+  });
+
   it("ao vivo consulta a cada 4 segundos", async () => {
     await live();
     await seconds(4);
@@ -261,12 +334,11 @@ describe("sessão no computador", () => {
 
   it("encerrar aqui some com a imagem na hora, avisa o celular direto e o servidor", async () => {
     await live();
-    const channel: FakeChannel = { readyState: "open", send: vi.fn(), onmessage: null };
-    peers[0].ondatachannel({ channel });
+    const { channel } = openChannel();
     host.close();
     expect(now()).toMatchObject({ phase: "ended", stream: null, endReason: "computer_stopped" });
     expect(peers[0].track.stop).toHaveBeenCalled();
-    expect(channel.send).toHaveBeenCalledWith('{"t":"bye"}');
+    expect(channel.send).toHaveBeenCalledWith('{"t":"bye","reason":"computer_stopped"}');
     await seconds(1);
     expect(peers[0].closed).toBe(true);
     expect(server.ended).toEqual(["computer_stopped"]);
@@ -277,9 +349,8 @@ describe("sessão no computador", () => {
 
   it("encerrar no celular chega pelo canal direto, e mensagem estranha é ignorada", async () => {
     await live();
-    const channel: FakeChannel = { readyState: "open", send: vi.fn(), onmessage: null };
-    peers[0].ondatachannel({ channel });
-    for (const data of ["{", "null", '{"t":"tap"}', new ArrayBuffer(8), `{"t":"bye","x":"${"a".repeat(5000)}"}`]) channel.onmessage!({ data });
+    const { channel } = openChannel();
+    for (const data of ["{", "null", "7", '{"t":"tap"}', '{"t":"ack","seq":9}', new ArrayBuffer(8), `{"t":"bye","x":"${"a".repeat(5000)}"}`]) channel.onmessage!({ data });
     expect(now().phase).toBe("live");
     channel.onmessage!({ data: '{"t":"bye"}' });
     expect(now()).toMatchObject({ phase: "ended", stream: null, endReason: "phone_stopped" });
@@ -287,12 +358,22 @@ describe("sessão no computador", () => {
     expect(server.ended).toEqual(["phone_stopped"]);
   });
 
-  it("todo encerramento decidido no servidor apaga a imagem em até 4 segundos", async () => {
+  it("o celular diz por que encerrou, e a página mostra o mesmo motivo", async () => {
     await live();
+    openChannel().says({ t: "bye", reason: "capture_revoked" });
+    expect(now()).toMatchObject({ phase: "ended", stream: null, endReason: "capture_revoked" });
+    await seconds(1);
+    expect(server.ended).toEqual(["capture_revoked"]);
+  });
+
+  it("todo encerramento decidido no servidor apaga a imagem em até 4 segundos, e o celular fica sabendo o motivo", async () => {
+    await live();
+    const { channel } = openChannel();
     server.status = "ended";
     server.reason = "signed_out";
     await seconds(4);
     expect(now()).toMatchObject({ phase: "ended", stream: null, endReason: "signed_out" });
+    expect(channel.send).toHaveBeenCalledWith('{"t":"bye","reason":"signed_out"}');
     expect(server.ended).toEqual([]);
   });
 

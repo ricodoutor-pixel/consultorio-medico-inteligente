@@ -1,113 +1,22 @@
-// A página de produção (dist/) no Chrome, com as funções SQL reais e WebRTC real, contra um celular simulado.
-// Nada sai deste computador: o endereço do Supabase é desviado para o servidor local e qualquer outro é bloqueado.
-//   npx vite build     e depois     MIRROR_TEST_DEPS=<pasta com pg, playwright-core e jsqr> node --test browser.test.mjs
-// Para conferir uma mudança sem refazer o build: MIRROR_TEST_SITE=http://127.0.0.1:<porta do "vite dev">
+// A página de produção no Chrome, com as funções SQL reais e WebRTC real, contra um celular simulado.
+// Como rodar: page.mjs. O aplicativo Android de verdade é testado em android.test.mjs.
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import http from "node:http";
-import path from "node:path";
-import { createRequire } from "node:module";
-import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { startLocalServer } from "./local-server.mjs";
+import { BRIDGE, COLORS, codeOf, mirror, openStage, picture, shot, status } from "./page.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const dist = path.join(here, "../../../dist");
-const deps = createRequire(path.join(process.env.MIRROR_TEST_DEPS || process.cwd(), "package.json"));
-const { chromium } = deps("playwright-core");
-const jsQR = deps.resolve("jsqr");
-const SHOTS = process.env.MIRROR_TEST_SHOTS;
-const SUPABASE = "wodtrijccrliolbsvtyk.supabase.co";
-const BRIDGE = "https://ponte.exemplo.test/mirror-assist";
 const ANDROID = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36";
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2", ".txt": "text/plain" };
 
-let local, site, browser, phones;
-let origin = process.env.MIRROR_TEST_SITE;
-const asked = [];
-
-async function serveBuild() {
-  assert.ok(existsSync(path.join(dist, "index.html")), "rode antes: npx vite build");
-  site = http.createServer((request, response) => {
-    const file = path.join(dist, decodeURIComponent(new URL(request.url, "http://local").pathname));
-    const found = file.startsWith(dist) && existsSync(file) && statSync(file).isFile() ? file : path.join(dist, "index.html");
-    response.writeHead(200, { "content-type": TYPES[path.extname(found)] ?? "application/octet-stream" });
-    response.end(readFileSync(found));
-  });
-  await new Promise(resolve => site.listen(0, "127.0.0.1", resolve));
-  return `http://127.0.0.1:${site.address().port}`;
-}
-
+let stage, local, origin, open, readQr, asked;
 before(async () => {
-  if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-  local = await startLocalServer();
-  origin ??= await serveBuild();
-  // Sem mDNS: as duas páginas se encontram por 127.0.0.1/rede local mesmo com a internet bloqueada.
-  browser = await chromium.launch({ channel: "chrome", args: ["--disable-features=WebRtcHideLocalIpsWithMdns", "--autoplay-policy=no-user-gesture-required"] });
-  phones = await browser.newContext();
+  stage = await openStage();
+  ({ local, origin, open, readQr, asked } = stage);
 });
-
-after(async () => {
-  await browser?.close();
-  site?.closeAllConnections();
-  site?.close();
-  await local?.close();
-});
-
-async function open(options = {}, account) {
-  const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, locale: "pt-BR", serviceWorkers: "block", ...options });
-  const forward = async route => {
-    const url = new URL(route.request().url());
-    if (url.origin === origin || url.protocol === "data:") return route.continue();
-    // No lugar da ponte do Claude, que tem teste próprio (bridge.test.mjs): guarda o que a página enviou.
-    if (url.href === BRIDGE) {
-      if (route.request().method() === "POST") asked.push(route.request().postDataJSON());
-      return route.fulfill({ json: { answer: "1. Toque em Configurações.\n2. Toque em Tela.", remaining: 29 }, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" } });
-    }
-    if (url.hostname !== SUPABASE) return route.abort();
-    return route.fulfill({ response: await route.fetch({ url: `${local.url}${url.pathname}${url.search}` }) });
-  };
-  // Fechar a página com um pedido em trânsito é parte dos testes, não uma falha.
-  await context.route("**/*", route => forward(route).catch(() => {}));
-  await context.routeWebSocket(/^wss:/, socket => socket.close());
-  if (account) await context.addInitScript(([key, value]) => localStorage.setItem(key, value), ["sb-wodtrijccrliolbsvtyk-auth-token", JSON.stringify(account.session)]);
-  context.setDefaultTimeout(15_000);
-  const page = await context.newPage();
-  page.errors = [];
-  page.on("pageerror", error => page.errors.push(String(error)));
-  return page;
-}
-
-const mirror = page => page.getByRole("region", { name: "Janela de espelhamento" });
-const status = (page, text) => page.getByRole("status").filter({ hasText: text }).waitFor({ timeout: 10_000 });
-const shot = (page, name) => SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : undefined;
-
-/** Lê o QR Code como ele aparece na tela, a partir da imagem da página. */
-async function readQr(page) {
-  const qr = mirror(page).getByRole("img", { name: /QR Code/ });
-  await qr.waitFor();
-  const png = (await qr.screenshot()).toString("base64");
-  const reader = await phones.newPage();
-  await reader.addScriptTag({ path: jsQR });
-  const text = await reader.evaluate(async data => {
-    const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
-    const canvas = new OffscreenCanvas(bitmap.width + 80, bitmap.height + 80);
-    const paint = canvas.getContext("2d");
-    paint.fillStyle = "#fff";
-    paint.fillRect(0, 0, canvas.width, canvas.height);
-    paint.drawImage(bitmap, 40, 40);
-    const image = paint.getImageData(0, 0, canvas.width, canvas.height);
-    return window.jsQR(image.data, image.width, image.height)?.data ?? null;
-  }, png);
-  await reader.close();
-  return text;
-}
-
-const codeOf = url => url.match(/^http:\/\/127\.0\.0\.1:\d+\/espelhamento\/celular#s=([a-f0-9]{32})$/)?.[1];
+after(() => stage?.close());
 
 async function phoneFor(code) {
-  const phone = await phones.newPage();
-  await phone.addScriptTag({ path: path.join(here, "simulated-phone.js") });
+  const phone = await stage.blank.newPage();
+  await phone.addScriptTag({ path: fileURLToPath(new URL("simulated-phone.js", import.meta.url)) });
   const reply = await phone.evaluate(([api, value]) => window.startPhone(api, value), [local.url, code]);
   return { phone, reply };
 }
@@ -120,30 +29,9 @@ async function live(options) {
   const { phone, reply } = await phoneFor(code);
   await phone.evaluate(() => window.phone.transmit());
   await status(page, "ao vivo");
-  await page.waitForFunction(() => document.querySelector("video")?.videoWidth > 0);
   return { account, page, code, phone, reply };
 }
 
-/** Janela quadrada, vídeo inteiro dentro dela e cada cor no seu lugar. */
-async function picture(page) {
-  return page.evaluate(async () => {
-    const video = document.querySelector("video");
-    const box = video.parentElement.getBoundingClientRect();
-    const canvas = new OffscreenCanvas(video.videoWidth, video.videoHeight);
-    const paint = canvas.getContext("2d");
-    paint.drawImage(video, 0, 0);
-    const at = (x, y) => {
-      const [r, g, b] = paint.getImageData(Math.floor(video.videoWidth * x), Math.floor(video.videoHeight * y), 1, 1).data;
-      return r > 170 && g > 150 ? "amarelo" : r > g && r > b ? "vermelho" : g > b ? "verde" : "azul";
-    };
-    return {
-      square: Math.abs(box.width - box.height) < 1, fit: getComputedStyle(video).objectFit, vertical: video.videoHeight > video.videoWidth,
-      ratio: Math.round(100 * Math.max(video.videoWidth, video.videoHeight) / Math.min(video.videoWidth, video.videoHeight)),
-      colors: [at(.25, .25), at(.75, .25), at(.25, .75), at(.75, .75)],
-    };
-  });
-}
-const COLORS = ["vermelho", "verde", "azul", "amarelo"];
 const ended = async phone => (await phone.waitForFunction(() => window.phone.ended, null, { timeout: 10_000 })).jsonValue();
 
 // Em pares: o teste do celular que some passa 30 segundos só esperando.
@@ -222,6 +110,11 @@ test("encerrar no celular e recusar a autorização aparecem no computador com o
   await mirror(page).getByText("A transmissão foi encerrada no celular").waitFor();
   assert.equal(await page.locator("video").count(), 0);
 
+  const locked = await live();
+  await locked.phone.evaluate(() => window.phone.end("capture_revoked"));
+  await mirror(locked.page).getByText("Isso acontece quando a tela do celular apaga ou é bloqueada.").waitFor();
+  await locked.page.context().close();
+
   await page.getByRole("button", { name: "Gerar novo QR Code" }).click();
   await status(page, "Aguardando o celular");
   const refused = await phoneFor(codeOf(await readQr(page)));
@@ -235,9 +128,10 @@ test("QR Code vencido é trocado sozinho e o antigo não serve mais", async () =
   const page = await open({}, account);
   await page.goto(`${origin}/espelhamento`);
   const old = codeOf(await readQr(page));
+  const shown = await page.locator('img[alt^="QR Code"]').getAttribute("src");
   await local.db.pool.query("UPDATE public.phone_mirror_sessions SET pair_expires_at = now() - interval '1 second' WHERE owner_id = $1", [account.who.sub]);
   assert.deepEqual((await phoneFor(old)).reply, { error: "qr_invalid" });
-  await page.waitForFunction(src => { const img = document.querySelector('img[alt^="QR Code"]'); return img && img.src !== src; }, await page.locator('img[alt^="QR Code"]').getAttribute("src"), { timeout: 10_000 });
+  await page.waitForFunction(src => { const img = document.querySelector('img[alt^="QR Code"]'); return img && img.src !== src; }, shown, { timeout: 10_000 });
   const fresh = codeOf(await readQr(page));
   assert.ok(fresh && fresh !== old);
   assert.equal((await phoneFor(fresh)).reply.error, undefined);
@@ -302,6 +196,70 @@ test("Claude: só com autorização do celular, só a imagem conferida e só dep
   } finally {
     await local.db.pool.query("DELETE FROM vault.secrets_plain WHERE name = 'MIRROR_ASSIST_URL'");
   }
+  await page.context().close();
+});
+
+test("imagem que para de chegar não continua como ao vivo", async () => {
+  const { page, phone } = await live();
+  await phone.evaluate(() => { window.phone.frozen = true; });
+  await status(page, "Esperando a imagem do celular");
+  await phone.evaluate(() => { window.phone.frozen = false; });
+  await status(page, "ao vivo");
+  await page.context().close();
+});
+
+test("comandos: só com a chave do celular e a daqui; o clique vai para o ponto certo e a resposta do celular aparece", async () => {
+  const { page, phone } = await live();
+  const panel = page.getByRole("region", { name: "Comandos no celular" });
+  const orders = () => phone.evaluate(() => window.phone.orders.map(({ t, session, epoch, seq, tick, geometry, ...order }) => order));
+  const near = (got, expected) => assert.ok(Object.entries(expected).every(([name, value]) => Math.abs(got[name] - value) < 0.01), JSON.stringify(got));
+  const box = await mirror(page).boundingBox();
+  // Um ponto da imagem, de 0 a 1: em pé, ela ocupa 45% da largura da janela.
+  const at = (x, y) => [box.x + box.width * (0.5 + (x - 0.5) * 0.45), box.y + box.height * y];
+
+  await page.getByText("Esta página não toca nem digita no celular").waitFor();
+  assert.equal(await panel.count(), 0);
+  await phone.evaluate(() => window.phone.control(true));
+  const toggle = panel.getByRole("switch", { name: "Comandar pelo computador" });
+  await toggle.waitFor();
+  assert.equal(await page.getByText("Esta página não toca nem digita no celular").count(), 0);
+  await page.mouse.click(...at(0.25, 0.75));
+  assert.deepEqual(await orders(), [], "sem ligar aqui, clicar na imagem não é comando");
+
+  await toggle.click();
+  await page.mouse.click(...at(0.25, 0.75));
+  await status(page, "Feito no celular");
+  const [tap] = await orders();
+  assert.equal(tap.do, "tap");
+  near(tap, { x: 0.25, y: 0.75 });
+  await page.mouse.click(box.x + 10, box.y + box.height / 2);
+  assert.equal((await orders()).length, 1, "a faixa preta não é tela do celular");
+
+  await page.mouse.move(...at(0.5, 0.8));
+  await page.mouse.down();
+  await page.mouse.move(...at(0.5, 0.2), { steps: 5 });
+  await page.mouse.up();
+  await panel.getByRole("button", { name: "Voltar" }).click();
+  await panel.getByLabel("Escrever no campo selecionado do celular").fill("Olá");
+  await panel.getByRole("button", { name: "Escrever" }).click();
+  await phone.waitForFunction(() => window.phone.orders.length === 4);
+  const [, swipe, back, typed] = await orders();
+  assert.equal(swipe.do, "swipe");
+  near(swipe, { x: 0.5, y: 0.8, toX: 0.5, toY: 0.2 });
+  assert.deepEqual([back, typed], [{ do: "go", to: "back" }, { do: "type", text: "Olá" }]);
+  await shot(page, "8-comandos");
+
+  await phone.evaluate(() => { window.phone.answer = "sensitive"; });
+  await page.mouse.click(...at(0.5, 0.5));
+  await status(page, "só pode ser feito com o dedo, no próprio celular");
+
+  await phone.evaluate(() => window.phone.control(false));
+  await panel.waitFor({ state: "detached" });
+  await page.mouse.click(...at(0.5, 0.5));
+  assert.equal((await orders()).length, 5, "chave desligada: o clique não sai daqui");
+  await phone.evaluate(() => window.phone.control(true));
+  assert.equal(await toggle.isChecked(), false, "autorizar de novo exige ligar aqui de novo");
+  assert.deepEqual(page.errors, []);
   await page.context().close();
 });
 

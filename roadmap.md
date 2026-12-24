@@ -2,7 +2,7 @@
 
 ## Espelhamento assistido — 23/12/2026
 - [x] Mover Abrir espelhamento para imediatamente depois do sino, conforme imagem do proprietário (24/12)
-- [ ] Conectar e controlar o celular real: aguarda identificação Android/iPhone para definir captura nativa, permissões e integração; captura local atual não atende esse objetivo
+- [ ] Conectar Android e iPhone reais: escanear QR no consultório → autorizar compartilhamento no celular → exibir tela na página. Aguarda escolha entre atualizar o projeto para adicionar aplicativo móvel aqui ou usar projeto separado; captura e controle precisam de validação própria
 - [x] Teste de 24/12: janela real isolada com captura simulada — abertura, prévia, ocultar/mostrar, encerramento e cancelamento aprovados; 6 testes de segurança passaram. Acesso automático à conta recusado pelo serviço, sem homologação no consultório autenticado
 - [x] Adicionar primeira etapa local no Consultório, sem QR fictício, controle remoto, IA sobre imagens ou cobrança
 - [x] Verificar autorização, cancelamento, fim da captura, autorização tardia, fechamento e saída simulada: 6 testes e navegador com stream de teste

@@ -26,7 +26,7 @@ interface Peer {
         fun onCandidate(candidate: Candidate)
         fun onConnected()
         fun onInterrupted()
-        fun onComputerLeft()
+        fun onComputerLeft(reason: String)
         fun onCaptureRevoked()
         fun onFailure()
     }
@@ -36,8 +36,8 @@ interface Peer {
     fun addCandidates(candidates: List<Candidate>)
     fun restart()
 
-    /** Para a captura na hora. Pode ser chamado de qualquer thread, mais de uma vez e antes de start(). */
-    fun close()
+    /** Para a captura na hora e avisa o computador direto, com o motivo. Vale de qualquer thread, repetido e antes de start(). */
+    fun close(reason: String)
 }
 
 /**
@@ -88,7 +88,7 @@ class MirrorCore(
     fun start(newPeer: Peer) {
         val pairing = synchronized(lock) {
             state.pairing?.takeIf { !over && peer == null }?.also { peer = newPeer }
-        } ?: return newPeer.close()
+        } ?: return newPeer.close("phone_stopped")
         downSince = loop.now()
         update { copy(phase = Phase.CONNECTING) }
         later { newPeer.start(pairing.ice, this) }
@@ -127,13 +127,19 @@ class MirrorCore(
             over = true
             peer
         }
-        stopping?.close()
+        // O computador e o servidor recebem o motivo sem os detalhes, que ficam na tela do celular.
+        val told = when (reason) {
+            "screen_off" -> "capture_revoked"
+            "no_route", "computer_stopped", in FROM_COMPUTER -> "connection_lost"
+            else -> reason
+        }
+        stopping?.close(told)
         val pairing = state.pairing
         val last = synchronized(lock) {
             MirrorState(Phase.ENDED, pairing, endReason = reason).also { state = it }
         }
         onState(last)
-        if (tellServer && pairing != null) background { tell(pairing, reason) }
+        if (tellServer && pairing != null) background { tell(pairing, told) }
     }
 
     override fun onOffer(sdp: String) = later {
@@ -171,7 +177,7 @@ class MirrorCore(
         later { scheduleTick(0) }
     }
 
-    override fun onComputerLeft() = finish("computer_stopped")
+    override fun onComputerLeft(reason: String) = finish(if (reason in FROM_COMPUTER) reason else "computer_stopped")
 
     override fun onCaptureRevoked() = finish("capture_revoked")
 
@@ -256,13 +262,8 @@ class MirrorCore(
     }
 
     private fun tell(pairing: Pairing, reason: String) {
-        val known = when (reason) {
-            "screen_off" -> "capture_revoked"
-            "no_route", "computer_stopped" -> "connection_lost"
-            else -> reason
-        }
         // Se nada disso chegar, o servidor encerra sozinho em 30 segundos sem notícia do celular.
-        repeat(3) { try { server.end(pairing, known); return } catch (_: IOException) { } }
+        repeat(3) { try { server.end(pairing, reason); return } catch (_: IOException) { } }
     }
 
     companion object {
@@ -276,5 +277,8 @@ class MirrorCore(
         const val CANDIDATE_BATCH_MS = 200L
         const val MAX_CANDIDATES = 20
         private const val NO_OFFER = -1L
+
+        /** Motivos que a página pode dar ao sair, além de "o computador encerrou". */
+        private val FROM_COMPUTER = setOf("signed_out", "replaced", "time_limit", "computer_lost", "phone_lost", "connection_lost")
     }
 }

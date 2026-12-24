@@ -73,6 +73,21 @@ class ScreenPeer(private val context: Context, private val permission: Intent) :
         }
     }
 
+    /**
+     * O Android 14 às vezes cria o monitor da captura e só começa a gravar nele quando algo muda: com a tela parada,
+     * nenhum quadro sairia. Enquanto o primeiro não vem, o tamanho muda de leve e volta; se nem assim vier, encerra.
+     */
+    private val awaitFirstFrame = object : Runnable {
+        private var pushes = 0
+        override fun run() {
+            // Já veio: confere o tamanho, que pode ter ficado no meio de um empurrão.
+            if (closed || lastFrameAt > 0) return followDisplay()
+            if (pushes == MAX_PUSHES) return report { onFailure() }
+            push(away = pushes++ % 2 == 0)
+            main.postDelayed(this, PUSH_EVERY_MS)
+        }
+    }
+
     @Synchronized
     override fun start(ice: List<IceServerInfo>, events: Peer.Events) {
         if (closed) return
@@ -124,6 +139,7 @@ class ScreenPeer(private val context: Context, private val permission: Intent) :
         }
         helper.handler.postDelayed(repeatLastFrame, STILL_FRAME_MS)
         main.post(::followDisplay)
+        main.postDelayed(awaitFirstFrame, FIRST_FRAME_MS)
         offer(connection)
     }
 
@@ -151,17 +167,22 @@ class ScreenPeer(private val context: Context, private val permission: Intent) :
     }
 
     @Synchronized
-    override fun close() {
+    override fun close(reason: String) {
         if (closed) return
         closed = true
         displays.unregisterDisplayListener(rotation)
         helper?.handler?.removeCallbacks(repeatLastFrame)
         // Primeiro a captura: a partir daqui nenhum quadro novo sai do aparelho.
         capturer?.stopCapture()
-        channel?.takeIf { it.state() == DataChannel.State.OPEN }
-            ?.send(DataChannel.Buffer(ByteBuffer.wrap("""{"t":"bye"}""".toByteArray()), false))
+        main.post(Control::closed)
+        say(JSONObject().put("t", "bye").put("reason", reason))
         // Um instante para o aviso sair; depois, tudo é liberado.
         main.postDelayed(::release, GOODBYE_MS)
+    }
+
+    private fun say(message: JSONObject) {
+        channel?.takeIf { it.state() == DataChannel.State.OPEN }
+            ?.send(DataChannel.Buffer(ByteBuffer.wrap(message.toString().toByteArray()), false))
     }
 
     private fun release() {
@@ -180,18 +201,31 @@ class ScreenPeer(private val context: Context, private val permission: Intent) :
         Described({ connection.localDescription?.let { events?.onOffer(it.description) } }, { report { onFailure() } }),
     )
 
-    private fun report(event: Peer.Events.() -> Unit) {
-        main.post { if (!closed) events?.event() }
+    private fun report(event: Peer.Events.() -> Unit) = onMain { events?.event() }
+
+    private fun onMain(task: () -> Unit) {
+        main.post { if (!closed) task() }
     }
 
     @Synchronized
     private fun followDisplay() {
-        val capturer = capturer ?: return
+        if (closed || capturer == null) return
+        val display = displaySize()
+        resize(videoSize(display))
+        Control.turned(size, display, displays.getDisplay(Display.DEFAULT_DISPLAY).rotation)
+    }
+
+    @Synchronized
+    private fun push(away: Boolean) {
         if (closed) return
-        val next = videoSize(displaySize())
+        val right = videoSize(displaySize())
+        resize(if (away) Size(right.width, right.height - 16) else right)
+    }
+
+    private fun resize(next: Size) {
         if (next == size) return
         size = next
-        capturer.changeCaptureFormat(next.width, next.height, MAX_FRAMERATE)
+        capturer?.changeCaptureFormat(next.width, next.height, MAX_FRAMERATE)
     }
 
     @Suppress("DEPRECATION") // Única medida da tela inteira que funciona fora de uma Activity em todas as versões.
@@ -224,20 +258,24 @@ class ScreenPeer(private val context: Context, private val permission: Intent) :
         override fun onRenegotiationNeeded() = Unit
     }
 
-    /** Canal cifrado direto com a página: só avisa o encerramento na hora, sem esperar a consulta ao servidor. */
+    /** Canal cifrado direto com a página: avisa o encerramento na hora, sem esperar a consulta ao servidor. */
     private fun messages(channel: DataChannel) = object : DataChannel.Observer {
         override fun onBufferedAmountChange(previous: Long) = Unit
 
-        override fun onStateChange() {
+        override fun onStateChange() = when (channel.state()) {
+            DataChannel.State.OPEN -> onMain {
+                Mirror.state?.pairing?.let { Control.opened(it.session, ::say) }
+            }
             // Fecha quando a página é fechada; oscilação de rede não fecha o canal.
-            if (channel.state() == DataChannel.State.CLOSED) report { onComputerLeft() }
+            DataChannel.State.CLOSED -> report { onComputerLeft("") }
+            else -> Unit
         }
 
         override fun onMessage(buffer: DataChannel.Buffer) {
             if (buffer.binary || buffer.data.remaining() > MAX_MESSAGE_BYTES) return
             val text = ByteArray(buffer.data.remaining()).also { buffer.data.get(it) }.decodeToString()
             val message = try { JSONObject(text) } catch (_: JSONException) { return }
-            if (message.optString("t") == "bye") report { onComputerLeft() }
+            if (message.optString("t") == "bye") report { onComputerLeft(message.optString("reason")) } else onMain { Control.received(message) }
         }
     }
 
@@ -275,6 +313,9 @@ class ScreenPeer(private val context: Context, private val permission: Intent) :
         const val MAX_BITRATE_BPS = 2_500_000
         const val MAX_FRAMERATE = 20
         const val STILL_FRAME_MS = 1_000L
+        const val FIRST_FRAME_MS = 1_000L
+        const val PUSH_EVERY_MS = 700L
+        const val MAX_PUSHES = 10
         const val GOODBYE_MS = 300L
         const val MAX_MESSAGE_BYTES = 4_096
         var ready = false

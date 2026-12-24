@@ -98,13 +98,17 @@ class MirrorService : Service() {
         val stop = PendingIntent.getService(
             this, 2, Intent(this, MirrorService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
         )
-        val text = if (Mirror.state?.phase == Phase.LIVE) R.string.notificacao_ao_vivo else R.string.notificacao_conectando
+        val text = Control.notice
+            ?: if (Mirror.state?.phase == Phase.LIVE) R.string.notificacao_ao_vivo else R.string.notificacao_conectando
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_espelho)
             .setContentTitle(getString(R.string.notificacao_titulo))
             .setContentText(getString(text))
             .setContentIntent(open)
             .setOngoing(true)
+            // O aviso colorido de um serviço em primeiro plano fica acima dos outros, já aberto: “Encerrar” está à mão.
+            .setColor(getColor(R.color.marca))
+            .setColorized(true)
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_SERVICE)
             .setVisibility(Notification.VISIBILITY_PUBLIC)

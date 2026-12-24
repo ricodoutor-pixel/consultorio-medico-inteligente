@@ -42,6 +42,18 @@ android {
         }
     }
 
+    flavorDimensions += "uso"
+    productFlavors {
+        // O aplicativo das pessoas: só transmite a tela.
+        create("espelho") { dimension = "uso" }
+        // Teste interno dos comandos, instalado por cabo. Nunca publicar: veja src/controle/AndroidManifest.xml.
+        create("controle") {
+            dimension = "uso"
+            applicationIdSuffix = ".controle"
+            versionNameSuffix = "-comandos"
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -70,6 +82,9 @@ android {
     }
     testOptions { unitTests.all { it.testLogging { events("passed", "failed", "skipped") } } }
 }
+
+// Os comandos não têm versão de distribuição.
+androidComponents.beforeVariants(androidComponents.selector().withFlavor("uso" to "controle").withBuildType("release")) { it.enable = false }
 
 dependencies {
     // WebRTC oficial do Google, compilado e mantido pelo projeto webrtc-sdk (LiveKit).

@@ -152,10 +152,17 @@ class MirrorCoreTest {
         assertEquals(1, peer.closes)
     }
 
-    @Test fun `encerrar no computador para a captura, pelo canal direto ou pelo servidor`() {
-        live()
-        peer.events.onComputerLeft()
-        assertEnded("computer_stopped")
+    @Test fun `encerrar no computador para a captura pelo canal direto, com o motivo dele`() {
+        mapOf(
+            "computer_stopped" to "computer_stopped", "signed_out" to "signed_out", "time_limit" to "time_limit",
+            "" to "computer_stopped", "texto estranho" to "computer_stopped",
+        ).forEach { (said, shown) ->
+            val test = MirrorCoreTest()
+            test.live()
+            test.peer.events.onComputerLeft(said)
+            test.assertEnded(shown)
+            assertEquals(listOf("connection_lost"), test.server.ended)
+        }
     }
 
     @Test fun `todo encerramento decidido no servidor para a captura em ate 4 segundos`() {
@@ -231,6 +238,14 @@ class MirrorCoreTest {
         live()
         peer.events.onCaptureRevoked()
         assertEnded("capture_revoked")
+        assertEquals(listOf("capture_revoked"), server.ended)
+    }
+
+    @Test fun `apagar a tela chega ao computador e ao servidor com o mesmo motivo`() {
+        live()
+        core.finish("screen_off")
+        assertEnded("screen_off")
+        assertEquals("capture_revoked", peer.goodbye)
         assertEquals(listOf("capture_revoked"), server.ended)
     }
 

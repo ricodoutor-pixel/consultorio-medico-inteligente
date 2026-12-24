@@ -62,12 +62,15 @@
             android:textColor="@color/texto_suave"
             android:textSize="15sp" />
 
+        <!-- saveEnabled="false" nas chaves: o estado vem sempre da sessão. A cópia que o Android guarda para recriar a
+             tela poderia religar uma autorização que já foi retirada. -->
         <CheckBox
             android:id="@+id/manter_acesa"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:minHeight="48dp"
+            android:saveEnabled="false"
             android:text="@string/manter_acesa"
             android:textColor="@color/texto"
             android:textSize="15sp" />
@@ -85,8 +88,8 @@
                 android:id="@+id/claude"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:filterTouchesWhenObscured="true"
                 android:minHeight="48dp"
+                android:saveEnabled="false"
                 android:text="@string/claude_chave"
                 android:textColor="@color/texto"
                 android:textSize="16sp" />
@@ -101,6 +104,14 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
+        <!-- Vazio no aplicativo distribuído: veja Remote.kt. -->
+        <FrameLayout
+            android:id="@+id/comandos_lugar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:visibility="gone" />
+
         <Button
             android:id="@+id/principal"
             style="@style/Botao"
@@ -108,17 +119,20 @@
             android:backgroundTint="@color/marca"
             android:textColor="@color/fundo" />
 
+        <!-- Encerrar e recusar valem mesmo com outra janela por cima; autorizar, não (estilo Botao). -->
         <Button
             android:id="@+id/encerrar"
             style="@style/Botao"
             android:layout_marginTop="24dp"
             android:backgroundTint="@color/perigo"
+            android:filterTouchesWhenObscured="false"
             android:textColor="@color/fundo" />
 
         <Button
             android:id="@+id/secundario"
             style="@style/Botao"
             android:backgroundTint="@color/cartao"
+            android:filterTouchesWhenObscured="false"
             android:textColor="@color/texto" />
     </LinearLayout>
 </ScrollView>

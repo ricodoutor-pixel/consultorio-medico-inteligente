@@ -94,6 +94,7 @@ class MainActivity : Activity() {
                 Phase.ENDED -> screen(endTitle(state.endReason), getString(R.string.de_novo, getString(endText(state.endReason))))
             }
         }
+        Control.render(find(R.id.comandos_lugar), live = Mirror.pendingCode == null && state?.phase == Phase.LIVE)
     }
 
     private fun screen(
@@ -120,7 +121,7 @@ class MainActivity : Activity() {
         }
         assistShown = false
         find<View>(R.id.claude_bloco).visibility = visibleIf(assist)
-        find<Switch>(R.id.claude).isChecked = Mirror.state?.assist == true
+        find<Switch>(R.id.claude).showConsent(Mirror.state?.assist == true)
         assistShown = assist
         button(R.id.principal, primary)
         button(R.id.encerrar, if (stop) R.string.encerrar to { Mirror.stop("phone_stopped") } else null)
@@ -208,4 +209,10 @@ class MainActivity : Activity() {
         const val ASK_NOTIFICATIONS = 1
         const val ASK_CAPTURE = 2
     }
+}
+
+/** Com outra janela por cima, o toque só vale para retirar: ninguém autoriza sem ver, e nada impede de voltar atrás. */
+fun Switch.showConsent(granted: Boolean) {
+    isChecked = granted
+    filterTouchesWhenObscured = !granted
 }

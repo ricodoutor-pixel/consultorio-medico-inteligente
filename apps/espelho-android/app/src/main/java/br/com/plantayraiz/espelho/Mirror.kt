@@ -49,7 +49,7 @@ object Mirror {
         watch(next)
     }
 
-    fun start(peer: Peer) = core?.start(peer) ?: peer.close()
+    fun start(peer: Peer) = core?.start(peer) ?: peer.close("phone_stopped")
 
     fun stop(reason: String) {
         core?.finish(reason)
@@ -67,7 +67,8 @@ object Mirror {
         listeners -= listener
     }
 
-    private fun changed() = listeners.toList().forEach { it() }
+    /** Redesenha a tela do aplicativo e a notificação. */
+    fun changed() = listeners.toList().forEach { it() }
 
     private fun watch(target: MirrorCore) {
         main.postDelayed({

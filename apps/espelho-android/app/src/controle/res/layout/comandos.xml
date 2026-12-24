@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/cartao"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <Switch
+        android:id="@+id/comandos"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:saveEnabled="false"
+        android:text="@string/comandos_chave"
+        android:textColor="@color/texto"
+        android:textSize="16sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:lineSpacingExtra="3dp"
+        android:text="@string/comandos_texto"
+        android:textColor="@color/texto_suave"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/comandos_ativar"
+        style="@style/Botao"
+        android:backgroundTint="@color/fundo"
+        android:text="@string/comandos_ativar"
+        android:textColor="@color/texto" />
+</LinearLayout>

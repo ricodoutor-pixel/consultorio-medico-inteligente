@@ -91,6 +91,7 @@ class FakePeer(private val failOnStart: Boolean = false) : Peer {
     var starts = 0
     var closes = 0
     var restarts = 0
+    var goodbye = ""
     var ice = emptyList<IceServerInfo>()
     val answers = ArrayList<String>()
     val candidates = ArrayList<Candidate>()
@@ -118,8 +119,9 @@ class FakePeer(private val failOnStart: Boolean = false) : Peer {
         events.onOffer("v=0 oferta $restarts")
     }
 
-    override fun close() {
+    override fun close(reason: String) {
         closes++
+        goodbye = reason
         capturing = false
     }
 }

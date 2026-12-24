@@ -14,3 +14,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "espelho-android"
 include(":app")
+// Tela de teste sem dados pessoais, usada por supabase/tests/phone-mirror/android.test.mjs.
+include(":alvo")

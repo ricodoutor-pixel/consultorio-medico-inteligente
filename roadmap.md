@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Espelhamento assistido — 23/12/2026
+- [x] Teste de 24/12: janela real isolada com captura simulada — abertura, prévia, ocultar/mostrar, encerramento e cancelamento aprovados; 6 testes de segurança passaram. Acesso automático à conta recusado pelo serviço, sem homologação no consultório autenticado
 - [x] Adicionar primeira etapa local no Consultório, sem QR fictício, controle remoto, IA sobre imagens ou cobrança
 - [x] Verificar autorização, cancelamento, fim da captura, autorização tardia, fechamento e saída simulada: 6 testes e navegador com stream de teste
 - [x] Conferir compilação e salvar alterações
@@ -11,7 +12,8 @@
 - [x] Conferir Search Console: 123 URLs submetidas sem erros; Orientação e clínica 1Cor indexadas na inspeção individual
 - [x] Remover segundo carregamento do GA4 após aceite de cookies e repetição manual da visita inicial
 - [x] Alinhar metadados de início, Orientação, telemedicina e profissionais sem mudar visual ou preços
-- [ ] Confirmar configuração de histórico no GA4 — aguarda resposta do proprietário; não presumir ausência de duplicação nas demais navegações
+- [x] Histórico automático do GA4 confirmado ativo pelo proprietário; remover o disparo manual concorrente sem alterar eventos de conversão
+- [x] Teste de 24/12: 5 regressões de Analytics aprovadas; navegador confirmou uma configuração inicial e zero page_view manuais após navegar ao cadastro (Google bloqueado no teste para não criar visitas fictícias)
 - [x] Executar 25 regressões, conferir prévia móvel (entrada, aceite, cadastro e Orientação) e sincronizar 122 páginas do manifesto; compilação OK
 - [ ] Confirmar atualização na Hostinger — depende da aplicação da nova versão; código local não comprova publicação
 

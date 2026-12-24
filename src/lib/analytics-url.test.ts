@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { GoogleAnalyticsProvider } from "@/components/GoogleAnalyticsProvider";
 import { analyticsSafeLocation, analyticsSafePath, isAnalyticsRouteChange } from "@/lib/analytics-url";
 
 describe("endereço enviado ao Google Analytics sem dados pessoais", () => {
@@ -42,6 +43,20 @@ describe("endereço enviado ao Google Analytics sem dados pessoais", () => {
     expect(inserted.filter((el) => el.src?.includes("/gtm.js"))).toHaveLength(1);
   });
 
+  it("com histórico automático ativo, o provider não envia visitas nem configura GA4 nas navegações", () => {
+    const gtag = vi.fn();
+    vi.stubGlobal("window", { gtag });
+    try {
+      for (const pathname of ["/", "/cadastro", "/orientacao-tecnica", "/telemedicina", "/"]) {
+        window.history = { location: { pathname } } as unknown as History;
+        expect(GoogleAnalyticsProvider()).toBeNull();
+      }
+      expect(gtag).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("tira e-mail, CPF, token e tudo depois do #", () => {
     expect(analyticsSafePath("/telemedicina", "?email=a@b.com&utm_source=google")).toBe("/telemedicina?utm_source=google");
     expect(analyticsSafePath("/workspace-medico", "?cpf=12345678900")).toBe("/workspace-medico");
@@ -58,6 +73,5 @@ describe("endereço enviado ao Google Analytics sem dados pessoais", () => {
     expect(html).toMatch(/'analytics_storage': 'granted',/);
     expect(html).toMatch(/<script async src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-QY3HFCG64L"><\/script>/);
     expect(html).toMatch(/page_location: __pyrSafeLoc,/);
-    expect(readFileSync("src/components/GoogleAnalyticsProvider.tsx", "utf8")).toMatch(/page_location: analyticsSafeLocation\(window\.location\.href\)/);
   });
 });

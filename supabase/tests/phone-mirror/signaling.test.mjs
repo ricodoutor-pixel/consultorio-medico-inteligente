@@ -77,9 +77,11 @@ test("encerrar pelo celular informa o motivo; o primeiro motivo prevalece", asyn
   await p.host("end");
   assert.equal((await p.host("poll")).reason, "capture_revoked");
   // O adeus do celular pode chegar antes pelo canal direto: o computador registra quem de fato encerrou.
-  const direct = await paired();
-  await direct.host("end", { p_reason: "phone_stopped" });
-  assert.deepEqual(await direct.device("poll"), { status: "ended", reason: "phone_stopped" });
+  for (const reason of ["phone_stopped", "capture_revoked", "phone_error"]) {
+    const direct = await paired();
+    await direct.host("end", { p_reason: reason });
+    assert.deepEqual(await direct.device("poll"), { status: "ended", reason });
+  }
   const q = await paired();
   await q.device("end", { p_reason: "texto livre <b>" });
   assert.equal((await q.host("poll")).reason, "phone_stopped");

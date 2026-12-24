@@ -354,7 +354,7 @@ DECLARE
   s public.phone_mirror_sessions := public._phone_mirror_as_host(p_session);
 BEGIN
   IF s.id IS NULL THEN RETURN jsonb_build_object('error', 'not_found'); END IF;
-  PERFORM public._phone_mirror_end(s.id, CASE WHEN p_reason IN ('computer_stopped', 'signed_out', 'connection_lost', 'phone_stopped') THEN p_reason ELSE 'computer_stopped' END);
+  PERFORM public._phone_mirror_end(s.id, CASE WHEN p_reason IN ('computer_stopped', 'signed_out', 'connection_lost', 'phone_stopped', 'capture_revoked', 'phone_error') THEN p_reason ELSE 'computer_stopped' END);
   RETURN jsonb_build_object('status', 'ended');
 END;
 $$;

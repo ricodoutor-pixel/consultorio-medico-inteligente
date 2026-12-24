@@ -79,6 +79,8 @@ export async function startLocalServer(port = 0) {
   return {
     db, account,
     url: `http://127.0.0.1:${server.address().port}`,
+    /** Derruba as conexões abertas; quem ainda alcança o servidor abre outra. */
+    drop: () => server.closeAllConnections(),
     async close() {
       server.closeAllConnections();
       await new Promise(resolve => server.close(resolve));

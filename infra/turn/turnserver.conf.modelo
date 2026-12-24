@@ -1,0 +1,55 @@
+# Modelo do TURN do espelhamento. O ./preparar.sh preenche o endereço e o segredo e grava turnserver.conf (fora do git).
+
+# Só escuta e retransmite pelo endereço público da VPS, nunca pelas redes internas do Docker.
+listening-ip=__IP__
+relay-ip=__IP__
+listening-port=3478
+min-port=20000
+max-port=20199
+
+# Credencial temporária: usuário = "validade:lado-sessão", senha = HMAC-SHA1 com o segredo.
+# Quem calcula é o banco (função _phone_mirror_ice); o segredo nunca vai ao site nem ao aplicativo.
+use-auth-secret
+static-auth-secret=__SEGREDO__
+realm=plantayraiz.com.br
+fingerprint
+stale-nonce=600
+
+# Limites. O aplicativo envia no máximo 2,5 Mbit/s; max-bps e bps-capacity são em bytes por segundo.
+user-quota=12
+total-quota=200
+max-bps=500000
+bps-capacity=12500000
+
+# Só vídeo por UDP. Sem TLS próprio: a porta 443 é do Traefik, e o vídeo já vai cifrado de ponta a ponta.
+no-tls
+no-tcp-relay
+no-multicast-peers
+no-software-attribute
+
+# Ninguém usa este servidor para alcançar redes internas. O endereço público da própria VPS fica permitido
+# porque, quando os dois lados precisam do TURN, um retransmissor fala com o outro.
+denied-peer-ip=0.0.0.0-0.255.255.255
+denied-peer-ip=10.0.0.0-10.255.255.255
+denied-peer-ip=100.64.0.0-100.127.255.255
+denied-peer-ip=127.0.0.0-127.255.255.255
+denied-peer-ip=169.254.0.0-169.254.255.255
+denied-peer-ip=172.16.0.0-172.31.255.255
+denied-peer-ip=192.0.0.0-192.0.0.255
+denied-peer-ip=192.0.2.0-192.0.2.255
+denied-peer-ip=192.88.99.0-192.88.99.255
+denied-peer-ip=192.168.0.0-192.168.255.255
+denied-peer-ip=198.18.0.0-198.19.255.255
+denied-peer-ip=198.51.100.0-198.51.100.255
+denied-peer-ip=203.0.113.0-203.0.113.255
+denied-peer-ip=240.0.0.0-255.255.255.255
+denied-peer-ip=::1
+denied-peer-ip=::ffff:0.0.0.0-::ffff:255.255.255.255
+denied-peer-ip=64:ff9b::-64:ff9b::ffff:ffff
+denied-peer-ip=2002::-2002:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+
+pidfile=/var/lib/coturn/turnserver.pid
+log-file=stdout
+simple-log

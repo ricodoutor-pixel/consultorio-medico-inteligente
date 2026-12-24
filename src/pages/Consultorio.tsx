@@ -281,9 +281,6 @@ const Consultorio = () => {
           </button>
           <div className="w-full -mx-4 sm:mx-0"><FrogMoodBanner /></div>
           <div className="w-full">
-            <ScreenMirrorPanel userId={account.user?.id ?? null} signingOut={account.signingOut} />
-          </div>
-          <div className="w-full">
             <ProfileAvatarCard
               userId={profile?.id}
               fullName={profile?.full_name || doctor.name || "Médico"}
@@ -384,8 +381,7 @@ const Consultorio = () => {
                 </span>
               )}
             </button>
-
-
+            <ScreenMirrorPanel userId={account.user?.id ?? null} signingOut={account.signingOut} />
           </div>
         </div>
       )}

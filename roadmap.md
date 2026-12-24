@@ -1,5 +1,11 @@
 # Roadmap
 
+## Pausa da Dra. Ana Karoliny — 24/12/2026
+- [x] Pausar divulgação por identidade e CRM/RN, preservando perfil-base, cadastro, documentos e históricos; retirar links de buscadores e recomendação do robô no código
+- [x] Registrar retenção de 30 dias: revisão em 23/01/2027, sem republicação nem exclusão automática
+- [ ] Confirmar aplicação da versão no domínio e na VPS — depende da publicação/implantação externa
+- [ ] Exclusão definitiva após os 30 dias — depende de pedido da própria médica e revisão dos registros sujeitos a conservação; nenhuma resposta ou protocolo enviado
+
 ## Espelhamento assistido — 23/12/2026
 - [x] Mover Abrir espelhamento para imediatamente depois do sino, conforme imagem do proprietário (24/12)
 - [x] Criar página /espelhamento com janela quadrada, QR de instruções explicitamente sem pareamento e acesso ao lado do sino (24/12)

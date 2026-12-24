@@ -546,12 +546,6 @@ const DOCTOR_ADS_MAP = [
     keywords: ['jose geraldo barbugli abbade filho', 'josé geraldo barbugli abbade filho', 'jose filho', 'josé filho', '32584']
   },
   {
-    id: 'med-ana-karoliny',
-    name: 'Dra. Ana Karoliny Martins',
-    area: 'Médico(a), Cuidado Humanizado',
-    keywords: ['ana karoliny martins', 'ana martins', '13942']
-  },
-  {
     id: 'med-albert-machado',
     name: 'Dr. Albert Machado Tenorio',
     area: 'Médico(a), Medicina de Família, Cannabis Medicinal, Saúde Integrativa',

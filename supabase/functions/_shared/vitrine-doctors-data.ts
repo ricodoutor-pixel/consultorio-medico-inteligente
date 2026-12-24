@@ -23,7 +23,6 @@ export const PUBLIC_PROFESSIONALS_DATA: PublicProfessional[] = [
   {id: "med-alexandre-castro",name: "Dr. Alexandre Ribeiro de Castro",council: "CRM",registry: ["17099"],areas: ["Medicina de Família e Comunidade","Saúde Mental Integrativa"]},
   {id: "med-daniel-kobayashi",name: "Dr. Daniel Kobayashi Colombo",council: "CRM",registry: ["5460","10346"],areas: ["Clínica Geral","Medicina Integrativa"]},
   {id: "med-jose-geraldo",name: "Dr. José Geraldo Barbugli Abbade Filho",council: "CRM",registry: ["32584"],areas: ["Medicina Integrativa"]},
-  {id: "med-ana-karoliny",name: "Dra. Ana Karoliny Martins",council: "CRM",registry: ["13942"],areas: ["Cuidado Humanizado"]},
   {id: "med-albert-machado",name: "Dr. Albert Machado Tenorio",council: "CRM",registry: ["16118"],areas: ["Medicina de Família","Cannabis Medicinal","Saúde Integrativa"]},
   {id: "med-sadi-menta",name: "Dr. Sadi Roberto Menta",council: "CRM",registry: ["16301"],areas: ["Autismo"]},
   {id: "med-mariana-alves",name: "Dra. Mariana Alves Rezende",council: "CRM",registry: ["135012"],areas: ["Clínica Geral","Fitoterapia"]},

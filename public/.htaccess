@@ -133,6 +133,8 @@
   # PERFIS FORA DA VITRINE (03/12/2026, Dr. Edilson): 404 de verdade para retirados e para quem aguarda aprovação.
   # Ao aprovar, remova o id daqui e de src/lib/public-professional-visibility.ts (teste: src/lib/vitrine-divulgacao.test.ts).
   # RETIRADOS com página no Google (03/12/2026): 301 para a lista com aviso; Dr. Edilson (fundador) para a Orientação.
+  # Pausa reversível da Dra. Ana Karoliny; não cachear como retirada permanente.
+  RewriteRule ^profissionais/(med-ana-karoliny)/?$ /profissionais?aviso=indisponivel [R=302,L]
   RewriteRule ^profissionais/(med-victor-fonseca|med-gustavo-nobre|mock-olivia|med-olivia-zimeri|med-ana-paula|med-leuma-netta)/?$ /profissionais?aviso=indisponivel [R=301,L]
   RewriteRule ^profissionais/med-0/?$ /orientacao-tecnica [R=301,L]
   RewriteRule ^profissionais/(mock-suelen)/?$ - [R=404,L]

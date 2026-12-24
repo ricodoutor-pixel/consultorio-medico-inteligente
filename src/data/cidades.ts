@@ -53,9 +53,9 @@ export const CITY_PAGES: CityPage[] = [
     name: "Natal",
     uf: "RN",
     capital: true,
-    doctorIds: ["med-ana-karoliny"],
+    doctorIds: [],
     intro: [
-      "Na capital do Rio Grande do Norte, uma médica aprovada atende pela Planta y Raiz, com registro no CRM do estado.",
+      "Pacientes de Natal podem consultar os profissionais disponíveis para atendimento por telemedicina na Planta y Raiz.",
       "Se preferir outro profissional, a lista completa tem médicos de vários estados, todos com atendimento online.",
     ],
   },

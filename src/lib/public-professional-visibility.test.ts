@@ -14,6 +14,13 @@ describe("explicit public withdrawals", () => {
     expect(isPublicProfessionalVisible({ crm: "36942 - PR" })).toBe(false);
     expect(isPublicProfessionalVisible({ name: "Dra. Ana Paula Silva", crm: "36942/SP" })).toBe(true);
   });
+  it("pauses Ana Karoliny across base and backend identities without hiding another registration", () => {
+    expect(isPublicProfessionalVisible({ id: "med-ana-karoliny" })).toBe(false);
+    expect(isPublicProfessionalVisible({ id: "backend-id", full_name: "Dra. Ana Karoliny Martins" })).toBe(false);
+    expect(isPublicProfessionalVisible({ crm: "13942/RN" })).toBe(false);
+    expect(isPublicProfessionalVisible({ crm: "13942", crm_state: "RN" })).toBe(false);
+    expect(isPublicProfessionalVisible({ name: "Dra. Ana Karoliny Silva", crm: "13942/SP" })).toBe(true);
+  });
 });
 import { describe as d2, it as i2, expect as e2 } from "vitest";
 import { isPublicProfessionalVisible as vis } from "./public-professional-visibility";

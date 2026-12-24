@@ -10,6 +10,9 @@ type PublicIdentity = {
 const withdrawals = [
   { id: "med-leuma-netta", name: "leuma leao netta", number: "85182", state: "MG" },
   { id: "med-ana-paula", name: "ana paula ferreira lima", number: "36942", state: "PR" },
+  // Owner-authorized pause from 2026-12-24; retain registration for 30 days (review 2027-01-23).
+  // No automatic republication or deletion: permanent deletion needs the doctor's own request.
+  { id: "med-ana-karoliny", name: "ana karoliny martins", number: "13942", state: "RN" },
   // Paused from the doctor showcase; Dr. Edilson stays only on Orientação Técnica.
   { id: "med-0", name: "edilson bezerra", number: "", state: "" },
   { id: "med-0", name: "edilson bezerra da silva", number: "", state: "" },

@@ -393,54 +393,6 @@
   "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dr. Amir Hayel Ali</nav><h1>Dr. Amir Hayel Ali — Clínica Geral</h1><p><strong>Registro profissional verificado:</strong> 38430/SC • 57711/PR · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médico graduado pela Universidad Sudamericana, Facultad de Ciencias de la Salud, em 2024, com diploma revalidado pelo Centro Universitário UNIRG. Inscrições regulares no CRM 38430/SC e CRM 57711/PR, conforme consulta ao CFM apresentada. Médico sem especialidade registrada no CFM.</p></section><section><h2>Áreas de atuação</h2><ul><li>Clínica Geral</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
  },
  {
-  "path": "/profissionais/med-ana-karoliny",
-  "title": "Dra. Ana Karoliny Martins | Telemedicina Planta y Raiz",
-  "description": "Dra. Ana Karoliny Martins (CRM-RN 13942) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",
-  "h1": "Dra. Ana Karoliny Martins",
-  "ogType": "profile",
-  "breadcrumbs": [
-   {
-    "name": "Início",
-    "path": "/"
-   },
-   {
-    "name": "Médicos",
-    "path": "/profissionais"
-   },
-   {
-    "name": "Dra. Ana Karoliny Martins",
-    "path": "/profissionais/med-ana-karoliny"
-   }
-  ],
-  "jsonLd": {
-   "@context": "https://schema.org",
-   "@type": "Physician",
-   "@id": "https://plantayraiz.com.br/profissionais/med-ana-karoliny#profile",
-   "name": "Dra. Ana Karoliny Martins",
-   "url": "https://plantayraiz.com.br/profissionais/med-ana-karoliny",
-   "medicalSpecialty": "Medicina de Família",
-   "identifier": {
-    "@type": "PropertyValue",
-    "name": "CRM",
-    "value": "CRM-RN 13942"
-   },
-   "priceRange": "R$ 100–150",
-   "availableService": {
-    "@type": "MedicalProcedure",
-    "name": "Consulta online"
-   },
-   "areaServed": {
-    "@type": "Country",
-    "name": "BR"
-   },
-   "address": {
-    "@type": "PostalAddress",
-    "addressCountry": "BR"
-   }
-  },
-  "staticBody": "<noscript><main><nav><a href=\"/\">Início</a> › <a href=\"/profissionais\">Profissionais</a> › Dra. Ana Karoliny Martins</nav><h1>Dra. Ana Karoliny Martins — Medicina de Família</h1><p><strong>Registro profissional verificado:</strong> 13942/RN · <strong>Categoria:</strong> Médicos Prescritores · <strong>Atendimento:</strong> Atendimento online para todo o Brasil.</p><section><h2>Sobre o profissional</h2><p>Médica com atuação em Medicina de Família e Comunidade e Medicina Canabinoide, graduada pela Universidad de Aquino Bolivia em 2018 com diploma revalidado pelo Centro Universitário UNIRG. Devidamente inscrita no CRM 13942/RN em situação regular, dedica-se ao cuidado humanizado, ciência e acolhimento, com foco no uso terapêutico consciente dos canabinoides e na promoção da qualidade de vida com planos terapêuticos individualizados.</p></section><section><h2>Áreas de atuação</h2><ul><li>Medicina de Família</li><li>Cuidado Humanizado</li><li>Prescritor</li></ul></section><section><h2>Como agendar consulta online</h2><p>Escolha o horário disponível, realize o pagamento seguro via Pix ou cartão (consulta por vídeo R$ 150, consulta por chat R$ 100 ou retorno R$ 90) e entre na sala de telemedicina. A receita digital com assinatura ICP-Brasil é emitida exclusivamente quando há indicação clínica na avaliação médica.</p></section><p><a href=\"/profissionais\">Ver todos os profissionais</a> · <a href=\"/orientacao-tecnica\">Orientação Técnica (R$ 30)</a> · <a href=\"/presencial/1cor-umcor-barueri-alphaville\">Atendimento presencial 1Cor (UMCOR)</a></p></main></noscript>"
- },
- {
   "path": "/profissionais/med-anderson-mikalauskas",
   "title": "Dr. Anderson Mikalauskas | Telemedicina Planta y Raiz",
   "description": "Dr. Anderson Mikalauskas (CRM-SP 235755) atende por telemedicina na Planta y Raiz. Consulta por vídeo R$ 150, por chat R$ 100. Agende online.",

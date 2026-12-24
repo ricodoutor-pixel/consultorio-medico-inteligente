@@ -40,15 +40,20 @@ describe("perfis fora da vitrine não são divulgados", () => {
   });
 
   it("todo perfil fora da vitrine dá 404 ou 301; nenhum visível é afetado", () => {
-    const blocked = [...ruleIds("R=404"), ...ruleIds("R=301")];
+    const blocked = [...ruleIds("R=404"), ...ruleIds("R=301"), ...ruleIds("R=302")];
     for (const id of hidden) expect(blocked, id).toContain(id);
     for (const id of visible) expect(blocked, id).not.toContain(id);
-    const nginxBlocked = [...nginxRuleIds("301"), ...nginxRuleIds("404"), "med-0"];
+    const nginxBlocked = [...nginxRuleIds("301"), ...nginxRuleIds("302"), ...nginxRuleIds("404"), "med-0"];
     for (const id of hidden) expect(nginxBlocked, `nginx ${id}`).toContain(id);
     for (const id of visible) expect(nginxBlocked, `nginx ${id}`).not.toContain(id);
   });
 
   it("a lista mostra o aviso de profissional indisponível", () => {
     expect(readFileSync("src/pages/Profissionais.tsx", "utf8")).toContain("Este profissional não atende mais pela Planta y Raiz. Veja os médicos disponíveis.");
+  });
+  it("a pausa de Ana Karoliny é reversível e preserva o cadastro-base", () => {
+    expect(ruleIds("R=302")).toContain("med-ana-karoliny");
+    expect(nginxRuleIds("302")).toContain("med-ana-karoliny");
+    expect(professionals.some((p) => p.id === "med-ana-karoliny")).toBe(true);
   });
 });

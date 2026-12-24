@@ -75,7 +75,7 @@ export function ScreenMirrorPanel({ userId, signingOut = false }: Props) {
 
   return <>
     <Button variant="outline" className="w-auto rounded-full" onClick={() => setOpen(true)}>
-      <Monitor size={16} className="mr-2" /> Abrir espelhamento
+      <Monitor size={16} className="mr-2" /> Compartilhar tela deste computador
     </Button>
     <Dialog open={open} onOpenChange={value => {
       if (!value) { stop(); setError(''); }
@@ -83,14 +83,14 @@ export function ScreenMirrorPanel({ userId, signingOut = false }: Props) {
     }}>
       <DialogContent className="max-w-3xl">
         <DialogHeader className="pr-8">
-          <DialogTitle>Espelhamento — compartilhamento assistido</DialogTitle>
+          <DialogTitle>Tela deste computador — compartilhamento assistido</DialogTitle>
           <DialogDescription>
-            Primeira etapa: prévia local de uma aba, janela ou tela deste computador, escolhida por você.
+            Prévia local de uma aba, janela ou tela deste computador, escolhida por você.
           </DialogDescription>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
-          Não conecta o celular por QR Code nem controla aplicativos. Se o celular já estiver espelhado
-          no computador por outro recurso, selecione essa janela no navegador.
+          Esta janela mostra apenas este computador e não controla aplicativos. Para o celular, use o
+          QR Code da página Espelhamento.
         </p>
         <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm">
           Sem gravação, áudio, envio de imagens ou cobrança nesta etapa. A Enfª Brisa não recebe nem

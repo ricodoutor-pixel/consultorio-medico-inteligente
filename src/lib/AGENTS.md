@@ -4,3 +4,4 @@
 - Patient financial summary reads confirmed Orientation ledger and appointment payments separately from limited history; unreadable sources display unknown totals, not zero.
 - GA4 initializes once in index.html; cookie acceptance never reloads it. GA4 enhanced history measurement owns route page views (confirmed enabled by the owner); GoogleAnalyticsProvider must not emit manual page_view events, to avoid double counting. Conversion events remain independent.
 - Open Graph replacement removes the previous description before inserting its new set; DynamicSEOHead then applies route copy to one description, preventing contradictory search snippets.
+- Phone mirroring pairs through src/lib/phone-mirror.ts: a one-use 128-bit code in the QR URL hash, Realtime broadcast only for the WebRTC handshake, first phone locks the session; video is peer to peer, never stored or sent to agents, and nothing controls the phone, because consent is per transmission on the device.

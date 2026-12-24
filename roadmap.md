@@ -4,7 +4,9 @@
 - [x] Mover Abrir espelhamento para imediatamente depois do sino, conforme imagem do proprietário (24/12)
 - [x] Criar página /espelhamento com janela quadrada, QR de instruções explicitamente sem pareamento e acesso ao lado do sino (24/12)
 - [x] Explicar autorização: desbloqueio não concede acesso ao agente; exigir confirmação específica de compartilhamento e controle, com encerramento acessível
-- [ ] Conectar Android e iPhone reais: atualização autorizada pelo proprietário; preflight anterior falhou na configuração pública do blog. Transmissão nativa e controle pelo Claude continuam sem integração; QR atual abre apenas instruções e não concede acesso
+- [x] QR real de uso único (24/12): celular autoriza e transmite por WebRTC para a janela quadrada; testado com dois navegadores (conexão, segundo celular ignorado, encerramento, novo QR). No Android o Chrome não oferece tela inteira por página: transmite a câmera
+- [ ] Tela inteira do Android e do iPhone e controle pelo agente: exigem aplicativo nativo; sem servidor TURN, redes móveis restritas podem não conectar
+- [ ] (histórico) Conectar Android e iPhone reais: atualização autorizada pelo proprietário; preflight anterior falhou na configuração pública do blog. Transmissão nativa e controle pelo Claude continuam sem integração; QR atual abre apenas instruções e não concede acesso
 - [x] Teste de 24/12: janela real isolada com captura simulada — abertura, prévia, ocultar/mostrar, encerramento e cancelamento aprovados; 6 testes de segurança passaram. Acesso automático à conta recusado pelo serviço, sem homologação no consultório autenticado
 - [x] Adicionar primeira etapa local no Consultório, sem QR fictício, controle remoto, IA sobre imagens ou cobrança
 - [x] Verificar autorização, cancelamento, fim da captura, autorização tardia, fechamento e saída simulada: 6 testes e navegador com stream de teste

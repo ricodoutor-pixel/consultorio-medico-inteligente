@@ -594,7 +594,7 @@ const App = () => (
                 <Route path="/quiz" element={<QuizTriagem />} />
                 <Route path="/condicao/:condicao" element={<CondicaoTratamento />} />
                 <Route path="/consultorio" element={<PrivateRoute><Consultorio /></PrivateRoute>} />
-                <Route path="/espelhamento" element={<Espelhamento />} />
+                <Route path="/espelhamento" element={<PrivateRoute><Espelhamento /></PrivateRoute>} />
                 <Route path="/espelhamento/celular" element={<Espelhamento />} />
                 <Route path="/configuracoes-medico" element={<PrivateRoute><ConfiguracoesMedico /></PrivateRoute>} />
                 <Route path="/atualizar-documentos-medico" element={<PrivateRoute><AtualizarDocumentosMedico /></PrivateRoute>} />

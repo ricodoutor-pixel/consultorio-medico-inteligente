@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.plantayraiz.espelho",
+      "sha256_cert_fingerprints": [
+        "D1:37:6B:E4:68:B9:3A:BF:8E:5F:B3:C3:45:73:A4:E0:06:AB:E2:CA:4B:AC:F3:A2:27:2A:94:47:73:F6:A3:BC"
+      ]
+    }
+  }
+]

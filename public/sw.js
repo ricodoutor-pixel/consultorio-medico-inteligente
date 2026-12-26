@@ -57,6 +57,9 @@ self.addEventListener('fetch', (event) => {
   // Ignorar requests externos (analytics, etc.)
   if (url.origin !== self.location.origin) return;
 
+  // Aplicativo Android do espelhamento: baixar direto, sem guardar cópia no cache do site.
+  if (url.pathname.endsWith('.apk')) return;
+
   // HTML/documentos da SPA: SEMPRE priorizar rede para evitar shell antigo preso em cache
   if (request.mode === 'navigate' || request.destination === 'document') {
     event.respondWith(networkFirst(request));

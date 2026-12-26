@@ -1,0 +1,27 @@
+# TURN do espelhamento de celular: retransmite o vídeo quando o celular e o computador não se enxergam
+# (4G/5G, redes com NAT restritivo). O vídeo passa cifrado; este servidor não consegue abri-lo.
+# Uso na VPS: ./preparar.sh IP_PUBLICO && docker compose up -d   (ver README.md)
+
+services:
+  turn:
+    # 4.19.2 traz as correções de segurança publicadas até novembro de 2026. Ao atualizar, trocar versão e digest.
+    image: coturn/coturn:4.19.2-r0@sha256:ccdbc51e6f072130b0fc9eebda21f8d026d0a25581746c52557e887818011a3f
+    container_name: pyr-turn
+    restart: unless-stopped
+    # Recomendação do próprio coturn: publicar uma faixa de portas pelo Docker é lento e instável.
+    network_mode: host
+    command: ["-c", "/etc/coturn/turnserver.conf"]
+    volumes:
+      - ./turnserver.conf:/etc/coturn/turnserver.conf:ro
+    tmpfs:
+      - /var/lib/coturn
+    read_only: true
+    cap_drop: [ALL]
+    # O executável da imagem traz esta permissão embutida e não inicia sem ela.
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 1
+    logging:
+      driver: json-file
+      options: { max-size: 5m, max-file: "2" }

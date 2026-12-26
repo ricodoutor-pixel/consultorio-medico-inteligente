@@ -1,0 +1,310 @@
+// A página de produção no Chrome, com as funções SQL reais e WebRTC real, contra um celular simulado.
+// Como rodar: page.mjs. O aplicativo Android de verdade é testado em android.test.mjs.
+import { after, before, describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { BRIDGE, COLORS, codeOf, mirror, openStage, picture, shot, status } from "./page.mjs";
+
+const ANDROID = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36";
+
+let stage, local, origin, open, readQr, asked;
+before(async () => {
+  stage = await openStage();
+  ({ local, origin, open, readQr, asked } = stage);
+});
+after(() => stage?.close());
+
+async function phoneFor(code) {
+  const phone = await stage.blank.newPage();
+  await phone.addScriptTag({ path: fileURLToPath(new URL("simulated-phone.js", import.meta.url)) });
+  const reply = await phone.evaluate(([api, value]) => window.startPhone(api, value), [local.url, code]);
+  return { phone, reply };
+}
+
+async function live(options) {
+  const account = await local.account({ doctor: true });
+  const page = await open(options, account);
+  await page.goto(`${origin}/espelhamento`);
+  const code = codeOf(await readQr(page));
+  const { phone, reply } = await phoneFor(code);
+  await phone.evaluate(() => window.phone.transmit());
+  await status(page, "ao vivo");
+  return { account, page, code, phone, reply };
+}
+
+const ended = async phone => (await phone.waitForFunction(() => window.phone.ended, null, { timeout: 10_000 })).jsonValue();
+
+// Em pares: o teste do celular que some passa 30 segundos só esperando.
+describe("espelhamento no navegador", { concurrency: 2 }, () => {
+
+test("celular que some sem avisar: a imagem não fica parada como se estivesse ao vivo", async () => {
+  const { page, phone, account } = await live();
+  await phone.close();
+  await status(page, "Reconectando");
+  await mirror(page).getByRole("button", { name: "Gerar novo QR Code" }).waitFor({ timeout: 40_000 });
+  assert.equal(await page.locator("video").count(), 0);
+  const { rows } = await local.db.pool.query("SELECT status FROM public.phone_mirror_sessions WHERE owner_id = $1", [account.who.sub]);
+  assert.deepEqual(rows, [{ status: "ended" }]);
+  await page.context().close();
+});
+
+test("sem login a página não abre; sem ser médico, não há QR Code", async () => {
+  const visitor = await open();
+  await visitor.goto(`${origin}/espelhamento`);
+  await visitor.waitForURL(url => url.pathname === "/login" && url.searchParams.get("redirect") === "/espelhamento");
+  const patient = await open({}, await local.account({}));
+  await patient.goto(`${origin}/espelhamento`);
+  await mirror(patient).getByText("O espelhamento é para médicos e administradores").waitFor();
+  assert.equal(await mirror(patient).getByRole("img", { name: /QR Code/ }).count(), 0);
+  assert.equal(await mirror(patient).getByRole("button").count(), 0);
+  await visitor.context().close();
+  await patient.context().close();
+});
+
+test("QR Code → autorização → tela ao vivo na janela quadrada → girar → encerrar no computador", async () => {
+  const account = await local.account({ doctor: true });
+  const page = await open({}, account);
+  await page.goto(`${origin}/espelhamento`);
+  await status(page, "Aguardando o celular");
+  const url = await readQr(page);
+  const code = codeOf(url);
+  assert.ok(code, `conteúdo do QR: ${url}`);
+  await shot(page, "1-qr");
+
+  const { phone, reply } = await phoneFor(code);
+  await status(page, "Celular encontrado");
+  assert.ok(await mirror(page).getByText(reply.verify_code, { exact: true }).isVisible(), "o mesmo número nos dois lados");
+  assert.equal(await page.locator("video").count(), 0, "nada aparece antes da autorização no Android");
+  await shot(page, "2-numero");
+  assert.deepEqual((await phoneFor(code)).reply, { error: "qr_invalid" }, "segundo celular");
+
+  await phone.evaluate(() => window.phone.transmit());
+  await status(page, "ao vivo");
+  await page.waitForFunction(() => document.querySelector("video")?.videoWidth > 0);
+  assert.deepEqual(await picture(page), { square: true, fit: "contain", vertical: true, ratio: 222, colors: COLORS });
+  await shot(page, "3-ao-vivo");
+
+  await phone.evaluate(() => window.phone.turn(1280, 576));
+  await page.waitForFunction(() => { const v = document.querySelector("video"); return v.videoWidth > v.videoHeight; });
+  await page.waitForTimeout(500);
+  assert.deepEqual(await picture(page), { square: true, fit: "contain", vertical: false, ratio: 222, colors: COLORS });
+  await shot(page, "4-girado");
+
+  await page.getByRole("button", { name: "Encerrar transmissão" }).click();
+  await mirror(page).getByText("Você encerrou a transmissão").waitFor();
+  assert.equal(await page.locator("video").count(), 0);
+  assert.equal(await ended(phone), "computer_stopped");
+  await shot(page, "5-encerrado");
+  assert.deepEqual((await phoneFor(code)).reply, { error: "qr_invalid" }, "QR reutilizado depois do fim");
+
+  await page.getByRole("button", { name: "Gerar novo QR Code" }).click();
+  await status(page, "Aguardando o celular");
+  assert.notEqual(codeOf(await readQr(page)), code);
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
+
+test("encerrar no celular e recusar a autorização aparecem no computador com o motivo", async () => {
+  const { page, phone } = await live();
+  await phone.evaluate(() => window.phone.end("phone_stopped"));
+  await mirror(page).getByText("A transmissão foi encerrada no celular").waitFor();
+  assert.equal(await page.locator("video").count(), 0);
+
+  const locked = await live();
+  await locked.phone.evaluate(() => window.phone.end("capture_revoked"));
+  await mirror(locked.page).getByText("Isso acontece quando a tela do celular apaga ou é bloqueada.").waitFor();
+  await locked.page.context().close();
+
+  await page.getByRole("button", { name: "Gerar novo QR Code" }).click();
+  await status(page, "Aguardando o celular");
+  const refused = await phoneFor(codeOf(await readQr(page)));
+  await refused.phone.evaluate(() => window.phone.end("permission_denied"));
+  await mirror(page).getByText("A transmissão não foi autorizada no celular. Nada foi enviado.").waitFor();
+  await page.context().close();
+});
+
+test("QR Code vencido é trocado sozinho e o antigo não serve mais", async () => {
+  const account = await local.account({ doctor: true });
+  const page = await open({}, account);
+  await page.goto(`${origin}/espelhamento`);
+  const old = codeOf(await readQr(page));
+  const shown = await page.locator('img[alt^="QR Code"]').getAttribute("src");
+  await local.db.pool.query("UPDATE public.phone_mirror_sessions SET pair_expires_at = now() - interval '1 second' WHERE owner_id = $1", [account.who.sub]);
+  assert.deepEqual((await phoneFor(old)).reply, { error: "qr_invalid" });
+  await page.waitForFunction(src => { const img = document.querySelector('img[alt^="QR Code"]'); return img && img.src !== src; }, shown, { timeout: 10_000 });
+  const fresh = codeOf(await readQr(page));
+  assert.ok(fresh && fresh !== old);
+  assert.equal((await phoneFor(fresh)).reply.error, undefined);
+  await page.context().close();
+});
+
+test("sair da conta, encerrar a sessão de login em outro aparelho ou fechar a página para o celular", async () => {
+  const signedOut = await live();
+  const other = await signedOut.page.context().newPage();
+  await other.goto(`${origin}/robots.txt`);
+  // O aviso que o supabase-js manda às outras abas quando a pessoa sai da conta.
+  await other.evaluate(() => new BroadcastChannel("sb-wodtrijccrliolbsvtyk-auth-token").postMessage({ event: "SIGNED_OUT", session: null }));
+  await signedOut.page.waitForURL(url => url.pathname === "/login");
+  assert.equal(await ended(signedOut.phone), "computer_stopped");
+  await signedOut.page.context().close();
+
+  const revoked = await live();
+  await local.db.pool.query("DELETE FROM auth.sessions WHERE id = $1", [revoked.account.who.login]);
+  assert.equal(await ended(revoked.phone), "signed_out");
+  await mirror(revoked.page).getByRole("button", { name: "Gerar novo QR Code" }).waitFor();
+  assert.equal(await revoked.page.locator("video").count(), 0);
+  await revoked.page.context().close();
+
+  const closed = await live();
+  await closed.page.close({ runBeforeUnload: false });
+  assert.match(await ended(closed.phone), /^(computer_stopped|channel_closed)$/);
+  await closed.page.context().close();
+});
+
+test("Claude: só com autorização do celular, só a imagem conferida e só depois do clique", async () => {
+  const setBridge = "INSERT INTO vault.secrets_plain VALUES ('MIRROR_ASSIST_URL', $1)";
+  await local.db.pool.query(setBridge, [BRIDGE]);
+  const { page, phone } = await live();
+  try {
+    const panel = page.getByRole("region", { name: "Orientação do Claude" });
+    await panel.getByText("ligue no celular a opção").waitFor();
+    assert.equal(await panel.getByRole("button").count(), 0, "o computador não consegue autorizar por conta própria");
+
+    await phone.evaluate(() => window.phone.assist(true));
+    await panel.getByLabel(/O que você quer fazer/).fill("Como aumento a letra?");
+    await panel.getByRole("button", { name: "Escolher a imagem atual" }).click();
+    const preview = panel.getByRole("img", { name: "Imagem escolhida para enviar ao Claude" });
+    await preview.waitFor();
+    await shot(page, "6-claude-conferir");
+    const chosen = await preview.getAttribute("src");
+    assert.equal(asked.length, 0, "nada vai antes do clique");
+    await panel.getByRole("button", { name: "Conferi, enviar" }).click();
+    await panel.getByText("Toque em Configurações").waitFor();
+    await shot(page, "7-claude-resposta");
+    assert.equal(asked.length, 1);
+    assert.deepEqual(Object.keys(asked[0]).sort(), ["history", "image", "question", "session"]);
+    assert.equal(`data:image/jpeg;base64,${asked[0].image}`, chosen, "vai exatamente a imagem conferida");
+    assert.deepEqual([asked[0].question, asked[0].history], ["Como aumento a letra?", []]);
+
+    await panel.getByLabel(/O que você quer fazer/).fill("E agora?");
+    await panel.getByRole("button", { name: "Escolher a imagem atual" }).click();
+    await preview.waitFor();
+    await phone.evaluate(() => window.phone.assist(false));
+    await panel.getByText("ligue no celular a opção").waitFor();
+    assert.equal(await preview.count(), 0, "a imagem escolhida é descartada quando a autorização é retirada");
+    assert.equal(asked.length, 1);
+  } finally {
+    await local.db.pool.query("DELETE FROM vault.secrets_plain WHERE name = 'MIRROR_ASSIST_URL'");
+  }
+  await page.context().close();
+});
+
+test("imagem que para de chegar não continua como ao vivo", async () => {
+  const { page, phone } = await live();
+  await phone.evaluate(() => { window.phone.frozen = true; });
+  await status(page, "Esperando a imagem do celular");
+  await phone.evaluate(() => { window.phone.frozen = false; });
+  await status(page, "ao vivo");
+  await page.context().close();
+});
+
+test("comandos: só com a chave do celular e a daqui; o clique vai para o ponto certo e a resposta do celular aparece", async () => {
+  const { page, phone } = await live();
+  const panel = page.getByRole("region", { name: "Comandos no celular" });
+  const orders = () => phone.evaluate(() => window.phone.orders.map(({ t, session, epoch, seq, tick, geometry, ...order }) => order));
+  const near = (got, expected) => assert.ok(Object.entries(expected).every(([name, value]) => Math.abs(got[name] - value) < 0.01), JSON.stringify(got));
+  const box = await mirror(page).boundingBox();
+  // Um ponto da imagem, de 0 a 1: em pé, ela ocupa 45% da largura da janela.
+  const at = (x, y) => [box.x + box.width * (0.5 + (x - 0.5) * 0.45), box.y + box.height * y];
+
+  await page.getByText("Esta página não toca nem digita no celular").waitFor();
+  assert.equal(await panel.count(), 0);
+  await phone.evaluate(() => window.phone.control(true));
+  const toggle = panel.getByRole("switch", { name: "Comandar pelo computador" });
+  await toggle.waitFor();
+  assert.equal(await page.getByText("Esta página não toca nem digita no celular").count(), 0);
+  await page.mouse.click(...at(0.25, 0.75));
+  assert.deepEqual(await orders(), [], "sem ligar aqui, clicar na imagem não é comando");
+
+  await toggle.click();
+  await page.mouse.click(...at(0.25, 0.75));
+  await status(page, "Feito no celular");
+  const [tap] = await orders();
+  assert.equal(tap.do, "tap");
+  near(tap, { x: 0.25, y: 0.75 });
+  await page.mouse.click(box.x + 10, box.y + box.height / 2);
+  assert.equal((await orders()).length, 1, "a faixa preta não é tela do celular");
+
+  await page.mouse.move(...at(0.5, 0.8));
+  await page.mouse.down();
+  await page.mouse.move(...at(0.5, 0.2), { steps: 5 });
+  await page.mouse.up();
+  await panel.getByRole("button", { name: "Voltar" }).click();
+  await panel.getByLabel("Escrever no campo selecionado do celular").fill("Olá");
+  await panel.getByRole("button", { name: "Escrever" }).click();
+  await phone.waitForFunction(() => window.phone.orders.length === 4);
+  const [, swipe, back, typed] = await orders();
+  assert.equal(swipe.do, "swipe");
+  near(swipe, { x: 0.5, y: 0.8, toX: 0.5, toY: 0.2 });
+  assert.deepEqual([back, typed], [{ do: "go", to: "back" }, { do: "type", text: "Olá" }]);
+  await shot(page, "8-comandos");
+
+  await phone.evaluate(() => { window.phone.answer = "sensitive"; });
+  await page.mouse.click(...at(0.5, 0.5));
+  await status(page, "só pode ser feito com o dedo, no próprio celular");
+
+  await phone.evaluate(() => window.phone.control(false));
+  await panel.waitFor({ state: "detached" });
+  await page.mouse.click(...at(0.5, 0.5));
+  assert.equal((await orders()).length, 5, "chave desligada: o clique não sai daqui");
+  await phone.evaluate(() => window.phone.control(true));
+  assert.equal(await toggle.isChecked(), false, "autorizar de novo exige ligar aqui de novo");
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
+
+test("a janela é quadrada e cabe na tela em computador e celular", async () => {
+  const account = await local.account({ doctor: true });
+  for (const [width, height] of [[1920, 1080], [1366, 768], [1024, 768], [390, 844]]) {
+    const page = await open({ viewport: { width, height } }, account);
+    await page.goto(`${origin}/espelhamento`);
+    assert.ok(codeOf(await readQr(page)), `QR legível em ${width}x${height}`);
+    const box = await mirror(page).boundingBox();
+    assert.ok(Math.abs(box.width - box.height) < 1, `${width}x${height}: ${box.width}x${box.height}`);
+    assert.ok(box.height <= height, `não cabe em ${width}x${height}`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `rolagem lateral em ${width}x${height}`);
+    await shot(page, `tela-${width}x${height}`);
+    await page.context().close();
+  }
+});
+
+test("página do celular: tira o código do endereço, abre o aplicativo e orienta a instalar", async () => {
+  const code = "0123456789abcdef0123456789abcdef";
+  const phone = await open({ userAgent: ANDROID, viewport: { width: 390, height: 844 } });
+  await phone.goto(`${origin}/espelhamento/celular#s=${code}`);
+  const openApp = phone.getByRole("link", { name: "Abrir no aplicativo" });
+  await openApp.waitFor();
+  assert.ok(!phone.url().includes(code), "o código não fica no endereço");
+  assert.match(await openApp.getAttribute("href"), new RegExp(`^intent://parear\\?s=${code}#Intent;scheme=plantayraizespelho;package=br\\.com\\.plantayraiz\\.espelho;`));
+  assert.equal(await phone.getByRole("link", { name: /Baixar para Android/ }).getAttribute("href"), "/app/espelho-planta-y-raiz.apk");
+  await shot(phone, "celular-1-abrir");
+  // O caminho de volta que o Chrome segue quando o aplicativo não está instalado.
+  await phone.goto(`${origin}/espelhamento/celular?instalar=1#s=${code}`);
+  await phone.getByRole("heading", { name: "Instale o aplicativo" }).waitFor();
+  await shot(phone, "celular-2-instalar");
+  // Voltar depois de instalar, com a aba recarregada pelo Android: o código continua lá.
+  await phone.reload();
+  assert.match(await openApp.getAttribute("href"), new RegExp(code));
+  await phone.evaluate(() => sessionStorage.setItem("espelho:qr", sessionStorage.getItem("espelho:qr").replace(/^\d+/, String(Date.now() - 301_000))));
+  await phone.reload();
+  await phone.getByText("Este QR Code já venceu").waitFor();
+  assert.equal(await openApp.count(), 0);
+  await phone.context().close();
+
+  const iphone = await open({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1" });
+  await iphone.goto(`${origin}/espelhamento/celular#s=${code}`);
+  await iphone.getByRole("heading", { name: "Este aparelho não é Android" }).waitFor();
+  await iphone.context().close();
+});
+
+});

@@ -52,13 +52,15 @@ window.startPhone = async (api, code, relay = false) => {
     if (offer < 0) early.push(item); else void call("device_send", { ...key, p_kind: "ice", p_payload: { candidates: [item] } });
   };
   let after = 0;
+  // Como em muitos Androids, um nome ".local" no lugar do endereço do computador não serve para nada.
+  const known = text => text.replace(/^a=candidate:.*\.local .*\r?\n/gm, "");
   const poll = async () => {
     const reply = await call("device_poll", { ...key, p_after: after });
     if (reply.status === "ended") return stop(reply.reason);
     for (const signal of reply.signals ?? []) {
       after = Math.max(after, signal.id);
-      if (signal.kind === "answer" && signal.payload.offer === offer) await pc.setRemoteDescription({ type: "answer", sdp: signal.payload.sdp });
-      if (signal.kind === "ice") for (const candidate of signal.payload.candidates) await pc.addIceCandidate(candidate).catch(() => {});
+      if (signal.kind === "answer" && signal.payload.offer === offer) await pc.setRemoteDescription({ type: "answer", sdp: known(signal.payload.sdp) });
+      if (signal.kind === "ice") for (const item of signal.payload.candidates) if (!item.candidate.includes(".local ")) await pc.addIceCandidate(item).catch(() => {});
     }
   };
   const polling = setInterval(() => void poll(), 500);

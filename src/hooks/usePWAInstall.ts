@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { isDesktopDevice, downloadDesktopShortcut } from "@/lib/pwa-desktop-shortcut";
+import { INSTALL_PAGE, onAndroid } from "@/lib/android-app";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -14,11 +15,6 @@ function detectIOS(): boolean {
   const isIPadOS =
     navigator.platform === "MacIntel" && (navigator as any).maxTouchPoints > 1;
   return isIOS || isIPadOS;
-}
-
-function detectAndroid(): boolean {
-  if (typeof navigator === "undefined") return false;
-  return /Android/i.test(navigator.userAgent || "");
 }
 
 export function usePWAInstall() {
@@ -41,7 +37,7 @@ export function usePWAInstall() {
     setIsStandalone(standalone);
     setIsInstalled(standalone);
     setIsIOS(detectIOS());
-    setIsAndroid(detectAndroid());
+    setIsAndroid(onAndroid());
     setIsDesktop(isDesktopDevice());
 
     // Se o evento foi capturado previamente pelo script precoce no index.html
@@ -82,7 +78,8 @@ export function usePWAInstall() {
     };
   }, []);
 
-  const promptInstall = useCallback(async () => {
+  /** Janela do navegador que instala só o atalho do site. */
+  const promptShortcut = useCallback(async () => {
     const prompt =
       deferredPrompt ||
       (typeof window !== "undefined" ? (window as any).__pyr_install_prompt : null);
@@ -106,14 +103,25 @@ export function usePWAInstall() {
     return null;
   }, [deferredPrompt]);
 
+  /** No Android, instalar é baixar o aplicativo completo, com o espelhamento: a página de instalação cuida disso. */
+  const promptInstall = useCallback(async () => {
+    if (!onAndroid()) return promptShortcut();
+    window.location.assign(INSTALL_PAGE);
+    return null;
+  }, [promptShortcut]);
+
+  const canInstallShortcut = (!!deferredPrompt || (typeof window !== "undefined" && !!(window as any).__pyr_install_prompt)) && !isInstalled;
+
   return {
-    canInstall: (!!deferredPrompt || (typeof window !== "undefined" && !!(window as any).__pyr_install_prompt)) && !isInstalled,
+    canInstall: canInstallShortcut || (isAndroid && !isInstalled),
+    canInstallShortcut,
     isInstalled,
     isStandalone,
     isIOS,
     isAndroid,
     isDesktop,
     promptInstall,
+    promptShortcut,
     downloadDesktopShortcut,
   };
 }

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 
 import {
-  MIRROR_APP_ID, MirrorHost, mirrorAppIntent, mirrorCodeFromHash, mirrorCodeOnPhone, mirrorPhoneUrl, type MirrorDeps, type MirrorState,
+  MIRROR_APP_ID, MirrorHost, mirrorAppIntent, mirrorCodeFromHash, mirrorCodeOnPhone, mirrorPhoneUrl, mirrorScanIntent, type MirrorDeps, type MirrorState,
 } from "@/lib/phone-mirror";
 
 const CODE = "0123456789abcdef0123456789abcdef";
@@ -27,6 +27,14 @@ describe("endereços do pareamento", () => {
     const fallback = new URL(decodeURIComponent(intent.match(/S\.browser_fallback_url=([^;]+);end$/)![1]));
     expect(fallback.searchParams.get("instalar")).toBe("1");
     expect(mirrorCodeFromHash(fallback.hash)).toBe(CODE);
+  });
+
+  it("abre o leitor do aplicativo e, sem ele, as instruções de instalação", () => {
+    const [, app, fallback] = mirrorScanIntent("https://exemplo.test").match(/^intent:\/\/escanear#Intent;scheme=plantayraizespelho;package=([^;]+);S\.browser_fallback_url=([^;]+);end$/)!;
+    expect(app).toBe(MIRROR_APP_ID);
+    expect(decodeURIComponent(fallback)).toBe("https://exemplo.test/espelhamento/celular?instalar=1");
+    const link = readFileSync("apps/espelho-android/app/src/main/java/br/com/plantayraiz/espelho/PairingLink.kt", "utf8");
+    expect(link).toContain('const val SCAN = "plantayraizespelho://escanear"');
   });
 
   it("no celular, o código sai do endereço antes de qualquer medição e volta depois de instalar o aplicativo", () => {
@@ -65,6 +73,7 @@ describe("endereços do pareamento", () => {
     expect(gradle).toContain(`applicationId = "${MIRROR_APP_ID}"`);
     expect(manifest).toContain('android:host="plantayraiz.com.br" android:path="/espelhamento/celular"');
     expect(manifest).toContain('android:scheme="plantayraizespelho" android:host="parear"');
+    expect(manifest).toContain('<data android:host="escanear" />');
   });
 });
 
@@ -395,6 +404,29 @@ describe("sessão no computador", () => {
     await seconds(3);
     expect(now().endReason).toBe("connection_lost");
     expect(server.ended).toEqual(["connection_lost"]);
+  });
+
+  it("autorizado no celular, mas em outra rede: o motivo mostrado é a rede, não uma queda", async () => {
+    await host.start();
+    server.status = "paired";
+    server.signal("offer", { sdp: "v=0 oferta" });
+    await seconds(2);
+    expect(peers).toHaveLength(1);
+    server.status = "ended";
+    server.reason = "connection_lost";
+    await seconds(2);
+    expect(now()).toMatchObject({ phase: "ended", stream: null, endReason: "no_route" });
+  });
+
+  it("celular que some antes de autorizar não é problema de rede", async () => {
+    await host.start();
+    server.status = "paired";
+    await seconds(2);
+    server.status = "ended";
+    server.reason = "connection_lost";
+    await seconds(2);
+    expect(peers).toHaveLength(0);
+    expect(now().endReason).toBe("connection_lost");
   });
 
   it("rede instável no envio da resposta: ela vai na próxima consulta, uma vez só", async () => {

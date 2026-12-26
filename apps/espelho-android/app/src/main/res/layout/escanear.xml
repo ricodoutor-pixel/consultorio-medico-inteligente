@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/camera"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fitsSystemWindows="true"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/instrucao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:background="@drawable/cartao"
+            android:lineSpacingExtra="4dp"
+            android:padding="16dp"
+            android:textColor="@color/texto"
+            android:textSize="17sp" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <View
+                android:id="@+id/moldura"
+                android:layout_width="260dp"
+                android:layout_height="260dp"
+                android:layout_gravity="center"
+                android:background="@drawable/moldura" />
+        </FrameLayout>
+
+        <Button
+            android:id="@+id/permitir"
+            style="@style/Botao"
+            android:backgroundTint="@color/marca"
+            android:text="@string/permitir_camera"
+            android:textColor="@color/fundo" />
+
+        <Button
+            android:id="@+id/cancelar"
+            style="@style/Botao"
+            android:backgroundTint="@color/cartao"
+            android:text="@string/cancelar"
+            android:textColor="@color/texto" />
+    </LinearLayout>
+</FrameLayout>

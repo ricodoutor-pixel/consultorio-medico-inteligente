@@ -75,6 +75,12 @@ export function mirrorAppIntent(origin: string, code: string): string {
   return `intent://parear?s=${code}#Intent;scheme=plantayraizespelho;package=${MIRROR_APP_ID};S.browser_fallback_url=${fallback};end`;
 }
 
+/** Abre o leitor de QR Code do aplicativo. Sem ele, ou com um antigo que não tem leitor, o Chrome mostra as instruções de instalação. */
+export function mirrorScanIntent(origin: string): string {
+  const fallback = encodeURIComponent(`${origin}/espelhamento/celular?instalar=1`);
+  return `intent://escanear#Intent;scheme=plantayraizespelho;package=${MIRROR_APP_ID};S.browser_fallback_url=${fallback};end`;
+}
+
 type Signal =
   | { id: number; kind: "offer"; payload: { sdp: string } }
   | { id: number; kind: "ice"; payload: { candidates: RTCIceCandidateInit[] } };
@@ -316,7 +322,9 @@ export class MirrorHost {
     if (this.over) return;
     this.over = true;
     this.state.stream?.getTracks().forEach(track => track.stop());
-    this.state = { ...this.state, phase: "ended", stream: null, pictured: false, control: false, code: null, assist: null, endReason: reason };
+    // A oferta chegou, mas a conexão nunca abriu: não foi uma queda, foi a rede entre os dois. A página diz o que fazer.
+    const endReason = reason === "connection_lost" && this.pc && !this.liveSince ? "no_route" : reason;
+    this.state = { ...this.state, phase: "ended", stream: null, pictured: false, control: false, code: null, assist: null, endReason };
     this.onState(this.state);
     this.control.close();
     clearTimeout(this.pollTimer);

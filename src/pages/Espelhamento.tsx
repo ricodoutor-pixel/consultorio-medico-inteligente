@@ -1,18 +1,19 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Link, useLocation } from "react-router-dom";
 import QRCode from "qrcode";
-import { ArrowLeft, Download, ShieldCheck, Smartphone } from "lucide-react";
+import { ArrowLeft, ShieldCheck, Smartphone } from "lucide-react";
+import { AndroidAppDownload } from "@/components/AndroidAppDownload";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/contexts/AccountContext";
 import { MirrorAssist } from "@/components/doctor/MirrorAssist";
 import { AimLayer, MirrorControl } from "@/components/doctor/MirrorControl";
 import { ScreenMirrorPanel } from "@/components/doctor/ScreenMirrorPanel";
 import { useCommanding, type SendOrder } from "@/hooks/useCommanding";
+import { onAndroid } from "@/lib/android-app";
 import {
-  MIRROR_START, MirrorHost, mirrorAppIntent, mirrorCodeOnPhone, mirrorPhoneUrl, type MirrorPhase, type MirrorState,
+  MIRROR_START, MirrorHost, mirrorAppIntent, mirrorCodeOnPhone, mirrorPhoneUrl, mirrorScanIntent, type MirrorPhase, type MirrorState,
 } from "@/lib/phone-mirror";
 
-const APK_URL = "/app/espelho-planta-y-raiz.apk";
 const QR_VALID_MS = 5 * 60_000;
 /** Meia hora de QR Codes renovados sozinhos; depois disso, só com um clique. */
 const MAX_RENEWALS = 6;
@@ -34,6 +35,7 @@ const END_TEXT: Record<string, string> = {
   capture_revoked: "O Android encerrou a captura. Isso acontece quando a tela do celular apaga ou é bloqueada.",
   permission_denied: "A transmissão não foi autorizada no celular. Nada foi enviado.",
   phone_error: "O celular não conseguiu iniciar a captura da tela.",
+  no_route: "O computador e o celular não se encontraram pela rede. Deixe os dois na mesma rede Wi-Fi e gere outro QR Code.",
   qr_expired: "O QR Code venceu.",
   time_limit: "A transmissão chegou ao limite de 60 minutos.",
   replaced: "O espelhamento desta conta foi aberto em outra janela.",
@@ -65,11 +67,17 @@ function useMirrorHost(userId: string, signingOut: boolean) {
 
   useEffect(() => { if (signingOut) host.current?.close("signed_out"); }, [signingOut]);
 
-  // Instalar o aplicativo costuma passar dos 5 minutos do QR Code: com a página à vista, aparece um novo.
+  // Instalar o aplicativo costuma passar dos 5 minutos do QR Code: aparece um novo, na hora ou quando a página voltar à vista.
   useEffect(() => {
-    if (state.endReason !== "qr_expired" || document.hidden || renewals.current >= MAX_RENEWALS) return;
-    renewals.current += 1;
-    setRound(value => value + 1);
+    if (state.endReason !== "qr_expired") return;
+    const renewInSight = () => {
+      if (document.hidden || renewals.current >= MAX_RENEWALS) return;
+      renewals.current += 1;
+      setRound(value => value + 1);
+    };
+    renewInSight();
+    document.addEventListener("visibilitychange", renewInSight);
+    return () => document.removeEventListener("visibilitychange", renewInSight);
   }, [state.endReason]);
 
   return {
@@ -124,7 +132,7 @@ function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean 
       <aside className="space-y-5 rounded-2xl border border-border bg-card p-6 text-sm">
         <h2 className="text-lg font-semibold">Como funciona</h2>
         <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
-          <li>Leia o QR Code com a câmera do Android. Na primeira vez, o celular oferece o aplicativo para instalar.</li>
+          <li>Com o celular na mesma rede Wi-Fi deste computador, abra o aplicativo Planta y Raiz e toque em “Escanear QR Code”. Ainda não tem? Aponte a câmera do celular para este QR Code: abre a página para baixar.</li>
           <li>Confira se o número é igual nos dois aparelhos e autorize no Android.</li>
           <li>A tela aparece nesta janela. Encerre quando quiser: aqui, no aplicativo ou na notificação do celular.</li>
         </ol>
@@ -164,50 +172,55 @@ function PairingCode({ code, verifyCode }: { code: string; verifyCode: string | 
   }, [code]);
   return <>
     {image && <img src={image} width={512} height={512} alt="QR Code para conectar o celular Android" className="h-auto w-3/5 max-w-80 rounded-xl" />}
-    <h2 className="text-lg font-semibold">Aponte a câmera do Android para o QR Code</h2>
-    <p className="text-sm text-muted-foreground">No celular vai aparecer o número <strong className="text-foreground">{verifyCode}</strong>. Só autorize se for igual.</p>
+    <h2 className="text-lg font-semibold">Escaneie com o aplicativo Planta y Raiz</h2>
+    <p className="text-sm text-muted-foreground">No celular Android vai aparecer o número <strong className="text-foreground">{verifyCode}</strong>. Só autorize se for igual.</p>
   </>;
 }
 
+/**
+ * Página aberta no próprio celular: pelo QR Code, quando o aplicativo ainda não está instalado ou o Android prefere o
+ * navegador, ou pelo consultório. O código do QR segue para o aplicativo; sem ele, o aplicativo abre o leitor.
+ */
 function PhonePage() {
   const { hash, search } = useLocation();
   const scan = useMemo(() => mirrorCodeOnPhone(hash), [hash]);
-  if (!/Android/i.test(navigator.userAgent)) return <PhoneNote title="Este aparelho não é Android">
-    Por enquanto o espelhamento funciona em celulares com Android 8 ou mais novo.
-  </PhoneNote>;
-  if (!scan) return <PhoneNote title="Abra pelo QR Code">
-    No computador, entre no consultório, clique em “Abrir espelhamento” e aponte a câmera deste celular para o QR Code.
-  </PhoneNote>;
-  return <PhoneWindow {...scan} notInstalled={new URLSearchParams(search).has("instalar")} />;
-}
-
-/** O QR Code abre esta página quando o aplicativo ainda não está instalado, ou quando o Android prefere o navegador. */
-function PhoneWindow({ code, readAt, notInstalled }: { code: string; readAt: number; notInstalled: boolean }) {
+  const notInstalled = new URLSearchParams(search).has("instalar");
   const [expired, setExpired] = useState(false);
   useEffect(() => {
     setExpired(false);
-    const timer = setTimeout(() => setExpired(true), Math.max(0, readAt + QR_VALID_MS - Date.now()));
+    if (!scan) return;
+    const timer = setTimeout(() => setExpired(true), Math.max(0, scan.readAt + QR_VALID_MS - Date.now()));
     return () => clearTimeout(timer);
-  }, [code, readAt]);
+  }, [scan]);
 
-  const open = expired
-    ? <p role="status" className="text-sm font-medium">Este QR Code já venceu. Leia o novo, que está no computador.</p>
-    : <Button asChild size="lg" variant={notInstalled ? "outline" : "default"} className="w-full"><a href={mirrorAppIntent(window.location.origin, code)}>Abrir no aplicativo</a></Button>;
-  const install = <>
-    <Button asChild size="lg" variant={notInstalled ? "default" : "outline"} className="w-full"><a href={APK_URL} download><Download className="mr-2 h-4 w-4" />Baixar para Android (versão de teste)</a></Button>
-    <ol className="list-decimal space-y-2 pl-5 text-left text-sm text-muted-foreground">
-      <li>Abra o arquivo baixado e confirme a instalação. O Android pode pedir para liberar instalações vindas do navegador.</li>
-      <li>Volte a esta página e toque em “Abrir no aplicativo”. Se passaram mais de 5 minutos, leia o QR Code novo no computador.</li>
-    </ol>
+  if (!onAndroid()) return <section aria-label="Aparelho sem espelhamento" className="space-y-3 rounded-2xl border border-border bg-card p-6 text-center">
+    <Smartphone className="mx-auto h-8 w-8 text-primary" />
+    <h2 className="text-xl font-semibold">Este aparelho não é Android</h2>
+    <p className="text-sm text-muted-foreground">Por enquanto o espelhamento funciona em celulares com Android 8 ou mais novo.</p>
+  </section>;
+
+  const { origin } = window.location;
+  const open = <>
+    {scan && expired && <p role="status" className="text-sm font-medium">O QR Code que você leu já venceu. Escaneie o novo, que está no computador.</p>}
+    <Button asChild size="lg" variant={notInstalled ? "outline" : "default"} className="w-full">
+      {scan && !expired
+        ? <a href={mirrorAppIntent(origin, scan.code)}>Abrir no aplicativo</a>
+        : <a href={mirrorScanIntent(origin)}>Escanear QR Code</a>}
+    </Button>
   </>;
+  const install = <AndroidAppDownload variant={notInstalled ? "default" : "outline"}>
+    Abra o aplicativo Planta y Raiz, toque em “Escanear QR Code” e aponte para o QR Code do computador.
+  </AndroidAppDownload>;
 
   return <section aria-label="Abrir no aplicativo" className="space-y-6 rounded-2xl border border-border bg-card p-6 text-center">
     <div className="space-y-3">
       <Smartphone className="mx-auto h-8 w-8 text-primary" />
-      <h2 className="text-xl font-semibold">{notInstalled ? "Instale o aplicativo" : "Continue no aplicativo"}</h2>
+      <h2 className="text-xl font-semibold">{notInstalled ? "Instale o aplicativo" : scan ? "Continue no aplicativo" : "Mostre este celular no computador"}</h2>
       <p className="text-sm text-muted-foreground">{notInstalled
-        ? "O Espelho Planta y Raiz ainda não está neste celular."
-        : "A tela só é transmitida pelo aplicativo Espelho Planta y Raiz, e só depois da sua autorização no Android."}</p>
+        ? "O aplicativo Planta y Raiz não está neste celular, ou está numa versão antiga."
+        : scan
+          ? "A tela só é transmitida pelo aplicativo Planta y Raiz, e só depois da sua autorização no Android."
+          : "No computador, entre no consultório e clique em “Abrir espelhamento”. Depois, escaneie daqui o QR Code que aparecer lá."}</p>
       {notInstalled ? install : open}
     </div>
     <div className="space-y-3 border-t border-border pt-5">
@@ -217,27 +230,24 @@ function PhoneWindow({ code, readAt, notInstalled }: { code: string; readAt: num
   </section>;
 }
 
-function PhoneNote({ title, children }: { title: string; children: ReactNode }) {
-  return <section aria-label={title} className="space-y-3 rounded-2xl border border-border bg-card p-6 text-center">
-    <Smartphone className="mx-auto h-8 w-8 text-primary" />
-    <h2 className="text-xl font-semibold">{title}</h2>
-    <p className="text-sm text-muted-foreground">{children}</p>
-  </section>;
-}
-
 // O QR Code leva só um código de uso único: nenhuma credencial da conta e nenhum dado pessoal.
 export default function Espelhamento() {
   const account = useAccount();
   const { pathname } = useLocation();
-  const onPhone = pathname.replace(/\/$/, "") === "/espelhamento/celular";
+  const scanned = pathname.replace(/\/$/, "") === "/espelhamento/celular";
+  // O Android que chega pelo consultório é, quase sempre, o que se quer mostrar. Abrir a janela nele geraria outro
+  // QR Code na mesma conta e cancelaria o do computador: só com um toque.
+  const [asWindow, setAsWindow] = useState(() => !onAndroid());
+  const onPhone = scanned || !asWindow;
 
   return <main className="min-h-[100dvh] bg-background px-4 py-8 text-foreground">
     <div className={`mx-auto space-y-6 ${onPhone ? "max-w-md" : "max-w-5xl"}`}>
       <header className="space-y-2">
-        {!onPhone && <Button asChild variant="ghost" className="-ml-4"><Link to="/consultorio"><ArrowLeft className="mr-2 h-4 w-4" />Voltar ao consultório</Link></Button>}
+        {!scanned && <Button asChild variant="ghost" className="-ml-4"><Link to="/consultorio"><ArrowLeft className="mr-2 h-4 w-4" />Voltar ao consultório</Link></Button>}
         <h1 className="text-2xl font-bold sm:text-3xl">{onPhone ? "Espelhamento no celular" : "Espelhamento do celular"}</h1>
       </header>
       {onPhone ? <PhonePage /> : account.user && <HostPage userId={account.user.id} signingOut={account.signingOut} />}
+      {!scanned && !asWindow && <Button variant="ghost" className="w-full" onClick={() => setAsWindow(true)}>Ver outro celular nesta tela</Button>}
     </div>
   </main>;
 }

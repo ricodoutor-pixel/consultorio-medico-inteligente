@@ -27,8 +27,8 @@ android {
         applicationId = "br.com.plantayraiz.espelho"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0-teste.1"
+        versionCode = 2
+        versionName = "2.0.0-teste.1"
         buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
         buildConfigField("String", "SUPABASE_KEY", "\"$supabaseKey\"")
     }
@@ -44,7 +44,7 @@ android {
 
     flavorDimensions += "uso"
     productFlavors {
-        // O aplicativo das pessoas: só transmite a tela.
+        // O aplicativo das pessoas: abre a plataforma e transmite a tela.
         create("espelho") { dimension = "uso" }
         // Teste interno dos comandos, instalado por cabo. Nunca publicar: veja src/controle/AndroidManifest.xml.
         create("controle") {
@@ -89,6 +89,15 @@ androidComponents.beforeVariants(androidComponents.selector().withFlavor("uso" t
 dependencies {
     // WebRTC oficial do Google, compilado e mantido pelo projeto webrtc-sdk (LiveKit).
     implementation("io.github.webrtc-sdk:android:150.7871.10")
+    // Leitor do QR Code: a câmera pelo CameraX, do Google, que já trata as diferenças entre aparelhos; o código, pelo ZXing.
+    // Funcionam sem internet e não enviam nada.
+    implementation("androidx.activity:activity:1.11.0")
+    implementation("androidx.camera:camera-camera2:1.6.2")
+    implementation("androidx.camera:camera-lifecycle:1.6.2")
+    implementation("androidx.camera:camera-view:1.6.2")
+    implementation("com.google.zxing:core:3.5.4")
+    // A plataforma em tela cheia, pelo navegador do celular.
+    implementation("androidx.browser:browser:1.10.0")
     testImplementation("junit:junit:4.13.2")
     // O org.json do Android é só um esqueleto fora do aparelho.
     testImplementation("org.json:json:20250517")

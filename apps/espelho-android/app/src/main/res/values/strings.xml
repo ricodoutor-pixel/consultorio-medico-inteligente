@@ -1,9 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Espelho Planta y Raiz</string>
+    <string name="app_name">Planta y Raiz</string>
+    <string name="espelhamento">Espelhamento</string>
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://plantayraiz.com.br\"}}]</string>
+
+    <string name="plataforma_titulo">Plataforma</string>
+    <string name="plataforma_texto">Consultas, receitas, produtos e consultório.</string>
+    <string name="abrir_plataforma">Abrir a plataforma</string>
+    <string name="sem_navegador">Instale ou ative o Chrome para abrir a plataforma.</string>
+    <string name="espelhar_texto">No computador, entre no consultório e clique em “Abrir espelhamento”. Depois, escaneie o QR Code que aparecer lá.</string>
+    <string name="ver_transmissao">Transmitindo: ver ou encerrar</string>
+
+    <string name="escanear">Escanear QR Code</string>
+    <string name="escanear_texto">Aponte para o QR Code na tela do computador e aproxime até ele encher o quadro.</string>
+    <string name="outro_qr">Este QR Code não é do espelhamento. Use o que aparece no computador, em “Abrir espelhamento”.</string>
+    <string name="camera_negada">Para ler o QR Code, o aplicativo precisa da câmera. Ela só é usada nesta tela, e nada é gravado.\n\nSe preferir não permitir, aponte o aplicativo Câmera do celular para o QR Code e toque no endereço que aparecer.</string>
+    <string name="camera_indisponivel">A câmera não abriu. Feche outros aplicativos que a estejam usando, ou aponte o aplicativo Câmera do celular para o QR Code e toque no endereço que aparecer.</string>
+    <string name="permitir_camera">Permitir a câmera</string>
 
     <string name="inicio_titulo">Mostrar este celular no computador</string>
-    <string name="inicio_texto">1. No computador, entre no consultório e clique em “Abrir espelhamento”.\n\n2. Aponte a câmera deste celular para o QR Code que aparecer.\n\n3. Toque no endereço mostrado pela câmera.</string>
+    <string name="inicio_texto">1. No computador, entre no consultório e clique em “Abrir espelhamento”.\n\n2. Toque em “Escanear QR Code” e aponte este celular para a tela do computador.\n\n3. Confira o número e autorize a transmissão.</string>
 
     <string name="conectar_titulo">Conectar a um computador?</string>
     <string name="conectar_texto">Você leu um QR Code de espelhamento. Nada é transmitido ainda: primeiro você confere o computador e depois o Android pede a sua autorização.</string>
@@ -31,7 +47,7 @@
     <string name="claude_chave">Permitir que o Claude veja imagens desta tela</string>
     <string name="claude_texto">Autorização separada da transmissão. Ligada, a pessoa no computador pode enviar uma imagem por vez, com uma pergunta, ao Claude, inteligência artificial da empresa americana Anthropic, pela conta da Planta y Raiz. O Claude só orienta: não toca nem digita neste celular. A Anthropic guarda o que recebe por 30 dias, ou por até 2 anos se o conteúdo for sinalizado por violar as regras de uso, e não treina modelos com ele sem autorização. Não deixe na tela senhas, códigos, banco ou prontuário de outra pessoa. Desligue quando quiser: vale para as próximas imagens.</string>
 
-    <string name="de_novo">%1$s\n\nPara transmitir de novo, leia o QR Code que está no computador.</string>
+    <string name="de_novo">%1$s\n\nPara transmitir de novo, escaneie o QR Code que está no computador.</string>
     <string name="fim_titulo">Transmissão encerrada</string>
     <string name="fim_qr_titulo">QR Code sem validade</string>
     <string name="fim_nao_conectou_titulo">Não foi possível conectar</string>
@@ -51,7 +67,7 @@
     <string name="fim_conexao">A conexão caiu.</string>
 
     <string name="canal">Transmissão da tela</string>
-    <string name="notificacao_titulo">Espelho Planta y Raiz</string>
+    <string name="notificacao_titulo">Planta y Raiz</string>
     <string name="notificacao_ao_vivo">Sua tela está sendo vista no computador.</string>
     <string name="notificacao_conectando">Conectando ao computador…</string>
 </resources>

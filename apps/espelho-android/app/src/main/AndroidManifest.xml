@@ -2,16 +2,32 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Só o necessário para transmitir a tela. Sem microfone, câmera, contatos, localização, arquivos ou acessibilidade. -->
+    <!-- Só o necessário para transmitir a tela. Sem microfone, contatos, localização, arquivos ou acessibilidade.
+         Nas consultas, quem pede câmera e microfone é o navegador que abre a plataforma, não o aplicativo. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Usada apenas se a pessoa marcar "Manter a tela acesa". -->
+    <!-- Usada apenas para ler o QR Code do computador: veja ScanActivity. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Usada apenas durante a transmissão, com "Manter a tela acesa" marcado. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <uses-feature android:glEsVersion="0x00020000" android:required="true" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <!-- Do Android 11 em diante, sem isto o aplicativo não enxerga o navegador que abre a plataforma em tela cheia. -->
+    <queries>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="false"
@@ -24,14 +40,26 @@
         android:theme="@style/Espelho"
         tools:targetApi="36">
 
+        <!-- O aplicativo reconhece o site; o site reconhece o aplicativo em /.well-known/assetlinks.json. -->
+        <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
+
         <activity
             android:name=".MainActivity"
-            android:exported="true"
-            android:launchMode="singleTask">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+
+        <!-- Fica numa janela própria da lista de recentes: ler um QR Code não pode fechar a plataforma, que talvez
+             esteja no meio de uma consulta. -->
+        <activity
+            android:name=".MirrorActivity"
+            android:exported="true"
+            android:label="@string/espelhamento"
+            android:launchMode="singleTask"
+            android:taskAffinity=":espelhamento">
             <!-- App Link: o Android confere https://plantayraiz.com.br/.well-known/assetlinks.json. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -39,14 +67,22 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="plantayraiz.com.br" android:path="/espelhamento/celular" />
             </intent-filter>
-            <!-- Usado pelo botão "Abrir no aplicativo" da página, depois de instalar. -->
+            <!-- Botões da página do espelhamento aberta no celular: "Abrir no aplicativo" e "Escanear QR Code". -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="plantayraizespelho" android:host="parear" />
+                <data android:host="escanear" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ScanActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:taskAffinity=":espelhamento"
+            tools:ignore="LockedOrientationActivity" />
 
         <service
             android:name=".MirrorService"

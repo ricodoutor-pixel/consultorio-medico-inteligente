@@ -2,8 +2,11 @@ package br.com.plantayraiz.espelho
 
 import java.net.URI
 
-/** Lê o código de pareamento do endereço que abriu o aplicativo. Qualquer outro formato é ignorado. */
+/** Endereços do espelhamento: os que trazem um código de pareamento e o que abre o leitor. Qualquer outro é ignorado. */
 object PairingLink {
+    /** Abre o leitor de QR Code. Usado pela entrada do aplicativo e pela página do espelhamento aberta no celular. */
+    const val SCAN = "plantayraizespelho://escanear"
+
     private val CODE = Regex("^[a-f0-9]{32}$")
 
     fun codeFrom(link: String?): String? {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Onde encaixar o QR Code. A leitura vale para a imagem inteira: a moldura só orienta. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <stroke android:width="4dp" android:color="@color/marca" />
+    <corners android:radius="24dp" />
+</shape>

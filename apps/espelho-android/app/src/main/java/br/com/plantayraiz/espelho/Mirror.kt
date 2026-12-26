@@ -28,8 +28,8 @@ object Mirror {
             changed()
         }
 
-    /** Escolha da pessoa: sem ela, a tela apaga normalmente e a transmissão termina. */
-    var keepAwake = false
+    /** A pessoa pode desmarcar. Aí a tela apaga normalmente e a transmissão termina, muitas vezes em menos de um minuto. */
+    var keepAwake = true
 
     val state: MirrorState? get() = core?.state
 

@@ -44,7 +44,7 @@
     Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
   </FilesMatch>
 
-  # Aplicativo Android do espelhamento: sempre a versão publicada.
+  # Aplicativo Android: sempre a versão publicada.
   <FilesMatch "\.apk$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
@@ -129,6 +129,9 @@
 
   # Real /api/health → Supabase Edge Function
   RewriteRule ^api/health/?$ https://wodtrijccrliolbsvtyk.supabase.co/functions/v1/health [R=302,L]
+
+  # O aplicativo do espelhamento virou o aplicativo único da plataforma (26/12/2026).
+  RewriteRule ^app/espelho-planta-y-raiz\.apk$ /app/planta-y-raiz.apk [R=302,L]
 
   # NUNCA reescrever arquivos estáticos (.xml, .txt, .json, .ico, sitemap*, robots)
   RewriteRule \.(xml|txt|json|ico|webmanifest|apk)$ - [L]

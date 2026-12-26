@@ -23,7 +23,7 @@ export const BRIDGE = "https://ponte.exemplo.test/mirror-assist";
 export const COLORS = ["vermelho", "verde", "azul", "amarelo"];
 
 export const mirror = page => page.getByRole("region", { name: "Janela de espelhamento" });
-export const status = (page, text) => page.getByRole("status").filter({ hasText: text }).waitFor({ timeout: 10_000 });
+export const status = (page, text, timeout = 10_000) => page.getByRole("status").filter({ hasText: text }).waitFor({ timeout });
 export const shot = (page, name) => SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : undefined;
 export const codeOf = url => url.match(/^http:\/\/127\.0\.0\.1:\d+\/espelhamento\/celular#s=([a-f0-9]{32})$/)?.[1];
 
@@ -39,14 +39,18 @@ async function serveBuild() {
   return site;
 }
 
-/** `port` fixa a do servidor local, que o aplicativo Android já traz gravada; `flags` são opções extras do Chrome. */
-export async function openStage({ port, flags = [] } = {}) {
+/**
+ * `port` fixa a do servidor local, que o aplicativo Android já traz gravada; `flags` são opções extras do Chrome.
+ * `hiddenAddress` deixa o Chrome como o de qualquer pessoa: ele esconde do outro lado o endereço deste computador.
+ */
+export async function openStage({ port, flags = [], hiddenAddress = false } = {}) {
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   const local = await startLocalServer(port);
   const site = process.env.MIRROR_TEST_SITE ? null : await serveBuild();
   const origin = process.env.MIRROR_TEST_SITE ?? `http://127.0.0.1:${site.address().port}`;
-  // Sem mDNS: as duas pontas se encontram por 127.0.0.1/rede local mesmo com a internet bloqueada.
-  const browser = await chromium.launch({ channel: "chrome", args: ["--disable-features=WebRtcHideLocalIpsWithMdns", "--autoplay-policy=no-user-gesture-required", ...flags] });
+  // Sem mDNS, as duas pontas se encontram por 127.0.0.1/rede local mesmo com a internet bloqueada: o emulador, atrás do
+  // roteador dele, só alcança este computador se souber o endereço.
+  const browser = await chromium.launch({ channel: "chrome", args: [...(hiddenAddress ? [] : ["--disable-features=WebRtcHideLocalIpsWithMdns"]), "--autoplay-policy=no-user-gesture-required", ...flags] });
   /** Páginas em branco: celular simulado, leitura do QR e comparação de imagens. */
   const blank = await browser.newContext();
   /** O que a página enviou à ponte do Claude, que tem teste próprio (bridge.test.mjs). */

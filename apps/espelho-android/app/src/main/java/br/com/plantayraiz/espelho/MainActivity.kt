@@ -1,42 +1,21 @@
 package br.com.plantayraiz.espelho
 
-import android.Manifest
 import android.app.Activity
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.media.projection.MediaProjectionConfig
-import android.media.projection.MediaProjectionManager
-import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
-import android.widget.CheckBox
-import android.widget.Switch
-import android.widget.TextView
 
-/**
- * Única tela: conectar → conferir o número → autorizar no Android → transmitindo → encerrada.
- * Abrir pelo QR Code não conecta nem transmite nada: cada passo depende de um toque.
- */
+/** Entrada do aplicativo: abrir a plataforma ou mostrar este celular no computador. */
 class MainActivity : Activity() {
+    private val platform = Platform(this)
     private val render: () -> Unit = { show() }
-    private var assistShown = false
-
-    /** Toque duplo abriria dois pedidos, e recusar o segundo derrubaria a transmissão autorizada no primeiro. */
-    private var asking = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.tela)
-        find<CheckBox>(R.id.manter_acesa).setOnCheckedChangeListener { _, checked -> Mirror.keepAwake = checked }
-        find<Switch>(R.id.claude).setOnCheckedChangeListener { _, checked -> if (assistShown) Mirror.setAssist(checked) }
-        if (savedInstanceState == null) readLink(intent)
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        readLink(intent)
+        setContentView(R.layout.inicio)
+        findViewById<View>(R.id.abrir_plataforma).setOnClickListener { platform.open() }
+        // Durante uma transmissão, abre a tela dela, onde fica o "Encerrar".
+        findViewById<View>(R.id.espelhar).setOnClickListener { startActivity(MirrorActivity.toScan(this)) }
     }
 
     override fun onStart() {
@@ -50,169 +29,11 @@ class MainActivity : Activity() {
         super.onStop()
     }
 
-    private fun readLink(intent: Intent) {
-        // Reabrir pela lista de recentes repete o endereço antigo: aquele QR Code já foi usado.
-        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        PairingLink.codeFrom(intent.dataString)?.let { Mirror.pendingCode = it }
-        intent.data = null
+    override fun onDestroy() {
+        platform.release()
+        super.onDestroy()
     }
 
-    private fun show() {
-        val state = Mirror.state
-        when {
-            Mirror.pendingCode != null -> screen(
-                title = R.string.conectar_titulo,
-                text = getString(if (Mirror.transmitting) R.string.conectar_substitui else R.string.conectar_texto),
-                primary = R.string.continuar to { Mirror.connect() },
-                secondary = R.string.cancelar to { Mirror.pendingCode = null },
-            )
-            state == null -> screen(R.string.inicio_titulo, getString(R.string.inicio_texto))
-            else -> when (state.phase) {
-                Phase.CLAIMING -> screen(
-                    R.string.conectando_titulo, getString(R.string.conectando_texto),
-                    secondary = R.string.cancelar to { Mirror.stop("permission_denied") },
-                )
-                Phase.CONFIRM -> screen(
-                    title = R.string.conferir_titulo,
-                    text = getString(R.string.conferir_texto, state.pairing?.owner),
-                    code = state.pairing?.verifyCode,
-                    primary = R.string.transmitir to ::askNotifications,
-                    secondary = R.string.nao_e_este to { Mirror.stop("permission_denied") },
-                )
-                Phase.CONNECTING -> screen(
-                    R.string.conectando_titulo, getString(R.string.autorizado_texto),
-                    stop = true,
-                )
-                Phase.LIVE -> screen(
-                    R.string.ao_vivo_titulo, getString(R.string.ao_vivo_texto, state.pairing?.owner),
-                    stop = true, assist = state.pairing?.assistAvailable == true,
-                )
-                Phase.RECONNECTING -> screen(
-                    R.string.reconectando_titulo, getString(R.string.reconectando_texto),
-                    stop = true,
-                )
-                Phase.ENDED -> screen(endTitle(state.endReason), getString(R.string.de_novo, getString(endText(state.endReason))))
-            }
-        }
-        Control.render(find(R.id.comandos_lugar), live = Mirror.pendingCode == null && state?.phase == Phase.LIVE)
-    }
-
-    private fun screen(
-        title: Int,
-        text: String,
-        code: String? = null,
-        primary: Pair<Int, () -> Unit>? = null,
-        secondary: Pair<Int, () -> Unit>? = null,
-        stop: Boolean = false,
-        assist: Boolean = false,
-    ) {
-        find<TextView>(R.id.titulo).setText(title)
-        find<TextView>(R.id.texto).text = text
-        find<TextView>(R.id.numero).run {
-            visibility = visibleIf(code != null)
-            this.text = code
-            // Lido número por número pelo leitor de tela.
-            contentDescription = code?.toList()?.joinToString(" ")
-        }
-        find<View>(R.id.aviso).visibility = visibleIf(code != null)
-        find<CheckBox>(R.id.manter_acesa).run {
-            visibility = visibleIf(code != null)
-            isChecked = Mirror.keepAwake
-        }
-        assistShown = false
-        find<View>(R.id.claude_bloco).visibility = visibleIf(assist)
-        find<Switch>(R.id.claude).showConsent(Mirror.state?.assist == true)
-        assistShown = assist
-        button(R.id.principal, primary)
-        button(R.id.encerrar, if (stop) R.string.encerrar to { Mirror.stop("phone_stopped") } else null)
-        button(R.id.secundario, secondary)
-    }
-
-    private fun button(id: Int, action: Pair<Int, () -> Unit>?) = find<Button>(id).run {
-        visibility = visibleIf(action != null)
-        if (action != null) {
-            setText(action.first)
-            setOnClickListener { action.second() }
-        }
-    }
-
-    private fun endTitle(reason: String) = when (reason) {
-        "qr_invalid" -> R.string.fim_qr_titulo
-        "offline", "unavailable" -> R.string.fim_nao_conectou_titulo
-        else -> R.string.fim_titulo
-    }
-
-    private fun endText(reason: String) = when (reason) {
-        "phone_stopped" -> R.string.fim_celular
-        "computer_stopped" -> R.string.fim_computador
-        "replaced" -> R.string.fim_outro_qr
-        "signed_out" -> R.string.fim_saiu_da_conta
-        "permission_denied" -> R.string.fim_nao_autorizado
-        "capture_revoked" -> R.string.fim_android
-        "screen_off" -> R.string.fim_tela_apagada
-        "time_limit" -> R.string.fim_limite
-        "qr_invalid" -> R.string.fim_qr
-        "no_route" -> R.string.fim_sem_caminho
-        "offline" -> R.string.fim_sem_internet
-        "unavailable" -> R.string.fim_indisponivel
-        "phone_error" -> R.string.fim_erro
-        else -> R.string.fim_conexao
-    }
-
-    /** A notificação é o jeito mais rápido de encerrar; recusar não impede de transmitir. */
-    private fun askNotifications() {
-        if (asking) return
-        asking = true
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), ASK_NOTIFICATIONS)
-        } else {
-            askCapture()
-        }
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == ASK_NOTIFICATIONS) askCapture()
-    }
-
-    /** Quem autoriza é o Android, na janela dele, e a cada transmissão. */
-    private fun askCapture() {
-        if (Mirror.state?.phase != Phase.CONFIRM) {
-            asking = false
-            return
-        }
-        val manager = getSystemService(MediaProjectionManager::class.java)
-        val request = if (Build.VERSION.SDK_INT >= 34) {
-            // Tela inteira: sem isto, o Android 14+ oferece também "um único aplicativo".
-            manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
-        } else {
-            manager.createScreenCaptureIntent()
-        }
-        @Suppress("DEPRECATION") startActivityForResult(request, ASK_CAPTURE)
-    }
-
-    @Deprecated("Usado para não depender do AndroidX só por esta chamada.")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode != ASK_CAPTURE) return
-        asking = false
-        when {
-            resultCode != RESULT_OK || data == null -> Mirror.stop("permission_denied")
-            Mirror.state?.phase == Phase.CONFIRM -> MirrorService.start(this, data)
-        }
-    }
-
-    private fun <T : View> find(id: Int): T = findViewById(id)
-
-    private fun visibleIf(condition: Boolean) = if (condition) View.VISIBLE else View.GONE
-
-    private companion object {
-        const val ASK_NOTIFICATIONS = 1
-        const val ASK_CAPTURE = 2
-    }
-}
-
-/** Com outra janela por cima, o toque só vale para retirar: ninguém autoriza sem ver, e nada impede de voltar atrás. */
-fun Switch.showConsent(granted: Boolean) {
-    isChecked = granted
-    filterTouchesWhenObscured = !granted
+    private fun show() = findViewById<Button>(R.id.espelhar)
+        .setText(if (Mirror.transmitting) R.string.ver_transmissao else R.string.escanear)
 }

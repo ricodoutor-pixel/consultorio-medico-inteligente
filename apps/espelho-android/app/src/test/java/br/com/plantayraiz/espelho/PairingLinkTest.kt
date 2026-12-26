@@ -26,6 +26,7 @@ class PairingLinkTest {
             "https://plantayraiz.com.br:8443/espelhamento/celular#s=$code",
             "https://plantayraiz.com.br@exemplo.test/espelhamento/celular#s=$code",
             "plantayraizespelho://outro?s=$code", "outroapp://parear?s=$code", "javascript:alert(1)#s=$code",
+            PairingLink.SCAN, "${PairingLink.SCAN}?s=$code",
         ).forEach { assertNull("$it", PairingLink.codeFrom(it)) }
     }
 }

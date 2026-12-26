@@ -10,20 +10,24 @@ import { usePWAInstall } from "@/hooks/usePWAInstall";
 import { useToast } from "@/hooks/use-toast";
 import { AppInstallQR } from "@/components/AppInstallQR";
 import { DirectAppInstall } from "@/components/DirectAppInstall";
+import { ANDROID_APP } from "@/lib/android-app";
 
 // URLs oficiais das lojas (atualizar quando publicado nas stores)
 const APP_STORE_URL = "https://apps.apple.com/br/app/planta-y-raiz/id0000000000";
-const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.plantayraiz.app";
 
 const fadeUp = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
 const stagger = { visible: { transition: { staggerChildren: 0.1 } } };
 
 const DownloadApp = () => {
-  const { canInstall, isInstalled, isIOS, isDesktop, promptInstall, downloadDesktopShortcut } = usePWAInstall();
+  const { canInstall, isInstalled, isIOS, isAndroid, isDesktop, promptInstall, downloadDesktopShortcut } = usePWAInstall();
   const { toast } = useToast();
   const [searchParams] = useSearchParams();
 
   const handleInstallPWA = async () => {
+    if (isAndroid) {
+      await promptInstall();
+      return;
+    }
     if (isInstalled) {
       toast({ title: "App já instalado ✅", description: "Abra a partir da sua tela inicial ou desktop." });
       return;
@@ -76,7 +80,9 @@ const DownloadApp = () => {
     });
   };
 
-  const buttonText = isInstalled
+  const buttonText = isAndroid
+    ? "Baixar para Android"
+    : isInstalled
     ? "App instalado ✓"
     : isDesktop
       ? "Baixar App para Desktop (1 Clique)"
@@ -121,11 +127,9 @@ const DownloadApp = () => {
                   </a>
                 </Button>
                 <Button asChild size="lg" className="w-full sm:w-auto max-w-full h-12 sm:h-14 px-5 sm:px-8 bg-foreground text-background font-black rounded-2xl hover:bg-foreground/90 gap-3">
-                  <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Baixar no Google Play">
-                    <svg viewBox="0 0 24 24" className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" fill="currentColor" aria-hidden="true">
-                      <path d="M3.18 23.79L14.35 12.62 3.18.45C2.35 1.19 1.82 2.35 1.82 3.79v16.42c0 1.44.53 2.6 1.36 3.34v.24zm15.1-14.4l-3.15 3.23 3.15 3.23 3.53-2.03c.59-.34.94-.9.94-1.2 0-.3-.35-.86-.94-1.2l-3.53-2.03zm-4.38 4.46L4.43 23.31l12.2-7.01-2.73-2.45zM4.43.69l9.47 9.46 2.73-2.45-12.2-7.01z"/>
-                    </svg>
-                    Google Play
+                  <a href={ANDROID_APP.url} download={ANDROID_APP.file} aria-label="Baixar para Android">
+                    <Smartphone className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" aria-hidden="true" />
+                    Android
                   </a>
                 </Button>
               </motion.div>

@@ -1,6 +1,8 @@
 # Espelhamento do Android no consultório
 
-Para quem mantém a plataforma. O médico clica em “Abrir espelhamento”, lê o QR Code com o Android e autoriza no aparelho. A tela real do celular aparece ao vivo na janela quadrada de `/espelhamento`.
+Para quem mantém a plataforma. O médico clica em “Abrir espelhamento”, escaneia o QR Code com o aplicativo Planta y Raiz do Android e autoriza no aparelho. A tela real do celular aparece ao vivo na janela quadrada de `/espelhamento`.
+
+O aplicativo é um só, por decisão do proprietário em 26/12/2026: a tela inicial tem “Abrir a plataforma” e “Escanear QR Code”. A plataforma abre em tela cheia pelo navegador do celular ([Trusted Web Activity](https://developer.chrome.com/docs/android/trusted-web-activity)): é o mesmo site e o mesmo login, e mudanças no site aparecem nele sem gerar outro APK.
 
 ## Situação em 26/12/2026
 
@@ -11,18 +13,20 @@ Atualize esta tabela a cada publicação.
 | Página, servidor e aplicativo | Prontos e testados fora da produção |
 | Banco oficial | Migração `20261224200000_phone_mirror.sql` **aplicada em 26/12/2026**. O Supabase a registrou como `20261226201108` |
 | Site oficial | **Publicado em 26/12/2026** pela `main`, no lugar da versão com câmera |
-| APK | Versão de teste, assinada com chave própria. Baixado pela página do celular, em `/app/espelho-planta-y-raiz.apk`. Não está em nenhuma loja |
+| APK | Versão 2 (`2.0.0-teste.1`), assinada com chave própria. Baixa-se em `plantayraiz.com.br/download`; o arquivo é `/app/planta-y-raiz.apk`. Não está em nenhuma loja |
 | TURN (redes diferentes) | Pronto em `infra/turn`, **não instalado** |
 | Orientação do Claude | **Desligada**: falta definir conta, custo e hospedagem da ponte |
 | Comandos pelo computador | Só na variante interna, instalada por cabo. **Nunca publicar** |
-| Aparelho físico | **Homologação física pendente**: testado só em emulador, com Android 8, 14 e 16 |
+| Aparelho físico | **Homologação física pendente.** Em 26/12/2026 a versão 1 foi instalada num celular de verdade e não chegou a conectar: ela não tinha leitor de QR Code e só mostrava instruções. A versão 2 corrige isso, mas até aqui só passou por emulador, com Android 8, 14 e 16 |
 
 ## Como uma sessão acontece
 
 1. No computador, um médico ativo ou administrador com login abre a página. O servidor devolve um código, que vai no QR depois do `#`, e um número de 4 dígitos.
-2. O celular lê o QR. Com o aplicativo instalado, abre nele. Sem ele, a página do celular oferece o APK, e o botão “Abrir no aplicativo” leva o mesmo código depois da instalação.
-3. A pessoa toca em “Continuar”, confere o número e a conta, toca em “transmitir” e autoriza na janela do próprio Android. Nada é capturado antes disso.
+2. No celular, a pessoa abre o aplicativo, toca em “Escanear QR Code” e aponta a câmera. Na primeira vez, o Android pede a câmera e as notificações, uma vez só.
+3. Ela confere o número e a conta, toca em “transmitir” e autoriza na janela do próprio Android, que aparece a cada transmissão. Nada é capturado antes disso.
 4. O vídeo vai do celular ao navegador por WebRTC: cifrado, sem som e sem gravação. Sem caminho direto entre as redes, passa pelo TURN, quando instalado.
+
+Há mais dois caminhos até o passo 3. A câmera comum do celular também lê o QR: com o aplicativo instalado, abre nele, que antes de conectar pergunta “Conectar a um computador?”; sem ele, a página oferece o APK. E o consultório aberto no próprio celular mostra o botão “Escanear QR Code”, que abre o leitor do aplicativo. Nesse caso a página não gera outro QR sozinha, porque isso cancelaria o do computador.
 
 ## Regras garantidas no servidor
 
@@ -48,7 +52,7 @@ No celular, o código sai do endereço da página antes que as ferramentas de me
 
 Ler o QR ou desbloquear o celular não autoriza nada.
 
-O aplicativo distribuído usa internet, estado da rede, notificação e serviço em primeiro plano para captura. Só mantém a tela acesa se a pessoa marcar essa opção. Não pede microfone, câmera, contatos, localização, arquivos nem acessibilidade.
+O aplicativo distribuído usa internet, estado da rede, notificação, serviço em primeiro plano para captura e câmera. A câmera serve apenas para ler o QR Code: a imagem não é gravada nem enviada, e ela desliga assim que o código é lido. Durante a transmissão, mantém a tela acesa, a menos que a pessoa desmarque essa opção. Não pede microfone, contatos, localização, arquivos nem acessibilidade. Nas consultas, quem pede câmera e microfone é o navegador, como sempre foi no site.
 
 ## O que encerra a transmissão
 
@@ -89,7 +93,7 @@ Como funciona:
 Os passos 1 e 2 foram feitos em 26/12/2026. A ordem importa: sem a migração, a página avisa que o espelhamento ainda não foi ativado no servidor.
 
 1. **Banco oficial:** aplicar `supabase/migrations/20261224200000_phone_mirror.sql`. Só acrescenta duas tabelas e as funções; pode ser reaplicada.
-2. **Site e APK:** publicar pela `main`. O APK fica em `public/app/espelho-planta-y-raiz.apk`, e `public/.well-known/assetlinks.json` precisa ter a impressão digital do certificado que o assinou.
+2. **Site e APK:** publicar pela `main`. O APK fica em `public/app/planta-y-raiz.apk`, e `public/.well-known/assetlinks.json` precisa ter a impressão digital do certificado que o assinou. Dela dependem duas coisas: o QR abrir direto no aplicativo e a plataforma abrir sem a barra de endereço.
 3. **TURN:** `infra/turn/README.md`. Sem ele, a transmissão funciona no mesmo Wi-Fi e em parte das redes diferentes.
 4. **Claude:** só depois de definir conta e custo, como descrito acima.
 
@@ -106,15 +110,15 @@ Em `apps/espelho-android`, com JDK 17 e Android SDK 36 (build-tools 36.1.0):
 
 O arquivo de assinatura tem `storeFile`, `storePassword`, `keyAlias` e `keyPassword`. Ele e a chave ficam fora do repositório e precisam de cópia de segurança: sem a mesma chave, o Android não atualiza o aplicativo já instalado. Endereço e chave pública do Supabase vêm de `src/integrations/supabase/client.ts`.
 
-Aumente `versionCode` a cada APK publicado.
+Aumente `versionCode` a cada APK publicado, junto com o nome do arquivo baixado, em `src/lib/android-app.ts`. O identificador continua `br.com.plantayraiz.espelho`, para que o aplicativo novo substitua o “Espelho” já instalado em vez de criar um segundo.
 
 ## Instalar o APK de teste
 
-1. No Android (8 ou mais novo), abra o arquivo `espelho-planta-y-raiz.apk`, baixado pela página do celular ou copiado para o aparelho.
-2. Se o Android pedir, libere a instalação para o navegador ou gerenciador de arquivos usado. O Play Protect pode avisar que não conhece o desenvolvedor.
-3. No computador, abra o espelhamento e leia o QR com a câmera do celular.
+1. No navegador do Android (8 ou mais novo), abra `plantayraiz.com.br/download` e toque em “Baixar para Android”.
+2. Abra o arquivo baixado e confirme “Instalar” ou “Atualizar”. Se o Android pedir, libere a instalação para o navegador. O Play Protect pode avisar que não conhece o desenvolvedor.
+3. No computador, abra o espelhamento. No celular, abra o aplicativo e toque em “Escanear QR Code”.
 
-Por cabo, com depuração USB: `adb install -r espelho-planta-y-raiz.apk`.
+Por cabo, com depuração USB: `adb install -r planta-y-raiz.apk`.
 
 Desde 30/09/2026 o Google exige, no Brasil, [desenvolvedor verificado](https://developer.android.com/developer-verification) nos aplicativos instalados por lojas participantes, e prevê estender a regra a todos os aplicativos em 2027. Antes de distribuir para muitas pessoas, registre a conta de desenvolvedor e o certificado.
 
@@ -122,21 +126,24 @@ Desde 30/09/2026 o Google exige, no Brasil, [desenvolvedor verificado](https://d
 
 Tudo roda fora da produção: as funções SQL de verdade num PostgreSQL local, a página compilada no Chrome e o aplicativo num emulador ou aparelho ligado por cabo. O preparo está no começo de cada arquivo de `supabase/tests/phone-mirror`.
 
-Resultados de 24/12/2026:
+Resultados de 26/12/2026, com a versão 2 do aplicativo, salvo onde há outra data:
 
 | Grupo | Onde | Resultado |
 |---|---|---|
 | Servidor: pareamento, sinalização e consentimento | `pairing`, `signaling`, `assist` | 24 de 24 |
 | Ponte do Claude, com a API simulada | `bridge` | 4 de 4 |
-| Página no Chrome, com celular simulado | `browser` | 11 de 11 |
-| TURN de verdade (coturn 4.19.2) | `turn` | 4 de 4 |
-| Regras da página | `src/lib/*mirror*.test.ts` | 40 de 40 |
-| Regras do aplicativo, nas duas variantes | `apps/espelho-android/app/src/test*` | 71 de 71 |
+| Página no Chrome, com celular simulado | `browser` | 16 de 16 |
+| TURN de verdade (coturn 4.19.2) | `turn` | 4 de 4, em 24/12 |
+| Regras da página | `src/lib/*mirror*.test.ts`, `android-app.test.ts` | 45 de 45 |
+| Regras do aplicativo, nas duas variantes | `apps/espelho-android/app/src/test*` | 83 de 83 |
 
-Cenários com o aplicativo transmitindo a tela real do emulador (`android` e `android-control`):
+Cenários com o aplicativo transmitindo a tela real do emulador (`android-scan`, `android` e `android-control`). Nos dois primeiros, a câmera do emulador filma o QR Code num cartaz de uma sala virtual:
 
 | Cenário | Android 8 | Android 14 | Android 16 |
 |---|---|---|---|
+| Abrir o aplicativo, escanear, conferir o número e ver a tela real, sem ela apagar | passou | passou | passou |
+| Negar a câmera, ver a explicação e permitir depois | passou | passou | passou |
+| Abrir o endereço do QR com a plataforma aberta, sem fechá-la | passou | passou | passou |
 | QR, autorização, tela real, giro, “Encerrar” na notificação e QR antigo recusado | passou | passou | passou |
 | Recusar na janela do Android | passou | passou | passou |
 | Encerrar no computador; trocar de computador | passou | passou | passou |
@@ -146,18 +153,18 @@ Cenários com o aplicativo transmitindo a tela real do emulador (`android` e `an
 | Ficar sem rede | passou | passou | passou |
 | Negar as notificações | não se aplica | passou | passou |
 | Tela com campo de senha fica preta | não se aplica | não se aplica | passou |
-| Vídeo só pelo TURN | não rodado | passou | não rodado |
-| Comandos, giro e revogação (variante interna) | passou | passou | passou |
+| Vídeo só pelo TURN | não rodado | passou em 24/12 | não rodado |
+| Comandos, giro e revogação (variante interna) | passou em 24/12 | passou | passou em 24/12 |
 
-A imagem da página foi comparada com a foto que o próprio Android tira da tela: a diferença média ficou entre 1,4 e 6,6 numa escala de 255, efeito da compressão do vídeo.
+A imagem da página foi comparada com a foto que o próprio Android tira da tela: a diferença média ficou entre 1,5 e 3,6 numa escala de 255, efeito da compressão do vídeo.
 
-Fotos sem dados pessoais: [QR na janela](evidencias-espelhamento/1-qr-na-janela.webp), [autorização do Android](evidencias-espelhamento/2-autorizacao-do-android.webp), [tela em pé](evidencias-espelhamento/3-tela-real-em-pe.webp), [tela deitada](evidencias-espelhamento/4-tela-real-deitada.webp) e [“Encerrar” na notificação](evidencias-espelhamento/5-encerrar-na-notificacao.webp).
+Fotos sem dados pessoais, na ordem do uso: [QR na janela](evidencias-espelhamento/1-qr-na-janela.webp), [entrada do aplicativo](evidencias-espelhamento/2-entrada-do-aplicativo.webp), [leitor recusando um QR de outro assunto](evidencias-espelhamento/3-leitor-de-qr-code.webp), [número no celular](evidencias-espelhamento/4-numero-no-celular.webp), [autorização do Android](evidencias-espelhamento/5-autorizacao-do-android.webp), [tela em pé](evidencias-espelhamento/6-tela-real-em-pe.webp), [tela deitada](evidencias-espelhamento/7-tela-real-deitada.webp) e [“Encerrar” na notificação](evidencias-espelhamento/8-encerrar-na-notificacao.webp).
 
 ### Falta fazer num aparelho físico
 
 Com o site publicado, num Android de verdade:
 
-1. Ler o QR com a câmera, instalar o aplicativo e voltar pelo botão “Abrir no aplicativo”.
+1. Baixar e instalar o aplicativo, abrir, tocar em “Escanear QR Code” e ler o QR do computador. Noutra vez, ler com a câmera comum do celular.
 2. Autorizar, abrir um aplicativo sem dados pessoais e conferir a tela na janela do computador.
 3. Girar o aparelho.
 4. Encerrar pelo celular e, noutra vez, pelo computador. Recusar a autorização. Ler de novo um QR já usado.
@@ -167,10 +174,10 @@ Os testes automáticos também rodam num aparelho ligado por cabo com depuraçã
 
 ## Limites
 
-- **Homologação física pendente.** Nenhum celular de verdade foi testado, nem uma rede 4G/5G de operadora.
-- **Redes diferentes dependem do TURN**, ainda não instalado. Ele atende na porta 3478; uma rede que só libere a 443 continua de fora.
+- **Homologação física pendente.** Nenhum celular de verdade transmitiu ainda, nem foi testada uma rede 4G/5G de operadora.
+- **Redes diferentes dependem do TURN**, ainda não instalado. Até lá, deixe o celular e o computador na mesma rede Wi-Fi; se não se encontrarem, os dois avisam. O TURN atende na porta 3478; uma rede que só libere a 443 continua de fora.
 - **Telas protegidas aparecem pretas no computador.** São os aplicativos de banco e outros que pedem isso ao Android. [Do Android 15 em diante](https://developer.android.com/about/versions/15/behavior-changes-all), o próprio sistema esconde também a tela com campo de senha, o aplicativo que acabou de avisar de um código de verificação e o conteúdo das notificações. O projeto não tenta contornar isso.
-- **A transmissão termina quando a tela do celular apaga.** A opção “Manter a tela acesa” evita que ela apague sozinha.
+- **A transmissão termina quando a tela do celular apaga.** A opção “Manter a tela acesa”, que já vem marcada, evita que ela apague sozinha.
 - **Sem som.** A imagem vai com até 1280 pontos no lado maior e 20 quadros por segundo.
 - **Claude nunca testado com a API real**, por falta de conta definida. Ele só orienta.
 - **Comandos só na variante interna**, que não pode ser distribuída.
@@ -186,7 +193,8 @@ Os testes automáticos também rodam num aparelho ligado por cabo com depuraçã
 | `src/lib/mirror-control.ts`, `src/hooks/useCommanding.ts`, `src/components/doctor/MirrorControl.tsx` | Comandos na página |
 | `src/lib/mirror-assist.ts`, `src/components/doctor/MirrorAssist.tsx` | Orientação do Claude na página |
 | `supabase/functions/mirror-assist`, `supabase/functions/_shared/mirror-assist.ts` | Ponte com a API da Anthropic |
-| `apps/espelho-android/app/src/main` | Aplicativo: sessão (`MirrorCore`), captura e WebRTC (`ScreenPeer`), serviço e notificação (`MirrorService`), telas (`MainActivity`) |
+| `apps/espelho-android/app/src/main` | Aplicativo: entrada (`MainActivity`), plataforma (`Platform`), leitor (`ScanActivity`, `QrReader`), telas do espelhamento (`MirrorActivity`), sessão (`MirrorCore`), captura e WebRTC (`ScreenPeer`), serviço e notificação (`MirrorService`) |
+| `src/lib/android-app.ts`, `src/components/AndroidAppDownload.tsx` | Endereço do APK e o botão de baixar, em todas as páginas |
 | `apps/espelho-android/app/src/controle` | Comandos, só na variante interna |
 | `apps/espelho-android/alvo` | Tela colorida sem dados pessoais, usada nos testes |
 | `infra/turn` | Servidor TURN |

@@ -52,7 +52,7 @@ async function onPage(page, { x, y }) {
 }
 const click = async (page, at) => page.mouse.click(...await onPage(page, at));
 async function openApp() {
-  await shell(`am start -W -n ${APP}/br.com.plantayraiz.espelho.MainActivity`);
+  await shell(`am start -W -n ${APP}/br.com.plantayraiz.espelho.MirrorActivity`);
   await sleep(SWITCHING_MS);
 }
 

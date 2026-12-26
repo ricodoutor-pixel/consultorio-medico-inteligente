@@ -2,16 +2,16 @@
 
 Para quem mantém a plataforma. O médico clica em “Abrir espelhamento”, lê o QR Code com o Android e autoriza no aparelho. A tela real do celular aparece ao vivo na janela quadrada de `/espelhamento`.
 
-## Situação em 24/12/2026
+## Situação em 26/12/2026
 
 Atualize esta tabela a cada publicação.
 
 | Parte | Estado |
 |---|---|
 | Página, servidor e aplicativo | Prontos e testados fora da produção |
-| Banco oficial | Migração `20261224200000_phone_mirror.sql` **não aplicada** |
-| Site oficial | **Não publicado**: `/espelhamento` ainda mostra a versão anterior, com a câmera |
-| APK | Versão de teste, assinada com chave própria. Vai ao ar junto com o site. Não está em nenhuma loja |
+| Banco oficial | Migração `20261224200000_phone_mirror.sql` **aplicada em 26/12/2026**. O Supabase a registrou como `20261226201108` |
+| Site oficial | **Publicado em 26/12/2026** pela `main`, no lugar da versão com câmera |
+| APK | Versão de teste, assinada com chave própria. Baixado pela página do celular, em `/app/espelho-planta-y-raiz.apk`. Não está em nenhuma loja |
 | TURN (redes diferentes) | Pronto em `infra/turn`, **não instalado** |
 | Orientação do Claude | **Desligada**: falta definir conta, custo e hospedagem da ponte |
 | Comandos pelo computador | Só na variante interna, instalada por cabo. **Nunca publicar** |
@@ -86,14 +86,14 @@ Como funciona:
 
 ## Colocar no ar
 
-A ordem importa: sem a migração, a página avisa que o espelhamento ainda não foi ativado no servidor.
+Os passos 1 e 2 foram feitos em 26/12/2026. A ordem importa: sem a migração, a página avisa que o espelhamento ainda não foi ativado no servidor.
 
 1. **Banco oficial:** aplicar `supabase/migrations/20261224200000_phone_mirror.sql`. Só acrescenta duas tabelas e as funções; pode ser reaplicada.
 2. **Site e APK:** publicar pela `main`. O APK fica em `public/app/espelho-planta-y-raiz.apk`, e `public/.well-known/assetlinks.json` precisa ter a impressão digital do certificado que o assinou.
 3. **TURN:** `infra/turn/README.md`. Sem ele, a transmissão funciona no mesmo Wi-Fi e em parte das redes diferentes.
 4. **Claude:** só depois de definir conta e custo, como descrito acima.
 
-Atenção ao enviar para a `main`: mudanças em `supabase/functions/**` ou `supabase/migrations/**` disparam `deploy-supabase.yml`, que tenta reimplantar todas as funções e grava `JITSI_DOMAIN="meet.jit.si"`. Esse fluxo não aplica migrações. Em 24/12/2026 nenhum fluxo do GitHub chega a rodar, porque a conta está bloqueada por uma pendência de cobrança; quando ela for resolvida, este aviso volta a valer.
+Atenção ao enviar para a `main`: mudanças em `supabase/functions/**` ou `supabase/migrations/**` disparam `deploy-supabase.yml`, que tenta reimplantar todas as funções e grava `JITSI_DOMAIN="meet.jit.si"`. Esse fluxo não aplica migrações. Para não dispará-lo, ponha `[skip ci]` na mensagem do último commit enviado. Em 26/12/2026 nenhum fluxo do GitHub chega a rodar, porque a conta está bloqueada por uma pendência de cobrança; quando ela for resolvida, este aviso volta a valer.
 
 ## Compilar o aplicativo
 

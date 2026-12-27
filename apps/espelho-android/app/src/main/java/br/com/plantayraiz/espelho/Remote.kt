@@ -5,7 +5,7 @@ import org.json.JSONObject
 
 /**
  * Encaixe dos comandos vindos do computador, sempre chamado da thread principal. O aplicativo distribuído não tem
- * nenhum (src/espelho); só a variante interna de teste tem (src/controle).
+ * nenhum (src/espelho); só a versão instalada por cabo tem (src/controle).
  */
 interface Remote {
     /** Texto da notificação enquanto os comandos estão ligados. */

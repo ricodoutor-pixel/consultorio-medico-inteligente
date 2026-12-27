@@ -57,6 +57,12 @@ class TargetActivity : Activity() {
                 addView(counter("Somar", "Somas"))
                 addView(counter("Pagar agora", "Pagamentos"))
                 addView(counter("Enviar", "Envios"))
+                // Muda de nome ao ser tocado: um clique duplo não pode desfazer o que o primeiro fez.
+                addView(Button(context).apply {
+                    text = "Seguir"
+                    isAllCaps = false
+                    setOnClickListener { text = if (text == "Seguir") "Seguindo" else "Seguir" }
+                })
                 addView(field("Campo comum", InputType.TYPE_CLASS_TEXT))
             }
             // Só quando o teste pede: do Android 15 em diante, o sistema esconde de quem está longe a janela com campo de senha.
@@ -114,12 +120,15 @@ class TargetActivity : Activity() {
             text = "Deslizes: 0"
             setTextColor(Color.WHITE)
         }
+        private val touches = TextView(context).apply { text = "Toques no fundo: 0" }
         private var count = 0
+        private var touched = 0
         private var from = 0f to 0f
 
         init {
             setWillNotDraw(false)
             addView(swipes, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+            addView(touches, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
         }
 
         override fun onDraw(canvas: Canvas) {
@@ -140,6 +149,8 @@ class TargetActivity : Activity() {
                     if (maxOf(abs(dx), abs(dy)) > 100) {
                         val way = if (abs(dx) > abs(dy)) (if (dx > 0) "direita" else "esquerda") else (if (dy > 0) "baixo" else "cima")
                         swipes.text = "Deslizes: ${++count} $way"
+                    } else {
+                        touches.text = "Toques no fundo: ${++touched}"
                     }
                 }
             }

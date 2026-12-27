@@ -7,9 +7,9 @@ import org.json.JSONObject
 sealed interface Command {
     /**
      * Posições de 0 a 1 dentro da imagem transmitida. [hold] segura o dedo; [sure] é o nome do botão que a pessoa já
-     * confirmou no computador.
+     * confirmou no computador; [again] é o segundo clique de um clique duplo.
      */
-    data class Tap(val x: Double, val y: Double, val hold: Boolean = false, val sure: String? = null) : Command
+    data class Tap(val x: Double, val y: Double, val hold: Boolean = false, val sure: String? = null, val again: Boolean = false) : Command
     data class Swipe(val fromX: Double, val fromY: Double, val toX: Double, val toY: Double, val millis: Long) : Command
     data class Type(val text: String) : Command
     data class Press(val key: Key) : Command
@@ -36,6 +36,8 @@ enum class Ack {
     SENSITIVE,
     /** Enviar, excluir, confirmar e afins: falta a pessoa confirmar este botão no computador. Vai junto o nome dele. */
     ASK,
+    /** O mesmo, com a confirmação reservada ao dedo dela: o celular já está perguntando. */
+    FINGER,
     /** Fila cheia. */
     BUSY,
     /** Estava na fila quando a autorização acabou. */
@@ -44,7 +46,7 @@ enum class Ack {
     OFF,
 }
 
-/** Resposta do Android a um comando. O texto é o nome do botão e só acompanha ASK. */
+/** Resposta do Android a um comando. O texto é o nome do botão e só acompanha ASK e FINGER. */
 typealias Done = (Ack, String?) -> Unit
 
 operator fun Done.invoke(ack: Ack) = invoke(ack, null)
@@ -175,7 +177,7 @@ class CommandGate(
 
     private fun parse(seq: Long, message: JSONObject): Item? = try {
         val command = when (message.opt("do")) {
-            "tap" -> Command.Tap(message.unit("x"), message.unit("y"), message.flag("hold"), message.label("sure"))
+            "tap" -> Command.Tap(message.unit("x"), message.unit("y"), message.flag("hold"), message.label("sure"), message.flag("again"))
             "swipe" -> Command.Swipe(
                 message.unit("x"), message.unit("y"), message.unit("toX"), message.unit("toY"),
                 message.whole("ms")?.takeIf { it in SWIPE_MS } ?: throw JSONException("ms"),

@@ -1,11 +1,12 @@
 /**
  * Comandos do computador para o celular. Só existem com a versão do aplicativo instalada por cabo e só enquanto a pessoa
  * mantém a chave ligada nele. Quem aprova, recusa, mede a validade e cancela é o celular (CommandGate.kt); aqui se monta
- * o pedido e se espera a resposta. Cada um nasce de um gesto da pessoa: a ponte do Claude não tem caminho até aqui.
+ * o pedido e se espera a resposta. Cada um nasce de um clique ou de uma tecla nesta página. Um agente que opere o
+ * navegador clica como a pessoa, e daqui não dá para distinguir: por isso o que é sensível se decide no celular.
  */
 export type Order =
-  /** `sure` é o nome do botão que a pessoa confirmou depois de o celular perguntar. */
-  | { do: "tap"; x: number; y: number; hold?: true; sure?: string }
+  /** `sure` é o nome do botão que a pessoa confirmou depois de o celular perguntar; `again`, o segundo clique de um clique duplo. */
+  | { do: "tap"; x: number; y: number; hold?: true; again?: true; sure?: string }
   | { do: "swipe"; x: number; y: number; toX: number; toY: number; ms: number }
   | { do: "type"; text: string }
   | { do: "key"; key: "erase" | "enter" }
@@ -16,6 +17,8 @@ export type OrderResult =
   | "done" | "failed" | "invalid" | "replay" | "expired" | "turned" | "sensitive" | "busy" | "cancelled" | "off"
   /** Enviar, excluir, confirmar e afins: falta a pessoa confirmar este botão, pelo nome. */
   | { ask: string }
+  /** O mesmo, com a confirmação reservada ao dedo dela: o celular já está perguntando. */
+  | { finger: string }
   /** O celular não respondeu: não dá para saber se executou. */
   | "silent"
   /** Sem imagem ao vivo nada é enviado: seria comandar às cegas. */
@@ -48,12 +51,12 @@ function pictureIn(box: Box, picture: PictureSize) {
 const outside = ({ x, y }: Point) => Math.abs(x - 0.5) > 0.5 || Math.abs(y - 0.5) > 0.5;
 
 /** Do apertar ao soltar o mouse: parado é toque, demorado é toque longo, arrastado é deslize. Nas faixas pretas, não é nada. */
-export function orderFromPointer(down: Moment, up: Moment, box: Box, picture: PictureSize): Order | null {
+export function orderFromPointer(down: Moment, up: Moment, box: Box, picture: PictureSize, again = false): Order | null {
   const { place } = pictureIn(box, picture);
   const from = place(down);
   if (outside(from)) return null;
   const took = up.at - down.at;
-  if (Math.hypot(up.x - down.x, up.y - down.y) < DRAG_PX) return { do: "tap", ...from, ...(took >= HOLD_MS && { hold: true }) };
+  if (Math.hypot(up.x - down.x, up.y - down.y) < DRAG_PX) return { do: "tap", ...from, ...(took >= HOLD_MS && { hold: true }), ...(again && { again }) };
   const to = place(up);
   return { do: "swipe", ...from, toX: clamp(to.x, 0, 1), toY: clamp(to.y, 0, 1), ms: Math.round(clamp(took, 80, 1_000)) };
 }
@@ -80,8 +83,12 @@ export class ControlLine {
 
   hear(message: Record<string, unknown>): void {
     if (message.t === "tick") this.tick = message.n;
-    if (message.t === "ack") this.waiting.get(message.seq)?.(message.result === "ask" ? { ask: String(message.label) } : message.result as OrderResult);
+    if (message.t === "ack") {
+      const label = String(message.label);
+      this.waiting.get(message.seq)?.(message.result === "ask" ? { ask: label } : message.result === "finger" ? { finger: label } : message.result as OrderResult);
+    }
     if (message.t !== "control") return;
+    // Também é o primeiro aviso de um aplicativo que aceita comandos, com a chave ainda desligada.
     if (message.on !== true) return this.close();
     if (this.grant && this.grant.geometry !== message.geometry) this.turnedAt = Date.now();
     this.grant = { session: message.session, epoch: message.epoch, geometry: message.geometry };

@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="servico_nome">Planta y Raiz: comandos do computador</string>
-    <string name="servico_descricao">Permite que a pessoa no computador pareado toque, deslize e escreva neste celular enquanto você estiver transmitindo a tela e com a chave de comandos ligada no aplicativo. Não é uma ferramenta de acessibilidade. Para conferir cada comando, o serviço lê o que está na tela naquele instante e nada guarda. Se o botão for de enviar, excluir ou confirmar, o nome dele vai ao computador, para a pessoa confirmar.</string>
+    <string name="servico_descricao">Permite que o computador pareado toque, deslize e escreva neste celular enquanto você estiver transmitindo a tela e com a chave de comandos ligada no aplicativo. Não é uma ferramenta de acessibilidade. Para conferir cada comando, o serviço lê o que está na tela naquele instante e nada guarda. Se o botão for de enviar, ligar, excluir ou confirmar, o nome dele vai ao computador e a confirmação é pedida a você. Durante a transmissão, o serviço também mantém a tela acesa.</string>
     <string name="comandos_chave">Permitir que o computador toque nesta tela</string>
-    <string name="comandos_texto">Autorização separada da transmissão, só para esta sessão. A pessoa no computador poderá abrir seus aplicativos, tocar, deslizar e escrever. Para enviar, excluir ou confirmar, ela precisa confirmar uma segunda vez. Senhas, pagamentos, assinaturas, bancos, configurações do Android e este aplicativo ficam bloqueados: faça você, neste celular. Desligue aqui para cancelar na hora o que ainda não foi executado.</string>
+    <string name="comandos_texto">Autorização separada da transmissão, só para esta sessão. Quem usar a página no computador, você ou um agente como o Claude, poderá abrir seus aplicativos, tocar, deslizar e escrever. Senhas, pagamentos, assinaturas, bancos, configurações do Android e este aplicativo ficam bloqueados: faça você, neste celular. Desligue aqui para cancelar na hora o que ainda não foi executado.</string>
+    <string name="comandos_dedo">Pedir meu toque neste celular antes de enviar, ligar, excluir ou confirmar. Sem isto, a confirmação é no computador, e um agente também consegue confirmar.</string>
+    <string name="confirmar_texto">O computador quer tocar em “%1$s”. Você permite?</string>
+    <string name="confirmar_sim">Permitir</string>
+    <string name="confirmar_nao">Não</string>
     <string name="comandos_ativar">Ligar ou retirar nas configurações do Android</string>
     <string name="notificacao_comandos">O computador vê e pode tocar na sua tela.</string>
 </resources>

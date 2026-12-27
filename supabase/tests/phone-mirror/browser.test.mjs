@@ -305,7 +305,7 @@ async function aim(page) {
   return (x, y) => [box.x + box.width / 2 + (x - 0.5) * 0.45 * box.height, box.y + box.height * y];
 }
 
-test("comandos: só com a chave do celular e a daqui; o clique vai para o ponto certo e a resposta do celular aparece", async () => {
+test("comandos: só com a chave ligada no celular; o clique vai para o ponto certo e a resposta dele aparece", async () => {
   const { page, phone } = await live();
   const panel = commands(page);
   const orders = () => received(phone);
@@ -313,15 +313,26 @@ test("comandos: só com a chave do celular e a daqui; o clique vai para o ponto 
   const at = await aim(page);
 
   await page.getByText("Esta página não toca nem digita no celular").waitFor();
+  const viewOnly = page.getByText("O aplicativo que está neste celular só mostra a tela");
+  assert.equal(await viewOnly.count(), 0, "quem só assiste não precisa do aviso");
+  await page.mouse.click(...at(0.25, 0.75));
+  await viewOnly.waitFor();
+  await shot(page, "8-so-mostra");
+  await phone.evaluate(() => window.phone.control(false));
+  await status(page, "ligue “Permitir que o computador toque nesta tela”");
+  assert.equal(await viewOnly.count(), 0);
+  await page.mouse.click(...at(0.25, 0.75));
   assert.equal(await panel.count(), 0);
+  assert.deepEqual(await orders(), [], "sem a chave do celular, clicar na imagem não é comando");
+
   await phone.evaluate(() => window.phone.control(true));
-  const toggle = panel.getByRole("switch", { name: "Comandar pelo computador" });
+  const toggle = panel.getByRole("switch", { name: "Comandar pelo computador", checked: true });
   await toggle.waitFor();
   assert.equal(await page.getByText("Esta página não toca nem digita no celular").count(), 0);
-  await page.mouse.click(...at(0.25, 0.75));
-  assert.deepEqual(await orders(), [], "sem ligar aqui, clicar na imagem não é comando");
-
   await toggle.click();
+  await page.mouse.click(...at(0.25, 0.75));
+  assert.deepEqual(await orders(), [], "desligado aqui, clicar na imagem não é comando");
+  await panel.getByRole("switch").click();
   await page.mouse.click(...at(0.25, 0.75));
   await status(page, "Feito no celular");
   const [tap] = await orders();
@@ -353,17 +364,24 @@ test("comandos: só com a chave do celular e a daqui; o clique vai para o ponto 
   await page.mouse.click(...at(0.5, 0.5));
   assert.equal((await orders()).length, 5, "chave desligada: o clique não sai daqui");
   await phone.evaluate(() => window.phone.control(true));
-  assert.equal(await toggle.isChecked(), false, "autorizar de novo exige ligar aqui de novo");
+  await toggle.waitFor();
+
+  // A área de transferência é a do computador de quem roda o teste: aqui fica só o que iria para ela.
+  await page.evaluate(() => { navigator.clipboard.writeText = async text => { window.copied = text; }; });
+  await panel.getByRole("button", { name: "Copiar instruções" }).click();
+  await panel.getByRole("button", { name: "Instruções copiadas" }).waitFor();
+  assert.match(await page.evaluate(() => window.copied), /^Esta aba mostra a tela do meu celular[\s\S]*espere o meu sim[\s\S]*Minha tarefa: $/);
+  await shot(page, "8-instrucoes");
   assert.deepEqual(page.errors, []);
   await page.context().close();
 });
 
-test("celular como extensão do computador: segurar, rolar, escrever, confirmar um envio e usar em tela cheia", async () => {
+test("celular como extensão do computador: segurar, rolar, escrever e usar em tela cheia", async () => {
   const { page, phone } = await live();
   const orders = () => received(phone);
   const count = async total => { await phone.waitForFunction(least => window.phone.orders.length >= least, total); return (await orders()).slice(total - 1); };
   await phone.evaluate(() => window.phone.control(true));
-  await commands(page).getByRole("switch").click();
+  await commands(page).getByRole("switch", { checked: true }).waitFor();
   let at = await aim(page);
 
   await page.mouse.move(...at(0.5, 0.3));
@@ -399,31 +417,21 @@ test("celular como extensão do computador: segurar, rolar, escrever, confirmar 
   await commands(page).getByRole("switch").click();
   await sleep(1_800);
   assert.deepEqual(await orders(), [{ do: "type", text: "a" }]);
-  await phone.evaluate(() => { window.phone.slow = 0; });
+  await phone.evaluate(() => { window.phone.slow = 0; window.phone.orders.length = 0; });
   await commands(page).getByRole("switch").click();
 
-  // Um botão de enviar: o celular pergunta e nada acontece até a pessoa confirmar aqui, pelo nome.
-  await phone.evaluate(() => { window.phone.orders.length = 0; window.phone.asks = "Enviar"; });
-  const question = page.getByRole("alertdialog", { name: "Confirmar o toque" });
-  await page.mouse.click(...at(0.8, 0.4));
-  await question.getByText("No celular, este botão é Enviar. Tocar nele?").waitFor();
-  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Cancelar", "um Enter a mais não confirma");
-  await shot(page, "9-confirmar");
-  await question.getByRole("button", { name: "Cancelar" }).click();
-  await question.waitFor({ state: "detached" });
-  await page.mouse.click(...at(0.8, 0.4));
-  await question.getByRole("button", { name: "Sim, tocar" }).click();
-  await status(page, "Feito no celular");
-  assert.equal(await question.count(), 0);
-  const [cancelled, again, sure] = await orders();
-  assert.deepEqual([cancelled.sure, again.sure, sure.sure, (await orders()).length], [undefined, undefined, "Enviar", 3]);
-  near(sure, { x: again.x, y: again.y });
-
-  await phone.evaluate(() => { window.phone.orders.length = 0; window.phone.asks = null; });
+  /** Um botão por cima da janela cobriria um pedaço da tela do celular, e o clique ali seria dele. */
+  const besideTheWindow = async name => {
+    const [button, view] = [await page.getByRole("button", { name, exact: true }).boundingBox(), await mirror(page).boundingBox()];
+    assert.ok(button.y + button.height <= view.y || button.x >= view.x + view.width, `"${name}" está em cima da janela`);
+  };
   const { height } = await mirror(page).boundingBox();
+  await besideTheWindow("Tela cheia");
   await page.getByRole("button", { name: "Tela cheia" }).click();
   await page.getByRole("button", { name: "Sair da tela cheia" }).waitFor();
   assert.ok((await mirror(page).boundingBox()).height > height * 1.2, "a imagem fica maior");
+  await besideTheWindow("Sair da tela cheia");
+  await besideTheWindow("Encerrar transmissão");
   at = await aim(page);
   await page.mouse.click(...at(0.25, 0.75));
   near((await count(1))[0], { x: 0.25, y: 0.75 });
@@ -431,6 +439,57 @@ test("celular como extensão do computador: segurar, rolar, escrever, confirmar 
   await phone.evaluate(() => window.phone.end("phone_stopped"));
   await mirror(page).getByText("A transmissão foi encerrada no celular").waitFor();
   await page.waitForFunction(() => document.fullscreenElement === null);
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
+
+test("dois cliques e botão de enviar: o segundo clique vai marcado e nunca confirma nada sozinho", async () => {
+  const { page, phone } = await live();
+  const orders = () => received(phone);
+  const only = async total => { await phone.waitForFunction(least => window.phone.orders.length >= least, total); await sleep(300); const all = await orders(); assert.equal(all.length, total); return all; };
+  const start = state => phone.evaluate(change => { window.phone.orders.length = 0; Object.assign(window.phone, change); }, state);
+  await phone.evaluate(() => window.phone.control(true));
+  await commands(page).getByRole("switch", { checked: true }).waitFor();
+  const at = await aim(page);
+  await page.mouse.dblclick(...at(0.5, 0.5));
+  assert.deepEqual((await only(2)).map(order => [order.do, order.again]), [["tap", undefined], ["tap", true]]);
+
+  // De fábrica, quem confirma um envio é o dedo, no celular: a página só avisa.
+  const question = page.getByRole("alertdialog", { name: "Confirmar o toque" });
+  await start({ asks: "Enviar", finger: true });
+  await page.mouse.click(...at(0.8, 0.4));
+  await status(page, "responda no celular se pode tocar em “Enviar”");
+  await shot(page, "9-dedo");
+  assert.equal(await question.count(), 0, "daqui não dá para confirmar");
+
+  // Sem essa opção no celular, a pergunta é aqui, e nada acontece até a pessoa confirmar aquele botão, pelo nome. A imagem
+  // toma a janela inteira, como a de um tablet: a pergunta aparece debaixo do mouse.
+  await start({ finger: false });
+  await phone.evaluate(() => window.phone.turn(1000, 1000));
+  await page.waitForFunction(() => { const video = document.querySelector("video"); return video.videoWidth === video.videoHeight; });
+  await page.mouse.click(...at(0.8, 0.8));
+  await question.getByText("No celular, este botão é Enviar. Tocar nele?").waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Cancelar", "um Enter a mais não confirma");
+  await shot(page, "9-confirmar");
+  const [yes, no] = await Promise.all(["Sim, tocar", "Cancelar"].map(async name => {
+    const box = await question.getByRole("button", { name }).boundingBox();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  }));
+  await page.mouse.dblclick(...no);
+  await question.waitFor({ state: "detached" });
+  await only(1); // o segundo clique caiu na imagem, mas era da pergunta
+
+  await start({});
+  await page.mouse.click(...yes);
+  await question.waitFor();
+  await page.mouse.down({ clickCount: 2 });
+  await page.mouse.up({ clickCount: 2 });
+  const [first] = await only(1); // o segundo clique caiu em "Sim, tocar", mas era da imagem
+  assert.ok(await question.isVisible());
+  await question.getByRole("button", { name: "Sim, tocar" }).click();
+  await status(page, "Feito no celular");
+  assert.equal(await question.count(), 0);
+  assert.deepEqual((await only(2))[1], { ...first, sure: "Enviar" });
   assert.deepEqual(page.errors, []);
   await page.context().close();
 });

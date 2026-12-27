@@ -281,6 +281,9 @@ describe("sessão no computador", () => {
     await live();
     const { channel, says } = openChannel();
     const back = { do: "go", to: "back" } as const;
+    expect(now().control, "aplicativo que só mostra a tela não diz nada").toBeNull();
+    says({ t: "control", on: false });
+    expect(now().control, "aceita comandos, com a chave ainda desligada").toBe(false);
     says({ t: "control", on: true, session: "sessao", epoch: "e", tick: 1, geometry: 1, width: 576, height: 1280 });
     expect(now().control).toBe(true);
     expect(await host.order(back)).toBe("blind");
@@ -296,10 +299,10 @@ describe("sessão no computador", () => {
     const pending = host.order(back);
     host.close();
     expect(await pending).toBe("cancelled");
-    expect(now()).toMatchObject({ phase: "ended", control: false });
+    expect(now()).toMatchObject({ phase: "ended", control: null });
     // Mensagem que ainda estava a caminho não religa nada.
     says({ t: "control", on: true, session: "sessao", epoch: "e2", tick: 9, geometry: 1, width: 576, height: 1280 });
-    expect(now().control).toBe(false);
+    expect(now().control).toBeNull();
     expect(await host.order(back)).toBe("blind");
     expect(channel.send.mock.calls.map(([text]) => JSON.parse(text).t)).toEqual(["cmd", "cmd", "bye"]);
   });

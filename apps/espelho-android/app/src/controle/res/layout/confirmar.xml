@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pergunta que aparece por cima dos outros aplicativos. Só o dedo da pessoa responde. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/cartao"
+    android:elevation="12dp"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/confirmar_texto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/texto"
+        android:textSize="19sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/confirmar_nao"
+            style="@style/Botao"
+            android:layout_width="0dp"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/fundo"
+            android:text="@string/confirmar_nao"
+            android:textColor="@color/texto" />
+
+        <Button
+            android:id="@+id/confirmar_sim"
+            style="@style/Botao"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/marca"
+            android:text="@string/confirmar_sim"
+            android:textColor="@color/fundo" />
+    </LinearLayout>
+</LinearLayout>

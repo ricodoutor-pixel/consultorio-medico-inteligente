@@ -39,6 +39,18 @@ class PointAndSensitiveTest {
         }
     }
 
+    @Test fun `dois cliques abrem uma vez so, e valem dois toques no que continua igual`() {
+        val icon = Spot(1, Sensitive.Where.HOME, listOf("WhatsApp"), button = true)
+        val button = Spot(7, Sensitive.Where.APP, listOf("Somar"), button = true)
+        assertTrue("o aplicativo já está abrindo", isEcho(icon, icon))
+        assertTrue(isEcho(icon, icon.copy(window = 9, where = Sensitive.Where.APP, labels = listOf("Conversas"))))
+        assertTrue("abriu um aplicativo em que não se mexe daqui", isEcho(icon, null))
+        assertTrue("a conversa já abriu", isEcho(button, button.copy(window = 8)))
+        assertTrue("o botão mudou", isEcho(button, button.copy(labels = listOf("Seguindo"))))
+        assertFalse("tocar duas vezes no mesmo botão", isEcho(button, button))
+        assertFalse("o primeiro foi recusado: o segundo recebe a mesma resposta", isEcho(null, button))
+    }
+
     private val never = Refusal(Ack.SENSITIVE)
     private fun ask(label: String) = Refusal(Ack.ASK, label)
 
@@ -62,10 +74,12 @@ class PointAndSensitiveTest {
     }
 
     @Test fun `enviar, excluir e confirmar pedem a confirmacao daquele botao`() {
-        listOf("Enviar", "Confirmar", "EXCLUIR conta", "Delete", "Send message", "Conclusão: apagar tudo", "Compartilhar", "Permitir cookies")
+        listOf("Enviar", "Confirmar", "EXCLUIR conta", "Delete", "Send message", "Conclusão: apagar tudo", "Compartilhar", "Permitir cookies",
+            "Ligar", "Chamada de vídeo", "Ligação de voz", "Postar")
             .forEach { assertEquals(it, ask(it), Sensitive.tap(listOf(it))) }
         assertEquals("o nome vai numa linha só", ask("Enviar mensagem"), Sensitive.tap(listOf("", "  Enviar\n mensagem ")))
-        listOf("Somar", "Próximo", "Voltar", "Abrir", "Configurar letra", "Página 2", "Alarme", "Receita de bolo", "Amazon Compras", "Pagamentos")
+        listOf("Somar", "Próximo", "Voltar", "Abrir", "Configurar letra", "Página 2", "Alarme", "Receita de bolo", "Amazon Compras", "Pagamentos",
+            "Chamadas", "Ligações")
             .forEach { assertEquals(it, null, Sensitive.tap(listOf(it))) }
         assertEquals(null, Sensitive.tap(emptyList()))
     }
@@ -83,6 +97,13 @@ class PointAndSensitiveTest {
         assertEquals(ask("Enviar"), Sensitive.tap(listOf("Enviar"), Sensitive.Where.KEYBOARD))
         listOf("Ir", "Enter", "Concluído", "Avançar").forEach { assertTrue(it, Sensitive.finishes(listOf(it))) }
         listOf("i", "Espaço", "Pesquisar", "ir embora").forEach { assertFalse(it, Sensitive.finishes(listOf(it))) }
+    }
+
+    @Test fun `enter nao aciona no lugar da pessoa o botao que ela teria de confirmar`() {
+        listOf("Enviar", "Publicar", "Confirmar", "Pagar agora", "Send").forEach { assertTrue(it, Sensitive.submits(listOf(it))) }
+        // Botões que convivem com um campo de busca, e uma conversa que só fala do assunto.
+        listOf("Compartilhar", "Ligar", "Limpar", "Pesquisar").forEach { assertFalse(it, Sensitive.submits(listOf(it))) }
+        assertFalse(Sensitive.submits(listOf("Maria", "Ontem", "Pode enviar o documento quando der", "2 mensagens não lidas")))
     }
 
     @Test fun `deslizar rola a tela, menos quando o deslize paga`() {

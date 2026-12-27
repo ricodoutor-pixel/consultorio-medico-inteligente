@@ -25,6 +25,17 @@
         android:textColor="@color/texto_suave"
         android:textSize="14sp" />
 
+    <CheckBox
+        android:id="@+id/comandos_dedo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:minHeight="48dp"
+        android:saveEnabled="false"
+        android:text="@string/comandos_dedo"
+        android:textColor="@color/texto"
+        android:textSize="15sp" />
+
     <Button
         android:id="@+id/comandos_ativar"
         style="@style/Botao"

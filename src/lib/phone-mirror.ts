@@ -23,8 +23,8 @@ export interface MirrorState {
   stream: MediaStream | null;
   /** Chegam quadros novos. Conectado não basta para dizer que a tela está ao vivo. */
   pictured: boolean;
-  /** A pessoa ligou, no aplicativo de teste interno, os comandos pelo computador. */
-  control: boolean;
+  /** Comandos pelo computador: nulo se o aplicativo do celular só mostra a tela, falso enquanto a pessoa não os liga nele. */
+  control: boolean | null;
   /** O proprietário ligou a assistência do Claude no servidor. */
   assistAvailable: boolean;
   /** Preenchido só enquanto a pessoa autoriza o Claude no celular. */
@@ -33,7 +33,7 @@ export interface MirrorState {
 }
 
 export const MIRROR_START: MirrorState = {
-  phase: "preparing", code: null, verifyCode: null, stream: null, pictured: false, control: false, assistAvailable: false, assist: null, endReason: null,
+  phase: "preparing", code: null, verifyCode: null, stream: null, pictured: false, control: null, assistAvailable: false, assist: null, endReason: null,
 };
 
 export const MIRROR_APP_ID = "br.com.plantayraiz.espelho";
@@ -324,7 +324,7 @@ export class MirrorHost {
     this.state.stream?.getTracks().forEach(track => track.stop());
     // A oferta chegou, mas a conexão nunca abriu: não foi uma queda, foi a rede entre os dois. A página diz o que fazer.
     const endReason = reason === "connection_lost" && this.pc && !this.liveSince ? "no_route" : reason;
-    this.state = { ...this.state, phase: "ended", stream: null, pictured: false, control: false, code: null, assist: null, endReason };
+    this.state = { ...this.state, phase: "ended", stream: null, pictured: false, control: null, code: null, assist: null, endReason };
     this.onState(this.state);
     this.control.close();
     clearTimeout(this.pollTimer);

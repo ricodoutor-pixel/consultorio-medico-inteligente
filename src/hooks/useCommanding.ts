@@ -21,21 +21,22 @@ export type SendOrder = (order: Order, picture?: PictureSize) => Promise<OrderRe
 export type Command = (order: Order, picture?: PictureSize, quiet?: boolean) => Promise<OrderResult>;
 type Tap = Extract<Order, { do: "tap" }>;
 
-/** Comandar é a terceira decisão da pessoa: depois de transmitir e de ligar a chave no celular, ela liga também no computador. */
+/** A chave que a pessoa liga no celular é a autorização. Aqui os comandos já começam ligados, e dá para desligar sem ir até ele. */
 export function useCommanding(allowed: boolean, send: SendOrder) {
   const [on, setOn] = useState(false);
   const [notice, setNotice] = useState("");
   const [asked, setAsked] = useState<{ label: string; tap: Tap; picture?: PictureSize } | null>(null);
-  // Chave desligada no celular ou transmissão encerrada: para voltar, só ligando aqui de novo.
-  useEffect(() => { if (!allowed) setOn(false); }, [allowed]);
+  useEffect(() => setOn(allowed), [allowed]);
   useEffect(() => { if (!on) setAsked(null); }, [on]);
 
   const command: Command = async (order, picture, quiet) => {
     setNotice("");
     setAsked(null);
     const result = await send(order, picture);
-    if (typeof result === "object") setAsked({ label: result.ask, tap: order as Tap, picture });
-    else if (!quiet || result !== "done") setNotice(RESULT_TEXT[result] ?? RESULT_TEXT.silent);
+    if (typeof result === "string") {
+      if (!quiet || result !== "done") setNotice(RESULT_TEXT[result] ?? RESULT_TEXT.silent);
+    } else if ("ask" in result) setAsked({ label: result.ask, tap: order as Tap, picture });
+    else setNotice(`Falta o seu toque: responda no celular se pode tocar em “${result.finger}”.`);
     return result;
   };
   /** O celular quer uma confirmação para aquele botão. Se outro tiver tomado o lugar dele, o celular pergunta de novo. */

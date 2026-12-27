@@ -58,10 +58,12 @@ class CommandGateTest {
         assertEquals("done", send(tap(5) { put("hold", true) }))
         assertEquals("done", send(tap(6) { put("do", "key").put("key", "erase") }))
         assertEquals("done", send(tap(7) { put("do", "key").put("key", "enter") }))
+        assertEquals("done", send(tap(8) { put("again", true) }))
         assertEquals(
             listOf(
                 Command.Swipe(0.5, 0.25, 1.0, 0.0, 300), Command.Type("Olá, 1ª consulta"), Command.Go(Command.Place.BACK),
                 Command.Tap(0.5, 0.25, hold = true), Command.Press(Command.Key.ERASE), Command.Press(Command.Key.ENTER),
+                Command.Tap(0.5, 0.25, again = true),
             ),
             executed.drop(1),
         )

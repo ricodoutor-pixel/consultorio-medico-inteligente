@@ -49,6 +49,10 @@ const END_TEXT: Record<string, string> = {
   browser_error: "Este navegador não conseguiu receber o vídeo. Use o Chrome, o Edge ou o Firefox atualizado.",
 };
 
+/** Por que o clique na imagem não faz nada. */
+const VIEW_ONLY = "O aplicativo que está neste celular só mostra a tela: o mouse não mexe nele. Toque no próprio aparelho.";
+const KEY_OFF = "Para usar o mouse e o teclado daqui, abra o aplicativo Planta y Raiz no celular e ligue “Permitir que o computador toque nesta tela”.";
+
 /** Sessão de espelhamento desta página. Trocar de conta, sair da conta ou sair da página encerra. */
 function useMirrorHost(userId: string, signingOut: boolean) {
   const [round, setRound] = useState(0);
@@ -98,7 +102,8 @@ const SQUARE = { maxWidth: "max(18rem, calc(100dvh - 16rem))" };
 function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean }) {
   const { state, stop, renew, order } = useMirrorHost(userId, signingOut);
   const { phase, stream, pictured, code, verifyCode, endReason } = state;
-  const commanding = useCommanding(state.control, order);
+  const commanding = useCommanding(state.control === true, order);
+  const [clicked, setClicked] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const showVideo = stream !== null && (phase === "live" || phase === "reconnecting");
   const live = phase === "live" && pictured;
@@ -110,15 +115,17 @@ function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean 
     {/* "Encerrar" fica acima da janela, longe dos avisos do rodapé. */}
     <div className="mx-auto flex min-h-10 w-full flex-wrap items-center justify-between gap-3 [grid-area:barra]" style={square}>
       <p role="status" className="rounded-full border border-border px-3 py-1 text-sm">{phase === "live" && !live ? NO_PICTURE : STATUS[phase]}</p>
-      {["connecting", "live", "reconnecting"].includes(phase) && <Button variant="destructive" onClick={stop}>Encerrar transmissão</Button>}
+      <div className="flex flex-wrap gap-2">
+        {showVideo && toggle && <Button variant="outline" onClick={toggle}>
+          {full ? <Minimize2 className="mr-2 h-4 w-4" /> : <Maximize2 className="mr-2 h-4 w-4" />}{full ? "Sair da tela cheia" : "Tela cheia"}
+        </Button>}
+        {["connecting", "live", "reconnecting"].includes(phase) && <Button variant="destructive" onClick={stop}>Encerrar transmissão</Button>}
+      </div>
     </div>
-    <section aria-label="Janela de espelhamento" style={square} className={`relative mx-auto w-full overflow-hidden rounded-2xl border border-border bg-card [grid-area:janela] ${full ? "" : "aspect-square self-start"}`}>
+    <section aria-label="Janela de espelhamento" onClick={() => setClicked(showVideo)} style={square} className={`relative mx-auto w-full overflow-hidden rounded-2xl border border-border bg-card [grid-area:janela] ${full ? "" : "aspect-square self-start"}`}>
       {showVideo ? <>
         <PhoneVideo stream={stream} video={video} stale={!live} />
         {live && commanding.on && <AimLayer video={video} command={commanding.command} />}
-        {toggle && <Button variant="secondary" onClick={toggle} className="absolute right-2 top-2 h-8 px-2 text-xs">
-          {full ? <Minimize2 className="mr-1 h-3.5 w-3.5" /> : <Maximize2 className="mr-1 h-3.5 w-3.5" />}{full ? "Sair da tela cheia" : "Tela cheia"}
-        </Button>}
         {live && commanding.on && commanding.question && <ConfirmTap {...commanding.question} />}
       </> : <div className="flex h-full overflow-auto p-5">
         <div className="m-auto flex flex-col items-center gap-3 text-center">
@@ -140,6 +147,9 @@ function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean 
 
     <div className={`space-y-6 [grid-area:lado] ${full ? "overflow-auto" : ""}`}>
       {showVideo && state.control && <MirrorControl {...commanding} />}
+      {showVideo && (state.control === false || (state.control === null && clicked)) && <p role="status" className="rounded-2xl border border-border bg-card p-6 text-sm">
+        {state.control === null ? VIEW_ONLY : KEY_OFF}
+      </p>}
       {showVideo && state.assistAvailable && <MirrorAssist access={state.assist} video={() => video.current} />}
       {!full && <aside className="space-y-5 rounded-2xl border border-border bg-card p-6 text-sm">
         <h2 className="text-lg font-semibold">Como funciona</h2>

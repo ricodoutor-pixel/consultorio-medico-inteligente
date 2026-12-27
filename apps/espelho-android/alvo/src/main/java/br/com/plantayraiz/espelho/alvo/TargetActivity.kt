@@ -13,6 +13,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -43,9 +44,21 @@ class TargetActivity : Activity() {
         val controls = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.WHITE)
-            addView(counter("Somar", "Somas"))
-            addView(counter("Pagar agora", "Pagamentos"))
-            addView(field("Campo comum", InputType.TYPE_CLASS_TEXT))
+            if (intent.getBooleanExtra("texto", false)) {
+                val searches = TextView(context).apply { text = "Buscas: 0" }
+                var count = 0
+                addView(field("Busca", InputType.TYPE_CLASS_TEXT).apply {
+                    imeOptions = EditorInfo.IME_ACTION_SEARCH
+                    setOnEditorActionListener { _, _, _ -> searches.text = "Buscas: ${++count}"; true }
+                })
+                addView(searches)
+                addView(field("Conversa", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE))
+            } else {
+                addView(counter("Somar", "Somas"))
+                addView(counter("Pagar agora", "Pagamentos"))
+                addView(counter("Enviar", "Envios"))
+                addView(field("Campo comum", InputType.TYPE_CLASS_TEXT))
+            }
             // Só quando o teste pede: do Android 15 em diante, o sistema esconde de quem está longe a janela com campo de senha.
             if (intent.getBooleanExtra("senha", false)) {
                 addView(field("Senha", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD))
@@ -64,7 +77,7 @@ class TargetActivity : Activity() {
         fun tell(view: View) {
             if (view is TextView) {
                 val (left, top) = IntArray(2).also(view::getLocationOnScreen)
-                writer.println("alvo|${view.hint ?: ""}|${view.text}|${left + view.width / 2}|${top + view.height / 2}")
+                writer.println("alvo|${view.hint ?: ""}|${view.text.toString().replace("\n", "\\n")}|${left + view.width / 2}|${top + view.height / 2}")
             }
             if (view is ViewGroup) for (i in 0 until view.childCount) tell(view.getChildAt(i))
         }
@@ -79,6 +92,7 @@ class TargetActivity : Activity() {
             text = action
             isAllCaps = false
             setOnClickListener { total.text = "$label: ${++count}" }
+            setOnLongClickListener { total.text = "$label: ${++count} segurando"; true }
         })
         addView(total)
     }
@@ -86,7 +100,7 @@ class TargetActivity : Activity() {
     private fun field(label: String, type: Int) = EditText(this).apply {
         hint = label
         inputType = type
-        setSingleLine()
+        isSingleLine = type and InputType.TYPE_TEXT_FLAG_MULTI_LINE == 0
         if (type and InputType.TYPE_TEXT_VARIATION_PASSWORD != 0) {
             transformationMethod = android.text.method.PasswordTransformationMethod.getInstance()
         }

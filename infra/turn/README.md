@@ -2,7 +2,7 @@
 
 O vídeo do espelhamento vai direto do celular para o computador quando as duas redes permitem. Em parte das redes (4G/5G, hospitais, hotéis, empresas) esse caminho direto não existe, e sem TURN a transmissão nem começa. Este serviço (coturn) retransmite o vídeo só nesses casos. O vídeo passa cifrado de ponta a ponta: o TURN não consegue abri-lo.
 
-**Estado em 24/12/2026: pronto e testado fora da VPS. Não está instalado em nenhum servidor.** O espelhamento usa apenas STUN até os dois segredos abaixo existirem.
+**Estado em 27/12/2026: instalado na VPS, em `/opt/turn`, e ligado no banco oficial.** Falta a prova real, com o celular em 4G/5G. Sem os dois segredos abaixo, o espelhamento usa apenas STUN.
 
 ## Custo
 
@@ -24,7 +24,7 @@ Abrir no `ufw` da VPS e no firewall do painel da Hostinger:
 | 3478 | UDP e TCP | entrada do TURN |
 | 20000 a 20199 | UDP | retransmissão do vídeo |
 
-Em 24/12/2026 nenhuma dessas portas estava em uso na VPS. O Jitsi usa UDP 10000 e o Traefik, 80 e 443. Conferir de novo antes de instalar: `ss -lntup`.
+As regras estão no `ufw` com o comentário “TURN espelhamento”. O Jitsi usa UDP 10000 e o Traefik, 80 e 443. Antes de instalar em outro servidor, conferir as portas em uso: `ss -lntup`.
 
 ## Ligar na plataforma (Supabase → Vault do banco oficial)
 
@@ -32,6 +32,8 @@ Em 24/12/2026 nenhuma dessas portas estava em uso na VPS. O Jitsi usa UDP 10000 
 |---|---|
 | `MIRROR_TURN_SECRET` | o conteúdo de `/opt/turn/segredo` |
 | `MIRROR_TURN_URLS` | `turn:179.236.244.168:3478?transport=udp,turn:179.236.244.168:3478?transport=tcp` |
+
+Na instalação de 27/12/2026 o caminho foi o inverso: o segredo nasceu dentro do banco e chegou cifrado à VPS, sem ser mostrado.
 
 Vale a partir do próximo QR Code, sem publicar o site nem o aplicativo. O segredo nunca vai para chat, commit ou registro. O site e o aplicativo recebem só uma credencial temporária por sessão, que vence em até 60 minutos (função `_phone_mirror_ice`).
 
@@ -59,6 +61,7 @@ A versão fica presa pelo digest no `docker-compose.yml`. Acompanhar os [avisos 
 - Imagem oficial 4.19.2, com o digest confirmado no registro do Docker Hub.
 - Esta configuração rodando nesse coturn, em um emulador, com só a porta 3478 aberta. Os quatro testes acima passaram.
 - A tela real do aplicativo Android (emulador) chegando ao navegador apenas pelo TURN.
+- Em 27/12/2026, os quatro testes contra a VPS, de um computador em outra rede.
 
 ## Limite
 

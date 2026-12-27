@@ -1,4 +1,4 @@
-// Comandos do computador executados no Android, com a variante interna de teste. Como preparar: android.mjs.
+// Comandos do computador executados no Android, com a versão do aplicativo que se instala por cabo. Como preparar: android.mjs.
 //   MIRROR_TEST_CONTROL_APK=<app-controle-debug.apk> node --test android-control.test.mjs
 // O serviço é ligado por adb, no lugar dos toques da pessoa nas configurações do Android, e volta ao que era no fim.
 // Com ele ligado não se usa find(): o `uiautomator` desliga os serviços de acessibilidade enquanto lê a tela.
@@ -69,7 +69,7 @@ async function commanding() {
   assert.equal(await panel.count(), 0, "sem o serviço autorizado no Android, a chave não liga");
 
   await setServices([servicesBefore, SERVICE].filter(Boolean).join(":"));
-  await until("serviço ligado", async () => /\bservices:\{[^}]*label=Espelho: comandos/.test(await shell("dumpsys accessibility")));
+  await until("serviço ligado", async () => /\bservices:\{[^}]*label=Planta y Raiz: comandos/.test(await shell("dumpsys accessibility")));
   assert.equal(await panel.count(), 0, "o serviço sozinho não autoriza comandos");
   await pressPhoneSwitch();
   const toggle = panel.getByRole("switch", { name: "Comandar pelo computador" });
@@ -122,6 +122,59 @@ test("toque, deslize, texto e navegação acontecem no Android; o que é sensív
 
   await panel.getByRole("button", { name: "Início" }).click();
   await until("tela inicial", async () => !/topResumedActivity=.*espelho\.alvo/.test(await shell("dumpsys activity activities")));
+  assert.deepEqual(page.errors, []);
+  await page.getByRole("button", { name: "Encerrar transmissão" }).click();
+  await phone.stopped();
+  await page.context().close();
+});
+
+test("segurar, rolar com a rodinha, confirmar um envio e escrever pelo teclado do computador", async () => {
+  const { page } = await commanding();
+  const shows = said => phone.target().then(nodes => nodes.some(({ text }) => text === said));
+  await phone.openTarget();
+  await phone.showsTarget(page, true);
+  await page.mouse.move(...await onPage(page, await spot("Somar")));
+  await page.mouse.down();
+  await sleep(700);
+  await page.mouse.up();
+  await until("toque longo", () => shows("Somas: 1 segurando"));
+
+  const question = page.getByRole("alertdialog", { name: "Confirmar o toque" });
+  await click(page, await spot("Enviar"));
+  await question.getByText("No celular, este botão é Enviar. Tocar nele?").waitFor();
+  await shot(page, "controle-3-confirmar");
+  assert.equal(await count("Envios"), 0, "nada é enviado antes da confirmação");
+  await question.getByRole("button", { name: "Sim, tocar" }).click();
+  await until("um envio, depois da confirmação", async () => await count("Envios") === 1);
+
+  await page.mouse.move(...await onPage(page, { x: 60, y: 500 }));
+  await page.mouse.wheel(0, 120);
+  await until("rodinha para baixo", () => shows("Deslizes: 1 cima"));
+
+  await click(page, await spot("Campo comum"));
+  await sleep(SWITCHING_MS);
+  await page.keyboard.type("Olá, 1ª consulta");
+  await until("texto do teclado", async () => await written("Campo comum") === "Olá, 1ª consulta");
+  await page.keyboard.press("Enter");
+  await status(page, "só pode ser feito com o dedo"); // há um botão de pagar na tela, e Enter poderia acioná-lo
+
+  await phone.openTarget({ text: true });
+  await click(page, await spot("Conversa"));
+  await sleep(SWITCHING_MS);
+  await page.keyboard.type("linha 1");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("linha 23");
+  await page.keyboard.press("Backspace");
+  await until("duas linhas", async () => await written("Conversa") === "linha 1\\nlinha 2");
+  await click(page, await spot("Busca"));
+  await sleep(SWITCHING_MS);
+  await page.keyboard.type("farmácia");
+  await until("texto da busca", async () => await written("Busca") === "farmácia");
+  await page.keyboard.press("Enter");
+  // Antes do Android 11 não há Enter à distância: a página avisa, e resta tocar na tecla do teclado que aparece no celular.
+  if (phone.api >= 30) await until("busca feita", async () => await count("Buscas") === 1);
+  else await status(page, "não conseguiu executar");
+  await shot(page, "controle-4-teclado");
   assert.deepEqual(page.errors, []);
   await page.getByRole("button", { name: "Encerrar transmissão" }).click();
   await phone.stopped();

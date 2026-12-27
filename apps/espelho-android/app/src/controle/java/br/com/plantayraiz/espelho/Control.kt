@@ -14,9 +14,9 @@ import org.json.JSONObject
 import java.util.UUID
 
 /**
- * Comandos do computador, só na variante interna de teste. Duas autorizações da pessoa, ambas no celular e separadas da
+ * Comandos do computador, só na versão instalada por cabo. Duas autorizações da pessoa, ambas no celular e separadas da
  * transmissão: ligar o serviço nas configurações do Android e, a cada sessão, a chave dentro do aplicativo.
- * Quem comanda é a pessoa no computador, clique a clique. O Claude não tem caminho até aqui.
+ * Quem comanda é a pessoa no computador, clique a clique. A ponte do Claude não tem caminho até aqui.
  */
 object Control : Remote {
     private val main = Handler(Looper.getMainLooper())
@@ -83,7 +83,7 @@ object Control : Remote {
         Mirror.changed()
     }
 
-    private fun execute(command: Command, done: (Ack) -> Unit) {
+    private fun execute(command: Command, done: Done) {
         val service = ControlService.current
         // A transmissão pode ter terminado em outra thread entre a aprovação e este instante.
         if (service == null || Mirror.state?.phase != Phase.LIVE) return done(Ack.CANCELLED)

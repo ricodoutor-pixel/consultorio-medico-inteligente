@@ -117,11 +117,11 @@ export const onlyRelay = page => page.addInitScript(() => {
   const Real = RTCPeerConnection;
   window.RTCPeerConnection = class extends Real { constructor(config) { super({ ...config, iceTransportPolicy: "relay" }); window.connection = this; } };
 });
-/** Por onde o vídeo está passando de fato. */
+/** Por onde o vídeo está passando de fato: o par em uso, que numa rede real pode ainda não constar como escolhido. */
 export const route = page => page.evaluate(async () => {
   const all = [...(await window.connection.getStats()).values()];
-  const pair = all.find(entry => entry.type === "candidate-pair" && entry.nominated && entry.state === "succeeded");
   const side = id => all.find(entry => entry.id === id);
+  const pair = side(all.find(entry => entry.type === "transport").selectedCandidatePairId);
   return { here: side(pair.localCandidateId).candidateType, there: side(pair.remoteCandidateId).candidateType, by: side(pair.localCandidateId).relayProtocol };
 });
 /** O Chrome não usa o próprio computador (127.0.0.1) como caminho de rede, e o TURN de teste costuma estar nele. */

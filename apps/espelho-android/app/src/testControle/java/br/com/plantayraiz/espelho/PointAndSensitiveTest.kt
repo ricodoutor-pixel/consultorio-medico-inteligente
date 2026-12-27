@@ -39,16 +39,55 @@ class PointAndSensitiveTest {
         }
     }
 
-    @Test fun `aplicativos e acoes sensiveis ficam para o dedo da pessoa`() {
-        val own = "br.com.plantayraiz.espelho.controle"
+    private val never = Refusal(Ack.SENSITIVE)
+    private fun ask(label: String) = Refusal(Ack.ASK, label)
+
+    @Test fun `aplicativos e campos sensiveis ficam para o dedo da pessoa`() {
+        val own = "br.com.plantayraiz.espelho"
         listOf(own, "com.android.settings", "com.android.systemui", "com.google.android.permissioncontroller", "com.android.vending",
-            "com.nu.production", "com.itau", "br.com.gabba.Caixa", "br.gov.meugovbr", "com.google.android.apps.authenticator2")
+            "com.nu.production", "com.itau", "br.com.gabba.Caixa", "br.gov.meugovbr", "com.google.android.apps.authenticator2",
+            "com.miui.securitycenter", "com.lbe.security.miui", "com.xiaomi.mipicks")
             .forEach { assertTrue(it, Sensitive.app(it, own)) }
-        listOf("com.android.chrome", "com.google.android.deskclock", "br.com.plantayraiz.espelho.alvo").forEach { assertFalse(it, Sensitive.app(it, own)) }
-        listOf("Pagar agora", "Confirmar", "EXCLUIR conta", "Enviar", "Assinar prescrição", "Transferência via Pix", "Delete", "Send message", "Finalizar pedido", "Conclusão: apagar tudo")
-            .forEach { assertTrue(it, Sensitive.action(it)) }
-        listOf("Somar", "Próximo", "Voltar", "Abrir", "Configurar letra", "Página 2", "Alarme").forEach { assertFalse(it, Sensitive.action(it)) }
+        listOf("com.android.chrome", "com.whatsapp", "com.miui.home", "br.com.plantayraiz.espelho.alvo").forEach { assertFalse(it, Sensitive.app(it, own)) }
         listOf("Senha", "Código recebido por SMS", "CVV", "Password").forEach { assertTrue(it, Sensitive.field(it)) }
         listOf("Campo comum", "Pesquisar", "Observação").forEach { assertFalse(it, Sensitive.field(it)) }
+    }
+
+    @Test fun `dinheiro, contrato e ato medico, so com o dedo`() {
+        listOf("Pagar agora", "PAGAR R$ 50", "Transferência via Pix", "Finalizar pedido", "Fazer pedido", "Confirmar compra", "Assinar prescrição",
+            "Emitir receita", "Gerar o atestado", "Desinstalar", "Buy now", "Autorizar")
+            .forEach { assertEquals(it, never, Sensitive.tap(listOf(it))) }
+        // Nem com o preço e a quantidade dentro do mesmo botão.
+        assertEquals(never, Sensitive.tap(listOf("Pagar", "R$ 50,90", "3 itens")))
+    }
+
+    @Test fun `enviar, excluir e confirmar pedem a confirmacao daquele botao`() {
+        listOf("Enviar", "Confirmar", "EXCLUIR conta", "Delete", "Send message", "Conclusão: apagar tudo", "Compartilhar", "Permitir cookies")
+            .forEach { assertEquals(it, ask(it), Sensitive.tap(listOf(it))) }
+        assertEquals("o nome vai numa linha só", ask("Enviar mensagem"), Sensitive.tap(listOf("", "  Enviar\n mensagem ")))
+        listOf("Somar", "Próximo", "Voltar", "Abrir", "Configurar letra", "Página 2", "Alarme", "Receita de bolo", "Amazon Compras", "Pagamentos")
+            .forEach { assertEquals(it, null, Sensitive.tap(listOf(it))) }
+        assertEquals(null, Sensitive.tap(emptyList()))
+    }
+
+    @Test fun `uma conversa nao e um botao, ainda que fale de dinheiro`() {
+        val chat = listOf("Maria", "Ontem", "2 mensagens não lidas", "Pode enviar o documento quando der")
+        assertEquals("abrir a conversa é livre", null, Sensitive.tap(chat))
+        assertEquals("na dúvida sobre dinheiro, pergunta", ask("Segue o pix para pagar"), Sensitive.tap(chat + "Segue o pix para pagar"))
+    }
+
+    @Test fun `tela inicial so abre aplicativos, e o teclado so escreve`() {
+        assertEquals(ask("Google Pay"), Sensitive.tap(listOf("Google Pay"), Sensitive.Where.HOME))
+        assertEquals(ask("Desinstalar"), Sensitive.tap(listOf("Desinstalar"), Sensitive.Where.HOME))
+        listOf("Excluir", "pagar", "a", "Concluir").forEach { assertEquals(it, null, Sensitive.tap(listOf(it), Sensitive.Where.KEYBOARD)) }
+        assertEquals(ask("Enviar"), Sensitive.tap(listOf("Enviar"), Sensitive.Where.KEYBOARD))
+        listOf("Ir", "Enter", "Concluído", "Avançar").forEach { assertTrue(it, Sensitive.finishes(listOf(it))) }
+        listOf("i", "Espaço", "Pesquisar", "ir embora").forEach { assertFalse(it, Sensitive.finishes(listOf(it))) }
+    }
+
+    @Test fun `deslizar rola a tela, menos quando o deslize paga`() {
+        assertTrue(Sensitive.slider(listOf("Deslize para pagar")))
+        assertTrue(Sensitive.slider(listOf("Total", "Slide to pay")))
+        listOf("Pagar agora", "Deslize para ver mais", "Enviar").forEach { assertFalse(it, Sensitive.slider(listOf(it))) }
     }
 }

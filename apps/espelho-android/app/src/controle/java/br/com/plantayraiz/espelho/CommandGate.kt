@@ -5,12 +5,17 @@ import org.json.JSONObject
 
 /** Tudo que o computador pode pedir. Não há outro tipo de comando: nem shell, nem instalação, nem leitura do aparelho. */
 sealed interface Command {
-    /** Posições de 0 a 1 dentro da imagem transmitida. */
-    data class Tap(val x: Double, val y: Double) : Command
+    /**
+     * Posições de 0 a 1 dentro da imagem transmitida. [hold] segura o dedo; [sure] é o nome do botão que a pessoa já
+     * confirmou no computador.
+     */
+    data class Tap(val x: Double, val y: Double, val hold: Boolean = false, val sure: String? = null) : Command
     data class Swipe(val fromX: Double, val fromY: Double, val toX: Double, val toY: Double, val millis: Long) : Command
     data class Type(val text: String) : Command
+    data class Press(val key: Key) : Command
     data class Go(val place: Place) : Command
 
+    enum class Key { ERASE, ENTER }
     enum class Place { BACK, HOME, RECENTS }
 }
 
@@ -29,6 +34,8 @@ enum class Ack {
     TURNED,
     /** Senha, pagamento, configurações e afins: só com o dedo da pessoa, no próprio celular. */
     SENSITIVE,
+    /** Enviar, excluir, confirmar e afins: falta a pessoa confirmar este botão no computador. Vai junto o nome dele. */
+    ASK,
     /** Fila cheia. */
     BUSY,
     /** Estava na fila quando a autorização acabou. */
@@ -36,6 +43,11 @@ enum class Ack {
     /** Sem autorização, ou feito para outra sessão ou para uma autorização anterior. */
     OFF,
 }
+
+/** Resposta do Android a um comando. O texto é o nome do botão e só acompanha ASK. */
+typealias Done = (Ack, String?) -> Unit
+
+operator fun Done.invoke(ack: Ack) = invoke(ack, null)
 
 /**
  * Porteiro dos comandos. Só passa o que pertence à autorização de agora, é recente, nunca foi visto e mira a tela na
@@ -49,7 +61,7 @@ class CommandGate(
     private val now: () -> Long,
     private val random: () -> String,
     private val say: (JSONObject) -> Unit,
-    private val execute: (Command, (Ack) -> Unit) -> Unit,
+    private val execute: (Command, Done) -> Unit,
 ) {
     private class Item(val seq: Long, val command: Command, val tick: Long, val geometry: Long)
 
@@ -130,14 +142,14 @@ class CommandGate(
             }
             running = item
             runningSince = now()
-            execute(item.command) { finished(item, it) }
+            execute(item.command) { ack, label -> finished(item, ack, label) }
         }
     }
 
-    private fun finished(item: Item, ack: Ack) {
+    private fun finished(item: Item, ack: Ack, label: String? = null) {
         if (running !== item) return
         running = null
-        answer(item.seq, ack)
+        answer(item.seq, ack, label)
         next()
     }
 
@@ -158,12 +170,12 @@ class CommandGate(
             .put("geometry", geometry).put("width", video.width).put("height", video.height),
     )
 
-    private fun answer(seq: Long, ack: Ack) =
-        say(JSONObject().put("t", "ack").put("seq", seq).put("result", ack.name.lowercase()))
+    private fun answer(seq: Long, ack: Ack, label: String? = null) =
+        say(JSONObject().put("t", "ack").put("seq", seq).put("result", ack.name.lowercase()).putOpt("label", label))
 
     private fun parse(seq: Long, message: JSONObject): Item? = try {
         val command = when (message.opt("do")) {
-            "tap" -> Command.Tap(message.unit("x"), message.unit("y"))
+            "tap" -> Command.Tap(message.unit("x"), message.unit("y"), message.flag("hold"), message.label("sure"))
             "swipe" -> Command.Swipe(
                 message.unit("x"), message.unit("y"), message.unit("toX"), message.unit("toY"),
                 message.whole("ms")?.takeIf { it in SWIPE_MS } ?: throw JSONException("ms"),
@@ -171,6 +183,7 @@ class CommandGate(
             "type" -> Command.Type(
                 (message.opt("text") as? String)?.takeIf { it.length in 1..MAX_TEXT && it.none(Char::isISOControl) } ?: throw JSONException("text"),
             )
+            "key" -> Command.Press(Command.Key.entries.firstOrNull { it.name.lowercase() == message.opt("key") } ?: throw JSONException("key"))
             "go" -> Command.Go(Command.Place.entries.firstOrNull { it.name.lowercase() == message.opt("to") } ?: throw JSONException("to"))
             else -> throw JSONException("do")
         }
@@ -188,6 +201,14 @@ class CommandGate(
     /** NaN e infinito também ficam de fora. */
     private fun JSONObject.unit(name: String): Double =
         (opt(name) as? Number)?.toDouble()?.takeIf { it in 0.0..1.0 } ?: throw JSONException(name)
+
+    /** Ausente ou verdadeiro. */
+    private fun JSONObject.flag(name: String): Boolean =
+        has(name).also { if (it && opt(name) != true) throw JSONException(name) }
+
+    /** Ausente ou um nome de botão. */
+    private fun JSONObject.label(name: String): String? =
+        if (!has(name)) null else (opt(name) as? String)?.takeIf { it.length in 1..Sensitive.MAX_LABEL } ?: throw JSONException(name)
 
     companion object {
         const val VALID_MS = 3_000L

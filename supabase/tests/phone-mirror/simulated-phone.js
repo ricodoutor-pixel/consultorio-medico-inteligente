@@ -24,7 +24,7 @@ window.startPhone = async (api, code, relay = false) => {
     paint.fillRect(w - 8, h - 8, 16, 16);
   }, 66);
 
-  const phone = window.phone = { verifyCode: claimed.verify_code, owner: claimed.owner, ended: null, state: "", turn, frozen: false, orders: [], answer: "done" };
+  const phone = window.phone = { verifyCode: claimed.verify_code, owner: claimed.owner, ended: null, state: "", turn, frozen: false, orders: [], answer: "done", asks: null, slow: 0 };
   const pc = new RTCPeerConnection(relay ? { iceServers: claimed.ice, iceTransportPolicy: "relay" } : { iceServers: [] });
   const channel = pc.createDataChannel("espelho");
   const stop = reason => { phone.ended ??= reason; clearInterval(polling); pc.close(); };
@@ -34,7 +34,9 @@ window.startPhone = async (api, code, relay = false) => {
     if (message.t === "bye") stop(message.reason);
     if (message.t !== "cmd") return;
     phone.orders.push(message);
-    say({ t: "ack", seq: message.seq, result: phone.answer });
+    // Com um nome em asks, o toque caiu naquele botão: só vale confirmado.
+    const ask = phone.asks && message.do === "tap" && message.sure !== phone.asks;
+    setTimeout(say, phone.slow, { t: "ack", seq: message.seq, ...(ask ? { result: "ask", label: phone.asks } : { result: phone.answer }) });
   };
   /** A chave de comandos da variante interna de teste. */
   phone.control = on => say(on

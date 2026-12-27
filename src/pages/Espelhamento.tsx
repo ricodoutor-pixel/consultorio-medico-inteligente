@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Link, useLocation } from "react-router-dom";
 import QRCode from "qrcode";
-import { ArrowLeft, ShieldCheck, Smartphone } from "lucide-react";
+import { ArrowLeft, Maximize2, Minimize2, ShieldCheck, Smartphone } from "lucide-react";
 import { AndroidAppDownload } from "@/components/AndroidAppDownload";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/contexts/AccountContext";
 import { MirrorAssist } from "@/components/doctor/MirrorAssist";
-import { AimLayer, MirrorControl } from "@/components/doctor/MirrorControl";
+import { AimLayer, ConfirmTap, MirrorControl } from "@/components/doctor/MirrorControl";
 import { ScreenMirrorPanel } from "@/components/doctor/ScreenMirrorPanel";
 import { useCommanding, type SendOrder } from "@/hooks/useCommanding";
+import { useFullScreen } from "@/hooks/useFullScreen";
 import { onAndroid } from "@/lib/android-app";
 import {
   MIRROR_START, MirrorHost, mirrorAppIntent, mirrorCodeOnPhone, mirrorPhoneUrl, mirrorScanIntent, type MirrorPhase, type MirrorState,
@@ -35,7 +36,7 @@ const END_TEXT: Record<string, string> = {
   capture_revoked: "O Android encerrou a captura. Isso acontece quando a tela do celular apaga ou é bloqueada.",
   permission_denied: "A transmissão não foi autorizada no celular. Nada foi enviado.",
   phone_error: "O celular não conseguiu iniciar a captura da tela.",
-  no_route: "O computador e o celular não se encontraram pela rede. Deixe os dois na mesma rede Wi-Fi e gere outro QR Code.",
+  no_route: "O computador e o celular não se encontraram pela rede. Tente com os dois no mesmo Wi-Fi: gere outro QR Code.",
   qr_expired: "O QR Code venceu.",
   time_limit: "A transmissão chegou ao limite de 60 minutos.",
   replaced: "O espelhamento desta conta foi aberto em outra janela.",
@@ -88,6 +89,12 @@ function useMirrorHost(userId: string, signingOut: boolean) {
   };
 }
 
+// Na página, a janela fica ao lado das explicações; em tela cheia, ocupa toda a altura e os botões vão para o lado.
+const PAGE_LAYOUT = "gap-x-6 gap-y-4 [grid-template-areas:'barra'_'janela'_'lado'] md:grid-cols-[minmax(0,1fr)_minmax(240px,0.55fr)] md:grid-rows-[auto_1fr] md:[grid-template-areas:'barra_lado'_'janela_lado']";
+const FULL_LAYOUT = "h-full grid-cols-[minmax(0,1fr)_20rem] grid-rows-[auto_minmax(0,1fr)] gap-4 bg-background p-4 text-foreground [grid-template-areas:'janela_barra'_'janela_lado']";
+/** Na página, a janela é sempre quadrada e nunca mais alta que a tela. */
+const SQUARE = { maxWidth: "max(18rem, calc(100dvh - 16rem))" };
+
 function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean }) {
   const { state, stop, renew, order } = useMirrorHost(userId, signingOut);
   const { phase, stream, pictured, code, verifyCode, endReason } = state;
@@ -95,56 +102,61 @@ function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean 
   const video = useRef<HTMLVideoElement>(null);
   const showVideo = stream !== null && (phase === "live" || phase === "reconnecting");
   const live = phase === "live" && pictured;
+  const stage = useRef<HTMLDivElement>(null);
+  const { full, toggle } = useFullScreen(stage, showVideo);
+  const square = full ? undefined : SQUARE;
 
-  return <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(240px,0.55fr)]">
-    {/* A janela é sempre quadrada e nunca mais alta que a tela. "Encerrar" fica acima dela, longe dos avisos do rodapé. */}
-    <div className="mx-auto w-full space-y-4" style={{ maxWidth: "max(18rem, calc(100dvh - 16rem))" }}>
-      <div className="flex min-h-10 flex-wrap items-center justify-between gap-3">
-        <p role="status" className="rounded-full border border-border px-3 py-1 text-sm">{phase === "live" && !live ? NO_PICTURE : STATUS[phase]}</p>
-        {["connecting", "live", "reconnecting"].includes(phase) && <Button variant="destructive" onClick={stop}>Encerrar transmissão</Button>}
-      </div>
-      <section aria-label="Janela de espelhamento" className="relative aspect-square overflow-hidden rounded-2xl border border-border bg-card">
-        {showVideo ? <>
-          <PhoneVideo stream={stream} video={video} stale={!live} />
-          {live && commanding.on && <AimLayer video={video} command={commanding.command} />}
-        </> : <div className="flex h-full overflow-auto p-5">
-          <div className="m-auto flex flex-col items-center gap-3 text-center">
-            {phase === "waiting" && code && <PairingCode code={code} verifyCode={verifyCode} />}
-            {phase === "connecting" && <>
-              <Smartphone className="h-8 w-8 text-primary" />
-              <h2 className="text-lg font-semibold">Confira o número no celular</h2>
-              <p className="font-mono text-5xl font-bold tracking-widest">{verifyCode}</p>
-              <p className="max-w-sm text-sm text-muted-foreground">Se for igual, autorize a transmissão no aparelho. A tela aparece aqui em seguida.</p>
-            </>}
-            {phase === "ended" && <>
-              <Smartphone className="h-8 w-8 text-muted-foreground" />
-              <p className="max-w-sm">{END_TEXT[endReason ?? ""] ?? "A conexão com o celular caiu."}</p>
-              {endReason !== "not_allowed" && <Button onClick={renew}>Gerar novo QR Code</Button>}
-            </>}
-          </div>
-        </div>}
-      </section>
+  return <div ref={stage} className={`grid ${full ? FULL_LAYOUT : PAGE_LAYOUT}`}>
+    {/* "Encerrar" fica acima da janela, longe dos avisos do rodapé. */}
+    <div className="mx-auto flex min-h-10 w-full flex-wrap items-center justify-between gap-3 [grid-area:barra]" style={square}>
+      <p role="status" className="rounded-full border border-border px-3 py-1 text-sm">{phase === "live" && !live ? NO_PICTURE : STATUS[phase]}</p>
+      {["connecting", "live", "reconnecting"].includes(phase) && <Button variant="destructive" onClick={stop}>Encerrar transmissão</Button>}
     </div>
+    <section aria-label="Janela de espelhamento" style={square} className={`relative mx-auto w-full overflow-hidden rounded-2xl border border-border bg-card [grid-area:janela] ${full ? "" : "aspect-square self-start"}`}>
+      {showVideo ? <>
+        <PhoneVideo stream={stream} video={video} stale={!live} />
+        {live && commanding.on && <AimLayer video={video} command={commanding.command} />}
+        {toggle && <Button variant="secondary" onClick={toggle} className="absolute right-2 top-2 h-8 px-2 text-xs">
+          {full ? <Minimize2 className="mr-1 h-3.5 w-3.5" /> : <Maximize2 className="mr-1 h-3.5 w-3.5" />}{full ? "Sair da tela cheia" : "Tela cheia"}
+        </Button>}
+        {live && commanding.on && commanding.question && <ConfirmTap {...commanding.question} />}
+      </> : <div className="flex h-full overflow-auto p-5">
+        <div className="m-auto flex flex-col items-center gap-3 text-center">
+          {phase === "waiting" && code && <PairingCode code={code} verifyCode={verifyCode} />}
+          {phase === "connecting" && <>
+            <Smartphone className="h-8 w-8 text-primary" />
+            <h2 className="text-lg font-semibold">Confira o número no celular</h2>
+            <p className="font-mono text-5xl font-bold tracking-widest">{verifyCode}</p>
+            <p className="max-w-sm text-sm text-muted-foreground">Se for igual, autorize a transmissão no aparelho. A tela aparece aqui em seguida.</p>
+          </>}
+          {phase === "ended" && <>
+            <Smartphone className="h-8 w-8 text-muted-foreground" />
+            <p className="max-w-sm">{END_TEXT[endReason ?? ""] ?? "A conexão com o celular caiu."}</p>
+            {endReason !== "not_allowed" && <Button onClick={renew}>Gerar novo QR Code</Button>}
+          </>}
+        </div>
+      </div>}
+    </section>
 
-    <div className="space-y-6">
+    <div className={`space-y-6 [grid-area:lado] ${full ? "overflow-auto" : ""}`}>
       {showVideo && state.control && <MirrorControl {...commanding} />}
       {showVideo && state.assistAvailable && <MirrorAssist access={state.assist} video={() => video.current} />}
-      <aside className="space-y-5 rounded-2xl border border-border bg-card p-6 text-sm">
+      {!full && <aside className="space-y-5 rounded-2xl border border-border bg-card p-6 text-sm">
         <h2 className="text-lg font-semibold">Como funciona</h2>
         <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
-          <li>Com o celular na mesma rede Wi-Fi deste computador, abra o aplicativo Planta y Raiz e toque em “Escanear QR Code”. Ainda não tem? Aponte a câmera do celular para este QR Code: abre a página para baixar.</li>
+          <li>No celular, abra o aplicativo Planta y Raiz e toque em “Escanear QR Code”. Ainda não tem? Aponte a câmera do celular para este QR Code: abre a página para baixar.</li>
           <li>Confira se o número é igual nos dois aparelhos e autorize no Android.</li>
           <li>A tela aparece nesta janela. Encerre quando quiser: aqui, no aplicativo ou na notificação do celular.</li>
         </ol>
         <p className="text-muted-foreground">Bancos e outros aplicativos protegidos aparecem pretos: o Android não permite capturar essas telas. Do Android 15 em diante, telas com campo de senha também.</p>
         <div className="flex gap-2 text-muted-foreground"><ShieldCheck className="h-5 w-5 shrink-0 text-primary" /><p>Imagem cifrada, sem som e sem gravação. {!state.control && "Esta página não toca nem digita no celular. "}{state.assistAvailable
           ? "O Claude só recebe uma imagem se a pessoa autorizar no celular e você escolher enviar."
-          : "Nenhum agente recebe a imagem."}</p></div>
+          : "A plataforma não envia a imagem a nenhum agente."}</p></div>
         {!signingOut && <div className="space-y-3 border-t border-border pt-5">
           <h2 className="text-lg font-semibold">Tela deste computador</h2>
           <ScreenMirrorPanel userId={userId} signingOut={signingOut} />
         </div>}
-      </aside>
+      </aside>}
     </div>
   </div>;
 }

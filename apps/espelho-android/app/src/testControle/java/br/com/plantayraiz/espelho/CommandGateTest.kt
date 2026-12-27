@@ -14,11 +14,16 @@ class CommandGateTest {
 
     /** Com [slow], o "Android" só termina o gesto quando o teste manda. */
     private var slow = false
-    private var finish: ((Ack) -> Unit)? = null
+    private var finish: Done? = null
+
+    /** Botão que o "Android" só toca depois de confirmado pelo nome. */
+    private var asks: String? = null
 
     private val gate = CommandGate("sessao", { clock }, { "autorizacao-${++authorizations}" }, { said += JSONObject(it.toString()) }) { command, done ->
         executed += command
-        if (slow) finish = done else done(Ack.DONE)
+        if (slow) finish = done
+        else if (asks != null && (command as? Command.Tap)?.sure != asks) done(Ack.ASK, asks)
+        else done(Ack.DONE)
     }.apply { turned(Size(576, 1280), 0) }
 
     /** Último aviso do celular. Antes do primeiro, nada: é como a página vê um aplicativo que não aceita comandos. */
@@ -50,10 +55,26 @@ class CommandGateTest {
         assertEquals("done", send(tap(2) { put("do", "swipe").put("toX", 1).put("toY", 0).put("ms", 300) }))
         assertEquals("done", send(tap(3) { put("do", "type").put("text", "Olá, 1ª consulta") }))
         assertEquals("done", send(tap(4) { put("do", "go").put("to", "back") }))
+        assertEquals("done", send(tap(5) { put("hold", true) }))
+        assertEquals("done", send(tap(6) { put("do", "key").put("key", "erase") }))
+        assertEquals("done", send(tap(7) { put("do", "key").put("key", "enter") }))
         assertEquals(
-            listOf(Command.Swipe(0.5, 0.25, 1.0, 0.0, 300), Command.Type("Olá, 1ª consulta"), Command.Go(Command.Place.BACK)),
+            listOf(
+                Command.Swipe(0.5, 0.25, 1.0, 0.0, 300), Command.Type("Olá, 1ª consulta"), Command.Go(Command.Place.BACK),
+                Command.Tap(0.5, 0.25, hold = true), Command.Press(Command.Key.ERASE), Command.Press(Command.Key.ENTER),
+            ),
             executed.drop(1),
         )
+    }
+
+    @Test fun `botao de enviar volta com o nome, e so passa com o mesmo nome`() {
+        asks = "Enviar"
+        gate.open()
+        assertEquals("ask", send(tap(1)))
+        assertEquals("Enviar", said.last().getString("label"))
+        assertEquals("ask", send(tap(2) { put("sure", "Excluir") }))
+        assertEquals("done", send(tap(3) { put("sure", "Enviar") }))
+        assertFalse("só a pergunta leva o nome", said.last().has("label"))
     }
 
     @Test fun `com a chave desligada nada executa`() {
@@ -115,6 +136,8 @@ class CommandGateTest {
             { put("do", "type") }, { put("do", "type").put("text", "") }, { put("do", "type").put("text", "a".repeat(201)) },
             { put("do", "type").put("text", "linha\nlinha") }, { put("do", "type").put("text", 1234) },
             { put("do", "go").put("to", "power") }, { put("do", "go").put("to", "BACK") }, { remove("tick") }, { put("geometry", "1") },
+            { put("hold", false) }, { put("hold", 1) }, { put("sure", "") }, { put("sure", true) }, { put("sure", "a".repeat(61)) },
+            { put("do", "key") }, { put("do", "key").put("key", "power") }, { put("do", "key").put("key", 13) },
         )
         bad.forEachIndexed { i, change -> assertEquals("caso $i", "invalid", send(tap(i + 1, change))) }
         gate.receive(tap(99) { remove("seq") })

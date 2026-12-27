@@ -46,11 +46,12 @@ android {
     productFlavors {
         // O aplicativo das pessoas: abre a plataforma e transmite a tela.
         create("espelho") { dimension = "uso" }
-        // Teste interno dos comandos, instalado por cabo. Nunca publicar: veja src/controle/AndroidManifest.xml.
+        // O mesmo aplicativo com os comandos pelo computador, só por cabo. Nunca pôr no site: veja src/controle/AndroidManifest.xml.
         create("controle") {
             dimension = "uso"
             applicationIdSuffix = ".controle"
-            versionNameSuffix = "-comandos"
+            versionCode = 3
+            versionName = "2.1.0-comandos"
         }
     }
 
@@ -83,8 +84,8 @@ android {
     testOptions { unitTests.all { it.testLogging { events("passed", "failed", "skipped") } } }
 }
 
-// Os comandos não têm versão de distribuição.
-androidComponents.beforeVariants(androidComponents.selector().withFlavor("uso" to "controle").withBuildType("release")) { it.enable = false }
+// Assinada, a versão com comandos substitui o aplicativo que já está no celular: um ícone só. Nos testes, fica ao lado dele.
+androidComponents.onVariants(androidComponents.selector().withName("controleRelease")) { it.applicationId.set("br.com.plantayraiz.espelho") }
 
 dependencies {
     // WebRTC oficial do Google, compilado e mantido pelo projeto webrtc-sdk (LiveKit).

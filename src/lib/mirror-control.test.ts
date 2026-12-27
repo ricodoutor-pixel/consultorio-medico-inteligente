@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ControlLine, MAX_TYPED, orderFromPointer } from "@/lib/mirror-control";
+import { ControlLine, MAX_TYPED, orderFromPointer, orderFromWheel } from "@/lib/mirror-control";
 
 describe("do mouse ao comando", () => {
   // Janela de 640 x 640 afastada do canto da página.
@@ -26,6 +26,18 @@ describe("do mouse ao comando", () => {
     expect(orderFromPointer(at(320, 480), at(320, 160, 300), box, upright)).toEqual({ do: "swipe", x: 0.5, y: 0.75, toX: 0.5, toY: 0.25, ms: 300 });
     expect(orderFromPointer(at(320, 320), at(639, 320, 5), box, upright)).toMatchObject({ do: "swipe", toX: 1, ms: 80 });
     expect(orderFromPointer(at(320, 320), at(320, 0, 9_000), box, upright)).toMatchObject({ do: "swipe", toY: 0, ms: 1_000 });
+  });
+
+  it("segurar o clique parado é toque longo", () => {
+    expect(orderFromPointer(at(320, 320), at(321, 322, 700), box, upright)).toEqual({ do: "tap", x: 0.5, y: 0.5, hold: true });
+  });
+
+  it("a rodinha rola o que está debaixo do mouse, sem tocar nas bordas, que são do Android", () => {
+    // 128 dos 640 pixels de altura: um quinto da tela.
+    expect(orderFromWheel(at(320, 320), { x: 0, y: 128 }, box, upright)).toEqual({ do: "swipe", x: 0.5, y: 0.5, toX: 0.5, toY: expect.closeTo(0.3), ms: 200 });
+    expect(orderFromWheel(at(320, 320), { x: 0, y: -128 }, box, upright)).toMatchObject({ toY: expect.closeTo(0.7) });
+    expect(orderFromWheel(at(180, 636), { x: 0, y: 5_000 }, box, upright)).toEqual({ do: "swipe", x: 0.1, y: 0.8, toX: 0.1, toY: 0.1, ms: 200 });
+    expect(orderFromWheel(at(20, 320), { x: 0, y: 128 }, box, upright)).toBeNull();
   });
 });
 
@@ -72,6 +84,15 @@ describe("conversa com o porteiro do celular", () => {
     expect([await first, await second]).toEqual(["sensitive", "done"]);
   });
 
+  it("botão de enviar: a resposta traz o nome dele, e a confirmação o leva de volta", async () => {
+    authorize();
+    const asked = line.order(TAP, picture);
+    line.hear({ t: "ack", seq: 1, result: "ask", label: "Enviar" });
+    expect(await asked).toEqual({ ask: "Enviar" });
+    void line.order({ ...TAP, sure: "Enviar" }, picture);
+    expect(sent[1]).toMatchObject({ seq: 2, do: "tap", sure: "Enviar" });
+  });
+
   it("celular que não responde: a pessoa fica sabendo que não há confirmação, e a resposta atrasada não vale para outro", async () => {
     authorize();
     const lost = line.order(TAP, picture);
@@ -112,11 +133,11 @@ describe("conversa com o porteiro do celular", () => {
 
   it("fala a mesma língua do aplicativo", () => {
     const gate = readFileSync("apps/espelho-android/app/src/controle/java/br/com/plantayraiz/espelho/CommandGate.kt", "utf8");
-    for (const word of ["tap", "swipe", "type", "go", "x", "y", "toX", "toY", "ms", "text", "to", "seq", "tick", "session", "epoch", "geometry", "control", "on", "width", "height", "ack", "result", "n"]) {
+    for (const word of ["tap", "hold", "sure", "swipe", "type", "key", "go", "x", "y", "toX", "toY", "ms", "text", "to", "seq", "tick", "session", "epoch", "geometry", "control", "on", "width", "height", "ack", "result", "label", "n"]) {
       expect(gate, word).toContain(`"${word}"`);
     }
     expect(gate).toContain(`MAX_TEXT = ${MAX_TYPED}`);
     const answers = gate.match(/enum class Ack \{([\s\S]*?)\n\}/)![1].match(/^ {4}[A-Z]+/gm)!.map(name => name.trim().toLowerCase());
-    expect(answers.sort()).toEqual(["busy", "cancelled", "done", "expired", "failed", "invalid", "off", "replay", "sensitive", "turned"]);
+    expect(answers.sort()).toEqual(["ask", "busy", "cancelled", "done", "expired", "failed", "invalid", "off", "replay", "sensitive", "turned"]);
   });
 });

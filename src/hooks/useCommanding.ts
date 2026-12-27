@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Order, OrderResult, PictureSize } from "@/lib/mirror-control";
 
-const RESULT_TEXT: Record<OrderResult, string> = {
+const RESULT_TEXT: Record<Extract<OrderResult, string>, string> = {
   done: "Feito no celular.",
   failed: "O celular não conseguiu executar. Para escrever, toque antes no campo.",
   invalid: "O celular recusou este comando.",
@@ -17,19 +17,32 @@ const RESULT_TEXT: Record<OrderResult, string> = {
 };
 
 export type SendOrder = (order: Order, picture?: PictureSize) => Promise<OrderResult>;
+/** `quiet`: a rodinha e o teclado mandam muitos em seguida; só o que deu errado é avisado. */
+export type Command = (order: Order, picture?: PictureSize, quiet?: boolean) => Promise<OrderResult>;
+type Tap = Extract<Order, { do: "tap" }>;
 
 /** Comandar é a terceira decisão da pessoa: depois de transmitir e de ligar a chave no celular, ela liga também no computador. */
 export function useCommanding(allowed: boolean, send: SendOrder) {
   const [on, setOn] = useState(false);
   const [notice, setNotice] = useState("");
+  const [asked, setAsked] = useState<{ label: string; tap: Tap; picture?: PictureSize } | null>(null);
   // Chave desligada no celular ou transmissão encerrada: para voltar, só ligando aqui de novo.
   useEffect(() => { if (!allowed) setOn(false); }, [allowed]);
+  useEffect(() => { if (!on) setAsked(null); }, [on]);
 
-  const command: SendOrder = async (order, picture) => {
+  const command: Command = async (order, picture, quiet) => {
     setNotice("");
+    setAsked(null);
     const result = await send(order, picture);
-    setNotice(RESULT_TEXT[result] ?? RESULT_TEXT.silent);
+    if (typeof result === "object") setAsked({ label: result.ask, tap: order as Tap, picture });
+    else if (!quiet || result !== "done") setNotice(RESULT_TEXT[result] ?? RESULT_TEXT.silent);
     return result;
   };
-  return { on: allowed && on, setOn, notice, command };
+  /** O celular quer uma confirmação para aquele botão. Se outro tiver tomado o lugar dele, o celular pergunta de novo. */
+  const question = asked && {
+    label: asked.label,
+    confirm: () => void command({ ...asked.tap, sure: asked.label }, asked.picture),
+    cancel: () => setAsked(null),
+  };
+  return { on: allowed && on, setOn, notice, command, question };
 }

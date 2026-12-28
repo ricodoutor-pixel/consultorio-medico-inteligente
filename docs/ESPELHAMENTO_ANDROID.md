@@ -130,6 +130,8 @@ Por decisão do proprietário em 27/12/2026, um agente pode trabalhar no celular
 2. Publicar o site com o APK 4, pela `main`. A página nova ainda entende a `2.1.0-comandos`, e o aplicativo da versão 2 continua transmitindo.
 3. Instalar a `2.2.0-comandos` no celular do proprietário, por Wi-Fi ou cabo. No ensaio, num Android 16 de emulador, ela entrou por cima da `2.1.0-comandos` e o serviço continuou ligado.
 
+Para testar no celular antes de publicar, o passo 3 vem primeiro, com a página nova servida só no computador: `dist/` em `localhost`, trocando em `Espelhamento-*.js` o endereço do QR Code pelo oficial, o único que o aplicativo aceita. O login e o banco são os de sempre. Até a migração, o Wi-Fi só pode cair por 30 segundos. Com a página que está no ar hoje, a `2.2.0-comandos` abre aplicativos, rola e escreve, mas as perguntas de confirmação não são aceitas.
+
 A primeira publicação seguiu os passos abaixo: 1 e 2 em 26/12/2026 e 3 em 27/12/2026. A ordem importa: sem a migração, a página avisa que o espelhamento ainda não foi ativado no servidor.
 
 1. **Banco oficial:** aplicar `supabase/migrations/20261224200000_phone_mirror.sql`. Só acrescenta duas tabelas e as funções; pode ser reaplicada.

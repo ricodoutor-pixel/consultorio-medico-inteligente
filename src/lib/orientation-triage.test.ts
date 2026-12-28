@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasEmergency, invalidTriageFields, canEnterOrientation } from "../../supabase/functions/_shared/orientation-triage";
+import { hasEmergency, invalidTriageFields, canEnterOrientation, checkoutOrientationTriage } from "../../supabase/functions/_shared/orientation-triage";
 
 // Triagem curta v3: 5 telas, 6 chaves (objetivo opcional). Nome/idade vêm do cadastro.
 const complete = {
@@ -11,7 +11,20 @@ const complete = {
   objetivo: "Dormir melhor",
 };
 
-describe("Orientação pagamento primeiro — triagem de 5 perguntas", () => {
+describe("Orientação triagem grátis primeiro — triagem de 5 perguntas", () => {
+  it("recusa emergência antes de criar pagamento", () => {
+    expect(() => checkoutOrientationTriage({ ...complete, red_flags: "sim_emergencia" })).toThrow("triage_emergency");
+  });
+  it("grava somente as respostas válidas no pedido novo", () => {
+    expect(checkoutOrientationTriage({ ...complete, ignored: "não persistir" })).toEqual(complete);
+  });
+  it("recusa triagem incompleta enviada ao checkout", () => {
+    expect(() => checkoutOrientationTriage({ red_flags: "nenhum" })).toThrow("triage_invalid");
+  });
+  it("preserva chamadas antigas sem triagem, mas não libera sala", () => {
+    expect(checkoutOrientationTriage(undefined)).toEqual({});
+    expect(canEnterOrientation({ status: "approved" }, {})).toBe(false);
+  });
   it("aceita 'Não, nenhum destes sinais' e variantes sem alerta", () => {
     for (const value of ["Não, nenhum destes sinais", "Nenhum desses", "nenhum_desses", "[]", "Não", [], "nenhum"]) {
       expect(hasEmergency({ red_flags: value })).toBe(false);

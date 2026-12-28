@@ -1,5 +1,11 @@
 # Roadmap
 
+## Três ajustes autorizados — 28/12/2026
+- [x] Desmontar Dashboard da home e atualizar a faixa sem mudar visual; componente, cálculo, teste, view e migração preservados
+- [x] Triagem grátis local antes do checkout, persistência no pedido e compatibilidade antiga; mp-checkout operacional atualizado (versão 20), sem mudanças de esquema
+- [x] Atualizar regras e conferir navegador: emergência, cinco perguntas, retomada; serviço simulado para Pix pendente/aprovado e pedido antigo. Suíte: 754 aprovados, 1 externo omitido
+- [ ] Confirmar os três ajustes no domínio oficial — aguarda implantação do site; pagamento real não realizado nesta tarefa
+
 ## Pausa da Dra. Ana Karoliny — 24/12/2026
 - [x] Pausar divulgação por identidade e CRM/RN, preservando perfil-base, cadastro, documentos e históricos; retirar links de buscadores e recomendação do robô no código
 - [x] Registrar retenção de 30 dias: revisão em 23/01/2027, sem republicação nem exclusão automática

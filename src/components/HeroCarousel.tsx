@@ -2,40 +2,26 @@ import { useEffect, useState, useCallback, memo } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 
-import carousel1 from "@/assets/carousel-1.webp";
+import carousel11 from "@/assets/carousel-11.jpg";
 
 // Lazy-load remaining carousel images
 const carouselImports = [
-  () => import("@/assets/carousel-2.jpg"),
   () => import("@/assets/carousel-3.jpg"),
-  () => import("@/assets/carousel-4.jpg"),
-  () => import("@/assets/carousel-5.jpg"),
-  () => import("@/assets/carousel-6.jpg"),
-  () => import("@/assets/carousel-7.jpg"),
   () => import("@/assets/carousel-8.jpg"),
   () => import("@/assets/carousel-9.jpg"),
   () => import("@/assets/carousel-10.jpg"),
-  () => import("@/assets/carousel-11.jpg"),
   () => import("@/assets/carousel-12.jpg"),
   () => import("@/assets/carousel-13.jpg"),
-  () => import("@/assets/carousel-14.jpg"),
 ];
 
 const slideAlts = [
-  "Teleconsulta médica via smartphone",
-  "Produtos CBD de qualidade farmacêutica",
+  "Teleconsulta médica com especialista",
   "Paciente feliz com tratamento digital",
-  "Marketplace cannabis medicinal",
-  "Prescrição digital cannabis",
-  "Comunidade de saúde e bem-estar",
-  "Orientação Técnica médica cannabis medicinal online",
   "Dr. Verdinho - Mascote Planta y Raiz",
   "Brisa - Enfermeira Chefe IA Planta y Raiz",
   "Médico especialista Planta y Raiz",
-  "Teleconsulta médica com especialista",
   "App mobile de telemedicina cannabis",
   "Pagamento PIX via Mercado Pago",
-  "Produtos cannabis medicinal com prescrição",
 ];
 
 export const HeroCarousel = memo(function HeroCarousel() {
@@ -71,7 +57,7 @@ export const HeroCarousel = memo(function HeroCarousel() {
 
 
   const slides = [
-    { src: carousel1, alt: slideAlts[0] },
+    { src: carousel11, alt: slideAlts[0] },
     ...loadedSrcs.map((src, i) => ({ src, alt: slideAlts[i + 1] })),
   ];
 

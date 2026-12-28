@@ -5,7 +5,7 @@
 export const ANDROID_APP = {
   url: "/app/planta-y-raiz.apk",
   /** A versão vai no nome do arquivo baixado, para ninguém abrir um APK antigo que ficou na pasta Downloads. */
-  file: "planta-y-raiz-v2.apk",
+  file: "planta-y-raiz-v4.apk",
 };
 
 /** Página curta que oferece o aplicativo certo para cada aparelho; é também o destino do QR Code de instalação. */

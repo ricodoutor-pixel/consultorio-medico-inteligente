@@ -1,14 +1,17 @@
-import { useEffect, useState } from "react";
-import type { Order, OrderResult, PictureSize } from "@/lib/mirror-control";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { MAX_PASTED, OrderLine, typedParts, type Order, type OrderResult, type PictureSize, type Question } from "@/lib/mirror-control";
+import { addToLog, clearLog, readLog, type LogEntry } from "@/lib/mirror-log";
 
 const RESULT_TEXT: Record<Extract<OrderResult, string>, string> = {
   done: "Feito no celular.",
   failed: "O celular não conseguiu executar. Para escrever, toque antes no campo.",
-  invalid: "O celular recusou este comando.",
+  invalid: "O celular recusou este comando. Se o aplicativo dele é de uma versão anterior, atualize.",
   replay: "O celular recusou este comando.",
   expired: "O comando demorou demais e foi descartado. Tente de novo.",
   turned: "A tela do celular girou. Espere a imagem nova e tente de novo.",
-  sensitive: "Isto só pode ser feito com o dedo, no próprio celular.",
+  sensitive: "Faça no celular. Senha, banco, pagamento, código de verificação, permissão e configurações só funcionam com o dedo, no próprio aparelho.",
+  button: "Assim enviaria ou pagaria sem perguntar. Clique no próprio botão, na imagem.",
+  oneline: "Este campo do celular só tem uma linha.",
   busy: "O celular ainda está executando os comandos anteriores. Espere um instante.",
   cancelled: "Os comandos foram desligados e este foi cancelado.",
   off: "Os comandos foram desligados no celular.",
@@ -20,30 +23,85 @@ export type SendOrder = (order: Order, picture?: PictureSize) => Promise<OrderRe
 /** `quiet`: a rodinha e o teclado mandam muitos em seguida; só o que deu errado é avisado. */
 export type Command = (order: Order, picture?: PictureSize, quiet?: boolean) => Promise<OrderResult>;
 type Tap = Extract<Order, { do: "tap" }>;
+interface Asked { question: Question; tap: Tap; picture?: PictureSize }
+
+/** O que o próximo clique na imagem será. Depois dele, volta ao toque comum. */
+export type Touch = "tap" | "hold" | "twice";
 
 /** A chave que a pessoa liga no celular é a autorização. Aqui os comandos já começam ligados, e dá para desligar sem ir até ele. */
-export function useCommanding(allowed: boolean, send: SendOrder) {
+export function useCommanding(userId: string, allowed: boolean, send: SendOrder) {
   const [on, setOn] = useState(false);
   const [notice, setNotice] = useState("");
-  const [asked, setAsked] = useState<{ label: string; tap: Tap; picture?: PictureSize } | null>(null);
-  useEffect(() => setOn(allowed), [allowed]);
-  useEffect(() => { if (!on) setAsked(null); }, [on]);
+  const [touch, setTouch] = useState<Touch>("tap");
+  const [log, setLog] = useState<LogEntry[]>([]);
+  const [asked, setAsked] = useState<Asked | null>(null);
+  // A pergunta que vale neste instante: a resposta do celular pode chegar antes de o React a desenhar.
+  const open = useRef<Asked | null>(null);
+  const show = useCallback((next: Asked | null) => { open.current = next; setAsked(next); }, []);
 
-  const command: Command = async (order, picture, quiet) => {
+  /** Tira a pergunta da tela sem que a pessoa tenha confirmado. */
+  const giveUp = useCallback(() => {
+    if (!open.current) return;
+    setLog(addToLog(userId, { ...open.current.question, result: "cancelled" }));
+    show(null);
+  }, [userId, show]);
+
+  useEffect(() => setLog(readLog(userId)), [userId]);
+  useEffect(() => setOn(allowed), [allowed]);
+
+  const run = async (order: Order, picture: PictureSize | undefined, quiet: boolean, late: boolean) => {
+    // O segundo clique de quem deu dois num botão que pergunta: a pergunta já está na tela.
+    if (open.current && order.do === "tap" && order.again) return "done";
     setNotice("");
-    setAsked(null);
-    const result = await send(order, picture);
+    // Qualquer outro comando, menos a própria resposta, desiste da pergunta.
+    giveUp();
+    const result = late ? "expired" : await send(order, picture);
     if (typeof result === "string") {
       if (!quiet || result !== "done") setNotice(RESULT_TEXT[result] ?? RESULT_TEXT.silent);
-    } else if ("ask" in result) setAsked({ label: result.ask, tap: order as Tap, picture });
+    } else if ("ask" in result) show({ question: result.ask, tap: order as Tap, picture });
     else setNotice(`Falta o seu toque: responda no celular se pode tocar em “${result.finger}”.`);
     return result;
   };
-  /** O celular quer uma confirmação para aquele botão. Se outro tiver tomado o lugar dele, o celular pergunta de novo. */
-  const question = asked && {
-    label: asked.label,
-    confirm: () => void command({ ...asked.tap, sure: asked.label }, asked.picture),
-    cancel: () => setAsked(null),
+  const latest = useRef(run);
+  useEffect(() => { latest.current = run; });
+  const [line] = useState(() => new OrderLine((...order) => latest.current(...order)));
+  useEffect(() => {
+    if (on) return;
+    line.clear();
+    giveUp();
+  }, [on, line, giveUp]);
+
+  const command: Command = (order, picture, quiet) => {
+    if (order.do !== "tap" || order.again || order.sure || touch === "tap") return line.push(order, picture, quiet);
+    setTouch("tap");
+    const { x, y } = order;
+    return line.push(touch === "hold" ? { do: "tap", x, y, hold: true } : { do: "tap", x, y, twice: true }, picture, quiet);
   };
-  return { on: allowed && on, setOn, notice, command, question };
+
+  /** Uma confirmação, um toque. Se o que estava na tela mudou desde a pergunta, o celular não toca e pergunta de novo. */
+  const confirm = async () => {
+    if (!open.current) return;
+    const { question, tap, picture } = open.current;
+    show(null);
+    const result = await command({ ...tap, again: undefined, sure: question.sure }, picture);
+    if (typeof result !== "string") return;
+    setLog(addToLog(userId, { ...question, result: result === "done" ? "done" : "failed" }));
+    if (result === "done") setNotice(`Feito: o celular tocou em “${question.label}”. Confira na imagem.`);
+  };
+
+  /** Escreve no campo selecionado, em partes seguidas; se uma não entrar, as outras não vão. Devolve se entrou tudo. */
+  const write = async (text: string, into: "end" | "all") => {
+    if (text.length > MAX_PASTED) {
+      setNotice(`É texto demais para uma vez. O limite é de ${MAX_PASTED} letras.`);
+      return false;
+    }
+    const parts = typedParts(text).map((part, i) => command({ do: "type", text: part, into: i === 0 ? into : "end" }));
+    return parts.length > 0 && (await Promise.all(parts)).every(result => result === "done");
+  };
+
+  return {
+    on: allowed && on, setOn, notice, setNotice, touch, setTouch, command, write,
+    question: asked && { question: asked.question, confirm, cancel: giveUp },
+    log, clearLog: () => setLog(clearLog(userId)),
+  };
 }

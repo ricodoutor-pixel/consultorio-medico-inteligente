@@ -10,15 +10,15 @@ Atualize esta tabela a cada publicação.
 
 | Parte | Estado |
 |---|---|
-| Página, servidor e aplicativo | Prontos e testados fora da produção |
-| Banco oficial | Migração `20261224200000_phone_mirror.sql` **aplicada em 26/12/2026**. O Supabase a registrou como `20261226201108` |
-| Site oficial | **Publicado em 26/12/2026** pela `main`, no lugar da versão com câmera. Em 27/12/2026 ganhou a tela cheia e o uso do celular pelo mouse, pelo teclado e por um agente no navegador |
-| APK | Versão 2 (`2.0.0-teste.1`), assinada com chave própria. Baixa-se em `plantayraiz.com.br/download`; o arquivo é `/app/planta-y-raiz.apk`. Não está em nenhuma loja |
+| Versão 2.2: controle completo pelo computador | **Pronta e testada fora da produção em 27/12/2026. Espera o OK do proprietário** para o banco, o site e o celular dele: [Colocar no ar](#colocar-no-ar) |
+| Banco oficial | Migração `20261224200000_phone_mirror.sql` **aplicada em 26/12/2026**. O Supabase a registrou como `20261226201108`. **Falta aplicar** `20261227220000_phone_mirror_reconnect.sql` |
+| Site oficial | **Publicado em 26/12/2026** pela `main`, no lugar da versão com câmera. Em 27/12/2026 ganhou a tela cheia e o uso do celular pelo mouse, pelo teclado e por um agente no navegador. **Ainda não tem a 2.2** |
+| APK | No ar, a versão 2 (`2.0.0-teste.1`), assinada com chave própria. Baixa-se em `plantayraiz.com.br/download`; o arquivo é `/app/planta-y-raiz.apk`. Não está em nenhuma loja. A versão 4 (`2.2.0-teste.1`) entra no lugar dela junto com o site |
 | TURN (redes diferentes) | **Instalado na VPS em 27/12/2026** e ligado no banco oficial, sem custo novo. Falta a prova com o celular em 4G/5G |
 | Orientação do Claude dentro da página | **Desligada**: falta definir conta, custo e hospedagem da ponte |
-| Comandos pelo computador | Versão própria do aplicativo (`2.1.0-comandos`), que só se instala pela depuração do Android, por cabo ou Wi-Fi. **Nunca pôr no site**. Testada em emulador; falta no celular do proprietário |
+| Comandos pelo computador | Versão própria do aplicativo, que só se instala pela depuração do Android, por cabo ou Wi-Fi. **Nunca pôr no site**. A `2.1.0-comandos` está **em uso no celular do proprietário desde 27/12/2026**; a `2.2.0-comandos` está assinada, à espera do OK para instalar |
 | Extensão do Claude usando o celular | Página pronta em 27/12/2026. **Falta provar** com a extensão e um celular de verdade |
-| Aparelho físico | **A tela real de um Android 16 (Xiaomi/POCO) apareceu ao vivo na janela em 27/12/2026**, com a versão 2 e o Chrome no Windows. O resto do roteiro físico, mais abaixo, está pendente |
+| Aparelho físico | **A tela real de um Android 16 (Xiaomi/POCO) apareceu ao vivo na janela em 27/12/2026**, com o Chrome no Windows. À noite, o proprietário abriu e usou aplicativos dele pelo mouse do computador. O resto do roteiro físico, mais abaixo, está pendente |
 
 ## Como uma sessão acontece
 
@@ -37,7 +37,7 @@ São funções SQL, porque o projeto oficial está no limite de 100 Edge Functio
 - Um celular por sessão e uma sessão por conta. Gerar outro QR encerra a anterior.
 - A sessão pertence ao login que a abriu. Sair da conta encerra tudo, mesmo se for feito de outro aparelho.
 - O celular não tem conta: ao consumir o QR, recebe uma chave que só serve para aquela sessão. O banco guarda apenas resumos SHA-256 do código e da chave.
-- Duração máxima de 60 minutos. Trinta segundos sem notícia de um dos lados encerram a sessão.
+- Duração máxima de 60 minutos. Com um celular pareado, dois minutos e meio sem notícia de um dos lados encerram a sessão; sem ninguém ter lido o QR, trinta segundos. Até a migração `20261227220000` ser aplicada, valem trinta segundos nos dois casos.
 - Mensagens de conexão: só os tipos permitidos a cada lado, formato conferido, até 64 KB e 200 por lado. São apagadas no fim.
 - Até 40 sessões por hora por conta.
 
@@ -49,8 +49,8 @@ No celular, o código sai do endereço da página antes que as ferramentas de me
 |---|---|---|
 | Ver a tela | A pessoa, na janela do Android, a cada transmissão | “Encerrar” no aplicativo, na notificação ou no computador |
 | Enviar uma imagem ao Claude | A pessoa, numa chave própria do aplicativo, que começa desligada | A mesma chave, com efeito na hora |
-| Comandar pelo computador (versão por cabo) | A pessoa, no serviço das configurações do Android e na chave do aplicativo, que começa desligada a cada transmissão | Qualquer uma das duas, com efeito na hora. A página também tem uma chave para desligar |
-| Enviar, ligar, excluir ou confirmar por comando | O dedo da pessoa, numa pergunta que aparece no celular por 30 segundos. Se preferir, ela troca isso no aplicativo por uma confirmação na página | “Não”, ou deixar o tempo passar |
+| Comandar pelo computador (versão por cabo) | A pessoa, no serviço das configurações do Android, uma vez, e depois em cada transmissão: no botão “O número é igual: permitir tela e mouse” ou na chave do aplicativo | O serviço ou a chave, com efeito na hora. A página também tem uma chave para desligar |
+| Enviar, ligar, excluir, bloquear ou sair de grupo por comando | A pessoa, na pergunta que a página abre com o aplicativo, o contato e o texto. Se preferir, uma opção do aplicativo passa a pergunta para o celular, e só o dedo dela responde | “Cancelar”, Esc ou qualquer outro comando. No celular, “Não” ou 30 segundos sem resposta |
 
 Ler o QR ou desbloquear o celular não autoriza nada.
 
@@ -60,8 +60,9 @@ O aplicativo distribuído usa internet, estado da rede, notificação, serviço 
 
 - “Encerrar” em qualquer um dos lados, ou fechar o aplicativo na lista de recentes.
 - Fechar a página, sair da conta, trocar de usuário ou gerar outro QR.
-- Apagar ou bloquear a tela do celular, ou o Android retirar a captura.
-- Chegar a 60 minutos, ou ficar 25 segundos sem rede ou sem imagem nova.
+- Apagar ou bloquear a tela do celular, ou o Android retirar a captura. A página diz “Tela do celular bloqueada” quando foi esse o motivo.
+- Chegar a 60 minutos.
+- Ficar 2 minutos sem rede, ou 25 segundos com rede e sem imagem nova. Se a rede volta antes disso, a mesma transmissão continua, sem outro QR Code.
 
 A captura para primeiro; em seguida o outro lado e o servidor recebem o motivo. Para transmitir de novo é preciso ler outro QR e autorizar outra vez no Android.
 
@@ -86,21 +87,28 @@ Oferecê-la aos médicos dependeria da Google Play, com conta de desenvolvedor e
 
 Como funciona:
 
-- Comandos possíveis: toque, toque longo, deslize, texto comum, apagar, Enter, Voltar, Início e Recentes. Não há shell nem outro tipo.
+- Comandos possíveis: toque, toque longo, duplo toque, deslize, escrever, apagar a última letra ou palavra, limpar o campo, quebrar a linha, Enter, Voltar, Início, Recentes, Notificações e Bloquear tela. Não há shell nem outro tipo.
 - Cada comando leva sessão, autorização, número de sequência, validade de 3 segundos e orientação da tela. O celular responde a cada um, e a página mostra a resposta.
 - Repetido, atrasado, malformado ou mirado antes de a tela girar é recusado. Retirar a autorização cancela a fila.
-- Senhas, pagamentos, assinaturas, atos médicos, bancos, lojas, configurações do Android e o próprio aplicativo ficam bloqueados: só com o dedo da pessoa, no celular. Com um botão de pagar ou de enviar na tela, a tecla Enter também não passa, porque poderia acioná-lo.
-- Enviar, ligar, excluir, confirmar e afins esperam o dedo da pessoa: o celular pergunta, com o nome do botão, e o computador não consegue responder. O toque só acontece se o botão ainda for aquele. A opção “Pedir meu toque neste celular…”, no aplicativo, vem marcada; sem ela, quem pergunta é a página.
+- Um aplicativo travado não segura os comandos: Início e Voltar saem na hora, e o toque que ele deixaria esperando mais de 2 segundos é descartado.
+- **“Faça no celular”:** senhas, códigos de verificação, pagamentos, assinaturas, atos médicos, bancos e carteiras, lojas, desinstalação, permissões e configurações do Android e o próprio aplicativo ficam bloqueados. Com um botão de pagar ou de enviar na tela, a tecla Enter também não passa, porque poderia acioná-lo.
+- **Confirmação:** o botão que envia, liga, exclui, bloqueia ou sai de um grupo não é tocado no primeiro clique. O celular manda à página o que está na tela, e ela pergunta “Enviar esta mensagem para Maria?”, com o aplicativo, o contato e o texto. Cada resposta vale para um toque. Se o texto, o contato ou o botão mudar nesse meio-tempo, o celular não toca e pergunta de novo.
+- **Registro:** cada pergunta fica anotada só naquele navegador: hora, aplicativo e “enviado” ou “cancelado”. A mensagem e o contato nunca são guardados.
+- **Escrever:** a página mostra o texto do campo selecionado; de campo de senha, só “••••”. O texto entra depois do que já existe ou no lugar dele, até 5.000 letras de uma vez. A dica que um campo vazio mostra, como “Mensagem”, não conta como texto: era ela que fazia “Olá” virar “MensagemOlá”.
+- **Atalhos:** Esc volta e Home vai ao início. Enter só confirma dentro da pergunta. Em tela cheia, o Chrome e o Edge deixam o Esc para a página, e segurá-lo sai dela.
+- **Atraso:** o canto da imagem mostra a demora em milissegundos e a qualidade. Conta a rede e a espera do vídeo no computador, e não o tempo que o celular leva para capturar.
 - Dois cliques abrem um aplicativo ou uma conversa uma vez só. O primeiro clique já é o toque; o segundo é ignorado na tela inicial e onde o primeiro já mudou o que havia ali.
 - Durante a transmissão, o serviço também segura a tela acesa, por uma janela invisível de um ponto. É uma reserva para celulares que ignoram o pedido comum do aplicativo.
 - É uma lista de nomes (`Sensitive.kt`), não uma garantia: um aplicativo pode desenhar um botão sem dizer ao Android o que ele faz.
 
 Instalar e ligar, com o celular do proprietário:
 
-1. No celular, ligar a depuração USB ou, do Android 11 em diante, a depuração por Wi-Fi, pareada com `adb pair`. Em aparelhos Xiaomi/POCO, também “Instalar via USB”.
-2. `adb install -r <app-controle-release.apk>`. Se o Android recusar depois o serviço por ser um aplicativo de fora da loja, abrir as informações do aplicativo e permitir as configurações restritas.
-3. Escanear e transmitir como sempre. No aplicativo, “Ligar ou retirar nas configurações do Android” leva ao serviço “Planta y Raiz: comandos do computador”.
-4. De volta ao aplicativo, ligar “Permitir que o computador toque nesta tela”. Essa chave nasce desligada a cada transmissão. A página avisa quando ela falta e, com ela, já aceita o mouse.
+1. No celular, ligar a depuração USB ou, do Android 11 em diante, a depuração por Wi-Fi. Em aparelhos Xiaomi/POCO, também “Instalar via USB”. Um cabo que só carrega não serve para instalar.
+2. Por Wi-Fi, na mesma rede: no celular, “Parear dispositivo com código de pareamento”; no computador, `adb mdns services` mostra o endereço `_adb-tls-pairing`, e `adb pair <endereço> <os 6 números>` pareia. O QR Code dessa tela confunde: lido pela câmera comum, não pareia.
+3. `adb install -r <app-controle-release.apk>`.
+4. Se a primeira instalação veio pelo navegador, o Android trava o serviço como “configuração restrita”. A pessoa toca no serviço em Acessibilidade → Apps baixados, vê o bloqueio, abre as informações do aplicativo e toca em “Permitir configurações restritas”. Só ela libera e só ela liga o serviço: não usar o `adb` para isso.
+5. Escanear e transmitir como sempre. Na primeira vez, “Ligar ou retirar nas configurações do Android” leva ao serviço “Planta y Raiz: comandos do computador”. Ligado o serviço, o aplicativo volta sozinho.
+6. Daí em diante, basta um toque por transmissão: “O número é igual: permitir tela e mouse”. Quem escolhe “Só mostrar a tela” ainda pode ligar o mouse depois, na chave “Permitir que o computador toque nesta tela”.
 
 Alguns bancos recusam abrir enquanto há depuração ou um serviço desse tipo ligado. Os dois podem ser desligados depois do uso.
 
@@ -110,13 +118,19 @@ Por decisão do proprietário em 27/12/2026, um agente pode trabalhar no celular
 
 - **Como usar:** com os comandos ligados, clicar em “Copiar instruções”, colar na extensão e escrever a tarefa.
 - **O que vai para a Anthropic:** imagens da aba, com a tela do celular dentro. Conversa de paciente é dado de saúde: não deixar na tela.
-- **O celular não distingue o agente da pessoa.** Por isso o que é sensível se decide nele, com o dedo. Quem desmarca a opção do toque no celular deixa o agente confirmar também.
+- **Nem o celular nem a página distinguem o agente da pessoa.** A extensão clica como o mouse, então ela conseguiria confirmar um envio sozinha. As instruções copiadas mandam o agente nunca responder às perguntas, mas isso é um pedido, não uma trava. A garantia é a opção “Confirmar com o meu dedo, neste celular”, no aplicativo: ligue-a antes de deixar um agente trabalhando sem ninguém olhando.
 - **WhatsApp:** os termos proíbem [mensagem automática ou em massa](https://faq.whatsapp.com/5957850900902049) e [coleta de contatos](https://faq.whatsapp.com/434518851968943), e o número pode ser bloqueado. Uma conversa por vez, com a pessoa conferindo.
 - **Distribuição:** a política da Google Play proíbe esse serviço para ações decididas por inteligência artificial. Este uso fica restrito ao aparelho do proprietário.
 
 ## Colocar no ar
 
-Os passos 1 e 2 foram feitos em 26/12/2026 e o 3, em 27/12/2026. A ordem importa: sem a migração, a página avisa que o espelhamento ainda não foi ativado no servidor.
+**A versão 2.2 espera o OK do proprietário**, nesta ordem:
+
+1. Aplicar `supabase/migrations/20261227220000_phone_mirror_reconnect.sql` no banco oficial. Troca o corpo de uma função e não mexe em dados. O site e os aplicativos de hoje continuam funcionando com ela.
+2. Publicar o site com o APK 4, pela `main`. A página nova ainda entende a `2.1.0-comandos`, e o aplicativo da versão 2 continua transmitindo.
+3. Instalar a `2.2.0-comandos` no celular do proprietário, por Wi-Fi ou cabo. No ensaio, num Android 16 de emulador, ela entrou por cima da `2.1.0-comandos` e o serviço continuou ligado.
+
+A primeira publicação seguiu os passos abaixo: 1 e 2 em 26/12/2026 e 3 em 27/12/2026. A ordem importa: sem a migração, a página avisa que o espelhamento ainda não foi ativado no servidor.
 
 1. **Banco oficial:** aplicar `supabase/migrations/20261224200000_phone_mirror.sql`. Só acrescenta duas tabelas e as funções; pode ser reaplicada.
 2. **Site e APK:** publicar pela `main`. O APK fica em `public/app/planta-y-raiz.apk`, e `public/.well-known/assetlinks.json` precisa ter a impressão digital do certificado que o assinou. Dela dependem duas coisas: o QR abrir direto no aplicativo e a plataforma abrir sem a barra de endereço.
@@ -153,20 +167,20 @@ Desde 30/09/2026 o Google exige, no Brasil, [desenvolvedor verificado](https://d
 
 Tudo roda fora da produção: as funções SQL de verdade num PostgreSQL local, a página compilada no Chrome e o aplicativo num emulador ou aparelho ligado por cabo. O preparo está no começo de cada arquivo de `supabase/tests/phone-mirror`.
 
-Resultados de 26 e 27/12/2026, com a versão 2 do aplicativo e, nos comandos, a `2.1.0-comandos`. Nenhum deles usou a extensão do Claude; os da página dão cliques e teclas pelo mesmo mecanismo do Chrome que ela usa.
+Resultados de 27/12/2026 com a versão 2.2, menos onde está dito. Nenhum deles usou a extensão do Claude; os da página dão cliques e teclas pelo mesmo mecanismo do Chrome que ela usa.
 
 | Grupo | Onde | Resultado |
 |---|---|---|
 | Servidor: pareamento, sinalização e consentimento | `pairing`, `signaling`, `assist` | 24 de 24 |
 | Ponte do Claude, com a API simulada | `bridge` | 4 de 4 |
-| Página no Chrome, com celular simulado | `browser` | 18 de 18 |
-| TURN de verdade (coturn 4.19.2) | `turn` | 4 de 4, em 27/12, contra a VPS |
-| Regras da página | `src/lib/*mirror*.test.ts`, `android-app.test.ts` | 50 de 50 |
-| Regras do aplicativo, nas duas versões | `apps/espelho-android/app/src/test*` | 91 de 91 |
+| Página no Chrome, com celular simulado | `browser` | 20 de 20 |
+| TURN de verdade (coturn 4.19.2) | `turn` | 4 de 4 contra a VPS, antes da 2.2, que não mexe nele |
+| Regras da página | `src/lib/*mirror*.test.ts` | 64 de 64 |
+| Regras do aplicativo, nas duas versões | `apps/espelho-android/app/src/test*` | 108 de 108 |
 
-Cenários com o aplicativo transmitindo a tela real do emulador (`android-scan`, `android` e `android-control`). Nos dois primeiros, a câmera do emulador filma o QR Code num cartaz de uma sala virtual:
+Cenários com o aplicativo transmitindo a tela real do emulador (`android-scan`, `android` e `android-control`). Nos do leitor, a câmera do emulador filma o QR Code num cartaz de uma sala virtual:
 
-| Cenário | Android 8 | Android 14 | Android 16 |
+| Cenário | Android 8 | Android 14, só com versões anteriores | Android 16 |
 |---|---|---|---|
 | Abrir o aplicativo, escanear, conferir o número e ver a tela real, sem ela apagar | passou | passou | passou |
 | Negar a câmera, ver a explicação e permitir depois | passou | passou | passou |
@@ -177,30 +191,45 @@ Cenários com o aplicativo transmitindo a tela real do emulador (`android-scan`,
 | Sair da conta no computador | passou | passou | passou |
 | Apagar a tela do celular | passou | passou | passou |
 | Ligar e desligar a chave do Claude | passou | passou | passou |
-| Ficar sem rede | passou | passou | passou |
+| Wi-Fi cai por 40 segundos e volta: a mesma transmissão continua, sem outro QR | passou | não rodado | passou |
+| Mais de 2 minutos sem rede: os dois lados encerram sozinhos | passou | passou, com o limite antigo | passou |
 | Negar as notificações | não se aplica | passou | passou |
 | Tela com campo de senha fica preta | não se aplica | não se aplica | passou |
 | Vídeo só pelo TURN | não rodado | passou em 24/12 | não rodado |
-| Comandos, giro, revogação e tela acesa (versão por cabo) | passou | passou em 26/12, sem a tela acesa | passou |
-| Toque longo, rodinha e teclado (versão por cabo) | passou, sem o Enter | não rodado | passou |
-| Dois cliques na lista de aplicativos e dentro de um deles (versão por cabo) | passou | não rodado | passou |
-| Envio que espera o dedo no celular ou, por opção, a confirmação na página (versão por cabo) | passou | não rodado | passou |
+| Comandos: toque, deslize, texto, bloqueio de senha e de pagamento, aplicativo travado | passou | passou, sem o travado | passou |
+| Comandos: giro, chave desligada, serviço retirado e tela acesa | passou | passou, sem a tela acesa | passou |
+| Comandos: dois cliques na lista de aplicativos e dentro de um deles | passou | não rodado | passou |
+| Comandos: conversa com dica no campo, edição do texto e envio e ligação só depois da confirmação na página | passou | não rodado | passou |
+| Comandos: a opção de confirmar com o dedo, no celular | passou | não rodado | passou |
+| Comandos: lista de 300 mensagens com rodinha e arrasto, toque longo, duplo toque, avisos e recentes | passou | não rodado | passou |
+| Comandos: bloquear a tela, com “Tela do celular bloqueada” na página | não existe antes do Android 9: a página avisa | não rodado | passou |
+| Comandos: teclado do computador | passou, sem o Enter | não rodado | passou |
+| Comandos: um toque só permite tela e mouse | passou | não rodado | passou |
 
-A imagem da página foi comparada com a foto que o próprio Android tira da tela: a diferença média ficou entre 1,5 e 3,6 numa escala de 255, efeito da compressão do vídeo.
+A imagem da página foi comparada com a foto que o próprio Android tira da tela: a diferença média ficou entre 1,0 e 2,9 numa escala de 255, efeito da compressão do vídeo.
 
-Fotos sem dados pessoais, na ordem do uso: [QR na janela](evidencias-espelhamento/1-qr-na-janela.webp), [entrada do aplicativo](evidencias-espelhamento/2-entrada-do-aplicativo.webp), [leitor recusando um QR de outro assunto](evidencias-espelhamento/3-leitor-de-qr-code.webp), [número no celular](evidencias-espelhamento/4-numero-no-celular.webp), [autorização do Android](evidencias-espelhamento/5-autorizacao-do-android.webp), [tela em pé](evidencias-espelhamento/6-tela-real-em-pe.webp), [tela deitada](evidencias-espelhamento/7-tela-real-deitada.webp), [“Encerrar” na notificação](evidencias-espelhamento/8-encerrar-na-notificacao.webp) e [envio pelo computador, à espera do dedo no celular](evidencias-espelhamento/9-comandos-pelo-computador.webp).
+Os testes acharam um defeito, já corrigido: com um aplicativo travado na frente, os comandos esperavam até 5 segundos e eram descartados. Agora “Início” sai em menos de meio segundo.
+
+Na primeira das três rodadas completas da página, o cenário de enviar mensagem passou do tempo, com o computador ocupado; nas outras e em todas as repetições, passou. A causa não foi provada. Se voltar, o teste agora mostra o que a página dizia.
+
+Fotos sem dados pessoais, na ordem do uso: [QR na janela](evidencias-espelhamento/1-qr-na-janela.webp), [entrada do aplicativo](evidencias-espelhamento/2-entrada-do-aplicativo.webp), [leitor recusando um QR de outro assunto](evidencias-espelhamento/3-leitor-de-qr-code.webp), [número no celular](evidencias-espelhamento/4-numero-no-celular.webp), [autorização do Android](evidencias-espelhamento/5-autorizacao-do-android.webp), [tela em pé](evidencias-espelhamento/6-tela-real-em-pe.webp), [tela deitada](evidencias-espelhamento/7-tela-real-deitada.webp), [“Encerrar” na notificação](evidencias-espelhamento/8-encerrar-na-notificacao.webp) e [pergunta antes de enviar uma mensagem pelo computador](evidencias-espelhamento/9-comandos-pelo-computador.webp).
 
 ### Falta fazer num aparelho físico
 
-Em 27/12/2026, num Android 16 (Xiaomi/POCO), por caminho direto, antes de o TURN existir: aplicativo aberto, QR Code lido, captura autorizada e tela real ao vivo na janela por dois minutos e meio, até o Android encerrar a captura. Isso cobre a parte principal dos passos 1 e 2. O roteiro completo:
+Em 27/12/2026, num Android 16 (Xiaomi/POCO), por caminho direto, antes de o TURN existir: aplicativo aberto, QR Code lido, captura autorizada e tela real ao vivo na janela por dois minutos e meio, até o Android encerrar a captura. Isso cobre a parte principal dos passos 1 e 2.
+
+Na noite do mesmo dia, no mesmo aparelho (POCO C75, HyperOS 3), já com a `2.1.0-comandos` instalada por Wi-Fi: serviço liberado e ligado pela pessoa, chave do aplicativo ligada e aplicativos abertos pelo mouse do computador, na janela em tela cheia. Isso cobre o começo do passo 6.
+
+O roteiro completo:
 
 1. Baixar e instalar o aplicativo, abrir, tocar em “Escanear QR Code” e ler o QR do computador. Noutra vez, ler com a câmera comum do celular.
 2. Autorizar, abrir um aplicativo sem dados pessoais e conferir a tela na janela do computador.
 3. Girar o aparelho.
 4. Encerrar pelo celular e, noutra vez, pelo computador. Recusar a autorização. Ler de novo um QR já usado.
 5. Repetir com o celular em 4G/5G e o computador em outra rede.
-6. Com a versão por cabo: abrir aplicativos com dois cliques, segurar, rolar, escrever e responder no celular à pergunta de um envio.
-7. Com a extensão do Claude na mesma aba: uma tarefa simples, sem dados pessoais, em modo de aprovação manual.
+6. Com a `2.2.0-comandos`, no WhatsApp Business: escrever num campo vazio e conferir que a dica não entra junto; apagar, substituir e colar; conferir na pergunta o contato e o texto, cancelar uma vez e enviar outra; rolar uma conversa longa, segurar uma mensagem e puxar as notificações.
+7. Desligar o Wi-Fi do celular por meio minuto e ligar de novo. Deixar a transmissão parada por mais de 10 minutos, para ver se a tela continua acesa.
+8. Com a extensão do Claude na mesma aba: uma tarefa simples, sem dados pessoais, em modo de aprovação manual.
 
 Os testes automáticos também rodam num aparelho ligado por cabo com depuração USB; `MIRROR_TEST_SERIAL` escolhe qual.
 
@@ -209,10 +238,12 @@ Os testes automáticos também rodam num aparelho ligado por cabo com depuraçã
 - **Homologação física incompleta.** Um celular de verdade já transmitiu, por caminho direto. Falta o resto do roteiro acima, inclusive 4G/5G de operadora.
 - **Redes diferentes dependem do TURN**, instalado na VPS. Ele atende na porta 3478; uma rede que só libere a 443 continua de fora. Se os aparelhos não se encontrarem, os dois avisam.
 - **Telas protegidas aparecem pretas no computador.** São os aplicativos de banco e outros que pedem isso ao Android. [Do Android 15 em diante](https://developer.android.com/about/versions/15/behavior-changes-all), o próprio sistema esconde também a tela com campo de senha, o aplicativo que acabou de avisar de um código de verificação e o conteúdo das notificações. O projeto não tenta contornar isso.
-- **A transmissão termina quando a tela do celular apaga.** A opção “Manter a tela acesa”, que já vem marcada, evita que ela apague sozinha. Nas duas transmissões do Xiaomi em 27/12/2026 o Android encerrou a captura depois de um a quatro minutos, e não se sabe se foi por isso.
+- **A transmissão termina quando a tela do celular apaga.** A opção “Manter a tela acesa”, que já vem marcada, evita que ela apague sozinha. No Xiaomi do proprietário isso não bastava: o HyperOS solta esse pedido depois de um tempo sem toques, a tela apaga em 60 segundos e o Android encerra a captura. A versão com comandos não sofre disso, porque segura a tela por outro caminho: ficou mais de 14 minutos no ar. No aplicativo do site, a versão 4 repete o pedido a cada 10 segundos, o que ainda **não foi provado num Xiaomi**. Se a tela apagar mesmo assim, aumente o tempo de tela nas configurações do celular.
 - **Sem som.** A imagem vai com até 1280 pontos no lado maior e 20 quadros por segundo.
 - **Claude ainda sem prova real:** nem a orientação dentro da página, por falta de conta definida, nem a extensão usando o celular.
-- **Comandos só na versão instalada por cabo**, que não pode ir para o site. Aplicativos que escondem a tela, como os de banco, aparecem pretos e não aceitam comandos. O Enter à distância exige Android 11 ou mais novo.
+- **Comandos só na versão instalada por cabo**, que não pode ir para o site. Aplicativos que escondem a tela, como os de banco, aparecem pretos e não aceitam comandos. O Enter à distância exige Android 11 ou mais novo; “Bloquear tela”, Android 9.
+- **O nome do contato vem do que está escrito no alto da tela.** No WhatsApp, de um lugar próprio dele; nos outros, do primeiro texto. Quando não dá para ler, a pergunta avisa. Confira sempre com a imagem.
+- **Arquivos não passam** do computador para o celular nem de volta: só imagem e comandos.
 - **APK de teste:** assinado com chave própria e fora de loja.
 - **Só Android 8 ou mais novo.** iPhone fica de fora.
 
@@ -221,14 +252,16 @@ Os testes automáticos também rodam num aparelho ligado por cabo com depuraçã
 | Onde | O quê |
 |---|---|
 | `supabase/migrations/20261224200000_phone_mirror.sql` | Pareamento, sinalização, consentimento, credencial TURN e permissões |
+| `supabase/migrations/20261227220000_phone_mirror_reconnect.sql` | Espera de até 2 minutos pela volta da rede |
 | `src/pages/Espelhamento.tsx`, `src/lib/phone-mirror.ts` | Página do computador, página do celular e a sessão no navegador |
-| `src/lib/mirror-control.ts`, `src/hooks/useCommanding.ts`, `src/components/doctor/MirrorControl.tsx` | Comandos na página |
-| `src/hooks/useFullScreen.ts` | Tela cheia |
+| `src/lib/mirror-control.ts`, `src/hooks/useCommanding.ts`, `src/components/doctor/MirrorControl.tsx` | Comandos na página, com a pergunta de confirmação |
+| `src/lib/mirror-log.ts` | Registro das confirmações, guardado no navegador |
+| `src/hooks/useFullScreen.ts`, `src/hooks/useMirrorShortcuts.ts` | Tela cheia e atalhos do teclado |
 | `src/lib/mirror-assist.ts`, `src/components/doctor/MirrorAssist.tsx` | Orientação do Claude na página |
 | `supabase/functions/mirror-assist`, `supabase/functions/_shared/mirror-assist.ts` | Ponte com a API da Anthropic |
 | `apps/espelho-android/app/src/main` | Aplicativo: entrada (`MainActivity`), plataforma (`Platform`), leitor (`ScanActivity`, `QrReader`), telas do espelhamento (`MirrorActivity`), sessão (`MirrorCore`), captura e WebRTC (`ScreenPeer`), serviço e notificação (`MirrorService`) |
 | `src/lib/android-app.ts`, `src/components/AndroidAppDownload.tsx` | Endereço do APK e o botão de baixar, em todas as páginas |
-| `apps/espelho-android/app/src/controle` | Comandos, só na versão instalada por cabo |
-| `apps/espelho-android/alvo` | Tela colorida sem dados pessoais, usada nos testes |
+| `apps/espelho-android/app/src/controle` | Comandos, só na versão instalada por cabo: porteiro (`CommandGate`), execução (`ControlService`), o que é bloqueado ou perguntado (`Sensitive`, `Question`) e a edição de texto (`Draft`) |
+| `apps/espelho-android/alvo` | Tela colorida e conversa de mentira, sem dados pessoais, usadas nos testes |
 | `infra/turn` | Servidor TURN |
 | `supabase/tests/phone-mirror` | Testes de servidor, navegador, Android e TURN |

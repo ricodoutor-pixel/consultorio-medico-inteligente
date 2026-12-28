@@ -135,7 +135,9 @@ class FakePeer {
   rejectOffer = false;
   /** Imagem parada: a contagem de quadros não anda. */
   frozen = false;
-  private frames = 0;
+  /** A ida e volta na rede e a espera do vídeo, em segundos, e os pacotes perdidos em cada 100. */
+  network = { roundTrip: 0.04, waited: 0.05, lost: 0 };
+  private counted = { packetsReceived: 0, packetsLost: 0, jitterBufferDelay: 0, jitterBufferEmittedCount: 0, totalDecodeTime: 0, framesDecoded: 0 };
   // Preenchidos por MirrorHost, como no RTCPeerConnection de verdade.
   ontrack!: (event: { track: unknown; streams: unknown[] }) => void;
   ondatachannel!: (event: { channel: FakeChannel }) => void;
@@ -151,8 +153,22 @@ class FakePeer {
   async setLocalDescription(d: RTCSessionDescriptionInit) { this.localDescription = d; }
   async addIceCandidate(c: RTCIceCandidateInit) { this.candidates.push(c); }
   async getStats() {
-    if (!this.frozen) this.frames += 20;
-    return new Map<string, object>([["par", { type: "candidate-pair" }], ["video", { type: "inbound-rtp", framesDecoded: this.frames }]]);
+    const { counted, network } = this;
+    if (!this.frozen) {
+      counted.framesDecoded += 20;
+      counted.totalDecodeTime += 20 * 0.01;
+      counted.jitterBufferEmittedCount += 20;
+      counted.jitterBufferDelay += 20 * network.waited;
+      counted.packetsLost += network.lost;
+      counted.packetsReceived += 100 - network.lost;
+    }
+    const pair = { type: "candidate-pair", nominated: true, state: "succeeded" };
+    return new Map(Object.entries<object>({
+      antigo: { ...pair, id: "antigo", currentRoundTripTime: 9 },
+      par: { ...pair, id: "par", currentRoundTripTime: network.roundTrip },
+      video: { type: "inbound-rtp", ...counted },
+      transporte: { type: "transport", selectedCandidatePairId: "par" },
+    }));
   }
   close() { this.closed = true; }
   track = { stop: vi.fn() };
@@ -307,6 +323,45 @@ describe("sessão no computador", () => {
     expect(channel.send.mock.calls.map(([text]) => JSON.parse(text).t)).toEqual(["cmd", "cmd", "bye"]);
   });
 
+  it("o campo selecionado no celular chega à página e some no fim", async () => {
+    await live();
+    const { says } = openChannel();
+    says({ t: "control", on: true, session: "sessao", epoch: "e", tick: 1, geometry: 1, width: 576, height: 1280 });
+    expect(now().field).toBeUndefined();
+    says({ t: "field", on: true, hint: "Mensagem", lines: true, secret: false, text: "Olá", more: false });
+    expect(now().field).toEqual({ hint: "Mensagem", lines: true, secret: false, text: "Olá", more: false });
+    host.close();
+    expect(now().field).toBeUndefined();
+  });
+
+  it("mede o atraso e a qualidade pelo caminho em uso, a cada 3 segundos", async () => {
+    await live();
+    expect(now().quality).toBeNull();
+    await seconds(5);
+    expect(now().quality).toEqual({ delay: 80, level: "boa" });
+    peers[0].network = { roundTrip: 0.5, waited: 0.3, lost: 0 };
+    await seconds(6);
+    expect(now().quality).toEqual({ delay: 560, level: "média" });
+    peers[0].network = { roundTrip: 0.04, waited: 0.05, lost: 10 };
+    await seconds(6);
+    expect(now().quality).toEqual({ delay: 80, level: "ruim" });
+    host.close();
+    expect(now().quality).toBeNull();
+  });
+
+  it("a internet deste computador voltou: consulta na hora, sem esperar a vez", async () => {
+    await live();
+    await seconds(4);
+    const before = server.polls();
+    host.hurry();
+    await seconds(0);
+    expect(server.polls()).toBe(before + 1);
+    host.close();
+    host.hurry();
+    await seconds(5);
+    expect(server.polls()).toBe(before + 1);
+  });
+
   it("ao vivo consulta a cada 4 segundos", async () => {
     await live();
     await seconds(4);
@@ -378,6 +433,14 @@ describe("sessão no computador", () => {
     expect(server.ended).toEqual(["capture_revoked"]);
   });
 
+  it("tela apagada no celular: a página diz que foi isso, e o servidor guarda o motivo geral", async () => {
+    await live();
+    openChannel().says({ t: "bye", reason: "screen_off" });
+    expect(now()).toMatchObject({ phase: "ended", stream: null, endReason: "screen_off" });
+    await seconds(1);
+    expect(server.ended).toEqual(["capture_revoked"]);
+  });
+
   it("todo encerramento decidido no servidor apaga a imagem em até 4 segundos, e o celular fica sabendo o motivo", async () => {
     await live();
     const { channel } = openChannel();
@@ -389,20 +452,35 @@ describe("sessão no computador", () => {
     expect(server.ended).toEqual([]);
   });
 
-  it("servidor sem resposta por 25 segundos encerra, mesmo com uma consulta travada", async () => {
+  it("servidor sem resposta por 2 minutos encerra, mesmo com uma consulta travada", async () => {
     await live();
     deps.rpc = () => new Promise(() => {});
-    await seconds(20);
+    await seconds(115);
     expect(now().phase).toBe("live");
     await seconds(10);
     expect(now()).toMatchObject({ phase: "ended", stream: null, endReason: "connection_lost" });
   });
 
-  it("celular que some e não volta encerra em 25 segundos", async () => {
+  it("Wi-Fi que cai por mais de um minuto volta sozinho, na mesma sessão", async () => {
+    await live();
+    deps.rpc = () => Promise.reject(new Error("sem rede"));
+    peers[0].change("disconnected");
+    await seconds(80);
+    expect(now()).toMatchObject({ phase: "reconnecting", endReason: null });
+    deps.rpc = server.rpc;
+    server.signal("offer", { sdp: "v=0 oferta 2" });
+    await seconds(2);
+    peers[0].change("connected");
+    await seconds(60);
+    expect(now()).toMatchObject({ phase: "live", pictured: true });
+    expect(peers).toHaveLength(1);
+  });
+
+  it("celular que some e não volta encerra em 2 minutos", async () => {
     await live();
     peers[0].change("disconnected");
     peers[0].change("failed");
-    await seconds(24);
+    await seconds(119);
     expect(now().phase).toBe("reconnecting");
     await seconds(3);
     expect(now().endReason).toBe("connection_lost");

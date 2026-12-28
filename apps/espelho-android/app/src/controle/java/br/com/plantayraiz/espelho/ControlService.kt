@@ -2,7 +2,9 @@ package br.com.plantayraiz.espelho
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.accessibilityservice.InputMethod
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Rect
@@ -11,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.InputType
 import android.view.ContextThemeWrapper
 import android.view.Gravity
@@ -21,13 +24,17 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.TextView
+import androidx.annotation.RequiresApi
+import java.util.UUID
 import kotlin.math.hypot
 
 /**
  * Executa no Android os comandos que o CommandGate aprovou. Só existe na versão instalada por cabo.
- * Não acompanha o que a pessoa faz: não recebe eventos e só lê a janela no instante de conferir um comando.
+ * Não acompanha o que a pessoa faz: não recebe eventos. Lê a janela no instante de conferir um comando e, com a chave de
+ * comandos ligada, uma vez por segundo, o campo selecionado, que a página mostra para ela conferir o que escreve.
  */
 class ControlService : AccessibilityService() {
     private val main = Handler(Looper.getMainLooper())
@@ -43,13 +50,19 @@ class ControlService : AccessibilityService() {
     /** Segundo clique à espera do efeito do primeiro. */
     private var second: Runnable? = null
 
+    /** Pergunta que a página está mostrando, à espera da pessoa no computador. */
+    private val confirmation = Confirmation { UUID.randomUUID().toString() }
+
     /** Pergunta aberta na tela do celular, à espera do dedo da pessoa. */
     private var question: View? = null
-    private val giveUp = Runnable { forget() }
+    private val giveUp = Runnable { drop() }
 
     /** Janela invisível de um ponto só. */
     private var lamp: View? = null
     private val followMirror: () -> Unit = { holdScreen(Mirror.transmitting && Mirror.keepAwake) }
+
+    /** Um ponto da tela, a janela em que está e o aplicativo dela. */
+    private class Sight(val spot: Spot, val root: AccessibilityNodeInfo, val app: String)
 
     override fun onServiceConnected() {
         if (Build.VERSION.SDK_INT >= 33) setCacheEnabled(false)
@@ -65,6 +78,11 @@ class ControlService : AccessibilityService() {
         forget()
         Control.serviceChanged()
         return false
+    }
+
+    /** Troca a tela deste aplicativo pela inicial. Se a pessoa já abriu outra coisa, não mexe. */
+    fun uncover() {
+        if (rootInActiveWindow?.packageName == packageName) performGlobalAction(GLOBAL_ACTION_HOME)
     }
 
     /**
@@ -92,9 +110,7 @@ class ControlService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     fun execute(command: Command, place: (Double, Double) -> Pair<Float, Float>, done: Done) {
-        // Sem receber eventos, a cópia que o Android guarda das janelas envelhece, e a conferência valeria para uma tela
-        // que já passou. Do Android 13 em diante ela fica desligada; antes, repetir a configuração do serviço a apaga.
-        if (Build.VERSION.SDK_INT < 33) setServiceInfo(serviceInfo)
+        freshen()
         val aimed = when (command) {
             is Command.Tap -> place(command.x, command.y)
             is Command.Swipe -> place(command.fromX, command.fromY)
@@ -102,23 +118,14 @@ class ControlService : AccessibilityService() {
         }
         // A pergunta é para o dedo da pessoa: o computador não a responde, e qualquer outro comando dele a cancela.
         if (aimed != null && question?.covers(aimed) == true) return done(Ack.SENSITIVE)
-        forget()
+        drop()
+        if (command !is Command.Tap) confirmation.forget()
         when (command) {
-            is Command.Go -> done(
-                result(
-                    performGlobalAction(
-                        when (command.place) {
-                            Command.Place.BACK -> GLOBAL_ACTION_BACK
-                            Command.Place.HOME -> GLOBAL_ACTION_HOME
-                            Command.Place.RECENTS -> GLOBAL_ACTION_RECENTS
-                        },
-                    ),
-                ),
-            )
-            is Command.Type -> done(edit { text, from, to -> text.replaceRange(from, to, command.text) to from + command.text.length })
+            is Command.Go -> done(go(command.place))
+            is Command.Type -> done(onField { box -> box.edit { it.type(if (box.lines) command.text else command.text.replace('\n', ' '), command.into) } })
             is Command.Press -> done(press(command.key))
             is Command.Tap -> {
-                val act = Runnable { tap(place(command.x, command.y), command, command.sure.takeUnless { Control.wantsFinger(this) }, done) }
+                val act = Runnable { tap(place(command.x, command.y), command, done) }
                 // Uma conversa leva um instante para abrir: só depois dele se sabe se o segundo clique ainda cai na mesma
                 // coisa. Onde não há o que apertar, como numa foto ou num mapa, dois toques seguidos são um gesto só.
                 if (command.again && touched?.button == true) main.postDelayed(act.also { second = it }, SETTLE_MS) else act.run()
@@ -128,7 +135,8 @@ class ControlService : AccessibilityService() {
                 val to = place(command.toX, command.toY)
                 // Um deslize curto demais é um toque para o Android: passa pela conferência de um toque.
                 val short = hypot(to.first - from.first, to.second - from.second) < 3 * ViewConfiguration.get(this).scaledTouchSlop
-                refusal(spot(from), tapping = short)?.let { return done(it.ack.takeIf { ack -> ack != Ack.ASK } ?: Ack.SENSITIVE) }
+                val since = SystemClock.uptimeMillis()
+                refusal(look(from), since, tapping = short)?.let { return done(it.ack.takeIf { ack -> ack != Ack.ASK } ?: Ack.BUTTON) }
                 val path = Path().apply {
                     moveTo(from.first, from.second)
                     lineTo(to.first, to.second)
@@ -138,22 +146,63 @@ class ControlService : AccessibilityService() {
         }
     }
 
-    /** [sure] é o nome do botão que a pessoa confirmou, no computador ou com o dedo. */
-    private fun tap(at: Pair<Float, Float>, command: Command.Tap, sure: String?, done: Done) {
+    /**
+     * Sem receber eventos, a cópia que o Android guarda das janelas envelhece, e a conferência valeria para uma tela que já
+     * passou. Do Android 13 em diante ela fica desligada; antes, repetir a configuração do serviço a apaga.
+     */
+    private fun freshen() {
+        if (Build.VERSION.SDK_INT < 33) setServiceInfo(serviceInfo)
+    }
+
+    private fun go(place: Command.Place): Ack {
+        val action = when (place) {
+            Command.Place.BACK -> GLOBAL_ACTION_BACK
+            Command.Place.HOME -> GLOBAL_ACTION_HOME
+            Command.Place.RECENTS -> GLOBAL_ACTION_RECENTS
+            Command.Place.NOTIFICATIONS -> GLOBAL_ACTION_NOTIFICATIONS
+            // Também encerra a transmissão: a página avisa antes.
+            Command.Place.LOCK -> if (Build.VERSION.SDK_INT >= 28) GLOBAL_ACTION_LOCK_SCREEN else return Ack.FAILED
+        }
+        return result(performGlobalAction(action))
+    }
+
+    /** [allowed] é o nome do botão que a pessoa confirmou com o dedo. */
+    private fun tap(at: Pair<Float, Float>, command: Command.Tap, done: Done, allowed: String? = null) {
         // Entre o pedido e este instante, a transmissão pode ter terminado.
         if (Mirror.state?.phase != Phase.LIVE) return done(Ack.CANCELLED)
-        val spot = spot(at)
+        freshen()
+        val since = SystemClock.uptimeMillis()
+        val sight = look(at)
+        val spot = sight?.spot
         val before = touched.also { touched = null }
         if (command.again && isEcho(before, spot)) return done(Ack.DONE)
-        val refusal = refusal(spot, tapping = true)
-        // A confirmação vale só para o botão que a pessoa leu: se outro tomou o lugar dele, pergunta de novo.
-        if (refusal != null && (refusal.ack != Ack.ASK || refusal.label != sure)) {
-            if (refusal.ack != Ack.ASK || !Control.wantsFinger(this)) return done(refusal.ack, refusal.label)
-            askFinger(refusal.label.orEmpty(), at, command)
-            return done(Ack.FINGER, refusal.label)
+        val refusal = refusal(sight, since, tapping = true, hold = command.hold)
+        if (refusal != null) {
+            if (refusal.ack != Ack.ASK || sight == null) return done(refusal.ack)
+            // A confirmação vale só para o que a pessoa leu: se outra coisa tomou o lugar, pergunta de novo.
+            val now = question(refusal, sight)
+            if (Control.wantsFinger(this)) {
+                if (allowed != refusal.label) {
+                    askFinger(refusal.label, at, command)
+                    return done(Ack.FINGER, now)
+                }
+            } else if (!confirmation.spend(command.sure, now)) return done(Ack.ASK, confirmation.ask(now))
         }
         touched = spot
-        gesture(Path().apply { moveTo(at.first, at.second) }, if (command.hold) HOLD_MS else TAP_MS, done)
+        // Confirmado, é um toque só: dois enviariam duas vezes.
+        gesture(Path().apply { moveTo(at.first, at.second) }, if (command.hold) HOLD_MS else TAP_MS, done, command.twice && refusal == null)
+    }
+
+    /** O que a pessoa precisa ler antes de responder. */
+    private fun question(refusal: Refusal, sight: Sight): Question {
+        // Com a tecla de enviar do teclado, quem envia é o aplicativo que está atrás dele.
+        val root = if (sight.spot.where == Sensitive.Where.KEYBOARD) rootInActiveWindow ?: sight.root else sight.root
+        val app = root.packageName?.toString().orEmpty()
+        val simple = Question(refusal.label, refusal.kind, nameOf(app))
+        if (sight.spot.where == Sensitive.Where.HOME || app == Sensitive.SYSTEM_UI) return simple
+        val headings = headings(root)
+        val text = if (refusal.kind == Question.Kind.SEND) message(root) else null
+        return simple.copy(title = Chat.title(headings), chat = Chat.talking(app, headings, text), text = text)
     }
 
     /** Pergunta no celular, na metade da tela em que não está o botão, para nem encobri-lo nem ficar no caminho do toque. */
@@ -161,10 +210,10 @@ class ControlService : AccessibilityService() {
         val view = LayoutInflater.from(ContextThemeWrapper(this, R.style.Espelho)).inflate(R.layout.confirmar, null)
         view.findViewById<TextView>(R.id.confirmar_texto).text = getString(R.string.confirmar_texto, label)
         view.findViewById<Button>(R.id.confirmar_sim).setOnClickListener {
-            forget()
-            tap(at, command.copy(again = false), label) { _, _ -> }
+            drop()
+            tap(at, command.copy(again = false), { _, _ -> }, label)
         }
-        view.findViewById<Button>(R.id.confirmar_nao).setOnClickListener { forget() }
+        view.findViewById<Button>(R.id.confirmar_nao).setOnClickListener { drop() }
         val low = at.second > resources.displayMetrics.heightPixels / 2
         screens.addView(
             view,
@@ -175,8 +224,13 @@ class ControlService : AccessibilityService() {
         main.postDelayed(giveUp, QUESTION_MS)
     }
 
-    /** Desiste do que ainda esperava: o segundo clique e a pergunta na tela. Nada daquilo acontece depois. */
+    /** Desiste do que ainda esperava: o segundo clique e as perguntas, aqui e no computador. Nada daquilo acontece depois. */
     fun forget() {
+        confirmation.forget()
+        drop()
+    }
+
+    private fun drop() {
         second?.let(main::removeCallbacks)
         second = null
         main.removeCallbacks(giveUp)
@@ -184,99 +238,190 @@ class ControlService : AccessibilityService() {
         question = null
     }
 
-    private fun gesture(path: Path, millis: Long, done: Done) {
-        val gesture = GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path, 0, millis)).build()
+    private fun gesture(path: Path, millis: Long, done: Done, twice: Boolean = false) {
+        val gesture = GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path, 0, millis))
+        if (twice) gesture.addStroke(GestureDescription.StrokeDescription(path, millis + BETWEEN_MS, millis))
         val callback = object : GestureResultCallback() {
             override fun onCompleted(gesture: GestureDescription?) = done(Ack.DONE)
             override fun onCancelled(gesture: GestureDescription?) = done(Ack.FAILED)
         }
-        if (!dispatchGesture(gesture, callback, null)) done(Ack.FAILED)
+        if (!dispatchGesture(gesture.build(), callback, null)) done(Ack.FAILED)
     }
 
-    /** O campo que a pessoa (ou um toque anterior) deixou selecionado, se dali se puder escrever nele. */
-    private fun onField(action: (AccessibilityNodeInfo) -> Ack): Ack {
-        val field = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.refresh() } ?: return Ack.FAILED
-        if (secret(field) || Sensitive.app(field.packageName?.toString().orEmpty(), packageName)) return Ack.SENSITIVE
-        return if (field.isEditable) action(field) else Ack.FAILED
+    /** O campo que a pessoa (ou um toque anterior) deixou selecionado. */
+    private fun focused() = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.refresh() }
+
+    private fun onField(action: (Box) -> Ack): Ack {
+        val field = focused() ?: return Ack.FAILED
+        if (secret(field) || sensitive(field.packageName)) return Ack.SENSITIVE
+        return if (field.isEditable) action(Box(field)) else Ack.FAILED
     }
 
-    /** Muda o texto do campo na posição do cursor. [change] recebe o texto e a seleção e devolve o texto novo e o cursor. */
-    private fun edit(change: (String, Int, Int) -> Pair<String, Int>): Ack = onField { field ->
-        val before = if (field.isShowingHintText) "" else field.text?.toString().orEmpty()
-        val start = field.textSelectionStart.takeIf { it in 0..before.length } ?: before.length
-        val end = field.textSelectionEnd.takeIf { it in start..before.length } ?: start
-        val (after, cursor) = change(before, start, end)
-        val whole = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, after) }
-        val worked = after == before || field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, whole)
-        // O Android leva o cursor para o fim do texto, e a pessoa pode estar escrevendo no meio.
-        if (worked && cursor < after.length) {
-            field.performAction(
-                AccessibilityNodeInfo.ACTION_SET_SELECTION,
-                Bundle().apply {
-                    putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, cursor)
-                    putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, cursor)
-                },
-            )
+    /** O campo selecionado, para a página mostrar. De senha ou código, só diz que existe. */
+    fun field(): Field? {
+        freshen()
+        val field = focused()?.takeIf { it.isEditable && !sensitive(it.packageName) } ?: return null
+        val hint = (field.hintText ?: field.contentDescription)?.toString().orEmpty()
+        val box = Box(field)
+        return Field(hint, if (secret(field)) null else box.read().text, box.lines)
+    }
+
+    /** Quem lê e escreve num campo pelo mesmo caminho do teclado. */
+    private interface Pen {
+        fun read(): Draft?
+        fun write(before: Draft, after: Draft): Boolean
+    }
+
+    /** Só este caminho dá o texto de verdade: o campo vazio não mistura nele a dica que mostra. Existe do Android 13 em diante. */
+    @RequiresApi(33)
+    private class Keyboard(private val line: InputMethod.AccessibilityInputConnection) : Pen {
+        override fun read(): Draft? {
+            val around = line.getSurroundingText(MAX_FIELD, MAX_FIELD, 0) ?: return null
+            val start = minOf(around.selectionStart, around.selectionEnd)
+            val end = maxOf(around.selectionStart, around.selectionEnd)
+            // Num texto maior do que se pediu, faltaria uma ponta.
+            val whole = around.offset <= 0 && start in 0 until MAX_FIELD && around.text.length - end < MAX_FIELD
+            return if (whole) Draft(around.text.toString(), start, end) else null
         }
-        result(worked)
+
+        override fun write(before: Draft, after: Draft): Boolean {
+            val (from, to, added) = before.changeTo(after)
+            if (before.start != from || before.end != to) line.setSelection(from, to)
+            line.commitText(added, 1, null)
+            if (after.start != from + added.length) line.setSelection(after.start, after.end)
+            // O que o teclado do celular ainda sublinha seria trocado pelo texto novo: confere se ficou como devia.
+            return read()?.text == after.text
+        }
     }
 
-    private fun press(key: Command.Key): Ack = when (key) {
-        Command.Key.ERASE -> edit { text, from, to ->
-            val start = if (from == to && from > 0) text.offsetByCodePoints(from, -1) else from
-            text.removeRange(start, to) to start
+    /** Um campo de texto. [selected]: é nele que se escreve agora. */
+    private inner class Box(private val node: AccessibilityNodeInfo, private val selected: Boolean = true) {
+        private val pen: Pen? =
+            if (Build.VERSION.SDK_INT >= 33 && selected && editor(node) != null) inputMethod?.currentInputConnection?.let(::Keyboard) else null
+
+        val lines get() = node.isMultiLine || (selected && (editor(node)?.inputType ?: 0) and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0)
+
+        fun read(): Draft {
+            pen?.read()?.let { return it }
+            // Num campo comum do Android, sem nada escrito não há seleção possível, seja qual for o texto que ele mostre.
+            val selectable = node.className != "android.widget.EditText" ||
+                AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_SELECTION in node.actionList
+            val text = written(node.text, node.hintText, node.isShowingHintText, selectable)
+            val start = node.textSelectionStart.takeIf { it in 0..text.length } ?: text.length
+            return Draft(text, start, node.textSelectionEnd.takeIf { it in start..text.length } ?: start)
         }
-        Command.Key.ENTER -> onField { field ->
-            when {
-                field.isMultiLine -> edit { text, from, to -> text.replaceRange(from, to, "\n") to from + 1 }
-                submitInSight() -> Ack.SENSITIVE
+
+        fun edit(change: (Draft) -> Draft): Ack {
+            val before = read()
+            val after = change(before)
+            return result(after.text == before.text || pen?.write(before, after) == true || put(after))
+        }
+
+        /** Troca o texto inteiro. Serve quando o caminho do teclado não existe ou não deu o resultado certo. */
+        private fun put(after: Draft): Boolean {
+            val whole = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, after.text) }
+            if (!node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, whole)) return false
+            // O Android leva o cursor para o fim do texto, e a pessoa pode estar escrevendo no meio.
+            if (after.start < after.text.length) {
+                node.performAction(
+                    AccessibilityNodeInfo.ACTION_SET_SELECTION,
+                    Bundle().apply {
+                        putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, after.start)
+                        putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, after.end)
+                    },
+                )
+            }
+            return true
+        }
+
+        fun enter() = result(Build.VERSION.SDK_INT >= 30 && node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id))
+    }
+
+    /** O que o aplicativo diz ao teclado sobre o campo em que se escreve agora. Antes do Android 13 não se sabe. */
+    private fun editor(field: AccessibilityNodeInfo): EditorInfo? =
+        if (Build.VERSION.SDK_INT < 33) null
+        else inputMethod?.takeIf { it.currentInputStarted }?.currentInputEditorInfo?.takeIf { it.packageName == field.packageName?.toString() }
+
+    private fun press(key: Command.Key): Ack = onField { box ->
+        when (key) {
+            Command.Key.ERASE -> box.edit(Draft::eraseLetter)
+            Command.Key.WORD -> box.edit(Draft::eraseWord)
+            Command.Key.CLEAR -> box.edit { it.type("", Command.Into.ALL) }
+            Command.Key.LINE -> if (box.lines) box.newLine() else Ack.ONELINE
+            Command.Key.ENTER -> when {
+                box.lines -> box.newLine()
+                submitInSight() -> Ack.BUTTON
                 // Antes do Android 11 não há como: resta a tecla do teclado que aparece no celular.
-                else -> result(Build.VERSION.SDK_INT >= 30 && field.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id))
+                else -> box.enter()
             }
         }
     }
 
-    /** Num formulário, Enter aciona o botão sem que ninguém toque nele: com um de pagar ou enviar à vista, fica para o dedo. */
+    private fun Box.newLine() = edit { it.type("\n", Command.Into.CURSOR) }
+
+    /** Num formulário, Enter aciona o botão sem que ninguém toque nele: com um de pagar ou enviar à vista, não vale. */
     private fun submitInSight() =
         rootInActiveWindow?.let { root -> texts(root) { true }.any(Sensitive::submits) } ?: true
 
     /** O que está naquele ponto. Nulo se não der para ler a janela ou se for de um aplicativo em que não se mexe daqui. */
-    private fun spot(at: Pair<Float, Float>): Spot? {
+    private fun look(at: Pair<Float, Float>): Sight? {
         val x = at.first.toInt()
         val y = at.second.toInt()
         val window = windows.filter { it.covers(x, y) }.maxByOrNull { it.layer } ?: return null
         val root = window.root ?: return null
         val app = root.packageName?.toString() ?: return null
-        if (Sensitive.app(app, packageName)) return null
+        // Do sistema, só os avisos da barra de notificações: nem os controles dela, nem as perguntas do Android.
+        if (if (app == Sensitive.SYSTEM_UI) !inNotification(root, x, y) else sensitive(app)) return null
         val where = when {
             window.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD -> Sensitive.Where.KEYBOARD
             app == home -> Sensitive.Where.HOME
             else -> Sensitive.Where.APP
         }
         val (loose, buttons) = texts(root) { it.covers(x, y) }.let { it.first() to it.drop(1) }
-        return Spot(window.id, where, loose + buttons.flatten(), buttons.isNotEmpty())
+        return Sight(Spot(window.id, where, loose + buttons.flatten(), buttons.isNotEmpty()), root, app)
     }
 
-    /** Por que não mexer ali, ou nulo. Na dúvida, não. */
-    private fun refusal(spot: Spot?, tapping: Boolean): Refusal? {
+    /** Por que não mexer ali, ou nulo. Na dúvida, não. [since]: quando se começou a olhar. */
+    private fun refusal(sight: Sight?, since: Long, tapping: Boolean, hold: Boolean = false): Refusal? {
+        // Um aplicativo travado demora a dizer o que mostra, ou nem diz: o que a pessoa via quando clicou pode já ter mudado.
+        fun late() = SystemClock.uptimeMillis() - since > LOOK_LIMIT_MS
+        if (late()) return Refusal(Ack.EXPIRED)
         val never = Refusal(Ack.SENSITIVE)
         // Com um campo de senha selecionado, nem o teclado pode ser tocado daqui.
-        if (spot == null || findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.let(::secret) == true) return never
+        if (sight == null || focused()?.let(::secret) == true) return never
+        if (late()) return Refusal(Ack.EXPIRED)
+        val spot = sight.spot
         if (!tapping) return never.takeIf { Sensitive.slider(spot.labels) }
-        if (spot.where == Sensitive.Where.KEYBOARD && Sensitive.finishes(spot.labels) && submitInSight()) return never
-        return Sensitive.tap(spot.labels, spot.where)
+        if (spot.where == Sensitive.Where.KEYBOARD && Sensitive.finishes(spot.labels) && submitInSight()) return Refusal(Ack.BUTTON)
+        if (spot.where == Sensitive.Where.HOME && opensSensitive(spot.labels)) return never
+        return Sensitive.tap(spot.labels, spot.where, hold)
+    }
+
+    /** Ícone de um aplicativo em que não se mexe daqui: abri-lo também fica para a pessoa. */
+    private fun opensSensitive(labels: List<String>) =
+        labels.any(Sensitive::named) || packageManager
+            .queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            .any { Sensitive.app(it.activityInfo.packageName, packageName) && Sensitive.isIcon(labels, it.loadLabel(packageManager).toString()) }
+
+    private fun sensitive(app: CharSequence?) = app.toString().let { Sensitive.app(it, packageName, nameOf(it)) }
+
+    /** O nome do aplicativo para a pessoa. */
+    private fun nameOf(app: String) = try {
+        packageManager.getApplicationLabel(packageManager.getApplicationInfo(app, 0)).toString()
+    } catch (_: PackageManager.NameNotFoundException) {
+        ""
     }
 
     /** O que está escrito na parte da janela que [wanted] aceita: primeiro os textos soltos, depois os de cada botão. */
     private fun texts(root: AccessibilityNodeInfo, wanted: (AccessibilityNodeInfo) -> Boolean): List<List<String>> {
         val loose = ArrayList<String>()
         val found = arrayListOf<List<String>>(loose)
-        val screen = root.area()
+        val screen = root.box().area()
         var left = MAX_NODES
         fun read(node: AccessibilityNodeInfo, outer: MutableList<String>?) {
             if (left-- <= 0 || (outer == null && !(node.isVisibleToUser && wanted(node)))) return
             // Um fundo tocável do tamanho da tela não é um botão com tudo que há nela.
-            val button = outer ?: if (node.isClickable && node.area() < screen / 3) ArrayList<String>().also(found::add) else null
+            val button = outer ?: if (node.isClickable && node.box().area() < screen / 3) ArrayList<String>().also(found::add) else null
             // O que a pessoa escreveu num campo não é nome de botão.
             listOfNotNull(node.text.takeUnless { node.isEditable }, node.contentDescription).mapTo(button ?: loose) { it.toString() }
             for (i in 0 until node.childCount) node.getChild(i)?.let { read(it, button) }
@@ -285,11 +430,60 @@ class ControlService : AccessibilityService() {
         return found
     }
 
-    private fun secret(field: AccessibilityNodeInfo): Boolean {
-        val variation = field.inputType and (InputType.TYPE_MASK_CLASS or InputType.TYPE_MASK_VARIATION)
-        return field.isPassword || variation in SECRET_TYPES ||
-            Sensitive.field(listOfNotNull(field.hintText, field.contentDescription, field.labeledBy?.text).joinToString(" "))
+    /** Percorre a janela de fora para dentro. [enter] diz se vale olhar também o que há dentro daquela parte. */
+    private fun walk(root: AccessibilityNodeInfo, enter: (AccessibilityNodeInfo) -> Boolean) {
+        var left = MAX_NODES
+        fun visit(node: AccessibilityNodeInfo) {
+            if (left-- <= 0 || !enter(node)) return
+            for (i in 0 until node.childCount) node.getChild(i)?.let(::visit)
+        }
+        visit(root)
     }
+
+    private fun inNotification(root: AccessibilityNodeInfo, x: Int, y: Int): Boolean {
+        var found = false
+        walk(root) { node ->
+            if (!found && node.isVisibleToUser && node.covers(x, y)) found = node.viewIdResourceName?.substringAfter("id/") == NOTIFICATION_ROW
+            !found && node.covers(x, y)
+        }
+        return found
+    }
+
+    /** O que está escrito no alto da janela, onde os aplicativos põem o nome da conversa ou da tela. */
+    private fun headings(root: AccessibilityNodeInfo): List<Heading> {
+        val limit = root.box().top + (HEAD_DP * resources.displayMetrics.density).toInt()
+        val found = ArrayList<Heading>()
+        walk(root) { node ->
+            val box = node.box()
+            val near = node.isVisibleToUser && box.top <= limit
+            val text = node.text.takeUnless { node.isEditable }
+            val said = text ?: node.contentDescription
+            if (near && box.centerY() <= limit && !said.isNullOrBlank()) {
+                found += Heading(said.toString(), node.viewIdResourceName.orEmpty(), text == null, box.left, box.top)
+            }
+            near
+        }
+        return found
+    }
+
+    /** O que está escrito no campo daquela janela, ou nulo se não houver nada. */
+    private fun message(root: AccessibilityNodeInfo): String? {
+        var field = focused()?.takeIf { it.windowId == root.windowId && it.isEditable }
+        val selected = field != null
+        if (field == null) walk(root) { node ->
+            if (field == null && node.isEditable && node.isVisibleToUser) field = node
+            field == null
+        }
+        return field?.takeUnless(::secret)?.let { Box(it, selected).read().text.ifBlank { null } }
+    }
+
+    private fun secret(field: AccessibilityNodeInfo): Boolean {
+        val editor = editor(field).takeIf { field.isFocused }
+        val said = listOfNotNull(field.hintText, field.contentDescription, field.labeledBy?.text, editor?.hintText, editor?.label)
+        return field.isPassword || isSecretType(field.inputType) || isSecretType(editor?.inputType ?: 0) || Sensitive.field(said.joinToString(" "))
+    }
+
+    private fun isSecretType(type: Int) = type and (InputType.TYPE_MASK_CLASS or InputType.TYPE_MASK_VARIATION) in SECRET_TYPES
 
     private fun result(worked: Boolean) = if (worked) Ack.DONE else Ack.FAILED
 
@@ -303,19 +497,27 @@ class ControlService : AccessibilityService() {
         return Rect(left, top, left + width, top + height).contains(at.first.toInt(), at.second.toInt())
     }
 
-    private fun AccessibilityNodeInfo.covers(x: Int, y: Int) = Rect().also(::getBoundsInScreen).contains(x, y)
-    private fun AccessibilityNodeInfo.area() = Rect().also(::getBoundsInScreen).run { width().toLong() * height() }
+    private fun AccessibilityNodeInfo.box() = Rect().also(::getBoundsInScreen)
+    private fun AccessibilityNodeInfo.covers(x: Int, y: Int) = box().contains(x, y)
+    private fun Rect.area() = width().toLong() * height()
 
     companion object {
         /** O serviço ligado pela pessoa nas configurações de acessibilidade, ou nulo. */
+        @Volatile
         var current: ControlService? = null
             private set
 
         private const val TAP_MS = 60L
+        private const val BETWEEN_MS = 100L
         private const val HOLD_MS = 800L
         private const val SETTLE_MS = 400L
         private const val QUESTION_MS = 30_000L
+        private const val LOOK_LIMIT_MS = 2_000L
         private const val MAX_NODES = 400
+        private const val MAX_FIELD = 20_000
+        /** A barra de status e a do aplicativo, com folga. */
+        private const val HEAD_DP = 100
+        private const val NOTIFICATION_ROW = "expandableNotificationRow"
         private val SECRET_TYPES = setOf(
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD,
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,

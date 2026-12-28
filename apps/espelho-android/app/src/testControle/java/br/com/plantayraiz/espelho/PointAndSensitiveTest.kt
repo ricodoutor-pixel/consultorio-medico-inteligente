@@ -52,32 +52,61 @@ class PointAndSensitiveTest {
     }
 
     private val never = Refusal(Ack.SENSITIVE)
-    private fun ask(label: String) = Refusal(Ack.ASK, label)
+    private fun ask(label: String, kind: Question.Kind = Question.Kind.CHANGE) = Refusal(Ack.ASK, label, kind)
 
     @Test fun `aplicativos e campos sensiveis ficam para o dedo da pessoa`() {
         val own = "br.com.plantayraiz.espelho"
         listOf(own, "com.android.settings", "com.android.systemui", "com.google.android.permissioncontroller", "com.android.vending",
             "com.nu.production", "com.itau", "br.com.gabba.Caixa", "br.gov.meugovbr", "com.google.android.apps.authenticator2",
-            "com.miui.securitycenter", "com.lbe.security.miui", "com.xiaomi.mipicks")
+            "com.miui.securitycenter", "com.lbe.security.miui", "com.xiaomi.mipicks", "com.miui.packageinstaller",
+            "com.mercadopago.wallet", "io.cloudwalk.infinitepaydash", "br.com.cora.bank", "com.binance.dev", "com.itau.empresas", "com.picpay",
+            "br.com.bb.android", "com.bradesco", "com.santander.app", "br.com.intermedium", "com.c6bank.app", "br.com.uol.ps.myaccount",
+            "br.com.stone.ton", "br.com.neon", "com.recarga.recarga", "com.revolut.revolut", "com.transferwise.android",
+            "com.paypal.android.p2pmobile", "com.google.android.apps.walletnfcrel", "com.coinbase.android", "br.com.xp.carteira")
             .forEach { assertTrue(it, Sensitive.app(it, own)) }
-        listOf("com.android.chrome", "com.whatsapp", "com.miui.home", "br.com.plantayraiz.espelho.alvo").forEach { assertFalse(it, Sensitive.app(it, own)) }
+        listOf("com.android.chrome", "com.whatsapp", "com.whatsapp.w4b", "com.instagram.android", "com.facebook.orca", "org.telegram.messenger",
+            "com.miui.home", "com.miui.gallery", "com.miui.calculator", "com.google.android.youtube", "com.google.android.gm", "com.mercadolibre",
+            "com.kwai.video", "com.zhiliaoapp.musically", "com.google.android.contacts", "com.google.android.apps.photos", "br.com.brainweb.ifood", "br.com.plantayraiz.espelho.alvo").forEach { assertFalse(it, Sensitive.app(it, own)) }
+        // Desconhecido pelo pacote, reconhecido pelo nome.
+        listOf("Will Bank", "RecargaPay", "Carteira do Google", "Meu Banco", "Autenticador").forEach { assertTrue(it, Sensitive.app("com.exemplo", own, it)) }
+        listOf("WhatsApp Business", "Display", "Calculadora", "Banca de jornal", "Pixel Art").forEach { assertFalse(it, Sensitive.app("com.exemplo", own, it)) }
         listOf("Senha", "Código recebido por SMS", "CVV", "Password").forEach { assertTrue(it, Sensitive.field(it)) }
         listOf("Campo comum", "Pesquisar", "Observação").forEach { assertFalse(it, Sensitive.field(it)) }
     }
 
     @Test fun `dinheiro, contrato e ato medico, so com o dedo`() {
         listOf("Pagar agora", "PAGAR R$ 50", "Transferência via Pix", "Finalizar pedido", "Fazer pedido", "Confirmar compra", "Assinar prescrição",
-            "Emitir receita", "Gerar o atestado", "Desinstalar", "Buy now", "Autorizar")
+            "Emitir receita", "Gerar o atestado", "Buy now", "Autorizar")
             .forEach { assertEquals(it, never, Sensitive.tap(listOf(it))) }
         // Nem com o preço e a quantidade dentro do mesmo botão.
         assertEquals(never, Sensitive.tap(listOf("Pagar", "R$ 50,90", "3 itens")))
     }
 
-    @Test fun `enviar, excluir e confirmar pedem a confirmacao daquele botao`() {
-        listOf("Enviar", "Confirmar", "EXCLUIR conta", "Delete", "Send message", "Conclusão: apagar tudo", "Compartilhar", "Permitir cookies",
-            "Ligar", "Chamada de vídeo", "Ligação de voz", "Postar")
-            .forEach { assertEquals(it, ask(it), Sensitive.tap(listOf(it))) }
-        assertEquals("o nome vai numa linha só", ask("Enviar mensagem"), Sensitive.tap(listOf("", "  Enviar\n mensagem ")))
+    @Test fun `codigo de verificacao e desinstalar, so com o dedo, tambem na tela inicial e no meio de uma conversa`() {
+        listOf("Desinstalar", "Uninstall", "Copiar código", "Copiar “482 913”, código de verificação", "Copy code").forEach {
+            assertEquals(it, never, Sensitive.tap(listOf(it)))
+            assertEquals(it, never, Sensitive.tap(listOf(it), Sensitive.Where.HOME))
+        }
+        assertEquals(never, Sensitive.tap(listOf("Banco Tal", "Ontem", "Seu código de verificação é 482913. Não passe a ninguém", "2 mensagens não lidas")))
+        listOf("Código de barras", "Meu código").forEach { assertEquals(it, null, Sensitive.tap(listOf(it))) }
+    }
+
+    @Test fun `segurar o microfone gravaria e enviaria, e um toque so mostra a dica`() {
+        listOf("Mensagem de voz", "Gravar áudio", "Voice message, button").forEach {
+            assertEquals(it, never, Sensitive.tap(listOf(it), hold = true))
+            assertEquals(it, null, Sensitive.tap(listOf(it)))
+        }
+        assertEquals("segurar uma mensagem abre o menu dela", null, Sensitive.tap(listOf("Bom dia"), hold = true))
+    }
+
+    @Test fun `enviar, ligar, excluir, bloquear e sair pedem a confirmacao daquele botao`() {
+        mapOf(
+            Question.Kind.SEND to listOf("Enviar", "Send message", "Compartilhar", "Postar"),
+            Question.Kind.CALL to listOf("Ligar", "Chamada de vídeo", "Ligação de voz", "Video call"),
+            Question.Kind.CHANGE to listOf("Confirmar", "EXCLUIR conta", "Delete", "Conclusão: apagar tudo", "Permitir cookies", "Excluir conversa",
+                "Bloquear Maria", "Bloquear contato", "Sair do grupo", "Sair", "Denunciar", "Block", "Leave group"),
+        ).forEach { (kind, labels) -> labels.forEach { assertEquals(it, ask(it, kind), Sensitive.tap(listOf(it))) } }
+        assertEquals("o nome vai numa linha só", ask("Enviar mensagem", Question.Kind.SEND), Sensitive.tap(listOf("", "  Enviar\n mensagem ")))
         listOf("Somar", "Próximo", "Voltar", "Abrir", "Configurar letra", "Página 2", "Alarme", "Receita de bolo", "Amazon Compras", "Pagamentos",
             "Chamadas", "Ligações")
             .forEach { assertEquals(it, null, Sensitive.tap(listOf(it))) }
@@ -91,10 +120,12 @@ class PointAndSensitiveTest {
     }
 
     @Test fun `tela inicial so abre aplicativos, e o teclado so escreve`() {
-        assertEquals(ask("Google Pay"), Sensitive.tap(listOf("Google Pay"), Sensitive.Where.HOME))
-        assertEquals(ask("Desinstalar"), Sensitive.tap(listOf("Desinstalar"), Sensitive.Where.HOME))
+        listOf("Google Pay", "PicPay", "Nubank, 2 notificações").forEach { assertTrue(it, Sensitive.named(it)) }
+        assertTrue(Sensitive.isIcon(listOf("Itaú"), "Itaú"))
+        assertTrue("com o número de avisos junto", Sensitive.isIcon(listOf("Inter, 3 notificações"), "Inter"))
+        listOf("Internet", "Pasta: Inter").forEach { assertFalse(it, Sensitive.isIcon(listOf(it), "Inter")) }
         listOf("Excluir", "pagar", "a", "Concluir").forEach { assertEquals(it, null, Sensitive.tap(listOf(it), Sensitive.Where.KEYBOARD)) }
-        assertEquals(ask("Enviar"), Sensitive.tap(listOf("Enviar"), Sensitive.Where.KEYBOARD))
+        assertEquals(ask("Enviar", Question.Kind.SEND), Sensitive.tap(listOf("Enviar"), Sensitive.Where.KEYBOARD))
         listOf("Ir", "Enter", "Concluído", "Avançar").forEach { assertTrue(it, Sensitive.finishes(listOf(it))) }
         listOf("i", "Espaço", "Pesquisar", "ir embora").forEach { assertFalse(it, Sensitive.finishes(listOf(it))) }
     }

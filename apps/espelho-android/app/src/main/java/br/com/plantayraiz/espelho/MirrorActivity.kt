@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.Switch
@@ -30,6 +31,12 @@ class MirrorActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.tela)
+        // Com o celular deitado, os botões fixos não deixariam lugar para o texto: rolam junto com ele.
+        if (resources.configuration.screenHeightDp < MIN_FIXED_DP) {
+            val buttons = find<ViewGroup>(R.id.acoes)
+            (buttons.parent as ViewGroup).removeView(buttons)
+            find<ViewGroup>(R.id.conteudo).addView(buttons.apply { setPadding(0, 0, 0, 0) })
+        }
         find<CheckBox>(R.id.manter_acesa).setOnCheckedChangeListener { _, checked -> Mirror.keepAwake = checked }
         find<Switch>(R.id.claude).setOnCheckedChangeListener { _, checked -> if (assistShown) Mirror.setAssist(checked) }
         if (savedInstanceState == null) readLink(intent)
@@ -85,13 +92,15 @@ class MirrorActivity : Activity() {
                     R.string.conectando_titulo, getString(R.string.conectando_texto),
                     secondary = R.string.cancelar to { Mirror.stop("permission_denied") },
                 )
-                Phase.CONFIRM -> screen(
+                Phase.CONFIRM -> Control.together.let { both -> screen(
                     title = R.string.conferir_titulo,
                     text = getString(R.string.conferir_texto, state.pairing?.owner),
                     code = state.pairing?.verifyCode,
-                    primary = R.string.transmitir to ::askNotifications,
+                    warning = both?.warning ?: R.string.aviso_tela,
+                    primary = (both?.button ?: R.string.transmitir) to { allow(commands = both != null) },
+                    other = both?.let { it.screenOnly to { allow(commands = false) } },
                     secondary = R.string.nao_e_este to { Mirror.stop("permission_denied") },
-                )
+                ) }
                 Phase.CONNECTING -> screen(
                     R.string.conectando_titulo, getString(R.string.autorizado_texto),
                     stop = true,
@@ -117,11 +126,15 @@ class MirrorActivity : Activity() {
         title: Int,
         text: String,
         code: String? = null,
+        warning: Int = R.string.aviso_tela,
         primary: Pair<Int, () -> Unit>? = null,
+        other: Pair<Int, () -> Unit>? = null,
         secondary: Pair<Int, () -> Unit>? = null,
         stop: Boolean = false,
         assist: Boolean = false,
     ) {
+        // Com o número na tela, o desenho dá lugar ao botão de autorizar, que precisa aparecer sem rolar.
+        find<View>(R.id.icone).visibility = visibleIf(code == null)
         find<TextView>(R.id.titulo).setText(title)
         find<TextView>(R.id.texto).text = text
         find<TextView>(R.id.numero).run {
@@ -130,7 +143,10 @@ class MirrorActivity : Activity() {
             // Lido número por número pelo leitor de tela.
             contentDescription = code?.toList()?.joinToString(" ")
         }
-        find<View>(R.id.aviso).visibility = visibleIf(code != null)
+        find<TextView>(R.id.aviso).run {
+            visibility = visibleIf(code != null)
+            setText(warning)
+        }
         find<CheckBox>(R.id.manter_acesa).run {
             visibility = visibleIf(code != null)
             isChecked = Mirror.keepAwake
@@ -140,6 +156,7 @@ class MirrorActivity : Activity() {
         find<Switch>(R.id.claude).showConsent(Mirror.state?.assist == true)
         assistShown = assist
         button(R.id.principal, primary)
+        button(R.id.outro, other)
         button(R.id.encerrar, if (stop) R.string.encerrar to { Mirror.stop("phone_stopped") } else null)
         button(R.id.secundario, secondary)
     }
@@ -175,10 +192,15 @@ class MirrorActivity : Activity() {
         else -> R.string.fim_conexao
     }
 
-    /** A notificação é o jeito mais rápido de encerrar; recusar não impede de transmitir, e não se pergunta de novo. */
-    private fun askNotifications() {
+    private fun allow(commands: Boolean) {
         if (asking) return
         asking = true
+        if (commands) Mirror.state?.pairing?.let { Control.allow(it.session) }
+        askNotifications()
+    }
+
+    /** A notificação é o jeito mais rápido de encerrar; recusar não impede de transmitir, e não se pergunta de novo. */
+    private fun askNotifications() {
         val permission = Manifest.permission.POST_NOTIFICATIONS
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED &&
             !shouldShowRequestPermissionRationale(permission)
@@ -233,6 +255,7 @@ class MirrorActivity : Activity() {
         private const val ASK_NOTIFICATIONS = 1
         private const val ASK_CAPTURE = 2
         private const val SCAN = 3
+        private const val MIN_FIXED_DP = 480
 
         fun toScan(context: Context): Intent = Intent(context, MirrorActivity::class.java).setData(Uri.parse(PairingLink.SCAN))
     }

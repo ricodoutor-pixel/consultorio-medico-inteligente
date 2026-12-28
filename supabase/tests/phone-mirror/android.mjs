@@ -54,9 +54,9 @@ export async function openPhone({ app, apk }) {
     assert.deepEqual([last.square, last.fit, last.vertical, last.colors], [true, "contain", vertical, COLORS]);
     await showsThePhone(page, vertical ? "aplicativo-alvo em pé" : "aplicativo-alvo deitado");
   }
-  /** Abre do zero o aplicativo-alvo: com botões, com um campo de senha à vista também, ou só com campos de texto. */
-  async function openTarget({ password = false, text = false } = {}) {
-    await shell(`am start -S -W -n ${TARGET}/.TargetActivity --ez senha ${password} --ez texto ${text}`);
+  /** Abre do zero o aplicativo-alvo: com botões, com um campo de senha à vista também, só com campos de texto ou como uma conversa. */
+  async function openTarget({ password = false, text = false, chat = false, hang = false } = {}) {
+    await shell(`am start -S -W -n ${TARGET}/.TargetActivity --ez senha ${password} --ez texto ${text} --ez conversa ${chat} --ez trava ${hang}`);
     await sleep(SWITCHING_MS);
   }
   /** Do Android 15 em diante, o próprio sistema esconde de quem está longe a janela com campo de senha. */

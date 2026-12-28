@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { ControlLine, type Order, type OrderResult, type PictureSize } from "@/lib/mirror-control";
+import { ControlLine, type Order, type OrderResult, type PhoneField, type PictureSize } from "@/lib/mirror-control";
 
 /**
  * Computador: mostra o QR Code, espera o aplicativo Android e exibe a tela que ele transmite.
@@ -14,6 +14,9 @@ export interface AssistAccess {
   session: string;
 }
 
+/** Atraso da imagem, em milissegundos: a rede e a espera do vídeo neste computador. Não conta o que o celular leva para capturar. */
+export interface Quality { delay: number; level: "boa" | "média" | "ruim" }
+
 export interface MirrorState {
   phase: MirrorPhase;
   /** Código do QR. Só existe enquanto ainda pode ser lido. */
@@ -25,6 +28,9 @@ export interface MirrorState {
   pictured: boolean;
   /** Comandos pelo computador: nulo se o aplicativo do celular só mostra a tela, falso enquanto a pessoa não os liga nele. */
   control: boolean | null;
+  /** O campo selecionado no celular; nulo se não há nenhum, e ausente se o celular não diz. */
+  field?: PhoneField | null;
+  quality: Quality | null;
   /** O proprietário ligou a assistência do Claude no servidor. */
   assistAvailable: boolean;
   /** Preenchido só enquanto a pessoa autoriza o Claude no celular. */
@@ -33,7 +39,7 @@ export interface MirrorState {
 }
 
 export const MIRROR_START: MirrorState = {
-  phase: "preparing", code: null, verifyCode: null, stream: null, pictured: false, control: null, assistAvailable: false, assist: null, endReason: null,
+  phase: "preparing", code: null, verifyCode: null, stream: null, pictured: false, control: null, quality: null, assistAvailable: false, assist: null, endReason: null,
 };
 
 export const MIRROR_APP_ID = "br.com.plantayraiz.espelho";
@@ -106,22 +112,42 @@ export interface MirrorDeps {
 const REAL: MirrorDeps = {
   async rpc(name, args) {
     // As funções ainda não estão em types.ts, que é gerado e não deve ser editado à mão.
-    const { data, error } = await (supabase as unknown as SupabaseClient).rpc(name, args);
+    // Um pedido feito numa rede que caiu ficaria preso, sem deixar o seguinte sair quando ela volta.
+    const { data, error } = await (supabase as unknown as SupabaseClient).rpc(name, args).abortSignal(AbortSignal.timeout(REQUEST_LIMIT_MS));
     if (error) throw error;
     return data;
   },
   createPeer: config => new RTCPeerConnection(config),
 };
 
+const REQUEST_LIMIT_MS = 8_000;
 const PAIRING_POLL_MS = 1_000;
 const LIVE_POLL_MS = 4_000;
-const SILENCE_LIMIT_MS = 25_000;
-const RECONNECT_LIMIT_MS = 25_000;
+/** Quanto se espera a rede voltar, sem outro QR Code. O servidor também tem o limite dele, e vale o menor. */
+const SILENCE_LIMIT_MS = 120_000;
+const RECONNECT_LIMIT_MS = 120_000;
+/** Conectado, mas com a imagem parada, já não é a rede. */
+const FROZEN_LIMIT_MS = 25_000;
 /** Com a tela parada, o celular repete a imagem a cada segundo. */
 const STILL_LIMIT_MS = 5_000;
+const QUALITY_MS = 3_000;
 const CANDIDATE_BATCH_MS = 200;
 const MAX_CANDIDATES = 20;
 const GOODBYE_MS = 300;
+
+/** Contadores do vídeo que o navegador soma desde o começo (RTCInboundRtpStreamStats). */
+const COUNTERS = ["packetsReceived", "packetsLost", "jitterBufferDelay", "jitterBufferEmittedCount", "totalDecodeTime", "framesDecoded"] as const;
+type Sample = { at: number } & Record<(typeof COUNTERS)[number], number>;
+
+/** Como a imagem chegou entre duas medidas. `roundTrip` é a ida e volta na rede, em segundos. */
+function qualityBetween(before: Sample, now: Sample, roundTrip: number): Quality {
+  const grew = (name: (typeof COUNTERS)[number]) => now[name] - before[name];
+  const each = (total: number, count: number) => (count > 0 ? total / count : 0);
+  const waited = each(grew("jitterBufferDelay"), grew("jitterBufferEmittedCount")) + each(grew("totalDecodeTime"), grew("framesDecoded"));
+  const lost = each(grew("packetsLost"), grew("packetsLost") + grew("packetsReceived"));
+  const delay = Math.round(1_000 * (roundTrip / 2 + waited));
+  return { delay, level: delay <= 250 && lost <= 0.02 ? "boa" : delay <= 600 && lost <= 0.08 ? "média" : "ruim" };
+}
 
 /** Uma sessão, do QR Code ao fim. Não se reutiliza: terminou, só com outro QR Code. */
 export class MirrorHost {
@@ -136,7 +162,8 @@ export class MirrorHost {
   private liveSince = 0;
   private frames = 0;
   private lastFrameAt = 0;
-  private readonly control = new ControlLine(message => this.say(message), control => this.update({ control }));
+  private sample: Sample | null = null;
+  private readonly control = new ControlLine(message => this.say(message), news => this.update(news));
   private candidates: RTCIceCandidateInit[] = [];
   private outbox: { kind: "answer" | "ice"; payload: unknown }[] = [];
   private flushing = false;
@@ -162,6 +189,11 @@ export class MirrorHost {
     this.update({ phase: "waiting", code: reply.code, verifyCode: reply.verify_code });
     this.watchTimer = setInterval(() => this.watch(), 1_000);
     void this.poll();
+  }
+
+  /** A internet deste computador voltou: não espera a vez da próxima consulta. */
+  hurry(): void {
+    if (this.session) void this.poll();
   }
 
   /** Pede uma ação ao celular e espera a resposta dele. */
@@ -246,6 +278,7 @@ export class MirrorHost {
       if (pc.connectionState === "connected") {
         this.downSince = null;
         this.liveSince = Date.now();
+        this.sample = null;
         this.update({ phase: "live" });
       } else if (["disconnected", "failed"].includes(pc.connectionState) && this.state.phase === "live") {
         this.downSince = Date.now();
@@ -283,22 +316,36 @@ export class MirrorHost {
   /** Nada fica ativo em silêncio: sem servidor, sem o celular ou com a imagem parada, encerra sozinho. */
   private watch(): void {
     const now = Date.now();
-    const frozen = this.frames > 0 && this.state.phase === "live" && now - Math.max(this.lastFrameAt, this.liveSince) > RECONNECT_LIMIT_MS;
+    const frozen = this.frames > 0 && this.state.phase === "live" && now - Math.max(this.lastFrameAt, this.liveSince) > FROZEN_LIMIT_MS;
     if (frozen || now - this.lastContact > SILENCE_LIMIT_MS || (this.downSince !== null && now - this.downSince > RECONNECT_LIMIT_MS)) {
       return this.finish("connection_lost", true);
     }
-    void this.countFrames();
+    void this.measure();
   }
 
-  private async countFrames(): Promise<void> {
+  private async measure(): Promise<void> {
     const report = await this.pc?.getStats().catch(() => null);
-    report?.forEach(entry => {
-      if (entry.type !== "inbound-rtp" || !(entry.framesDecoded > this.frames)) return;
-      this.frames = entry.framesDecoded;
-      this.lastFrameAt = Date.now();
-    });
-    const pictured = Date.now() - this.lastFrameAt < STILL_LIMIT_MS;
+    if (!report) return;
+    const entries: RTCStats[] = [];
+    report.forEach(entry => entries.push(entry));
+    const find = <T,>(type: RTCStatsType, wanted: (entry: T) => unknown = () => true) => entries.find(entry => entry.type === type && wanted(entry as T)) as T | undefined;
+    const video = find<RTCInboundRtpStreamStats>("inbound-rtp");
+    const now = Date.now();
+    if (video && (video.framesDecoded ?? 0) > this.frames) {
+      this.frames = video.framesDecoded!;
+      this.lastFrameAt = now;
+    }
+    const pictured = now - this.lastFrameAt < STILL_LIMIT_MS;
     if (pictured !== this.state.pictured) this.update({ pictured });
+
+    if (!video || (this.sample && now - this.sample.at < QUALITY_MS)) return;
+    const counted = video as unknown as Record<string, number | undefined>;
+    const sample = Object.fromEntries([["at", now], ...COUNTERS.map(name => [name, counted[name] ?? 0])]) as Sample;
+    // Depois de trocar de rede sobram caminhos antigos: vale o que está em uso.
+    const inUse = find<RTCTransportStats>("transport")?.selectedCandidatePairId;
+    const route = find<RTCIceCandidatePairStats>("candidate-pair", pair => (inUse ? pair.id === inUse : pair.nominated && pair.state === "succeeded"));
+    if (this.sample && route?.currentRoundTripTime !== undefined) this.update({ quality: qualityBetween(this.sample, sample, route.currentRoundTripTime) });
+    this.sample = sample;
   }
 
   /** Fala direto com o celular, sem passar pelo servidor. */
@@ -324,7 +371,7 @@ export class MirrorHost {
     this.state.stream?.getTracks().forEach(track => track.stop());
     // A oferta chegou, mas a conexão nunca abriu: não foi uma queda, foi a rede entre os dois. A página diz o que fazer.
     const endReason = reason === "connection_lost" && this.pc && !this.liveSince ? "no_route" : reason;
-    this.state = { ...this.state, phase: "ended", stream: null, pictured: false, control: null, code: null, assist: null, endReason };
+    this.state = { ...this.state, phase: "ended", stream: null, pictured: false, control: null, field: undefined, quality: null, code: null, assist: null, endReason };
     this.onState(this.state);
     this.control.close();
     clearTimeout(this.pollTimer);
@@ -332,7 +379,8 @@ export class MirrorHost {
     this.say({ t: "bye", reason });
     const pc = this.pc;
     if (pc) setTimeout(() => pc.close(), GOODBYE_MS);
-    if (tellServer && this.session) void this.tell(this.session, reason);
+    // Que a tela apagou, só o celular conta e só a página mostra: o servidor guarda o motivo geral.
+    if (tellServer && this.session) void this.tell(this.session, reason === "screen_off" ? "capture_revoked" : reason);
   }
 
   private async tell(session: string, reason: string): Promise<void> {
@@ -344,6 +392,6 @@ export class MirrorHost {
         await new Promise(resolve => setTimeout(resolve, 1_000));
       }
     }
-    // Se nada chegar, o servidor encerra em 30 segundos sem notícia deste computador.
+    // Se nada chegar, o servidor encerra sozinho depois de um tempo sem notícia deste computador.
   }
 }

@@ -1,129 +1,152 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    android:fitsSystemWindows="true">
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:padding="24dp">
-
-        <ImageView
-            android:layout_width="96dp"
-            android:layout_height="96dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/verdinho" />
-
-        <TextView
-            android:id="@+id/titulo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:accessibilityHeading="true"
-            android:accessibilityLiveRegion="polite"
-            android:gravity="center"
-            android:textColor="@color/texto"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/numero"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:fontFamily="monospace"
-            android:letterSpacing="0.2"
-            android:textColor="@color/marca"
-            android:textSize="48sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/texto"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:lineSpacingExtra="4dp"
-            android:textColor="@color/texto"
-            android:textSize="17sp" />
-
-        <TextView
-            android:id="@+id/aviso"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@color/cartao"
-            android:lineSpacingExtra="4dp"
-            android:padding="16dp"
-            android:text="@string/aviso_tela"
-            android:textColor="@color/texto_suave"
-            android:textSize="15sp" />
-
-        <!-- saveEnabled="false" nas chaves: o estado vem sempre da sessão. A cópia que o Android guarda para recriar a
-             tela poderia religar uma autorização que já foi retirada. -->
-        <CheckBox
-            android:id="@+id/manter_acesa"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:minHeight="48dp"
-            android:saveEnabled="false"
-            android:text="@string/manter_acesa"
-            android:textColor="@color/texto"
-            android:textSize="15sp" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
         <LinearLayout
-            android:id="@+id/claude_bloco"
+            android:id="@+id/conteudo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:background="@color/cartao"
+            android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingHorizontal="24dp"
+            android:paddingVertical="12dp">
 
-            <Switch
-                android:id="@+id/claude"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:saveEnabled="false"
-                android:text="@string/claude_chave"
-                android:textColor="@color/texto"
-                android:textSize="16sp" />
+            <ImageView
+                android:id="@+id/icone"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/verdinho" />
 
             <TextView
+                android:id="@+id/titulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:accessibilityHeading="true"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center"
+                android:textColor="@color/texto"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/numero"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="monospace"
+                android:letterSpacing="0.2"
+                android:textColor="@color/marca"
+                android:textSize="48sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/texto"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:lineSpacingExtra="3dp"
-                android:text="@string/claude_texto"
-                android:textColor="@color/texto_suave"
-                android:textSize="14sp" />
-        </LinearLayout>
+                android:lineSpacingExtra="4dp"
+                android:textColor="@color/texto"
+                android:textSize="17sp" />
 
-        <!-- Vazio no aplicativo distribuído: veja Remote.kt. -->
-        <FrameLayout
-            android:id="@+id/comandos_lugar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:visibility="gone" />
+            <TextView
+                android:id="@+id/aviso"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@color/cartao"
+                android:lineSpacingExtra="4dp"
+                android:padding="12dp"
+                android:textColor="@color/texto_suave"
+                android:textSize="15sp" />
+
+            <!-- saveEnabled="false" nas chaves: o estado vem sempre da sessão. A cópia que o Android guarda para recriar a
+                 tela poderia religar uma autorização que já foi retirada. -->
+            <CheckBox
+                android:id="@+id/manter_acesa"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="48dp"
+                android:saveEnabled="false"
+                android:text="@string/manter_acesa"
+                android:textColor="@color/texto"
+                android:textSize="15sp" />
+
+            <LinearLayout
+                android:id="@+id/claude_bloco"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@color/cartao"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <Switch
+                    android:id="@+id/claude"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false"
+                    android:text="@string/claude_chave"
+                    android:textColor="@color/texto"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingExtra="3dp"
+                    android:text="@string/claude_texto"
+                    android:textColor="@color/texto_suave"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Vazio no aplicativo distribuído: veja Remote.kt. -->
+            <FrameLayout
+                android:id="@+id/comandos_lugar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Sempre à vista, seja qual for o tamanho da tela ou da letra: autorizar e encerrar não podem depender de rolar. -->
+    <LinearLayout
+        android:id="@+id/acoes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingBottom="12dp">
 
         <Button
             android:id="@+id/principal"
             style="@style/Botao"
-            android:layout_marginTop="24dp"
             android:backgroundTint="@color/marca"
             android:textColor="@color/fundo" />
+
+        <Button
+            android:id="@+id/outro"
+            style="@style/Botao"
+            android:backgroundTint="@color/cartao"
+            android:textColor="@color/texto" />
 
         <!-- Encerrar e recusar valem mesmo com outra janela por cima; autorizar, não (estilo Botao). -->
         <Button
             android:id="@+id/encerrar"
             style="@style/Botao"
-            android:layout_marginTop="24dp"
             android:backgroundTint="@color/perigo"
             android:filterTouchesWhenObscured="false"
             android:textColor="@color/fundo" />
@@ -135,4 +158,4 @@
             android:filterTouchesWhenObscured="false"
             android:textColor="@color/texto" />
     </LinearLayout>
-</ScrollView>
+</LinearLayout>

@@ -5,31 +5,58 @@
  * navegador clica como a pessoa, e daqui não dá para distinguir: por isso o que é sensível se decide no celular.
  */
 export type Order =
-  /** `sure` é o nome do botão que a pessoa confirmou depois de o celular perguntar; `again`, o segundo clique de um clique duplo. */
-  | { do: "tap"; x: number; y: number; hold?: true; again?: true; sure?: string }
+  /**
+   * `twice` são dois toques seguidos; `again`, o segundo clique de um clique duplo; `sure` vem da pergunta do celular que a
+   * pessoa respondeu aqui.
+   */
+  | { do: "tap"; x: number; y: number; hold?: true; twice?: true; again?: true; sure?: string }
   | { do: "swipe"; x: number; y: number; toX: number; toY: number; ms: number }
-  | { do: "type"; text: string }
-  | { do: "key"; key: "erase" | "enter" }
-  | { do: "go"; to: "back" | "home" | "recents" };
+  /** Sem `into`, o texto entra no cursor; com ele, depois de tudo que já está no campo ou no lugar de tudo. */
+  | { do: "type"; text: string; into?: "end" | "all" }
+  | { do: "key"; key: "erase" | "word" | "clear" | "line" | "enter" }
+  | { do: "go"; to: "back" | "home" | "recents" | "notifications" | "lock" };
 
 export type OrderResult =
   // Respostas do celular.
-  | "done" | "failed" | "invalid" | "replay" | "expired" | "turned" | "sensitive" | "busy" | "cancelled" | "off"
-  /** Enviar, excluir, confirmar e afins: falta a pessoa confirmar este botão, pelo nome. */
-  | { ask: string }
-  /** O mesmo, com a confirmação reservada ao dedo dela: o celular já está perguntando. */
+  | "done" | "failed" | "invalid" | "replay" | "expired" | "turned" | "sensitive" | "button" | "oneline" | "busy" | "cancelled" | "off"
+  /** Enviar, ligar, excluir, confirmar e afins: falta a pessoa responder. */
+  | { ask: Question }
+  /** O mesmo, com a confirmação reservada ao dedo dela: o celular já está perguntando por este botão. */
   | { finger: string }
   /** O celular não respondeu: não dá para saber se executou. */
   | "silent"
   /** Sem imagem ao vivo nada é enviado: seria comandar às cegas. */
   | "blind";
 
+/** O que a pessoa precisa ler antes de responder, como o celular leu na tela dele. */
+export interface Question {
+  /** O que o botão faz: envia a alguém, liga ou muda alguma coisa. */
+  kind: "send" | "call" | "change";
+  /** O nome do botão. */
+  label: string;
+  app: string;
+  /** Com quem é a conversa, se `chat`; senão, o título da tela. Vazio quando não dá para saber. */
+  title: string;
+  chat: boolean;
+  /** O que está escrito no campo. */
+  text: string;
+  /** O texto é maior do que o que veio. */
+  more: boolean;
+  /** Volta na resposta. Vale para um toque só, e só se nada do que está acima tiver mudado na tela. */
+  sure: string;
+}
+
+/** O campo de texto selecionado no celular. Em campo de senha ou de código, `secret`, o celular não manda o que está escrito. */
+export interface PhoneField { hint: string; text: string; more: boolean; lines: boolean; secret: boolean }
+
 export interface PictureSize { width: number; height: number }
 type Box = { left: number; top: number } & PictureSize;
 interface Point { x: number; y: number }
 interface Moment extends Point { at: number }
 
-export const MAX_TYPED = 200;
+export const MAX_TYPED = 500;
+/** De uma vez, em partes. */
+export const MAX_PASTED = 5_000;
 /** No celular, um comando vale por 3 segundos e tem mais 3 para executar. */
 const ANSWER_LIMIT_MS = 8_000;
 /** Depois de um giro, o vídeo ainda mostra por um instante a tela de antes. */
@@ -70,6 +97,83 @@ export function orderFromWheel(at: Point, roll: Point, box: Box, picture: Pictur
   return { do: "swipe", x, y, toX: clamp(x - roll.x / width, 0.05, 0.95), toY: clamp(y - roll.y / height, 0.1, 0.9), ms: WHEEL_MS };
 }
 
+/** O texto em partes que o celular aceita, sem o que ele recusaria e sem cortar um emoji ao meio. */
+export const typedParts = (text: string): string[] =>
+  text.replace(/\r\n?/g, "\n").replace(/\t/g, " ").replace(/(?!\n)\p{Cc}/gu, "").match(new RegExp(`[^]{1,${MAX_TYPED}}(?![\\udc00-\\udfff])`, "g")) ?? [];
+
+/** Tecla de apagar segurada: o que passar disto enquanto o celular responde se perde. */
+const MAX_WAITING_KEYS = 8;
+/** Um clique que esperou mais que isto foi feito olhando para outra tela. */
+const LATE_MS = 3_000;
+const isTyping = ({ do: action }: Order) => action === "type" || action === "key";
+
+interface Waiting { order: Order; picture?: PictureSize; quiet: boolean; at: number; answer: (result: OrderResult) => void; done: Promise<OrderResult> }
+
+/**
+ * A fila de saída: um comando por vez, na ordem em que a pessoa fez. Quem escreve depressa e já clica em enviar não vê a
+ * pergunta antes de as últimas letras chegarem ao celular. `quiet` é o que vem do teclado e da rodinha, muitos em seguida.
+ */
+export class OrderLine {
+  private waiting: Waiting[] = [];
+  private busy = false;
+
+  constructor(private readonly run: (order: Order, picture: PictureSize | undefined, quiet: boolean, late: boolean) => Promise<OrderResult>) {}
+
+  push(order: Order, picture?: PictureSize, quiet = false): Promise<OrderResult> {
+    const last = this.waiting.at(-1);
+    // O que se escreve enquanto o celular responde vai junto no envio seguinte.
+    if (quiet && order.do === "type" && last?.quiet && last.order.do === "type" && last.order.text.length + order.text.length <= MAX_TYPED) {
+      last.order = { ...last.order, text: last.order.text + order.text };
+      return last.done;
+    }
+    if (quiet && order.do === "key" && this.waiting.length >= MAX_WAITING_KEYS) return Promise.resolve("busy");
+    let answer: Waiting["answer"] = () => {};
+    const done = new Promise<OrderResult>(resolve => { answer = resolve; });
+    this.waiting.push({ order, picture, quiet, at: Date.now(), answer, done });
+    void this.work();
+    return done;
+  }
+
+  /** Nada do que esperava é enviado. */
+  clear(): void {
+    this.waiting.splice(0).forEach(item => item.answer("cancelled"));
+  }
+
+  private async work(): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    for (let next = this.waiting.shift(); next; next = this.waiting.shift()) {
+      const { order, picture, quiet, at, answer } = next;
+      const result = await this.run(order, picture, quiet, !isTyping(order) && Date.now() - at > LATE_MS);
+      answer(result);
+      // Sem uma parte, o resto do texto não faria sentido.
+      if (isTyping(order) && result !== "done") while (this.waiting[0] && isTyping(this.waiting[0].order)) this.waiting.shift()!.answer("cancelled");
+    }
+    this.busy = false;
+  }
+}
+
+const words = (value: unknown) => (typeof value === "string" ? value : "");
+
+const questionIn = (message: Record<string, unknown>): Question => ({
+  kind: message.kind === "send" || message.kind === "call" ? message.kind : "change",
+  label: words(message.label),
+  app: words(message.app),
+  title: words(message.title),
+  chat: message.chat === true,
+  text: words(message.text),
+  more: message.more === true,
+  // A versão 2.1 do aplicativo só diz o nome do botão, e é por ele que reconhece a resposta.
+  sure: words(message.sure) || words(message.label),
+});
+
+export interface PhoneNews {
+  /** A chave de comandos do celular. */
+  control?: boolean;
+  /** Nulo: nenhum campo selecionado. Indefinido: o celular não diz. */
+  field?: PhoneField | null;
+}
+
 /** Conversa com o porteiro do celular pelo canal cifrado da transmissão. */
 export class ControlLine {
   private grant: { session: unknown; epoch: unknown; geometry: unknown } | null = null;
@@ -79,13 +183,17 @@ export class ControlLine {
   private seq = 0;
   private readonly waiting = new Map<unknown, (result: OrderResult) => void>();
 
-  constructor(private readonly send: (message: object) => boolean, private readonly onAllowed: (allowed: boolean) => void) {}
+  constructor(private readonly send: (message: object) => boolean, private readonly onNews: (news: PhoneNews) => void) {}
 
   hear(message: Record<string, unknown>): void {
     if (message.t === "tick") this.tick = message.n;
     if (message.t === "ack") {
-      const label = String(message.label);
-      this.waiting.get(message.seq)?.(message.result === "ask" ? { ask: label } : message.result === "finger" ? { finger: label } : message.result as OrderResult);
+      const { result } = message;
+      this.waiting.get(message.seq)?.(result === "ask" ? { ask: questionIn(message) } : result === "finger" ? { finger: words(message.label) } : result as OrderResult);
+    }
+    if (message.t === "field" && this.grant) {
+      const { on, hint, text, more, lines, secret } = message;
+      this.onNews({ field: on === true ? { hint: words(hint), text: words(text), more: more === true, lines: lines === true, secret: secret !== false } : null });
     }
     if (message.t !== "control") return;
     // Também é o primeiro aviso de um aplicativo que aceita comandos, com a chave ainda desligada.
@@ -94,7 +202,7 @@ export class ControlLine {
     this.grant = { session: message.session, epoch: message.epoch, geometry: message.geometry };
     this.screen = { width: Number(message.width), height: Number(message.height) };
     this.tick = message.tick;
-    this.onAllowed(true);
+    this.onNews({ control: true });
   }
 
   /** `picture` é a imagem em que a pessoa mirou. Se a tela girou depois dela, o ponto já é outro e nada é enviado. */
@@ -118,6 +226,6 @@ export class ControlLine {
   close(): void {
     this.grant = null;
     [...this.waiting.values()].forEach(answer => answer("cancelled"));
-    this.onAllowed(false);
+    this.onNews({ control: false, field: undefined });
   }
 }

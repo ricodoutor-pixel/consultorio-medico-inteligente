@@ -9,7 +9,9 @@ import path from "node:path";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pg = createRequire(path.join(process.env.MIRROR_TEST_DEPS || process.cwd(), "package.json"))("pg");
 const ADMIN_URL = process.env.MIRROR_TEST_PG || "postgres://postgres@127.0.0.1:55460/postgres";
-export const MIGRATION = readFileSync(path.join(here, "../../migrations/20261224200000_phone_mirror.sql"), "utf8");
+/** Na ordem em que vão para o banco. */
+export const MIGRATION = ["20261224200000_phone_mirror", "20261227220000_phone_mirror_reconnect"]
+  .map(name => readFileSync(path.join(here, `../../migrations/${name}.sql`), "utf8")).join("\n");
 const STUB = readFileSync(path.join(here, "supabase-stub.sql"), "utf8");
 
 export async function openTestDatabase() {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Link, useLocation } from "react-router-dom";
 import QRCode from "qrcode";
 import { ArrowLeft, Maximize2, Minimize2, ShieldCheck, Smartphone } from "lucide-react";
@@ -10,6 +10,7 @@ import { AimLayer, ConfirmTap, MirrorControl } from "@/components/doctor/MirrorC
 import { ScreenMirrorPanel } from "@/components/doctor/ScreenMirrorPanel";
 import { useCommanding, type SendOrder } from "@/hooks/useCommanding";
 import { useFullScreen } from "@/hooks/useFullScreen";
+import { useMirrorShortcuts } from "@/hooks/useMirrorShortcuts";
 import { onAndroid } from "@/lib/android-app";
 import {
   MIRROR_START, MirrorHost, mirrorAppIntent, mirrorCodeOnPhone, mirrorPhoneUrl, mirrorScanIntent, type MirrorPhase, type MirrorState,
@@ -33,6 +34,7 @@ const NO_PICTURE = "Conectado. Esperando a imagem do celular…";
 const END_TEXT: Record<string, string> = {
   computer_stopped: "Você encerrou a transmissão.",
   phone_stopped: "A transmissão foi encerrada no celular.",
+  screen_off: "Tela do celular bloqueada. Quando ela apaga ou é bloqueada, a transmissão acaba. Desbloqueie o celular e gere outro QR Code.",
   capture_revoked: "O Android encerrou a captura. Isso acontece quando a tela do celular apaga ou é bloqueada.",
   permission_denied: "A transmissão não foi autorizada no celular. Nada foi enviado.",
   phone_error: "O celular não conseguiu iniciar a captura da tela.",
@@ -66,8 +68,14 @@ function useMirrorHost(userId: string, signingOut: boolean) {
     host.current = current;
     void current.start();
     const leave = () => current.close();
+    const hurry = () => current.hurry();
     window.addEventListener("pagehide", leave);
-    return () => { window.removeEventListener("pagehide", leave); current.close(); };
+    window.addEventListener("online", hurry);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      window.removeEventListener("online", hurry);
+      current.close();
+    };
   }, [round, userId]);
 
   useEffect(() => { if (signingOut) host.current?.close("signed_out"); }, [signingOut]);
@@ -101,14 +109,16 @@ const SQUARE = { maxWidth: "max(18rem, calc(100dvh - 16rem))" };
 
 function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean }) {
   const { state, stop, renew, order } = useMirrorHost(userId, signingOut);
-  const { phase, stream, pictured, code, verifyCode, endReason } = state;
-  const commanding = useCommanding(state.control === true, order);
+  const { phase, stream, pictured, code, verifyCode, endReason, quality } = state;
+  const commanding = useCommanding(userId, state.control === true, order);
   const [clicked, setClicked] = useState(false);
+  const [zoom, setZoom] = useState(1);
   const video = useRef<HTMLVideoElement>(null);
   const showVideo = stream !== null && (phase === "live" || phase === "reconnecting");
   const live = phase === "live" && pictured;
   const stage = useRef<HTMLDivElement>(null);
   const { full, toggle } = useFullScreen(stage, showVideo);
+  useMirrorShortcuts(live && commanding.on, full, commanding.command, commanding.question?.cancel);
   const square = full ? undefined : SQUARE;
 
   return <div ref={stage} className={`grid ${full ? FULL_LAYOUT : PAGE_LAYOUT}`}>
@@ -124,9 +134,12 @@ function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean 
     </div>
     <section aria-label="Janela de espelhamento" onClick={() => setClicked(showVideo)} style={square} className={`relative mx-auto w-full overflow-hidden rounded-2xl border border-border bg-card [grid-area:janela] ${full ? "" : "aspect-square self-start"}`}>
       {showVideo ? <>
-        <PhoneVideo stream={stream} video={video} stale={!live} />
-        {live && commanding.on && <AimLayer video={video} command={commanding.command} />}
-        {live && commanding.on && commanding.question && <ConfirmTap {...commanding.question} />}
+        <Zoomed zoom={zoom}>
+          <PhoneVideo stream={stream} video={video} stale={!live} />
+          {live && commanding.on && <AimLayer video={video} command={commanding.command} />}
+        </Zoomed>
+        {live && quality && <p title="Atraso da rede e do vídeo neste computador" className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/70 px-2 py-1 text-xs text-white">{quality.delay} ms · {quality.level}</p>}
+        {live && commanding.on && commanding.question && <ConfirmTap key={commanding.question.question.sure} {...commanding.question} />}
       </> : <div className="flex h-full overflow-auto p-5">
         <div className="m-auto flex flex-col items-center gap-3 text-center">
           {phase === "waiting" && code && <PairingCode code={code} verifyCode={verifyCode} />}
@@ -146,7 +159,7 @@ function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean 
     </section>
 
     <div className={`space-y-6 [grid-area:lado] ${full ? "overflow-auto" : ""}`}>
-      {showVideo && state.control && <MirrorControl {...commanding} />}
+      {showVideo && state.control && <MirrorControl {...commanding} field={state.field} zoom={zoom} setZoom={setZoom} full={full} />}
       {showVideo && (state.control === false || (state.control === null && clicked)) && <p role="status" className="rounded-2xl border border-border bg-card p-6 text-sm">
         {state.control === null ? VIEW_ONLY : KEY_OFF}
       </p>}
@@ -168,6 +181,24 @@ function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean 
         </div>}
       </aside>}
     </div>
+  </div>;
+}
+
+/** Com zoom, a imagem fica maior que a janela e rola dentro dela, sem sair do ponto que estava no meio. */
+function Zoomed({ zoom, children }: { zoom: number; children: ReactNode }) {
+  const view = useRef<HTMLDivElement>(null);
+  const before = useRef(zoom);
+  useLayoutEffect(() => {
+    const { current: element } = view;
+    const grew = zoom / before.current;
+    before.current = zoom;
+    if (!element || grew === 1) return;
+    element.scrollLeft = (element.scrollLeft + element.clientWidth / 2) * grew - element.clientWidth / 2;
+    element.scrollTop = (element.scrollTop + element.clientHeight / 2) * grew - element.clientHeight / 2;
+  }, [zoom]);
+  const side = `${zoom * 100}%`;
+  return <div ref={view} className={`absolute inset-0 ${zoom > 1 ? "overflow-auto" : "overflow-hidden"}`}>
+    <div className="relative" style={{ width: side, height: side }}>{children}</div>
   </div>;
 }
 

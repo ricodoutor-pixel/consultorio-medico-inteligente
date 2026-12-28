@@ -41,7 +41,7 @@
     <string name="ao_vivo_titulo">Transmitindo a tela</string>
     <string name="ao_vivo_texto">O computador da conta %1$s está vendo este celular. Você pode abrir outros aplicativos. Para parar, use “Encerrar” aqui ou na notificação.</string>
     <string name="reconectando_titulo">Reconectando…</string>
-    <string name="reconectando_texto">A rede oscilou. Se não voltar em alguns segundos, a transmissão termina sozinha.</string>
+    <string name="reconectando_texto">A rede oscilou. Quando ela voltar, a imagem continua sem outro QR Code. Se demorar, a transmissão termina sozinha.</string>
     <string name="encerrar">Encerrar</string>
 
     <string name="claude_chave">Permitir que o Claude veja imagens desta tela</string>
@@ -70,4 +70,5 @@
     <string name="notificacao_titulo">Planta y Raiz</string>
     <string name="notificacao_ao_vivo">Sua tela está sendo vista no computador.</string>
     <string name="notificacao_conectando">Conectando ao computador…</string>
+    <string name="notificacao_reconectando">A rede oscilou. Reconectando ao computador…</string>
 </resources>

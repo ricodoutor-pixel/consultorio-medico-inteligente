@@ -16,13 +16,13 @@ class CommandGateTest {
     private var slow = false
     private var finish: Done? = null
 
-    /** Botão que o "Android" só toca depois de confirmado pelo nome. */
-    private var asks: String? = null
+    /** Pergunta que o "Android" faz antes de tocar. */
+    private var asks: Question? = null
 
     private val gate = CommandGate("sessao", { clock }, { "autorizacao-${++authorizations}" }, { said += JSONObject(it.toString()) }) { command, done ->
         executed += command
         if (slow) finish = done
-        else if (asks != null && (command as? Command.Tap)?.sure != asks) done(Ack.ASK, asks)
+        else if (asks != null && (command as? Command.Tap)?.sure != asks?.ticket) done(Ack.ASK, asks)
         else done(Ack.DONE)
     }.apply { turned(Size(576, 1280), 0) }
 
@@ -59,24 +59,68 @@ class CommandGateTest {
         assertEquals("done", send(tap(6) { put("do", "key").put("key", "erase") }))
         assertEquals("done", send(tap(7) { put("do", "key").put("key", "enter") }))
         assertEquals("done", send(tap(8) { put("again", true) }))
+        assertEquals("done", send(tap(9) { put("twice", true) }))
+        assertEquals("done", send(tap(10) { put("do", "type").put("text", "linha 1\nlinha 2 😀").put("into", "end") }))
+        assertEquals("done", send(tap(11) { put("do", "type").put("text", "a".repeat(500)).put("into", "all") }))
         assertEquals(
             listOf(
                 Command.Swipe(0.5, 0.25, 1.0, 0.0, 300), Command.Type("Olá, 1ª consulta"), Command.Go(Command.Place.BACK),
                 Command.Tap(0.5, 0.25, hold = true), Command.Press(Command.Key.ERASE), Command.Press(Command.Key.ENTER),
-                Command.Tap(0.5, 0.25, again = true),
+                Command.Tap(0.5, 0.25, again = true), Command.Tap(0.5, 0.25, twice = true),
+                Command.Type("linha 1\nlinha 2 😀", Command.Into.END), Command.Type("a".repeat(500), Command.Into.ALL),
             ),
             executed.drop(1),
         )
     }
 
-    @Test fun `botao de enviar volta com o nome, e so passa com o mesmo nome`() {
-        asks = "Enviar"
+    @Test fun `as teclas de editar e os botoes do celular`() {
+        gate.open()
+        listOf("erase", "word", "clear", "line", "enter").forEachIndexed { i, key -> assertEquals("done", send(tap(i + 1) { put("do", "key").put("key", key) })) }
+        listOf("back", "home", "recents", "notifications", "lock").forEachIndexed { i, to -> assertEquals("done", send(tap(i + 6) { put("do", "go").put("to", to) })) }
+        assertEquals(Command.Key.entries.map(Command::Press) + Command.Place.entries.map(Command::Go), executed)
+    }
+
+    @Test fun `a pergunta leva o que a pessoa precisa ler, e so passa com a resposta dela`() {
+        asks = Question("Enviar", Question.Kind.SEND, "WhatsApp Business", "Maria", chat = true, text = "a".repeat(1_200), ticket = "bilhete-1")
         gate.open()
         assertEquals("ask", send(tap(1)))
-        assertEquals("Enviar", said.last().getString("label"))
-        assertEquals("ask", send(tap(2) { put("sure", "Excluir") }))
-        assertEquals("done", send(tap(3) { put("sure", "Enviar") }))
-        assertFalse("só a pergunta leva o nome", said.last().has("label"))
+        said.last().run {
+            assertEquals(listOf("Enviar", "send", "WhatsApp Business", "Maria", "bilhete-1"), listOf("label", "kind", "app", "title", "sure").map(::getString))
+            assertTrue(getBoolean("chat"))
+            assertEquals("cabe no aviso, e a página sabe que há mais", 1_000, getString("text").length)
+            assertTrue(getBoolean("more"))
+        }
+        assertEquals("ask", send(tap(2) { put("sure", "bilhete-0") }))
+        assertEquals("done", send(tap(3) { put("sure", "bilhete-1") }))
+        assertFalse("só a pergunta leva o texto", said.last().has("text"))
+    }
+
+    private val fields get() = said.filter { it.getString("t") == "field" }
+
+    @Test fun `o campo selecionado so e contado com a chave ligada, quando muda, e senha nunca vai`() {
+        gate.field(Field("Mensagem", "Olá", lines = true))
+        assertTrue("chave desligada", fields.isEmpty())
+        gate.open()
+        gate.field(null)
+        repeat(3) { gate.field(Field("Mensagem", "", lines = true)) }
+        gate.field(Field("Mensagem", "Olá", lines = true))
+        gate.field(Field("Senha", null, lines = false))
+        assertEquals(listOf(false, true, true, true), fields.map { it.getBoolean("on") })
+        assertEquals(listOf("", "Olá"), fields.slice(1..2).map { it.getString("text") })
+        fields.last().run {
+            assertTrue(getBoolean("secret"))
+            assertFalse(has("text"))
+        }
+        gate.field(Field("Texto", "início " + "a".repeat(1_000), lines = true))
+        fields.last().run {
+            assertEquals("o fim é onde a pessoa está escrevendo", "a".repeat(1_000), getString("text"))
+            assertTrue(getBoolean("more"))
+        }
+        gate.close()
+        gate.open()
+        val before = fields.size
+        gate.field(Field("Mensagem", "Olá", lines = true))
+        assertEquals("ligar de novo conta de novo", before + 1, fields.size)
     }
 
     @Test fun `com a chave desligada nada executa`() {
@@ -135,8 +179,10 @@ class CommandGateTest {
             { put("x", 1.2) }, { put("x", -0.1) }, { put("x", "0.5") }, { remove("y") }, { put("y", JSONObject.NULL) },
             { put("do", "shell").put("text", "rm -rf /") }, { remove("do") }, { put("do", 7) },
             { put("do", "swipe") }, { put("do", "swipe").put("toX", 1).put("toY", 1).put("ms", 60_000) },
-            { put("do", "type") }, { put("do", "type").put("text", "") }, { put("do", "type").put("text", "a".repeat(201)) },
-            { put("do", "type").put("text", "linha\nlinha") }, { put("do", "type").put("text", 1234) },
+            { put("do", "type") }, { put("do", "type").put("text", "") }, { put("do", "type").put("text", "a".repeat(501)) },
+            { put("do", "type").put("text", "coluna\tcoluna") }, { put("do", "type").put("text", 1234) },
+            { put("do", "type").put("text", "a").put("into", "start") }, { put("do", "type").put("text", "a").put("into", JSONObject.NULL) },
+            { put("hold", true).put("twice", true) }, { put("twice", "sim") },
             { put("do", "go").put("to", "power") }, { put("do", "go").put("to", "BACK") }, { remove("tick") }, { put("geometry", "1") },
             { put("hold", false) }, { put("hold", 1) }, { put("sure", "") }, { put("sure", true) }, { put("sure", "a".repeat(61)) },
             { put("do", "key") }, { put("do", "key").put("key", "power") }, { put("do", "key").put("key", 13) },

@@ -27,7 +27,8 @@ interface Peer {
         fun onConnected()
         fun onInterrupted()
         fun onComputerLeft(reason: String)
-        fun onCaptureRevoked()
+        /** [screenOff]: foi porque a tela apagou ou foi bloqueada. */
+        fun onCaptureRevoked(screenOff: Boolean)
         fun onFailure()
     }
 
@@ -59,6 +60,7 @@ class MirrorCore(
     @Volatile private var lastContact = 0L
     @Volatile private var downSince: Long? = null
     @Volatile private var nextRestart = 0L
+    @Volatile private var restarts = 0
 
     // Daqui até o fim do bloco, só a fila usa.
     private var cursor = 0L
@@ -111,8 +113,10 @@ class MirrorCore(
         if (current.phase != Phase.RECONNECTING) return
         if (now - down > RECONNECT_LIMIT_MS) return finish("connection_lost")
         if (now >= nextRestart) {
-            nextRestart = now + RESTART_EVERY_MS
+            nextRestart = now + if (++restarts < QUICK_RESTARTS) RESTART_EVERY_MS else SLOW_RESTART_MS
             later {
+                // Sem internet, a oferta anterior ainda nem saiu: outra não ajudaria, e o servidor limita quantas aceita.
+                if (outbox.any { it.first == "offer" }) return@later scheduleTick(0)
                 // Resposta a uma oferta anterior não serve mais.
                 currentOffer = NO_OFFER
                 peer?.restart()
@@ -133,7 +137,8 @@ class MirrorCore(
             "no_route", "computer_stopped", in FROM_COMPUTER -> "connection_lost"
             else -> reason
         }
-        stopping?.close(told)
+        // Só o computador fica sabendo que foi a tela, para dizer à pessoa; o servidor não conhece este motivo.
+        stopping?.close(if (reason == "screen_off") reason else told)
         val pairing = state.pairing
         val last = synchronized(lock) {
             MirrorState(Phase.ENDED, pairing, endReason = reason).also { state = it }
@@ -143,7 +148,8 @@ class MirrorCore(
     }
 
     override fun onOffer(sdp: String) = later {
-        outbox.removeAll { it.first == "offer" }
+        // O que ainda não saiu é da tentativa anterior, inclusive os caminhos de rede dela.
+        outbox.clear()
         outbox.addLast("offer" to JSONObject().put("sdp", sdp))
         drain()
     }
@@ -165,6 +171,7 @@ class MirrorCore(
 
     override fun onConnected() {
         downSince = null
+        restarts = 0
         update { if (phase == Phase.CONNECTING || phase == Phase.RECONNECTING) copy(phase = Phase.LIVE) else this }
     }
 
@@ -179,7 +186,7 @@ class MirrorCore(
 
     override fun onComputerLeft(reason: String) = finish(if (reason in FROM_COMPUTER) reason else "computer_stopped")
 
-    override fun onCaptureRevoked() = finish("capture_revoked")
+    override fun onCaptureRevoked(screenOff: Boolean) = finish(if (screenOff) "screen_off" else "capture_revoked")
 
     override fun onFailure() = finish("phone_error")
 
@@ -262,18 +269,21 @@ class MirrorCore(
     }
 
     private fun tell(pairing: Pairing, reason: String) {
-        // Se nada disso chegar, o servidor encerra sozinho em 30 segundos sem notícia do celular.
+        // Se nada disso chegar, o servidor encerra sozinho depois de um tempo sem notícia do celular.
         repeat(3) { try { server.end(pairing, reason); return } catch (_: IOException) { } }
     }
 
     companion object {
         const val PAIRING_POLL_MS = 1_000L
         const val LIVE_POLL_MS = 4_000L
-        const val SILENCE_LIMIT_MS = 25_000L
+        /** Quanto se espera a rede voltar. O servidor também tem o limite dele, e vale o menor. */
+        const val SILENCE_LIMIT_MS = 120_000L
         const val CONNECT_LIMIT_MS = 40_000L
-        const val RECONNECT_LIMIT_MS = 25_000L
+        const val RECONNECT_LIMIT_MS = 120_000L
         const val FIRST_RESTART_MS = 2_000L
         const val RESTART_EVERY_MS = 6_000L
+        const val SLOW_RESTART_MS = 15_000L
+        const val QUICK_RESTARTS = 4
         const val CANDIDATE_BATCH_MS = 200L
         const val MAX_CANDIDATES = 20
         private const val NO_OFFER = -1L

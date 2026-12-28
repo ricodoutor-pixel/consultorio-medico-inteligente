@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { mirror, shot, status } from "./page.mjs";
 import { SWITCHING_MS, openPhone } from "./android.mjs";
-import { find, shell, turn } from "./phone.mjs";
+import { find, shell, tap, turn } from "./phone.mjs";
 
 const APP = "br.com.plantayraiz.espelho.controle.debug";
 const SERVICE = `${APP}/br.com.plantayraiz.espelho.ControlService`;
@@ -17,6 +17,10 @@ const setServices = list => shell(list
   ? `settings put secure enabled_accessibility_services '${list}'; settings put secure accessibility_enabled 1`
   : "settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0");
 const withoutOurs = () => setServices(servicesBefore);
+const withOurs = async () => {
+  await setServices([servicesBefore, SERVICE].filter(Boolean).join(":"));
+  await until("serviço ligado", async () => /\bservices:\{[^}]*label=Planta y Raiz: comandos/.test(await shell("dumpsys accessibility")));
+};
 
 before(async () => {
   servicesBefore = (await shell("settings get secure enabled_accessibility_services")).split(":").filter(name => name && name !== "null" && name !== SERVICE).join(":");
@@ -51,6 +55,18 @@ async function onPage(page, { x, y }) {
   return [box.x + box.width / 2 + (x - width / 2) * captured * shown, box.y + box.height / 2 + (y - height / 2) * captured * shown];
 }
 const click = async (page, at) => page.mouse.click(...await onPage(page, at));
+async function drag(page, from, to) {
+  await page.mouse.move(...await onPage(page, from));
+  await page.mouse.down();
+  await page.mouse.move(...await onPage(page, to), { steps: 6 });
+  await page.mouse.up();
+}
+/** Escreve pela caixa do painel. */
+async function write(panel, text, how = "Acrescentar") {
+  await panel.getByRole("radio", { name: how }).click();
+  await panel.getByLabel("Escrever no campo selecionado do celular").fill(text);
+  await panel.getByRole("button", { name: "Escrever", exact: true }).click();
+}
 /** A pergunta que o aplicativo põe sobre a tela, e onde o dedo responde. Nulo quando não há nenhuma. */
 async function question() {
   const windows = (await shell("dumpsys window windows")).split(/^ {2}Window #/m)
@@ -66,10 +82,28 @@ async function question() {
 const finger = ({ x, y }) => shell(`input tap ${Math.round(x)} ${Math.round(y)}`);
 /** O Android mantém a tela acesa porque há uma janela pedindo. */
 const heldAwake = async () => /SCREEN_BRIGHT_WAKE_LOCK\s+'WindowManager\b/.test(await shell("dumpsys power"));
+/** A barra de avisos está aberta? */
+const notificationsOpen = async () => /mCurrentFocus=.*\b(NotificationShade|StatusBar)\b/.test(await shell("dumpsys window"));
 const inFront = async () => (await shell("dumpsys activity activities")).match(/\b(?:topResumedActivity=|mResumedActivity: )ActivityRecord\{\S+ u0 ([\w.]+)\//)?.[1];
 async function openApp() {
   await shell(`am start -W -n ${APP}/br.com.plantayraiz.espelho.MirrorActivity`);
   await sleep(SWITCHING_MS);
+}
+
+/** Botão da tela do espelhamento, pelo despejo do próprio Android. Nulo quando não aparece. Só vale com a tela sem rolar. */
+async function button(id) {
+  const trail = [];
+  for (const line of (await shell(`dumpsys activity ${APP}/br.com.plantayraiz.espelho.MirrorActivity`)).split("\n")) {
+    const view = line.match(/^( *)[\w.$]+\{\w+ (.)\S* \S+ (-?\d+),(-?\d+)-(-?\d+),(-?\d+)([^}]*)\}/);
+    if (!view) continue;
+    const [left, top, right, bottom] = view.slice(3, 7).map(Number);
+    while (trail.length && trail.at(-1).depth >= view[1].length) trail.pop();
+    const { x, y, seen } = trail.at(-1) ?? { x: 0, y: 0, seen: true };
+    const here = { depth: view[1].length, x: x + left, y: y + top, seen: seen && view[2] === "V" };
+    if (new RegExp(`:id/${id}\\b`).test(view[7])) return here.seen ? { x: here.x + (right - left) / 2, y: here.y + (bottom - top) / 2, bottom: here.y + bottom - top } : null;
+    trail.push(here);
+  }
+  return null;
 }
 
 /** Transmissão no ar com as três autorizações, todas no celular: transmitir, o serviço no Android e a chave no aplicativo. */
@@ -88,8 +122,7 @@ async function commanding() {
   await sleep(1_500);
   assert.equal(await panel.count(), 0, "sem o serviço autorizado no Android, a chave não liga");
 
-  await setServices([servicesBefore, SERVICE].filter(Boolean).join(":"));
-  await until("serviço ligado", async () => /\bservices:\{[^}]*label=Planta y Raiz: comandos/.test(await shell("dumpsys accessibility")));
+  await withOurs();
   assert.equal(await panel.count(), 0, "o serviço sozinho não autoriza comandos");
   await pressPhoneSwitch();
   await panel.getByRole("switch", { name: "Comandar pelo computador", checked: true }).waitFor();
@@ -100,8 +133,8 @@ async function commanding() {
 test("toque, deslize, texto e navegação acontecem no Android; o que é sensível, não", async () => {
   const { page, panel } = await commanding();
   // Operar daqui o próprio aplicativo seria o computador autorizando a si mesmo.
-  await page.mouse.click(...await onPage(page, { x: 100, y: 300 }));
-  await status(page, "só pode ser feito com o dedo");
+  await click(page, { x: 100, y: 300 });
+  await status(page, "Faça no celular");
 
   await phone.openTarget();
   await phone.showsTarget(page, true);
@@ -111,7 +144,7 @@ test("toque, deslize, texto e navegação acontecem no Android; o que é sensív
   await shot(page, "controle-1-toque");
   assert.ok(await heldAwake(), "com outro aplicativo na frente, a tela não apaga");
   await click(page, await spot("Pagar agora"));
-  await status(page, "só pode ser feito com o dedo");
+  await status(page, "Faça no celular");
   assert.equal(await count("Pagamentos"), 0);
   await click(page, { x: 60, y: 500 });
   await until("um toque no fundo", async () => await count("Toques no fundo") === 1);
@@ -123,25 +156,43 @@ test("toque, deslize, texto e navegação acontecem no Android; o que é sensív
   await page.mouse.up();
   await until("deslize para cima", async () => (await phone.target()).some(({ text }) => text === "Deslizes: 1 cima"));
 
-  const write = async text => {
-    await panel.getByLabel("Escrever no campo selecionado do celular").fill(text);
-    await panel.getByRole("button", { name: "Escrever" }).click();
-  };
   await click(page, await spot("Campo comum"));
   await status(page, "Feito no celular");
-  await write("Olá, teste 1");
+  await write(panel, "Olá, teste 1");
   await until("texto no campo", async () => await written("Campo comum") === "Olá, teste 1");
+  await panel.getByRole("button", { name: "Nova linha" }).click();
+  await status(page, "só tem uma linha");
   await shot(page, "controle-2-texto");
 
   await phone.openTarget({ password: true });
   await click(page, await spot("Senha"));
   await status(page, "Feito no celular");
-  await write("segredo");
-  await status(page, "só pode ser feito com o dedo");
+  const field = panel.getByRole("group", { name: "Campo selecionado no celular" });
+  await field.getByText("••••", { exact: true }).waitFor();
+  await write(panel, "segredo");
+  await status(page, "Faça no celular");
   assert.equal(await written("Senha"), "");
+  // O que a pessoa digita nele, no celular, também não chega à página.
+  await shell("input text abc");
+  await until("senha digitada no celular", async () => (await written("Senha")).length === 3);
+  await sleep(2_000);
+  assert.match(await field.innerText(), /Senha\s+••••$/);
 
+  // Um aplicativo travado não segura o resto: o toque nele envelhece e não acontece depois, e sair dele é na hora.
+  await phone.openTarget({ hang: true });
+  const [add, hang] = [await spot("Somar"), await spot("Travar")];
+  await click(page, hang);
+  await sleep(1_500);
+  await click(page, add);
+  await status(page, "demorou demais");
+  assert.equal(await count("Somas"), 0);
+  await click(page, hang);
+  await sleep(1_500);
+  const since = Date.now();
   await panel.getByRole("button", { name: "Início" }).click();
   await until("tela inicial", async () => !(await inFront()).startsWith("br.com.plantayraiz."));
+  console.log(`  Início, com o aplicativo travado: ${Date.now() - since} ms`);
+  assert.ok(Date.now() - since < 3_000, "a tela inicial esperou o aplicativo voltar a responder");
   assert.deepEqual(page.errors, []);
   await page.getByRole("button", { name: "Encerrar transmissão" }).click();
   await phone.stopped();
@@ -176,10 +227,7 @@ test("dois cliques abrem um aplicativo, sem tocar no que aparece dentro dele, e 
   await panel.getByRole("button", { name: "Início" }).click();
   await until("tela inicial", async () => await inFront() === home);
   await sleep(SWITCHING_MS);
-  await page.mouse.move(...await onPage(page, low));
-  await page.mouse.down();
-  await page.mouse.move(...await onPage(page, high), { steps: 6 });
-  await page.mouse.up();
+  await drag(page, low, high);
   await sleep(SWITCHING_MS);
   await shot(page, "controle-5-aplicativos");
   await twice(icon);
@@ -192,9 +240,10 @@ test("dois cliques abrem um aplicativo, sem tocar no que aparece dentro dele, e 
   await page.context().close();
 });
 
-test("enviar espera o dedo da pessoa no celular; se ela preferir, a confirmação é no computador", async () => {
+test("se a pessoa preferir, quem confirma é o dedo dela, no celular", async () => {
   const { page, option } = await commanding();
-  assert.equal(option.checked, true, "de fábrica, quem confirma é o dedo");
+  assert.equal(option.checked, false, "de fábrica, a confirmação é no computador");
+  await finger(option);
   await phone.openTarget();
   await phone.showsTarget(page, true);
   const send = async () => {
@@ -208,7 +257,7 @@ test("enviar espera o dedo da pessoa no celular; se ela preferir, a confirmaçã
   await phone.phoneShot("controle-3-pergunta");
   await shot(page, "controle-3-dedo");
   await click(page, yes);
-  await status(page, "só pode ser feito com o dedo");
+  await status(page, "Faça no celular");
   assert.ok(await question(), "a pergunta não é para o computador, e continua lá");
   assert.equal(await count("Envios"), 0);
   await finger(yes);
@@ -227,24 +276,173 @@ test("enviar espera o dedo da pessoa no celular; se ela preferir, a confirmaçã
   assert.equal(await count("Envios"), 1);
   await page.context().close();
 
-  // Sem a opção, a pergunta é na página: serve a quem está no computador, com o celular longe.
+  // A escolha fica guardada; desfeita, a pergunta volta a ser na página.
   const again = await commanding();
+  assert.equal(again.option.checked, true);
   await finger(again.option);
   await phone.openTarget();
   await phone.showsTarget(again.page, true);
-  const dialog = again.page.getByRole("alertdialog", { name: "Confirmar o toque" });
   await click(again.page, await spot("Enviar"));
-  await dialog.getByText("No celular, este botão é Enviar. Tocar nele?").waitFor();
-  await shot(again.page, "controle-3-confirmar");
+  const dialog = again.page.getByRole("alertdialog", { name: "Tocar em “Enviar”?" });
+  await dialog.getByText("Não há texto escrito.").waitFor();
   assert.equal(await question(), null);
   assert.equal(await count("Envios"), 0, "nada é enviado antes da confirmação");
   await dialog.getByRole("button", { name: "Sim, tocar" }).click();
   await until("um envio, depois da confirmação", async () => await count("Envios") === 1);
-  await openApp();
-  await finger(again.option);
   await again.page.getByRole("button", { name: "Encerrar transmissão" }).click();
   await phone.stopped();
   await again.page.context().close();
+});
+
+test("conversa: a dica não entra no texto, o texto se edita daqui, e cada envio espera uma confirmação", async () => {
+  const { page, panel } = await commanding();
+  await phone.openTarget({ chat: true });
+  await phone.showsThePhone(page, "conversa");
+  const field = panel.getByRole("group", { name: "Campo selecionado no celular" });
+  /** O campo do celular e a cópia que a página mostra dele. */
+  const reads = async text => {
+    await until(`campo com “${text}”`, async () => await written("Mensagem") === text.replace(/\n/g, "\\n"));
+    await until(`página com “${text}”`, async () => (await field.locator("p").last().innerText()).trimEnd() === (text.trimEnd() || "Vazio"));
+  };
+  const edit = async (name, text) => {
+    await panel.getByRole("button", { name }).click();
+    await reads(text);
+  };
+  await click(page, await spot("Mensagem"));
+  await sleep(SWITCHING_MS);
+  await reads("");
+  await write(panel, "Olá");
+  await reads("Olá");
+  await write(panel, " 😀 ação");
+  await reads("Olá 😀 ação");
+  await edit("Apagar última letra", "Olá 😀 açã");
+  await edit("Apagar última palavra", "Olá 😀 ");
+  await edit("Apagar última letra", "Olá 😀");
+  await edit("Apagar última letra", "Olá ");
+  await edit("Nova linha", "Olá \n");
+  await edit("Limpar campo", "");
+  await write(panel, "Olá de novo");
+  await reads("Olá de novo");
+  await shot(page, "controle-6-editar");
+  const contacts = Array.from({ length: 100 }, (_, i) => `Pessoa de Teste ${i + 1}: (11) 90000-${String(i).padStart(4, "0")}`).join("\n");
+  const from = Date.now();
+  await write(panel, contacts, "Substituir");
+  await until("lista de 100 contatos inteira no campo", async () => await written("Mensagem") === contacts.replace(/\n/g, "\\n"));
+  console.log(`  ${contacts.length} letras escritas em ${((Date.now() - from) / 1_000).toFixed(1)} s`);
+  await write(panel, "Bom dia!\nTudo bem?", "Substituir");
+  await reads("Bom dia!\nTudo bem?");
+
+  const dialog = page.getByRole("alertdialog", { name: "Enviar esta mensagem para Maria de Teste?" });
+  const ask = async text => {
+    await click(page, await spot("Enviar"));
+    await dialog.getByText(text, { exact: true }).waitFor();
+  };
+  await ask("Bom dia! Tudo bem?");
+  await shot(page, "controle-6-enviar");
+  await dialog.getByText("Alvo de teste", { exact: true }).waitFor();
+  await dialog.getByRole("button", { name: "Cancelar" }).click();
+  await dialog.waitFor({ state: "detached" });
+  await sleep(1_000);
+  assert.equal(await count("Enviadas"), 0, "cancelar não envia");
+  // A pessoa mexe no texto, no celular, com a pergunta aberta: aquela resposta já não vale para o texto novo.
+  await ask("Bom dia! Tudo bem?");
+  await shell("input text X");
+  await until("texto mudado no celular", async () => (await written("Mensagem")).endsWith("X"));
+  await dialog.getByRole("button", { name: "Enviar" }).click();
+  await dialog.getByText("Bom dia! Tudo bem?X", { exact: true }).waitFor();
+  assert.equal(await count("Enviadas"), 0, "nada é enviado sem que se leia o texto certo");
+  await dialog.getByRole("button", { name: "Enviar" }).click();
+  await until("uma confirmação, uma mensagem", async () => await count("Enviadas") === 1);
+  await spot("Bom dia!\\nTudo bem?X");
+  await reads("");
+  await write(panel, "Outra");
+  await reads("Outra");
+  await ask("Outra");
+  await dialog.getByRole("button", { name: "Cancelar" }).click();
+  assert.equal(await count("Enviadas"), 1, "a confirmação de uma não serve para a seguinte");
+
+  await click(page, await spot("Ligação de voz"));
+  const call = page.getByRole("alertdialog", { name: "Tocar em “Ligação de voz”?" });
+  await call.getByText("Maria de Teste", { exact: true }).waitFor();
+  assert.equal(await count("Ligações"), 0);
+  await call.getByRole("button", { name: "Sim, tocar" }).click();
+  await until("uma ligação, depois da confirmação", async () => await count("Ligações") === 1);
+
+  await panel.getByText("Registro do que você confirmou").click();
+  const lines = await panel.getByRole("list", { name: "Registro" }).getByRole("listitem").allInnerTexts();
+  assert.deepEqual(lines.map(line => line.split(" · ").slice(1).join(" · ")), ["ligação · confirmado", "mensagem · cancelado", "mensagem · enviado", "mensagem · cancelado"].map(line => `Alvo de teste · ${line}`));
+  assert.deepEqual(page.errors, []);
+  await page.getByRole("button", { name: "Encerrar transmissão" }).click();
+  await phone.stopped();
+  await page.context().close();
+});
+
+test("lista longa com a rodinha e arrastando; toque longo, duplo toque, avisos, recentes e bloqueio da tela", async () => {
+  const { page, panel } = await commanding();
+  await phone.openTarget({ chat: true });
+  await phone.showsThePhone(page, "conversa");
+  const [width, height] = await displaySize();
+  const middle = { x: width / 2, y: height / 2 };
+  const shown = async () => (await phone.target()).map(node => ({ ...node, number: Number(node.text.match(/^Mensagem (\d+) de 300/)?.[1]) })).filter(({ number }) => number);
+  const first = async () => (await shown())[0].number;
+  const bottom = await first();
+  await page.mouse.move(...await onPage(page, middle));
+  for (let i = 0; i < 25; i++) {
+    await page.mouse.wheel(0, -200);
+    await sleep(60);
+  }
+  await sleep(1_500);
+  const up = await first();
+  console.log(`  rodinha: da mensagem ${bottom} à ${up}`);
+  assert.ok(bottom - up >= 20, `25 passos da rodinha só andaram de ${bottom} a ${up}`);
+  await page.mouse.wheel(0, 400);
+  await until("a rodinha também desce", async () => await first() > up);
+  const before = await first();
+  await drag(page, { x: middle.x, y: height * 0.3 }, { x: middle.x, y: height * 0.7 });
+  await until("arrastar para baixo mostra as anteriores", async () => await first() < before);
+  await sleep(1_500);
+
+  const row = (await shown())[4];
+  const choose = name => panel.getByRole("radio", { name, exact: true }).click();
+  const says = what => until(what, async () => (await shown()).some(({ text }) => text.startsWith(`Mensagem ${row.number} de 300`) && text.endsWith(`: ${what}`)));
+  await choose("Toque longo");
+  await click(page, row);
+  await says("segurada");
+  await choose("Duplo toque");
+  await click(page, row);
+  await says("dois toques");
+  // A escolha vale para um clique só.
+  await click(page, row);
+  await says("um toque");
+
+  await panel.getByRole("button", { name: "Notificações" }).click();
+  await until("barra de avisos aberta", notificationsOpen);
+  await sleep(SWITCHING_MS);
+  await shot(page, "controle-7-avisos");
+  await page.keyboard.press("Escape");
+  await until("Esc fecha a barra", async () => !await notificationsOpen());
+  const target = await inFront();
+  await panel.getByRole("button", { name: "Recentes" }).click();
+  await until("aplicativos recentes", async () => await inFront() !== target);
+  await sleep(SWITCHING_MS);
+  await page.keyboard.press("Home");
+  await until("tela inicial", async () => !(await inFront()).startsWith("br.com.plantayraiz."));
+
+  await panel.getByRole("button", { name: "Bloquear tela" }).click();
+  await panel.getByRole("button", { name: "Bloquear agora" }).click();
+  if (phone.api >= 28) {
+    await page.getByText("Tela do celular bloqueada").waitFor();
+    assert.match(await shell("dumpsys power"), /mWakefulness=(Asleep|Dozing)/);
+    await shot(page, "controle-7-bloqueada");
+  } else {
+    // Antes do Android 9 nenhum aplicativo pode bloquear a tela assim: a página diz que não deu.
+    await status(page, "não conseguiu executar");
+    await page.getByRole("button", { name: "Encerrar transmissão" }).click();
+  }
+  await phone.stopped();
+  await shell("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard");
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
 });
 
 test("segurar, rolar com a rodinha e escrever pelo teclado do computador", async () => {
@@ -267,7 +465,7 @@ test("segurar, rolar com a rodinha e escrever pelo teclado do computador", async
   await page.keyboard.type("Olá, 1ª consulta");
   await until("texto do teclado", async () => await written("Campo comum") === "Olá, 1ª consulta");
   await page.keyboard.press("Enter");
-  await status(page, "só pode ser feito com o dedo"); // há um botão de pagar na tela, e Enter poderia acioná-lo
+  await status(page, "enviaria ou pagaria sem perguntar"); // há um botão de pagar na tela, e Enter poderia acioná-lo
 
   await phone.openTarget({ text: true });
   await click(page, await spot("Conversa"));
@@ -334,4 +532,62 @@ test("girar mantém o ponto certo; desligar a chave, retirar o serviço ou encer
   await page.getByRole("button", { name: "Encerrar transmissão" }).click();
   await phone.stopped();
   await page.context().close();
+});
+
+test("com o serviço já ligado, um toque só permite tela e mouse, e vale para aquela sessão", async () => {
+  // Primeira vez, sem o serviço: o aplicativo leva às configurações do Android e volta sozinho quando a pessoa o liga.
+  await withoutOurs();
+  const first = await phone.waitingPage();
+  await phone.askCapture(first);
+  const start = await find("android:id/button1");
+  await finger(start);
+  await status(first.page, "ao vivo");
+  await tap(`${APP}:id/comandos_ativar`, { scroll: true });
+  await until("configurações do Android na frente", async () => await inFront() !== APP);
+  await sleep(SWITCHING_MS);
+  await withOurs();
+  await until("o aplicativo de volta", async () => await inFront() === APP);
+  await first.page.getByRole("button", { name: "Encerrar transmissão" }).click();
+  await phone.stopped();
+  await first.page.context().close();
+
+  /** Do QR Code à transmissão, sem o `uiautomator`. [choice] é o botão tocado com o número na tela. */
+  async function connect(choice) {
+    const { page, code } = await phone.waitingPage();
+    await phone.readCode(code);
+    await sleep(SWITCHING_MS);
+    await finger(await until("pergunta antes de conectar", () => button("principal")));
+    await status(page, "Celular encontrado");
+    await until("as duas escolhas", () => button("outro"));
+    const chosen = await button(choice);
+    await phone.phoneShot(`controle-um-toque-${choice}`);
+    assert.ok(chosen.bottom < (await displaySize())[1], "o botão precisa aparecer sem rolar a tela");
+    await finger(chosen);
+    await until("pergunta do Android", async () => await inFront() !== APP);
+    await sleep(SWITCHING_MS);
+    await finger(start);
+    await status(page, "ao vivo");
+    return { page, panel: page.getByRole("region", { name: "Comandos no celular" }) };
+  }
+
+  const { page, panel } = await connect("principal");
+  await panel.getByRole("switch", { name: "Comandar pelo computador", checked: true }).waitFor();
+  await until("a tela inicial do celular no lugar do aplicativo", async () => await inFront() !== APP);
+  await phone.openTarget();
+  await phone.showsTarget(page, true);
+  await click(page, await spot("Somar"));
+  await until("um toque, uma soma", async () => await count("Somas") === 1);
+  await page.getByRole("button", { name: "Encerrar transmissão" }).click();
+  await phone.stopped();
+  await page.context().close();
+
+  // A permissão não passa para a sessão seguinte: quem escolhe só a tela fica só com ela.
+  const next = await connect("outro");
+  await status(next.page, "ligue “Permitir que o computador toque nesta tela”");
+  await sleep(2_500);
+  assert.equal(await next.panel.count(), 0);
+  assert.equal(await inFront(), APP, "sem o mouse, o aplicativo fica na tela");
+  await next.page.getByRole("button", { name: "Encerrar transmissão" }).click();
+  await phone.stopped();
+  await next.page.context().close();
 });

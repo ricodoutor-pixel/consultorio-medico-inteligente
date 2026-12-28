@@ -4,6 +4,7 @@
 // usa os que alcança). Num emulador com o coturn dentro dele: turn:127.0.0.1:3478?transport=tcp,turn:10.0.2.15:3478
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
+import { setTimeout as sleep } from "node:timers/promises";
 import { BRIDGE, mirror, onlyRelay, route, shot, status } from "./page.mjs";
 import { openPhone } from "./android.mjs";
 import { find, network, shell, tap, turn } from "./phone.mjs";
@@ -125,7 +126,7 @@ test("negar as notificações não impede transmitir nem encerrar pelo aplicativ
 test("apagar a tela do celular encerra a transmissão", async () => {
   const computer = await phone.live();
   await shell("input keyevent KEYCODE_SLEEP");
-  await mirror(computer.page).getByText("Isso acontece quando a tela do celular apaga ou é bloqueada.").waitFor();
+  await mirror(computer.page).getByText("Tela do celular bloqueada").waitFor();
   assert.equal(await phone.lastReason(computer), "capture_revoked");
   await phone.stopped();
   await shell("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard");
@@ -171,13 +172,39 @@ test("sem caminho direto, a tela real chega só pelo TURN", { skip: !(TURN_SECRE
   }
 });
 
-test("sem rede, os dois lados encerram sozinhos: nada fica ativo em silêncio", async () => {
+test("o Wi-Fi cai por 40 segundos e volta: a mesma transmissão continua, sem outro QR Code", async () => {
+  const computer = await phone.live();
+  const { page } = computer;
+  await phone.openTarget();
+  await phone.showsTarget(page, true);
+  try {
+    await network(false);
+    await phone.unlink();
+    await status(page, "Reconectando");
+    await sleep(40_000);
+    assert.ok(await phone.capturing(), "a captura continua autorizada");
+  } finally {
+    await network(true);
+    await phone.link();
+  }
+  const back = Date.now();
+  await status(page, "ao vivo", 60_000);
+  console.log(`  de volta ${((Date.now() - back) / 1_000).toFixed(1)} s depois da rede`);
+  await turn(1);
+  await phone.showsTarget(page, false);
+  await turn(0);
+  await page.getByRole("button", { name: "Encerrar transmissão" }).click();
+  await phone.stopped();
+  await page.context().close();
+});
+
+test("sem rede por mais de 2 minutos, os dois lados encerram sozinhos: nada fica ativo em silêncio", async () => {
   const computer = await phone.live();
   try {
     await network(false);
     await phone.unlink();
     await status(computer.page, "Reconectando");
-    await mirror(computer.page).getByRole("button", { name: "Gerar novo QR Code" }).waitFor({ timeout: 45_000 });
+    await mirror(computer.page).getByRole("button", { name: "Gerar novo QR Code" }).waitFor({ timeout: 140_000 });
     assert.equal(await computer.page.locator("video").count(), 0);
     await find(/^A conexão caiu\./, { timeout: 30_000 });
     await phone.stopped();

@@ -113,15 +113,25 @@ test("sair da conta derruba a sessão no servidor, antes e depois de parear", as
   assert.deepEqual(await db.rpc(ANON, "phone_mirror_device_poll", { p_session: phone.session, p_secret: phone.secret }), { status: "ended", reason: "signed_out" });
 });
 
-test("queda de rede de qualquer lado encerra; nada fica ativo em silêncio", async () => {
+test("queda de rede de qualquer lado espera a volta por 2 minutos e depois encerra; nada fica ativo em silêncio", async () => {
+  const silent = (column, seconds, session) => db.pool.query(`UPDATE public.phone_mirror_sessions SET ${column} = now() - make_interval(secs => $1) WHERE id = $2`, [seconds, session]);
   const a = await fresh();
   const phoneA = await db.rpc(ANON, "phone_mirror_claim", { p_code: a.code });
-  await db.pool.query("UPDATE public.phone_mirror_sessions SET host_seen_at = now() - interval '31 seconds' WHERE id = $1", [a.session]);
-  assert.equal((await db.rpc(ANON, "phone_mirror_device_poll", { p_session: phoneA.session, p_secret: phoneA.secret })).reason, "computer_lost");
+  const askA = () => db.rpc(ANON, "phone_mirror_device_poll", { p_session: phoneA.session, p_secret: phoneA.secret });
+  await silent("host_seen_at", 125, a.session);
+  assert.equal((await askA()).status, "paired");
+  await silent("host_seen_at", 151, a.session);
+  assert.equal((await askA()).reason, "computer_lost");
   const b = await fresh();
   await db.rpc(ANON, "phone_mirror_claim", { p_code: b.code });
-  await db.pool.query("UPDATE public.phone_mirror_sessions SET device_seen_at = now() - interval '31 seconds' WHERE id = $1", [b.session]);
+  await silent("device_seen_at", 125, b.session);
+  assert.equal((await db.rpc(doctor, "phone_mirror_host_poll", { p_session: b.session })).status, "paired");
+  await silent("device_seen_at", 151, b.session);
   assert.equal((await db.rpc(doctor, "phone_mirror_host_poll", { p_session: b.session })).reason, "phone_lost");
+  // Um QR Code numa página que sumiu não pode ficar valendo.
+  const left = await fresh();
+  await silent("host_seen_at", 31, left.session);
+  assert.equal((await db.rpc(ANON, "phone_mirror_claim", { p_code: left.code })).error, "qr_invalid");
   const c = await fresh();
   await db.rpc(ANON, "phone_mirror_claim", { p_code: c.code });
   await db.pool.query("UPDATE public.phone_mirror_sessions SET expires_at = now() WHERE id = $1", [c.session]);

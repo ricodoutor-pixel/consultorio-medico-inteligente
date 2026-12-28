@@ -1,6 +1,6 @@
 // A página de produção no Chrome, com as funções SQL reais e WebRTC real, contra um celular simulado.
 // Como rodar: page.mjs. O aplicativo Android de verdade é testado em android.test.mjs.
-import { after, before, describe, test } from "node:test";
+import { after, afterEach, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
@@ -35,14 +35,22 @@ async function live(options) {
 
 const ended = async phone => (await phone.waitForFunction(() => window.phone.ended, null, { timeout: 10_000 })).jsonValue();
 
-// Em pares: o teste do celular que some passa 30 segundos só esperando.
 describe("espelhamento no navegador", { concurrency: 2 }, () => {
+
+/** Numa falha, conta o que as páginas abertas diziam. */
+afterEach(async t => {
+  if (t.passed) return;
+  for (const page of stage.pages()) console.log(`  ${t.name}: ${(await page.getByRole("status").allInnerTexts().catch(() => ["página fechada"])).join(" | ")}`);
+});
 
 test("celular que some sem avisar: a imagem não fica parada como se estivesse ao vivo", async () => {
   const { page, phone, account } = await live();
   await phone.close();
   await status(page, "Reconectando");
-  await mirror(page).getByRole("button", { name: "Gerar novo QR Code" }).waitFor({ timeout: 40_000 });
+  assert.equal(await mirror(page).getByRole("button", { name: "Gerar novo QR Code" }).count(), 0, "a rede pode voltar: ainda não pede outro QR Code");
+  // Sem esperar os minutos de verdade: para o servidor, faz tempo que o celular não dá notícia.
+  await local.db.pool.query("UPDATE public.phone_mirror_sessions SET device_seen_at = now() - interval '10 minutes' WHERE owner_id = $1", [account.who.sub]);
+  await mirror(page).getByRole("button", { name: "Gerar novo QR Code" }).waitFor();
   assert.equal(await page.locator("video").count(), 0);
   // A página tira a imagem na hora e avisa o servidor em seguida.
   const inServer = async () => (await local.db.pool.query("SELECT status FROM public.phone_mirror_sessions WHERE owner_id = $1", [account.who.sub])).rows.map(row => row.status);
@@ -130,10 +138,13 @@ test("encerrar no celular e recusar a autorização aparecem no computador com o
   await mirror(page).getByText("A transmissão foi encerrada no celular").waitFor();
   assert.equal(await page.locator("video").count(), 0);
 
-  const locked = await live();
-  await locked.phone.evaluate(() => window.phone.end("capture_revoked"));
-  await mirror(locked.page).getByText("Isso acontece quando a tela do celular apaga ou é bloqueada.").waitFor();
-  await locked.page.context().close();
+  for (const [reason, text] of [["capture_revoked", "Isso acontece quando a tela do celular apaga ou é bloqueada."], ["screen_off", "Tela do celular bloqueada."]]) {
+    const stopped = await live();
+    await stopped.phone.evaluate(why => window.phone.end(why), reason);
+    await mirror(stopped.page).getByText(text).waitFor();
+    if (reason === "screen_off") await shot(stopped.page, "11-tela-bloqueada");
+    await stopped.page.context().close();
+  }
 
   await page.getByRole("button", { name: "Gerar novo QR Code" }).click();
   await status(page, "Aguardando o celular");
@@ -218,7 +229,7 @@ test("no Android, instalar é baixar o aplicativo completo, em qualquer página"
   await phone.locator("#instalar-app").getByRole("button", { name: "Instalar App Planta y Raiz" }).click();
   await phone.waitForURL(url => url.pathname === "/download" && url.searchParams.get("instalar") === "1");
   const app = phone.getByRole("link", { name: "Baixar para Android" });
-  assert.deepEqual([await app.getAttribute("href"), await app.getAttribute("download")], ["/app/planta-y-raiz.apk", "planta-y-raiz-v2.apk"]);
+  assert.deepEqual([await app.getAttribute("href"), await app.getAttribute("download")], ["/app/planta-y-raiz.apk", "planta-y-raiz-v4.apk"]);
   await shot(phone, "celular-instalar-plataforma");
   await phone.goto(`${origin}/download`);
   assert.equal(await phone.locator('a[href*="play.google.com"]').count(), 0, "não há aplicativo na Google Play");
@@ -352,12 +363,12 @@ test("comandos: só com a chave ligada no celular; o clique vai para o ponto cer
   const [, swipe, back, typed] = await orders();
   assert.equal(swipe.do, "swipe");
   near(swipe, { x: 0.5, y: 0.8, toX: 0.5, toY: 0.2 });
-  assert.deepEqual([back, typed], [{ do: "go", to: "back" }, { do: "type", text: "Olá" }]);
+  assert.deepEqual([back, typed], [{ do: "go", to: "back" }, { do: "type", text: "Olá", into: "end" }]);
   await shot(page, "8-comandos");
 
   await phone.evaluate(() => { window.phone.answer = "sensitive"; });
   await page.mouse.click(...at(0.5, 0.5));
-  await status(page, "só pode ser feito com o dedo, no próprio celular");
+  await status(page, "Faça no celular");
 
   await phone.evaluate(() => window.phone.control(false));
   await panel.waitFor({ state: "detached" });
@@ -370,7 +381,7 @@ test("comandos: só com a chave ligada no celular; o clique vai para o ponto cer
   await page.evaluate(() => { navigator.clipboard.writeText = async text => { window.copied = text; }; });
   await panel.getByRole("button", { name: "Copiar instruções" }).click();
   await panel.getByRole("button", { name: "Instruções copiadas" }).waitFor();
-  assert.match(await page.evaluate(() => window.copied), /^Esta aba mostra a tela do meu celular[\s\S]*espere o meu sim[\s\S]*Minha tarefa: $/);
+  assert.match(await page.evaluate(() => window.copied), /^Esta aba mostra a tela do meu celular[\s\S]*espere o meu sim[\s\S]*Nunca clique em “Enviar”[\s\S]*Minha tarefa: $/);
   await shot(page, "8-instrucoes");
   assert.deepEqual(page.errors, []);
   await page.context().close();
@@ -405,11 +416,23 @@ test("celular como extensão do computador: segurar, rolar, escrever e usar em t
   await count(3);
   await page.keyboard.type("Olá, 1ª consulta: ação");
   await page.keyboard.press("Backspace");
+  await page.keyboard.press("Control+Backspace");
   await page.keyboard.press("Enter");
-  await phone.waitForFunction(() => window.phone.orders.at(-1).key === "enter");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Home");
+  await phone.waitForFunction(() => window.phone.orders.at(-1).to === "home");
   const typed = (await orders()).slice(3);
   assert.equal(typed.filter(order => order.do === "type").map(order => order.text).join(""), "Olá, 1ª consulta: ação");
-  assert.deepEqual(typed.slice(-2), [{ do: "key", key: "erase" }, { do: "key", key: "enter" }], "na ordem em que a pessoa apertou");
+  assert.deepEqual(typed.filter(order => order.do !== "type").map(order => order.key ?? order.to), ["erase", "word", "enter", "back", "home"], "na ordem em que a pessoa apertou; Esc volta e Home vai ao início");
+  assert.ok(typed.findLastIndex(order => order.do === "type") < typed.findIndex(order => order.do === "key"), "as letras vão antes");
+  // Numa caixa desta página, as teclas são da página.
+  await commands(page).getByLabel("Escrever no campo selecionado do celular").click();
+  await phone.evaluate(() => { window.phone.orders.length = 0; });
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Home");
+  await page.mouse.click(...at(0.5, 0.9));
+  await count(1);
+  assert.deepEqual((await orders()).map(order => order.do), ["tap"]);
 
   // Desligar aqui descarta as letras que ainda esperavam a vez.
   await phone.evaluate(() => { window.phone.orders.length = 0; window.phone.slow = 1_000; });
@@ -436,6 +459,9 @@ test("celular como extensão do computador: segurar, rolar, escrever e usar em t
   await page.mouse.click(...at(0.25, 0.75));
   near((await count(1))[0], { x: 0.25, y: 0.75 });
   await shot(page, "10-tela-cheia");
+  // Em tela cheia, Esc também é o Voltar do celular.
+  await page.keyboard.press("Escape");
+  assert.deepEqual((await count(2))[0], { do: "go", to: "back" });
   await phone.evaluate(() => window.phone.end("phone_stopped"));
   await mirror(page).getByText("A transmissão foi encerrada no celular").waitFor();
   await page.waitForFunction(() => document.fullscreenElement === null);
@@ -443,53 +469,248 @@ test("celular como extensão do computador: segurar, rolar, escrever e usar em t
   await page.context().close();
 });
 
-test("dois cliques e botão de enviar: o segundo clique vai marcado e nunca confirma nada sozinho", async () => {
+/** Comandos ligados e o começo da contagem do que chega ao celular. */
+async function commanding() {
   const { page, phone } = await live();
-  const orders = () => received(phone);
-  const only = async total => { await phone.waitForFunction(least => window.phone.orders.length >= least, total); await sleep(300); const all = await orders(); assert.equal(all.length, total); return all; };
-  const start = state => phone.evaluate(change => { window.phone.orders.length = 0; Object.assign(window.phone, change); }, state);
   await phone.evaluate(() => window.phone.control(true));
   await commands(page).getByRole("switch", { checked: true }).waitFor();
-  const at = await aim(page);
+  return {
+    page, phone, panel: commands(page), at: await aim(page), orders: () => received(phone),
+    /** Muda o celular e zera a contagem. */
+    start: state => phone.evaluate(change => { window.phone.orders.length = 0; Object.assign(window.phone, change); }, state),
+    /** Espera tantos comandos e confere que não veio nenhum a mais. */
+    only: async total => {
+      await phone.waitForFunction(least => window.phone.orders.length >= least, total);
+      await sleep(300);
+      const all = await received(phone);
+      assert.equal(all.length, total, JSON.stringify(all));
+      return all;
+    },
+  };
+}
+
+test("editar pelo computador: ver o campo do celular, acrescentar, substituir, apagar, quebrar linha e colar", async () => {
+  const { page, phone, panel, start, only } = await commanding();
+  const field = panel.getByRole("group", { name: "Campo selecionado no celular" });
+  assert.equal(await field.count(), 0, "aplicativo de antes, que não conta o campo");
+  await phone.evaluate(() => window.phone.field(null));
+  await field.getByText("Nenhum. Clique num campo de texto, na imagem.").waitFor();
+  await phone.evaluate(() => window.phone.field({ hint: "Mensagem", text: "", lines: true, secret: false, more: false }));
+  await field.getByText("Vazio").waitFor();
+  await phone.evaluate(() => window.phone.field({ hint: "Mensagem", text: "Bom dia,\nMaria 😀", lines: true, secret: false, more: false }));
+  await field.getByText("Bom dia, Maria 😀").waitFor();
+  assert.match(await field.innerText(), /Mensagem[\s\S]*Bom dia,\nMaria 😀/, "com a quebra de linha");
+
+  const box = panel.getByLabel("Escrever no campo selecionado do celular");
+  const write = panel.getByRole("button", { name: "Escrever", exact: true });
+  assert.ok(await panel.getByRole("radio", { name: "Acrescentar", checked: true }).isVisible());
+  await box.fill("!\nAté logo");
+  await write.click();
+  await panel.getByRole("radio", { name: "Substituir" }).click();
+  await box.fill("Outra mensagem");
+  await write.click();
+  assert.deepEqual(await only(2), [{ do: "type", text: "!\nAté logo", into: "end" }, { do: "type", text: "Outra mensagem", into: "all" }]);
+  assert.equal(await box.inputValue(), "", "a caixa fica livre depois que o celular escreveu");
+  await shot(page, "12-editar");
+
+  await start({});
+  for (const name of ["Apagar última letra", "Apagar última palavra", "Nova linha", "Limpar campo"]) {
+    await panel.getByRole("button", { name }).click();
+    await status(page, "Feito no celular");
+  }
+  assert.deepEqual((await only(4)).map(order => order.key), ["erase", "word", "line", "clear"]);
+
+  // Um texto grande vai em partes, em ordem: só a primeira substitui.
+  await start({});
+  const long = `${"a".repeat(499)}😀${"b".repeat(300)}`;
+  await page.evaluate(copy => { navigator.clipboard.readText = async () => copy; }, long);
+  await panel.getByRole("button", { name: "Colar texto" }).click();
+  const pasted = await only(2);
+  assert.deepEqual(pasted.map(order => order.into), ["all", "end"]);
+  assert.equal(pasted.map(order => order.text).join(""), long);
+  await page.evaluate(() => { navigator.clipboard.readText = async () => { throw new Error("negado"); }; });
+  await panel.getByRole("button", { name: "Colar texto" }).click();
+  await status(page, "Cole na caixa com Ctrl+V");
+
+  // Do campo de senha, o celular não manda nada, e daqui não se escreve nele.
+  await start({ answer: "sensitive" });
+  await phone.evaluate(() => window.phone.field({ hint: "Senha", secret: true, lines: false, more: false }));
+  await field.getByText("••••").waitFor();
+  await box.fill("segredo");
+  await write.click();
+  await status(page, "Faça no celular");
+  assert.equal(await box.inputValue(), "segredo", "o que não foi escrito não se perde");
+  await shot(page, "12-senha");
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
+
+test("enviar mensagem: só depois do clique da pessoa, na janela que mostra o aplicativo, o contato e o texto", async () => {
+  const { page, phone, panel, at, start, only } = await commanding();
   await page.mouse.dblclick(...at(0.5, 0.5));
   assert.deepEqual((await only(2)).map(order => [order.do, order.again]), [["tap", undefined], ["tap", true]]);
 
-  // De fábrica, quem confirma um envio é o dedo, no celular: a página só avisa.
-  const question = page.getByRole("alertdialog", { name: "Confirmar o toque" });
-  await start({ asks: "Enviar", finger: true });
+  // Quem prefere confirmar com o dedo, no celular, não confirma daqui.
+  const question = page.getByRole("alertdialog");
+  const maria = { kind: "send", label: "Enviar", app: "WhatsApp Business", title: "Maria Silva", chat: true, text: "Bom dia, Maria!\nSua consulta é às 15h. 😀", more: false };
+  await start({ asks: maria, finger: true });
   await page.mouse.click(...at(0.8, 0.4));
   await status(page, "responda no celular se pode tocar em “Enviar”");
-  await shot(page, "9-dedo");
-  assert.equal(await question.count(), 0, "daqui não dá para confirmar");
+  assert.equal(await question.count(), 0);
 
-  // Sem essa opção no celular, a pergunta é aqui, e nada acontece até a pessoa confirmar aquele botão, pelo nome. A imagem
-  // toma a janela inteira, como a de um tablet: a pergunta aparece debaixo do mouse.
+  // A imagem toma a janela inteira, como a de um tablet: a pergunta aparece debaixo do mouse.
   await start({ finger: false });
   await phone.evaluate(() => window.phone.turn(1000, 1000));
   await page.waitForFunction(() => { const video = document.querySelector("video"); return video.videoWidth === video.videoHeight; });
   await page.mouse.click(...at(0.8, 0.8));
-  await question.getByText("No celular, este botão é Enviar. Tocar nele?").waitFor();
-  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Cancelar", "um Enter a mais não confirma");
+  const heading = question.getByRole("heading", { name: "Enviar esta mensagem para Maria Silva?" });
+  await heading.waitFor();
+  const [yes, no] = ["Enviar", "Cancelar"].map(name => question.getByRole("button", { name, exact: true }));
+  assert.ok(await yes.isDisabled(), "um Enter ou clique que já vinha a caminho não envia");
+  await page.keyboard.press("Enter");
+  const read = await question.innerText();
+  for (const text of ["WhatsApp Business", "Maria Silva", maria.text]) assert.ok(read.includes(text), read);
   await shot(page, "9-confirmar");
-  const [yes, no] = await Promise.all(["Sim, tocar", "Cancelar"].map(async name => {
-    const box = await question.getByRole("button", { name }).boundingBox();
-    return [box.x + box.width / 2, box.y + box.height / 2];
-  }));
-  await page.mouse.dblclick(...no);
+  await page.waitForFunction(button => !button.disabled, await yes.elementHandle());
+  await yes.evaluate(button => button.click());
+  await only(1); // clique feito por um programa da página, e não por uma pessoa
+
+  // Dois cliques em "Cancelar": o segundo cai na imagem, mas era da pergunta.
+  const { x, y, width, height } = await no.boundingBox();
+  await page.mouse.dblclick(x + width / 2, y + height / 2);
   await question.waitFor({ state: "detached" });
-  await only(1); // o segundo clique caiu na imagem, mas era da pergunta
+  await only(1);
+
+  // Dois cliques no botão de enviar: uma pergunta só. O clique em "Enviar" toca uma vez, com a resposta dela.
+  await start({});
+  await page.mouse.dblclick(...at(0.8, 0.8));
+  await heading.waitFor();
+  await sleep(300);
+  const before = (await received(phone)).length;
+  await yes.click();
+  await status(page, "o celular tocou em “Enviar”");
+  assert.equal(await question.count(), 0);
+  const sent = (await only(before + 1)).at(-1);
+  near(sent, { x: (await received(phone))[0].x, y: (await received(phone))[0].y });
+  assert.match(sent.sure, /^bilhete-\d+$/);
+  assert.equal(sent.again, undefined);
+
+  // O texto mudou no celular depois da pergunta: ele não envia, pergunta de novo com o texto de agora, e Enter confirma.
+  await start({});
+  await page.mouse.click(...at(0.8, 0.8));
+  await heading.waitFor();
+  await phone.evaluate(() => { window.phone.asks = { ...window.phone.asks, text: "Outro texto" }; window.phone.ticket++; });
+  await yes.click();
+  await question.getByText("Outro texto").waitFor();
+  await page.waitForFunction(button => !button.disabled, await yes.elementHandle());
+  await page.keyboard.press("Enter");
+  await question.waitFor({ state: "detached" });
+  await only(3);
+
+  // Esc desiste da pergunta e não volta a tela do celular.
+  await start({});
+  await page.mouse.click(...at(0.8, 0.8));
+  await heading.waitFor();
+  await page.keyboard.press("Escape");
+  await question.waitFor({ state: "detached" });
+  await only(1);
+
+  // Ligar e excluir também perguntam aqui, cada um com o seu nome.
+  for (const [asks, name, button] of [
+    [{ kind: "call", label: "Chamada de vídeo", app: "WhatsApp", title: "Maria Silva", chat: true }, "Ligar para Maria Silva?", "Ligar"],
+    [{ kind: "change", label: "Excluir conversa", app: "WhatsApp", title: "Maria Silva", chat: true }, "Tocar em “Excluir conversa”?", "Sim, tocar"],
+    [{ kind: "send", label: "Enviar", app: "Instagram", chat: true, text: "Oi", more: true }, "Enviar esta mensagem?", "Enviar"],
+  ]) {
+    await start({ asks });
+    await page.mouse.click(...at(0.8, 0.8));
+    await question.getByRole("heading", { name }).waitFor();
+    await question.getByRole("button", { name: button, exact: true }).click();
+    await question.waitFor({ state: "detached" });
+    await only(2);
+  }
+
+  // Sair da pergunta por outro caminho também é não enviar.
+  await start({ asks: maria });
+  await page.mouse.click(...at(0.8, 0.8));
+  await heading.waitFor();
+  await phone.evaluate(() => window.phone.control(false));
+  await question.waitFor({ state: "detached" });
+  await phone.evaluate(() => window.phone.control(true));
+
+  await panel.getByText("Registro do que você confirmou").click();
+  const lines = await panel.getByRole("list", { name: "Registro" }).getByRole("listitem").allInnerTexts();
+  assert.deepEqual(lines.map(line => line.split(" · ").slice(1).join(" · ")), [
+    "WhatsApp Business · mensagem · cancelado", "Instagram · mensagem · enviado", "WhatsApp · outro botão · confirmado", "WhatsApp · ligação · confirmado",
+    "WhatsApp Business · mensagem · cancelado", "WhatsApp Business · mensagem · enviado", "WhatsApp Business · mensagem · enviado", "WhatsApp Business · mensagem · cancelado",
+  ]);
+  assert.match(lines[0], /^\d\d\/\d\d\/\d{4},? \d\d:\d\d · /);
+  const kept = await page.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith("espelho:")).join());
+  assert.doesNotMatch(kept, /Maria|consulta|Outro texto|bilhete/, "o registro não guarda a mensagem nem o contato");
+  await shot(page, "9-registro");
+  await panel.getByRole("button", { name: "Limpar registro" }).click();
+  await panel.getByText("Nada ainda.").waitFor();
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
+});
+
+test("toque longo, duplo toque, notificações, bloquear, zoom e atraso da imagem", async () => {
+  const { page, phone, panel, at, start, only } = await commanding();
+  for (const [name, flag] of [["Toque longo", "hold"], ["Duplo toque", "twice"]]) {
+    await start({});
+    await panel.getByRole("radio", { name }).click();
+    await page.mouse.click(...at(0.5, 0.3));
+    await sleep(600); // para o sistema não contar como clique duplo
+    await page.mouse.click(...at(0.5, 0.3));
+    const [special, common] = await only(2);
+    assert.deepEqual([special[flag], common.hold, common.twice], [true, undefined, undefined], `${name} vale para um clique só`);
+    assert.ok(await panel.getByRole("radio", { name: "Toque", exact: true, checked: true }).isVisible());
+  }
 
   await start({});
-  await page.mouse.click(...yes);
-  await question.waitFor();
-  await page.mouse.down({ clickCount: 2 });
-  await page.mouse.up({ clickCount: 2 });
-  const [first] = await only(1); // o segundo clique caiu em "Sim, tocar", mas era da imagem
-  assert.ok(await question.isVisible());
-  await question.getByRole("button", { name: "Sim, tocar" }).click();
-  await status(page, "Feito no celular");
-  assert.equal(await question.count(), 0);
-  assert.deepEqual((await only(2))[1], { ...first, sure: "Enviar" });
+  for (const name of ["Início", "Recentes", "Notificações"]) await panel.getByRole("button", { name }).click();
+  await panel.getByRole("button", { name: "Bloquear tela" }).click();
+  await panel.getByText("Bloquear a tela encerra a transmissão").waitFor();
+  await panel.getByRole("button", { name: "Não bloquear" }).click();
+  await panel.getByRole("button", { name: "Bloquear tela" }).click();
+  await panel.getByRole("button", { name: "Bloquear agora" }).click();
+  assert.deepEqual((await only(4)).map(order => order.to), ["home", "recents", "notifications", "lock"]);
+
+  // Usar o fim do painel não tira a imagem da vista.
+  await panel.getByRole("button", { name: "Copiar instruções" }).scrollIntoViewIfNeeded();
+  await shot(page, "13-fim-do-painel");
+  const view = await mirror(page).boundingBox();
+  assert.ok(view.y >= 0 && view.y + view.height <= 768, JSON.stringify(view));
+  assert.ok(await panel.getByRole("status").isVisible(), "o aviso continua no alto do painel");
+
+  const badge = mirror(page).getByText(/^\d+ ms · (boa|média|ruim)$/);
+  await badge.waitFor();
+  await shot(page, "13-atraso");
+
+  // Com zoom, a janela continua quadrada, a imagem rola dentro dela e o clique vai para o ponto certo.
+  const size = await mirror(page).boundingBox();
+  const resize = name => panel.getByRole("button", { name }).click();
+  const spot = async (x, y) => page.locator("video").evaluate((video, [x, y]) => {
+    const box = video.getBoundingClientRect();
+    const scale = Math.min(box.width / video.videoWidth, box.height / video.videoHeight);
+    return [box.x + box.width / 2 + (x - 0.5) * video.videoWidth * scale, box.y + box.height / 2 + (y - 0.5) * video.videoHeight * scale];
+  }, [x, y]);
+  const middle = await spot(0.5, 0.5);
+  for (let i = 0; i < 3; i++) await resize("Aumentar a imagem");
+  await panel.getByText("200%").waitFor();
+  assert.deepEqual(await mirror(page).boundingBox(), size);
+  assert.ok(Math.abs((await page.locator("video").boundingBox()).height / size.height - 2) < 0.05);
+  const [mx, my] = await spot(0.5, 0.5);
+  assert.ok(Math.hypot(mx - middle[0], my - middle[1]) < 20, "o meio da imagem continua no meio da janela");
+  await start({});
+  await page.mouse.click(...await spot(0.4, 0.6));
+  near((await only(1))[0], { x: 0.4, y: 0.6 });
+  await shot(page, "13-zoom");
+  await resize("Diminuir a imagem");
+  await panel.getByText("150%").waitFor();
+  await resize("Ajustar à tela");
+  await panel.getByText("100%").waitFor();
+  assert.ok(await panel.getByRole("button", { name: "Ajustar à tela" }).isDisabled());
+  assert.deepEqual((await spot(0.5, 0.5)).map(Math.round), middle.map(Math.round));
   assert.deepEqual(page.errors, []);
   await page.context().close();
 });

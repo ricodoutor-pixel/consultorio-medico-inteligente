@@ -3,11 +3,15 @@
      Protect bloqueia no Brasil a instalação, fora da loja, de aplicativos com serviço de acessibilidade, e a loja exige
      declaração e revisão para este uso. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Do Android 11 em diante, sem isto não dá para saber qual aplicativo é a tela inicial. -->
+    <!-- Do Android 11 em diante, sem isto não dá para saber qual aplicativo é a tela inicial, nem o nome do que está na tela. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
         </intent>
     </queries>
 

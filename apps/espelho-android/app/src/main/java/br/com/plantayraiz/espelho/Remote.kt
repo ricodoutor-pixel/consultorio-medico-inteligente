@@ -8,6 +8,12 @@ import org.json.JSONObject
  * nenhum (src/espelho); só a versão instalada por cabo tem (src/controle).
  */
 interface Remote {
+    /** Com os comandos já ligados no Android, a pessoa autoriza a tela e o mouse num toque só. Nulo: só há a tela. */
+    val together: Together? get() = null
+
+    /** Ela tocou nesse botão. Vale para esta sessão e para nenhuma outra. */
+    fun allow(session: String) = Unit
+
     /** Texto da notificação enquanto os comandos estão ligados. */
     val notice: Int? get() = null
 
@@ -25,3 +31,6 @@ interface Remote {
     /** Chave de comandos dentro da tela do aplicativo. */
     fun render(place: ViewGroup, live: Boolean) = Unit
 }
+
+/** Textos da autorização conjunta: o botão, o aviso que diz o que ele permite e o botão de quem quer só a tela. */
+class Together(val button: Int, val warning: Int, val screenOnly: Int)

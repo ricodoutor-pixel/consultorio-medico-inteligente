@@ -12,13 +12,27 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.PowerManager
 
 /** Mantém a transmissão enquanto a pessoa usa outros aplicativos, sempre com a notificação e o botão "Encerrar". */
 class MirrorService : Service() {
     private val onChange: () -> Unit = { refresh() }
+    private val main = Handler(Looper.getMainLooper())
     private var awake: PowerManager.WakeLock? = null
+
+    /**
+     * O pedido de tela acesa é repetido durante toda a transmissão. O HyperOS da Xiaomi o solta por conta própria depois
+     * de algum tempo sem toques, a tela apaga em seguida e o Android encerra a captura.
+     */
+    private val insist = object : Runnable {
+        override fun run() {
+            awake?.acquire(3 * INSIST_MS) ?: return
+            main.postDelayed(this, INSIST_MS)
+        }
+    }
 
     // Mesma regra em todas as versões: o Android 15 em diante já encerra a captura quando o aparelho bloqueia.
     private val screenOff = object : BroadcastReceiver() {
@@ -69,10 +83,12 @@ class MirrorService : Service() {
         letScreenSleep()
         awake = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, "espelho:tela-acesa")
-            .apply { acquire(MAX_SESSION_MS) }
+            .apply { setReferenceCounted(false) }
+        insist.run()
     }
 
     private fun letScreenSleep() {
+        main.removeCallbacks(insist)
         awake?.takeIf { it.isHeld }?.release()
         awake = null
     }
@@ -98,8 +114,11 @@ class MirrorService : Service() {
         val stop = PendingIntent.getService(
             this, 2, Intent(this, MirrorService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
         )
-        val text = Control.notice
-            ?: if (Mirror.state?.phase == Phase.LIVE) R.string.notificacao_ao_vivo else R.string.notificacao_conectando
+        val text = when (Mirror.state?.phase) {
+            Phase.LIVE -> Control.notice ?: R.string.notificacao_ao_vivo
+            Phase.RECONNECTING -> R.string.notificacao_reconectando
+            else -> R.string.notificacao_conectando
+        }
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_espelho)
             .setContentTitle(getString(R.string.notificacao_titulo))
@@ -134,7 +153,7 @@ class MirrorService : Service() {
         private const val ACTION_START = "br.com.plantayraiz.espelho.INICIAR"
         private const val ACTION_STOP = "br.com.plantayraiz.espelho.ENCERRAR"
         private const val EXTRA_PERMISSION = "permissao"
-        private const val MAX_SESSION_MS = 60 * 60 * 1000L
+        private const val INSIST_MS = 10_000L
 
         /** [permission] é a resposta do Android ao pedido de captura e vale para uma única transmissão. */
         fun start(context: Context, permission: Intent) {

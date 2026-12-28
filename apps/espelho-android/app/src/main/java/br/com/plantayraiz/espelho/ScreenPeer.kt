@@ -1,5 +1,6 @@
 package br.com.plantayraiz.espelho
 
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Point
@@ -7,6 +8,7 @@ import android.hardware.display.DisplayManager
 import android.media.projection.MediaProjection
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.view.Display
 import org.json.JSONException
@@ -281,7 +283,12 @@ class ScreenPeer(private val context: Context, private val permission: Intent) :
 
     private val revocation = object : MediaProjection.Callback() {
         // O próprio sistema encerrou: aviso da barra de status, tela bloqueada ou outra captura iniciada.
-        override fun onStop() = report { onCaptureRevoked() }
+        override fun onStop() {
+            val screenOff = !context.getSystemService(PowerManager::class.java).isInteractive ||
+                context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
+            report { onCaptureRevoked(screenOff) }
+        }
+
         override fun onCapturedContentResize(width: Int, height: Int) {
             main.post(::followDisplay)
         }

@@ -192,25 +192,50 @@ class MirrorCoreTest {
         assertEnded("phone_stopped")
     }
 
-    @Test fun `servidor sem resposta por 25 segundos encerra a captura`() {
+    @Test fun `servidor sem resposta por 2 minutos encerra a captura`() {
         live()
         server.online = false
-        seconds(22)
+        seconds(115)
         assertTrue(peer.capturing)
         seconds(8)
         assertEnded("connection_lost")
     }
 
-    @Test fun `queda da conexao direta tenta voltar e desiste em 25 segundos`() {
+    @Test fun `queda da conexao direta tenta voltar e desiste em 2 minutos, sem encher o servidor`() {
         live()
         peer.events.onInterrupted()
         assertEquals(Phase.RECONNECTING, core.state.phase)
         seconds(24)
-        assertTrue("tentativas: ${peer.restarts}", peer.restarts in 3..5)
+        assertTrue("tentativas no começo: ${peer.restarts}", peer.restarts in 3..5)
+        seconds(94)
+        assertTrue("tentativas: ${peer.restarts}", peer.restarts in 8..11)
         assertTrue(peer.capturing)
-        seconds(3)
+        seconds(4)
         assertEnded("connection_lost")
         assertEquals(listOf("connection_lost"), server.ended)
+    }
+
+    @Test fun `Wi-Fi que cai por mais de um minuto volta sozinho, com uma oferta so e sem os caminhos de antes`() {
+        live()
+        val sent = server.sent.size
+        server.online = false
+        peer.events.onInterrupted()
+        seconds(3)
+        // A tentativa feita sem internet fica na fila, com os caminhos da rede que caiu.
+        core.onOffer("v=0 sem internet")
+        core.onCandidate(Candidate("candidate:rede-antiga", "0", 0))
+        val tries = peer.restarts
+        seconds(80)
+        assertEquals("sem a primeira ter saído, não há outra", tries, peer.restarts)
+        assertEquals(Phase.RECONNECTING, core.state.phase)
+        core.onOffer("v=0 de novo na rede")
+        server.online = true
+        seconds(2)
+        assertEquals(listOf("v=0 de novo na rede"), server.sent.drop(sent).map { it.second.optString("sdp") })
+        peer.events.onConnected()
+        seconds(60)
+        assertEquals(Phase.LIVE, core.state.phase)
+        assertTrue(peer.capturing)
     }
 
     @Test fun `troca de rede que volta a tempo continua ao vivo`() {
@@ -236,17 +261,21 @@ class MirrorCoreTest {
 
     @Test fun `captura revogada pelo Android encerra tudo`() {
         live()
-        peer.events.onCaptureRevoked()
+        peer.events.onCaptureRevoked(screenOff = false)
         assertEnded("capture_revoked")
+        assertEquals("capture_revoked", peer.goodbye)
         assertEquals(listOf("capture_revoked"), server.ended)
     }
 
-    @Test fun `apagar a tela chega ao computador e ao servidor com o mesmo motivo`() {
-        live()
-        core.finish("screen_off")
-        assertEnded("screen_off")
-        assertEquals("capture_revoked", peer.goodbye)
-        assertEquals(listOf("capture_revoked"), server.ended)
+    @Test fun `tela apagada ou bloqueada chega ao computador como tal, por qualquer dos dois avisos do Android`() {
+        listOf<(MirrorCoreTest) -> Unit>({ it.core.finish("screen_off") }, { it.peer.events.onCaptureRevoked(screenOff = true) }).forEach { happen ->
+            val test = MirrorCoreTest()
+            test.live()
+            happen(test)
+            test.assertEnded("screen_off")
+            assertEquals("screen_off", test.peer.goodbye)
+            assertEquals("o servidor só conhece o motivo geral", listOf("capture_revoked"), test.server.ended)
+        }
     }
 
     @Test fun `recusar a autorizacao encerra sem capturar e nao aceita captura depois`() {

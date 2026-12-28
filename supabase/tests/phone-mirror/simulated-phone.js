@@ -24,7 +24,7 @@ window.startPhone = async (api, code, relay = false) => {
     paint.fillRect(w - 8, h - 8, 16, 16);
   }, 66);
 
-  const phone = window.phone = { verifyCode: claimed.verify_code, owner: claimed.owner, ended: null, state: "", turn, frozen: false, orders: [], answer: "done", asks: null, finger: false, slow: 0 };
+  const phone = window.phone = { verifyCode: claimed.verify_code, owner: claimed.owner, ended: null, state: "", turn, frozen: false, orders: [], answer: "done", asks: null, ticket: 0, finger: false, slow: 0 };
   const pc = new RTCPeerConnection(relay ? { iceServers: claimed.ice, iceTransportPolicy: "relay" } : { iceServers: [] });
   const channel = pc.createDataChannel("espelho");
   const stop = reason => { phone.ended ??= reason; clearInterval(polling); pc.close(); };
@@ -34,10 +34,14 @@ window.startPhone = async (api, code, relay = false) => {
     if (message.t === "bye") stop(message.reason);
     if (message.t !== "cmd") return;
     phone.orders.push(message);
-    // Com um nome em asks, o toque caiu naquele botão: só vale confirmado, na página ou, com finger, no próprio celular.
-    const ask = phone.asks && message.do === "tap" && (phone.finger || message.sure !== phone.asks);
-    setTimeout(say, phone.slow, { t: "ack", seq: message.seq, ...(ask ? { result: phone.finger ? "finger" : "ask", label: phone.asks } : { result: phone.answer }) });
+    // Com uma pergunta em asks, o toque caiu num botão que envia ou confirma: só vale com a resposta dela, dada na página,
+    // ou, com finger, com o dedo no próprio celular. Cada resposta serve uma vez (QuestionTest).
+    const ask = phone.asks && message.do === "tap" && (phone.finger || message.sure !== `bilhete-${phone.ticket}`);
+    if (phone.asks && message.do === "tap") phone.ticket++;
+    setTimeout(say, phone.slow, { t: "ack", seq: message.seq, ...(ask ? { ...phone.asks, result: phone.finger ? "finger" : "ask", sure: `bilhete-${phone.ticket}` } : { result: phone.answer }) });
   };
+  /** O que o aplicativo conta sobre o campo selecionado: o texto, "secret" em campo de senha, ou nada. */
+  phone.field = field => say({ t: "field", on: Boolean(field), ...field });
   /** A chave de comandos do aplicativo instalado por cabo. Desligada, só diz que ele os aceita. */
   phone.control = on => say(on
     ? { t: "control", on, session: claimed.session, epoch: "e", tick: 1, geometry: 1, width: canvas.width, height: canvas.height }
@@ -76,7 +80,8 @@ window.startPhone = async (api, code, relay = false) => {
   phone.assist = granted => call("device_assist", { ...key, p_granted: granted });
   phone.end = async reason => {
     if (channel.readyState === "open") say({ t: "bye", reason });
-    await call("device_end", { ...key, p_reason: reason });
+    // Que foi a tela que apagou, só a página fica sabendo.
+    await call("device_end", { ...key, p_reason: reason === "screen_off" ? "capture_revoked" : reason });
     stop(reason);
   };
   return { verify_code: claimed.verify_code };

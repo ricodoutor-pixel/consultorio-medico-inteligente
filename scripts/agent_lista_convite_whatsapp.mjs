@@ -148,7 +148,11 @@ async function alreadyProcessedKeys(cfg, excludeLeadId) {
   return keys;
 }
 
+const SHORT_QUESTION_TEXT =
+  'Olá! Desculpa o incômodo, mas você já atende por telemedicina? Sim ou não?\nSe não quiser receber, responda SAIR.';
+
 function resolveMessageText(lead) {
+  if (process.env.LISTA_CONVITE_SHORT_QUESTION === 'true') return SHORT_QUESTION_TEXT;
   const custom = String(lead?.metadata?.mensagem_custom || '').trim();
   if (!custom) return INVITE_TEXT;
   return /\bSAIR\b/i.test(custom) ? custom : `${custom}\nSe não quiser receber, responda SAIR.`;

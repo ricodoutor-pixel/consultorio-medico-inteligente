@@ -1207,8 +1207,8 @@ export async function runOneInviteCycle({
     return { action: 'sleep', ms: QUEUE_REFRESH_INTERVAL_MS, reason: 'queue_empty', queueEmpty: true };
   }
 
-  const msg = buildInvitationMessage(candidateFound.name, candidateFound);
-  if (!msg) {
+  const baseMsg = buildInvitationMessage(candidateFound.name, candidateFound);
+  if (!baseMsg) {
     log(`🚫 Mensagem vazia/bloqueada pelo guard para "${candidateFound.name}". Descartando.`);
     state.invitedPhones[candidateFound.phone] = {
       name: candidateFound.name,
@@ -1219,6 +1219,11 @@ export async function runOneInviteCycle({
     saveState(state);
     return { action: 'sleep', ms: 2000, reason: 'addressing_blocked' };
   }
+  const msg = process.env.WPP_SHORT_QUESTION_MODE === 'true'
+    ? (candidateFound.crmConfirmed
+        ? 'Olá, Dr(a).! Desculpa o incômodo, mas você já atende por telemedicina? Sim ou não?\nSe não quiser receber, responda SAIR.'
+        : 'Olá! Desculpa o incômodo, mas você já atende por telemedicina? Sim ou não?\nSe não quiser receber, responda SAIR.')
+    : baseMsg;
 
   const displayTag = candidateFound.crmConfirmed ? `CRM ${candidateFound.crm}` : 'sem CRM (saudação neutra)';
   log(`🎯 Candidato selecionado [${candidateFound.source}]: ${candidateFound.name} [${displayTag}]`);

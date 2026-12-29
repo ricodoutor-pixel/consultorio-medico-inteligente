@@ -82,7 +82,8 @@ function news({ off, seen, last }: TrackedPhone): string {
   if (off) return `A localização foi desligada no próprio celular ${ago(seen)}.`;
   if (seen > SILENT_S) return `Sem notícia do celular ${ago(seen)}. Ele pode estar desligado, sem internet ou ter reiniciado: abrir o aplicativo nele religa a localização.`;
   if (!last) return "O celular ainda não mandou a posição. Deixe a localização do Android ligada e, se puder, chegue perto de uma janela.";
-  return `Última notícia do celular: ${ago(seen)}.`;
+  // O celular só fica sabendo que o mapa está aberto na notícia seguinte.
+  return `Última notícia do celular: ${ago(seen)}.${seen < 60 ? "" : " A próxima costuma chegar em até 5 minutos. Com o mapa aberto, as outras vêm a cada 10 segundos."}`;
 }
 
 function Phone({ phone, refresh }: { phone: TrackedPhone; refresh: () => void }) {

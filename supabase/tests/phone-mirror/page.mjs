@@ -25,7 +25,9 @@ export const BRIDGE = "https://ponte.exemplo.test/mirror-assist";
 export const COLORS = ["vermelho", "verde", "azul", "amarelo"];
 
 export const mirror = page => page.getByRole("region", { name: "Janela de espelhamento" });
-export const status = (page, text, timeout = 10_000) => page.getByRole("status").filter({ hasText: text }).waitFor({ timeout });
+/** Quanto esperar por cada coisa: veja phone.mjs. */
+const SLOW = Number(process.env.MIRROR_TEST_SLOW ?? 1);
+export const status = (page, text, timeout = 10_000) => page.getByRole("status").filter({ hasText: text }).waitFor({ timeout: timeout * SLOW });
 export const shot = (page, name) => SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : undefined;
 export const codeOf = url => url.match(/^http:\/\/127\.0\.0\.1:\d+\/espelhamento\/celular#s=([a-f0-9]{32})$/)?.[1];
 
@@ -40,7 +42,7 @@ export async function aim(page) {
 }
 /** Espera uma condição que depende do servidor ou de outra página. */
 export async function until(check, what, limit = 10_000) {
-  for (const end = Date.now() + limit; Date.now() < end; await sleep(100)) if (await check()) return;
+  for (const end = Date.now() + limit * SLOW; Date.now() < end; await sleep(100)) if (await check()) return;
   assert.fail(`não aconteceu a tempo: ${what}`);
 }
 
@@ -92,7 +94,7 @@ export async function openStage({ port, flags = [], hiddenAddress = false, brisa
     await context.route("**/*", route => forward(route).catch(() => {}));
     await context.routeWebSocket(/^wss:/, socket => socket.close());
     if (account) await context.addInitScript(([key, value]) => localStorage.setItem(key, value), ["sb-wodtrijccrliolbsvtyk-auth-token", JSON.stringify(account.session)]);
-    context.setDefaultTimeout(15_000);
+    context.setDefaultTimeout(15_000 * SLOW);
     const page = await context.newPage();
     page.errors = [];
     page.on("pageerror", error => page.errors.push(String(error)));

@@ -88,6 +88,24 @@ class TrackerTest {
         assertFalse(tracker.watched)
     }
 
+    @Test fun `a cada 10 segundos só ao ligar e com o mapa aberto, e satélite quando a rede não diz onde o celular está`() {
+        on()
+        fun pace(fresh: Boolean = false, failures: Int = 0) = tracker.pace(clock, fresh, failures).run { every / 1_000 to satellite }
+        assertEquals("ao ligar", 10L to true, pace(fresh = true))
+        assertEquals(180L to true, pace(fresh = true, failures = 3))
+        assertEquals("ainda sem posição", 180L to true, pace())
+        move(1.0)
+        assertEquals(180L to false, pace())
+        reply("""{"watched": true}""")
+        assertEquals(10L to true, pace())
+        assertEquals("sem internet, não insiste", 180L to false, pace(failures = 3))
+        reply()
+        clock += 16 * 60_000
+        assertEquals("a rede se calou", 180L to true, pace())
+        move(1.0)
+        assertEquals(180L to false, pace())
+    }
+
     @Test fun `o dono tirou este celular da conta - desliga e esquece tudo`() {
         on()
         move(1.0)

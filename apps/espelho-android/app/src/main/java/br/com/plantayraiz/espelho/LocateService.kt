@@ -41,8 +41,10 @@ class LocateService : Service(), LocationListener, SensorEventListener {
         getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "espelho:localizacao").apply { setReferenceCounted(false) }
     }
     private val next = Runnable { beat() }
-    private var fast: Boolean? = null
+    private val started = SystemClock.elapsedRealtime()
+    private var pace: Pace? = null
     private var failures = 0
+    private val quick get() = pace?.every == Tracker.FAST_MS
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -60,8 +62,8 @@ class LocateService : Service(), LocationListener, SensorEventListener {
             return START_NOT_STICKY
         }
         getSystemService(NotificationManager::class.java).cancel(REMINDER)
-        if (fast == null) {
-            pace(false)
+        if (pace == null) {
+            seek()
             val sensors = getSystemService(SensorManager::class.java)
             for (type in listOf(Sensor.TYPE_STEP_COUNTER, Sensor.TYPE_PRESSURE)) {
                 sensors.getDefaultSensor(type)?.let { sensors.registerListener(this, it, SAMPLE_US, BATCH_US) }
@@ -91,10 +93,10 @@ class LocateService : Service(), LocationListener, SensorEventListener {
 
     /** Dá notícia agora e marca a próxima. O despertador do Android funciona até com o celular parado há horas. */
     fun beat() {
-        val quick = fast == true
-        awake.acquire(if (quick) 6 * FAST_MS else SEND_MS)
+        val scheduled = quick
+        awake.acquire(if (scheduled) 6 * Tracker.FAST_MS else SEND_MS)
         main.removeCallbacks(next)
-        if (quick) main.postDelayed(next, FAST_MS)
+        if (scheduled) main.postDelayed(next, Tracker.FAST_MS)
         getSystemService(AlarmManager::class.java)
             .setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + CALM_BEAT_MS, alarm())
         Locate.send(this) { answer ->
@@ -102,33 +104,32 @@ class LocateService : Service(), LocationListener, SensorEventListener {
             if (!tracker.on) return@send stopSelf()
             if (answer?.ring == true) CALL.ring(this)
             failures = if (answer == null) failures + 1 else 0
-            // Sem internet, insistir a cada 10 segundos só gastaria a bateria.
-            val quicker = tracker.watched && failures < 3
-            if (quicker != fast) pace(quicker)
+            seek()
             when {
                 answer?.more == true -> beat()
-                fast == true -> if (!quick) main.postDelayed(next, FAST_MS)
+                quick -> if (!scheduled) main.postDelayed(next, Tracker.FAST_MS)
                 else -> awake.release()
             }
         }
     }
 
-    /** Com o mapa aberto, o satélite e a cada 10 segundos; sem ninguém olhando, o que gasta menos bateria, a cada 3 minutos. */
+    /** Pede a posição ao Android do jeito que o momento pede: veja [Tracker.pace]. */
     @SuppressLint("MissingPermission") // Conferida em [allowed]; retirada no meio, vira a exceção abaixo.
-    private fun pace(quick: Boolean) {
-        fast = quick
+    private fun seek() {
+        val wanted = tracker.pace(System.currentTimeMillis(), SystemClock.elapsedRealtime() - started < FRESH_MS, failures)
+        if (wanted == pace) return
+        pace = wanted
+        val (every, precise) = wanted
         val manager = getSystemService(LocationManager::class.java)
-        val every = if (quick) FAST_MS else CALM_MS
         try {
             manager.removeUpdates(this)
             if (Build.VERSION.SDK_INT >= 31 && manager.hasProvider(LocationManager.FUSED_PROVIDER)) {
-                val quality = if (quick) LocationRequest.QUALITY_HIGH_ACCURACY else LocationRequest.QUALITY_BALANCED_POWER_ACCURACY
+                val quality = if (precise) LocationRequest.QUALITY_HIGH_ACCURACY else LocationRequest.QUALITY_BALANCED_POWER_ACCURACY
                 manager.requestLocationUpdates(LocationManager.FUSED_PROVIDER, LocationRequest.Builder(every).setQuality(quality).build(), mainExecutor, this)
             } else {
-                val there = manager.allProviders
-                val network = LocationManager.NETWORK_PROVIDER.takeIf(there::contains)
-                val satellite = LocationManager.GPS_PROVIDER.takeIf(there::contains)
-                for (provider in if (quick) listOfNotNull(satellite, network) else listOfNotNull(network ?: satellite)) {
+                val network = LocationManager.NETWORK_PROVIDER.takeIf(manager::isProviderEnabled)
+                val satellite = LocationManager.GPS_PROVIDER.takeIf(manager.allProviders::contains)
+                for (provider in if (precise) listOfNotNull(satellite, network) else listOfNotNull(network ?: satellite)) {
                     manager.requestLocationUpdates(provider, every, 0f, this)
                 }
             }
@@ -139,7 +140,7 @@ class LocateService : Service(), LocationListener, SensorEventListener {
 
     override fun onLocationChanged(location: Location) {
         tracker.add(Place(location.time, location.latitude, location.longitude, if (location.hasAccuracy()) location.accuracy else UNKNOWN_M))
-        if (fast == false) beat()
+        if (!quick) beat()
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -180,8 +181,7 @@ class LocateService : Service(), LocationListener, SensorEventListener {
         private const val CHANNEL = "localizacao"
         private const val NOTIFICATION = 4
         private const val REMINDER = 5
-        private const val FAST_MS = 10_000L
-        private const val CALM_MS = 3 * 60_000L
+        private const val FRESH_MS = 5 * 60_000L
         private const val CALM_BEAT_MS = 5 * 60_000L
         private const val SEND_MS = 20_000L
         private const val SAMPLE_US = 1_000_000

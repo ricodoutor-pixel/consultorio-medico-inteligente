@@ -8,7 +8,7 @@ import path from "node:path";
 import { writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { COLORS, LOOPBACK, codeOf, mirror, openStage, picture, status } from "./page.mjs";
-import { adb, find, keepSettings, photograph, shell, tap, turn } from "./phone.mjs";
+import { SLOW, adb, find, keepSettings, photograph, shell, tap, turn } from "./phone.mjs";
 
 const PORT = 8787;
 const TARGET = "br.com.plantayraiz.espelho.alvo";
@@ -48,7 +48,7 @@ export async function openPhone({ app, apk, brisa = false }) {
   /** Espera a página mostrar as quatro cores do aplicativo-alvo no lugar certo, com a tela em pé ou deitada. */
   async function showsTarget(page, vertical) {
     let last;
-    for (const limit = Date.now() + 12_000; Date.now() < limit; await sleep(200)) {
+    for (const limit = Date.now() + 12_000 * SLOW; Date.now() < limit; await sleep(200)) {
       last = await picture(page);
       if (last.vertical === vertical && String(last.colors) === String(COLORS)) break;
     }
@@ -64,14 +64,14 @@ export async function openPhone({ app, apk, brisa = false }) {
   async function hidesPassword(page) {
     if (api < 35) return;
     let colors;
-    for (const limit = Date.now() + 12_000; Date.now() < limit; await sleep(200)) {
+    for (const limit = Date.now() + 12_000 * SLOW; Date.now() < limit; await sleep(200)) {
       ({ colors } = await picture(page));
       if (colors.every(color => color === "preto")) return console.log("  tela com campo de senha: preta no computador");
     }
     assert.fail(`a tela com campo de senha apareceu no computador: ${colors}`);
   }
-  /** O mesmo que tocar no endereço do QR Code com o aplicativo já instalado. */
-  const readCode = code => shell(`am start -W -a android.intent.action.VIEW -d 'plantayraizespelho://parear?s=${code}' ${app}`);
+  /** O mesmo que tocar no endereço do QR Code com o aplicativo já instalado. O Android 8 não diz que abriu quando a tela já existia. */
+  const readCode = code => shell(`timeout 6 am start -W -a android.intent.action.VIEW -d 'plantayraizespelho://parear?s=${code}' ${app}; true`);
   const capturing = async () => /TYPE_SCREEN_CAPTURE/.test(await shell("dumpsys media_projection"));
   const inForeground = async () => /isForeground=true/.test(await shell(`dumpsys activity services ${app}`));
   const phoneShot = async name => { if (SHOTS) writeFileSync(path.join(SHOTS, `${name}.png`), await photograph()); };
@@ -85,7 +85,7 @@ export async function openPhone({ app, apk, brisa = false }) {
   async function waitingPage(prepare = async () => {}) {
     const account = await local.account({ doctor: true });
     const page = await stage.open({}, account);
-    await prepare(page);
+    await prepare(page, account);
     await page.goto(`${stage.origin}/espelhamento`);
     return { account, page, code: codeOf(await stage.readQr(page)) };
   }
@@ -142,7 +142,7 @@ export async function openPhone({ app, apk, brisa = false }) {
 
   async function showsThePhone(page, what) {
     let last = 255;
-    for (const limit = Date.now() + 12_000; Date.now() < limit; await sleep(300)) {
+    for (const limit = Date.now() + 12_000 * SLOW; Date.now() < limit; await sleep(300)) {
       last = await difference(page);
       if (last < 8) return console.log(`  ${what}: diferença média ${last.toFixed(1)} de 255`);
     }

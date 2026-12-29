@@ -62,6 +62,9 @@ class ControlService : AccessibilityService() {
     private var question: View? = null
     private val giveUp = Runnable { drop() }
 
+    /** Até quando um toque na tela pode ser de um gesto do computador. */
+    private var ours = 0L
+
     /** Janela invisível de um ponto só, e o que ela faz agora. */
     private var lamp: View? = null
     private var lampFlags = 0
@@ -119,9 +122,12 @@ class ControlService : AccessibilityService() {
     }
 
     private inner class Lamp : View(this) {
-        /** O Android conta que houve um toque fora daqui, e não onde. Os do computador não vêm de um aparelho de verdade. */
+        /**
+         * O Android conta que houve um toque fora daqui, e não onde. Os do computador não trazem o número de um aparelho. Se a
+         * tela deste celular também não traz o dela, vale não haver gesto do computador em curso.
+         */
         override fun onTouchEvent(event: MotionEvent): Boolean {
-            if (event.action == MotionEvent.ACTION_OUTSIDE && event.deviceId > 0) Control.touched()
+            if (event.action == MotionEvent.ACTION_OUTSIDE && (event.deviceId > 0 || event.eventTime > ours)) Control.touched()
             return false
         }
     }
@@ -363,11 +369,17 @@ class ControlService : AccessibilityService() {
     private fun gesture(path: Path, millis: Long, done: Done, twice: Boolean = false) {
         val gesture = GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path, 0, millis))
         if (twice) gesture.addStroke(GestureDescription.StrokeDescription(path, millis + BETWEEN_MS, millis))
-        val callback = object : GestureResultCallback() {
-            override fun onCompleted(gesture: GestureDescription?) = done(Ack.DONE)
-            override fun onCancelled(gesture: GestureDescription?) = done(Ack.FAILED)
+        val ended = { result: Ack ->
+            ours = SystemClock.uptimeMillis()
+            done(result)
         }
-        if (!dispatchGesture(gesture.build(), callback, null)) done(Ack.FAILED)
+        val callback = object : GestureResultCallback() {
+            override fun onCompleted(gesture: GestureDescription?) = ended(Ack.DONE)
+            override fun onCancelled(gesture: GestureDescription?) = ended(Ack.FAILED)
+        }
+        // Se o Android não avisar que o gesto terminou, o próximo toque da pessoa ainda conta.
+        ours = SystemClock.uptimeMillis() + 2 * millis + BETWEEN_MS + 1_000
+        if (!dispatchGesture(gesture.build(), callback, null)) ended(Ack.FAILED)
     }
 
     /** O campo que a pessoa (ou um toque anterior) deixou selecionado. */

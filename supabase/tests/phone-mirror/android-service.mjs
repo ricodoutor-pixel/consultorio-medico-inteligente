@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { SWITCHING_MS } from "./android.mjs";
 import { status } from "./page.mjs";
-import { shell } from "./phone.mjs";
+import { SLOW, shell } from "./phone.mjs";
 
 export const APP = "br.com.plantayraiz.espelho.controle.debug";
 export const TARGET = "br.com.plantayraiz.espelho.alvo";
@@ -27,9 +27,11 @@ export const withOurs = async () => {
 
 /** Espera uma condição no celular. `explain` diz o que havia na tela se ela não acontecer. */
 export async function waitFor(what, check, explain = async () => "", limit = 8_000) {
-  for (const end = Date.now() + limit; Date.now() < end; await sleep(150)) {
+  for (const end = Date.now() + limit * SLOW; Date.now() < end;) {
+    const since = Date.now();
     const value = await check();
     if (value) return value;
+    await sleep(Math.max(150, Date.now() - since));
   }
   assert.fail(`não aconteceu: ${what}${await explain()}`);
 }

@@ -22,6 +22,9 @@ class SupabaseLocateServer(private val supabase: Supabase) : LocateServer {
 /** Uma posição: hora em milissegundos e raio de erro em metros. */
 class Place(val at: Long, val lat: Double, val lon: Double, val accuracy: Float)
 
+/** Como procurar a posição: de quanto em quanto tempo, e com o satélite ou do jeito que gasta menos bateria. */
+data class Pace(val every: Long, val satellite: Boolean)
+
 /**
  * A localização deste celular: se a pessoa ligou, para qual conta, e o que ainda não chegou lá. Sem internet, o trajeto espera.
  * Tudo cabe num texto guardado no aplicativo, para continuar de onde parou. Só a thread principal mexe aqui.
@@ -82,6 +85,18 @@ class Tracker(saved: String?, private val save: (String) -> Unit) {
         places += place
         if (places.size > MAX_WAITING) places.removeFirst()
         store()
+    }
+
+    /**
+     * Com o mapa aberto, o satélite, e a cada 10 segundos. Sem ninguém olhando, basta a rede; o satélite só entra quando ela
+     * não diz onde o celular está, como num aparelho sem a localização do Google.
+     * [fresh]: acabou de ser ligada, e a pessoa vai conferir no computador. O celular só saberia do mapa na notícia seguinte.
+     * [failures]: quantas notícias seguidas não chegaram. Sem internet, insistir só gastaria a bateria.
+     */
+    fun pace(now: Long, fresh: Boolean, failures: Int): Pace {
+        val quick = (watched || fresh) && failures < 3
+        val found = last?.let { now - it.at in 0..LOST_MS } ?: false
+        return Pace(if (quick) FAST_MS else CALM_MS, quick || !found)
     }
 
     /** O próximo envio: o que esperava há mais tempo vai primeiro. */
@@ -149,10 +164,13 @@ class Tracker(saved: String?, private val save: (String) -> Unit) {
 
     private fun dayBefore(today: String) = java.time.LocalDate.parse(today).minusDays(1).toString()
 
-    private companion object {
-        const val BLUR_MS = 30_000L
-        const val BATCH = 300
+    companion object {
+        const val FAST_MS = 10_000L
+        private const val CALM_MS = 3 * 60_000L
+        private const val LOST_MS = 15 * 60_000L
+        private const val BLUR_MS = 30_000L
+        private const val BATCH = 300
         /** Uns quatro dias sem internet. */
-        const val MAX_WAITING = 2_000
+        private const val MAX_WAITING = 2_000
     }
 }

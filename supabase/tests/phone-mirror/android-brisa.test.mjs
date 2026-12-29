@@ -30,8 +30,7 @@ after(async () => { await withoutOurs(); await phone?.close(); });
 /** Médico com crédito, serviço ligado e um toque só no celular. */
 async function begin() {
   await withOurs();
-  const { account, page, code } = await phone.waitingPage();
-  await phone.local.db.rpc(SERVICE, "brisa_credit_adjust", { p_user: account.who.sub, p_cents: 1_000, p_note: "teste" });
+  const { page, code } = await phone.waitingPage((_, { who }) => phone.local.db.rpc(SERVICE, "brisa_credit_adjust", { p_user: who.sub, p_cents: 1_000, p_note: "teste" }));
   await connect(phone, { page, code }, "principal", start);
   const panel = page.getByRole("region", { name: "Enfª Brisa" });
   const box = panel.getByLabel("Pedido para a Brisa");

@@ -90,7 +90,7 @@ Pedido do proprietário em 28/12/2026: achar o celular pelo computador em caso d
 - **Quem liga:** a pessoa com o celular na mão, com a tela espelhada. É o espelhamento que prova de qual conta o celular é. Depois a localização continua sozinha, com um aviso fixo na barra do Android.
 - **Quem vê:** só a conta que espelhou aquele celular. Administradores não veem os dos outros. Até 5 celulares por conta.
 - **O que fica no servidor:** posição, margem de erro, bateria, passos e andares por 7 dias. Um celular sem notícia por 90 dias é apagado. “Apagar o trajeto” e “Tirar este celular” apagam na hora. O celular guarda uma chave própria, e o banco, só o resumo dela.
-- **De quanto em quanto tempo:** a cada 3 minutos; com o mapa aberto, a cada 10 segundos. Parado há horas, o Android segura as notícias por até uns 10 minutos.
+- **De quanto em quanto tempo:** a cada 10 segundos nos 5 minutos depois de ligar e sempre que o mapa está aberto; fora disso, a cada 3 minutos. Quem abre o mapa mais tarde espera a notícia seguinte, porque é nela que o celular fica sabendo. Parado há horas, o Android segura as notícias por até uns 10 minutos.
 - **Tocar o celular:** o pedido vale 15 minutos e chega com a próxima notícia. Toca no volume do despertador, mesmo no silencioso.
 - **Passos e andares:** vêm dos sensores do aparelho. Andares só com barômetro, que poucos celulares têm; sem ele, a página diz isso.
 - **O que a interrompe:** celular desligado, sem internet ou reiniciado. Depois de reiniciar, o Android só devolve a posição quando a pessoa abre o aplicativo: um aviso pede esse toque. O HyperOS e a MIUI também param o serviço sem “Início automático” e “Sem restrições” de bateria: o aplicativo leva aos ajustes.

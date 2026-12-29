@@ -1,5 +1,6 @@
 // Dirige um Android ligado por adb: lê o que está na tela, toca, gira e fotografa. Emulador ou aparelho com depuração USB.
 //   MIRROR_TEST_ADB=<adb>    MIRROR_TEST_SERIAL=<só se houver mais de um aparelho>
+//   MIRROR_TEST_SLOW=3 espera o triplo por cada coisa, para um emulador num computador sem folga
 import { execFile } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { promisify } from "node:util";
@@ -7,6 +8,7 @@ import { promisify } from "node:util";
 const ADB = process.env.MIRROR_TEST_ADB ?? "adb";
 const DEVICE = process.env.MIRROR_TEST_SERIAL ? ["-s", process.env.MIRROR_TEST_SERIAL] : [];
 const run = promisify(execFile);
+export const SLOW = Number(process.env.MIRROR_TEST_SLOW ?? 1);
 const plain = text => text.replace(/&#10;/g, "\n").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
 export const adb = async (...args) => (await run(ADB, [...DEVICE, ...args], { maxBuffer: 1 << 26 })).stdout;
@@ -27,14 +29,16 @@ export async function nodes() {
 /** Espera um texto, um id ou uma condição aparecer; com `scroll`, procura também mais abaixo. */
 export async function find(what, { timeout = 15_000, scroll = false } = {}) {
   const match = typeof what === "function" ? what : what instanceof RegExp ? node => what.test(node.text) : node => node.text === what || node.id === what;
-  const limit = Date.now() + timeout;
+  const limit = Date.now() + timeout * SLOW;
   let seen = [];
   while (Date.now() < limit) {
+    const since = Date.now();
     seen = await nodes();
     const node = seen.find(match);
     if (node) return node;
     if (scroll && seen.length) await shell("input swipe 300 900 300 500 150");
-    await sleep(250);
+    // O despejo da tela ocupa o processador do aparelho: um atrás do outro, um emulador lento trava.
+    await sleep(Math.max(250, Date.now() - since));
   }
   throw new Error(`não apareceu na tela do celular: ${what}\nna tela: ${seen.map(node => node.text).filter(Boolean).join(" | ")}`);
 }

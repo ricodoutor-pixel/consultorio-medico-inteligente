@@ -1,5 +1,5 @@
 // A localização no aplicativo de verdade: ligar com a tela espelhada, ver no mapa da página, continuar depois do
-// espelhamento, tocar e desligar. Só para o emulador, que aceita uma posição de mentira. Como preparar: android.mjs.
+// espelhamento, tocar e desligar. Só para o emulador: a posição é de mentira, dada pelo aplicativo-alvo. Como preparar: android.mjs.
 //   MIRROR_TEST_APK=<app-espelho-debug.apk> node --test android-locate.test.mjs
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
@@ -11,17 +11,20 @@ import { adb, find, shell, tap } from "./phone.mjs";
 
 const APP = "br.com.plantayraiz.espelho.debug";
 const SCREEN = "br.com.plantayraiz.espelho";
+const TARGET = "br.com.plantayraiz.espelho.alvo";
 
-let phone, local, place;
+let phone, local, place, repeating;
 before(async () => {
   phone = await openPhone({ app: APP, apk: process.env.MIRROR_TEST_APK });
   ({ local } = phone);
-  await shell("cmd location set-location-enabled true || settings put secure location_providers_allowed +gps");
-  // O emulador esquece a posição se ninguém a repete.
-  const repeat = setInterval(() => place && adb("emu", "geo", "fix", place[1], place[0]).catch(() => {}), 2_000);
-  after(() => clearInterval(repeat));
+  await shell(`cmd location set-location-enabled true || settings put secure location_providers_allowed +gps; appops set ${TARGET} android:mock_location allow`);
+  // Como um GPS, que não para de dizer onde está.
+  repeating = setInterval(() => place && shell(`am broadcast --include-stopped-packages -n ${TARGET}/.PlaceReceiver --es lat ${place[0]} --es lon ${place[1]}`).catch(() => {}), 3_000);
 });
-after(() => phone?.close());
+after(() => {
+  clearInterval(repeating);
+  return phone?.close();
+});
 
 const notices = () => shell("dumpsys notification --noredact");
 const service = async () => /LocateService[\s\S]{0,1500}isForeground=true/.test(await shell(`dumpsys activity services ${APP}`));
@@ -52,7 +55,8 @@ test("liga com a tela espelhada, aparece no mapa, continua sem o espelhamento, t
   const { page, account } = computer;
   await tap("Localização deste celular", { scroll: true });
   await find("Ver este celular no mapa");
-  assert.ok((await find(new RegExp(account.session.user.email.slice(0, 6)))).text.startsWith("A conta "), "a pessoa lê para qual conta está ligando");
+  // A pessoa lê para qual conta está ligando, sem o e-mail inteiro.
+  await find(new RegExp(`^A conta ${account.session.user.email.slice(0, 2)}\\*+@exemplo\\.test vai ver onde este celular está`));
   await phone.phoneShot("local-1-antes");
   assert.equal(await service(), false, "nada é ligado antes do sim");
   await tap("Ligar a localização", { scroll: true });

@@ -36,6 +36,8 @@
     <string name="aviso_tela">Depois da autorização, tudo que aparecer nesta tela será visto no computador, inclusive mensagens e notificações. Feche antes o que for particular. O som não é transmitido.</string>
     <string name="manter_acesa">Manter a tela acesa. Sem isto, a transmissão termina quando a tela apagar.</string>
     <string name="transmitir">O número é igual: transmitir</string>
+    <string name="aceito_tudo">É igual. Sim, aceito tudo</string>
+    <string name="so_tela">Só mostrar a tela</string>
     <string name="nao_e_este">Não é este computador</string>
 
     <string name="ao_vivo_titulo">Transmitindo a tela</string>
@@ -43,6 +45,10 @@
     <string name="reconectando_titulo">Reconectando…</string>
     <string name="reconectando_texto">A rede oscilou. Quando ela voltar, a imagem continua sem outro QR Code. Se demorar, a transmissão termina sozinha.</string>
     <string name="encerrar">Encerrar</string>
+
+    <string name="brisa_aviso">Aceitando, quem estiver no computador vê tudo que aparecer nesta tela, inclusive mensagens. A Enfª Brisa, nossa assistente virtual, também: quando pedirem ajuda a ela, imagens da tela vão para a inteligência artificial do Google. Ela explica e não toca em nada. Feche antes o que for particular, como senhas, banco e prontuário de paciente. O som não é transmitido.</string>
+    <string name="brisa_chave">Usar a Enfª Brisa</string>
+    <string name="brisa_texto">Nossa assistente virtual ajuda quem está no computador a usar este celular. Ela explica o que fazer e não toca em nada. Quando alguém pede algo a ela, imagens desta tela vão para o Gemini, inteligência artificial do Google. A Planta y Raiz não guarda essas imagens. O Google as guarda por tempo limitado, para detectar abuso, e não as usa para melhorar os produtos dele. Não deixe na tela senha, código, banco nem prontuário de paciente. Desligue quando quiser: ela para na hora.</string>
 
     <string name="claude_chave">Permitir que o Claude veja imagens desta tela</string>
     <string name="claude_texto">Autorização separada da transmissão. Ligada, a pessoa no computador pode enviar uma imagem por vez, com uma pergunta, ao Claude, inteligência artificial da empresa americana Anthropic, pela conta da Planta y Raiz. O Claude só orienta: não toca nem digita neste celular. A Anthropic guarda o que recebe por 30 dias, ou por até 2 anos se o conteúdo for sinalizado por violar as regras de uso, e não treina modelos com ele sem autorização. Não deixe na tela senhas, códigos, banco ou prontuário de outra pessoa. Desligue quando quiser: vale para as próximas imagens.</string>
@@ -58,13 +64,45 @@
     <string name="fim_nao_autorizado">Você não autorizou. Nada foi transmitido.</string>
     <string name="fim_android">O Android encerrou a captura da tela.</string>
     <string name="fim_tela_apagada">A tela do celular apagou, e por segurança a transmissão termina junto.</string>
-    <string name="fim_limite">A transmissão chegou ao limite de 60 minutos.</string>
+    <string name="fim_limite">A transmissão chegou ao limite: 60 minutos, ou 10 horas no modo noite.</string>
     <string name="fim_qr">Este QR Code já foi usado ou venceu. Cada um serve para um celular, por 5 minutos.</string>
     <string name="fim_sem_caminho">O celular e o computador não se encontraram pela rede. Tente com os dois no mesmo Wi-Fi.</string>
     <string name="fim_sem_internet">Este celular está sem conexão com o servidor. Confira a internet.</string>
     <string name="fim_indisponivel">O espelhamento ainda não foi ativado no servidor da Planta y Raiz.</string>
     <string name="fim_erro">Este celular não conseguiu iniciar a captura.</string>
     <string name="fim_conexao">A conexão caiu.</string>
+
+    <string name="localizacao">Localização</string>
+    <string name="localizacao_resumo">Veja este celular no mapa, pela página do espelhamento: onde está, por onde passou e quantos passos deu.</string>
+    <string name="localizacao_abrir">Localização deste celular</string>
+    <string name="localizacao_ver">Localização ligada: ver ou desligar</string>
+    <string name="localizacao_titulo">Ver este celular no mapa</string>
+    <string name="localizacao_primeiro">Ligada, a localização mostra na sua conta onde este celular está, por onde passou nas últimas 24 horas, os passos e, se ele tiver o sensor, os andares subidos.\n\nPara ligar, mostre antes este celular no computador: é assim que ele sabe qual é a sua conta.</string>
+    <string name="localizacao_texto">A conta %1$s vai ver onde este celular está, por onde passou nas últimas 24 horas, os passos e, se ele tiver o sensor, os andares subidos.\n\nContinua depois do espelhamento, até você desligar aqui.</string>
+    <string name="localizacao_guarda">Só essa conta vê. O trajeto fica guardado por 7 dias, e o dono pode apagar antes. Enquanto estiver ligada, um aviso fica na barra do Android. Ligue só no seu próprio celular.</string>
+    <string name="localizacao_ligar">Ligar a localização</string>
+    <string name="localizacao_ligando">Ligando…</string>
+    <string name="localizacao_desligar">Desligar a localização</string>
+    <string name="localizacao_ligada_titulo">Localização ligada</string>
+    <string name="localizacao_ligada_texto">A conta %1$s vê onde este celular está. %2$s</string>
+    <string name="localizacao_noticia">Última notícia enviada às %1$s.</string>
+    <string name="localizacao_sem_noticia">Procurando a posição…</string>
+    <string name="localizacao_dica">Se o celular reiniciar, abra este aplicativo uma vez para ela voltar. Para furto, ative também o Localizador do Google, que bloqueia e apaga o aparelho de longe.</string>
+    <string name="localizacao_dica_xiaomi">Para o seu celular não desligar a localização sozinho, toque em “Abrir os ajustes do aplicativo”, ligue “Início automático” e, em “Economia de bateria”, escolha “Sem restrições”.\n\nSe ele reiniciar, abra este aplicativo uma vez. Para furto, ative também o Localizador do Google, que bloqueia e apaga o aparelho de longe.</string>
+    <string name="localizacao_ajustes">Abrir os ajustes do aplicativo</string>
+    <string name="localizacao_negada">O Android não deixou este aplicativo ver a localização. Toque em “Abrir os ajustes do aplicativo”, depois em “Permissões” e “Localização”, e escolha “Permitir durante o uso do app”.</string>
+    <string name="localizacao_apagada">A localização do Android está desligada. Sem ela, só dá para dizer que o celular está ligado.</string>
+    <string name="localizacao_muda">Os avisos deste aplicativo estão desligados, e assim ele não consegue tocar quando você o procurar. Toque em “Abrir os ajustes do aplicativo” e ligue “Notificações”.</string>
+    <string name="localizacao_acender">Ligar a localização do Android</string>
+    <string name="localizacao_cheia">Esta conta já acompanha 5 celulares. Na página, tire um deles e tente de novo.</string>
+    <string name="localizacao_sem_internet">Não deu para falar com o servidor. Confira a internet e tente de novo.</string>
+    <string name="localizacao_sem_espelho">A transmissão da tela terminou antes. Mostre este celular no computador e tente de novo.</string>
+    <string name="localizacao_aviso">A conta %1$s vê onde este celular está.</string>
+    <string name="localizacao_parou_titulo">A localização parou</string>
+    <string name="localizacao_parou_texto">Toque aqui para ligar de novo.</string>
+    <string name="procurado_canal">Tocar para achar o celular</string>
+    <string name="procurado_titulo">Estão procurando este celular</string>
+    <string name="procurado_texto">O dono pediu para ele tocar. Toque aqui para parar o som.</string>
 
     <string name="canal">Transmissão da tela</string>
     <string name="notificacao_titulo">Planta y Raiz</string>

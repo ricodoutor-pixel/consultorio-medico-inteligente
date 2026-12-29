@@ -17,7 +17,7 @@ class LiveServerTest {
 
     @Test fun `contrato completo entre o aplicativo e o servidor`() {
         assumeTrue("defina MIRROR_TEST_URL", url.startsWith("http://127.0.0.1:"))
-        val server = SupabaseMirrorServer(url, "chave-publica-de-teste")
+        val server = SupabaseMirrorServer(Supabase(url, "chave-publica-de-teste"))
         val computer = post("/teste/sessao")
         val code = computer.getString("code")
 

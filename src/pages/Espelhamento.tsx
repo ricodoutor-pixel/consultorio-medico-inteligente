@@ -1,20 +1,27 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Link, useLocation } from "react-router-dom";
 import QRCode from "qrcode";
-import { ArrowLeft, Maximize2, Minimize2, ShieldCheck, Smartphone } from "lucide-react";
+import { ArrowLeft, MapPin, Maximize2, Minimize2, ShieldCheck, Smartphone } from "lucide-react";
 import { AndroidAppDownload } from "@/components/AndroidAppDownload";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAccount } from "@/contexts/AccountContext";
+import { BrisaPanel } from "@/components/doctor/BrisaPanel";
 import { MirrorAssist } from "@/components/doctor/MirrorAssist";
 import { AimLayer, ConfirmTap, MirrorControl } from "@/components/doctor/MirrorControl";
 import { ScreenMirrorPanel } from "@/components/doctor/ScreenMirrorPanel";
-import { useCommanding, type SendOrder } from "@/hooks/useCommanding";
+import { useBrisa } from "@/hooks/useBrisa";
+import { useCommanding, type Command, type SendOrder } from "@/hooks/useCommanding";
 import { useFullScreen } from "@/hooks/useFullScreen";
 import { useMirrorShortcuts } from "@/hooks/useMirrorShortcuts";
 import { onAndroid } from "@/lib/android-app";
 import {
   MIRROR_START, MirrorHost, mirrorAppIntent, mirrorCodeOnPhone, mirrorPhoneUrl, mirrorScanIntent, type MirrorPhase, type MirrorState,
 } from "@/lib/phone-mirror";
+import { lazyWithRecovery } from "@/lib/runtime-recovery";
+
+/** O mapa pesa e quase nunca é aberto: só vem quando alguém clica em "Localização". */
+const PhoneLocate = lazyWithRecovery(() => import("@/components/doctor/PhoneLocate"), { sourceRef: "/espelhamento" });
 
 const QR_VALID_MS = 5 * 60_000;
 /** Meia hora de QR Codes renovados sozinhos; depois disso, só com um clique. */
@@ -40,7 +47,7 @@ const END_TEXT: Record<string, string> = {
   phone_error: "O celular não conseguiu iniciar a captura da tela.",
   no_route: "O computador e o celular não se encontraram pela rede. Tente com os dois no mesmo Wi-Fi: gere outro QR Code.",
   qr_expired: "O QR Code venceu.",
-  time_limit: "A transmissão chegou ao limite de 60 minutos.",
+  time_limit: "A transmissão chegou ao limite de tempo: 60 minutos, ou 10 horas no modo noite.",
   replaced: "O espelhamento desta conta foi aberto em outra janela.",
   signed_out: "A conta foi desconectada.",
   not_allowed: "O espelhamento é para médicos e administradores. Esta conta não tem acesso.",
@@ -97,18 +104,26 @@ function useMirrorHost(userId: string, signingOut: boolean) {
     state,
     stop: () => host.current?.close(),
     order: ((order, picture) => host.current!.order(order, picture)) as SendOrder,
+    night: (on: boolean) => host.current!.night(on),
     renew: () => { renewals.current = 0; setRound(value => value + 1); },
   };
 }
 
 // Na página, a janela fica ao lado das explicações; em tela cheia, ocupa toda a altura e os botões vão para o lado.
-const PAGE_LAYOUT = "gap-x-6 gap-y-4 [grid-template-areas:'barra'_'janela'_'lado'] md:grid-cols-[minmax(0,1fr)_minmax(240px,0.55fr)] md:grid-rows-[auto_1fr] md:[grid-template-areas:'barra_lado'_'janela_lado']";
-const FULL_LAYOUT = "h-full grid-cols-[minmax(0,1fr)_20rem] grid-rows-[auto_minmax(0,1fr)] gap-4 bg-background p-4 text-foreground [grid-template-areas:'janela_barra'_'janela_lado']";
+const PAGE_LAYOUT = "gap-x-6 gap-y-4 [grid-template-areas:'barra'_'janela'_'lado'] md:grid-rows-[auto_1fr] md:[grid-template-areas:'barra_lado'_'janela_lado']";
+const FULL_LAYOUT = "h-full grid-rows-[auto_minmax(0,1fr)] gap-4 bg-background p-4 text-foreground [grid-template-areas:'janela_barra'_'janela_lado']";
+/** Com a Enfª Brisa, a coluna do lado é mais larga: a conversa fica ali. */
+const COLUMNS = {
+  page: "md:grid-cols-[minmax(0,1fr)_minmax(240px,0.55fr)]",
+  pageBrisa: "md:grid-cols-[minmax(0,1fr)_minmax(20rem,0.75fr)]",
+  full: "grid-cols-[minmax(0,1fr)_20rem]",
+  fullBrisa: "grid-cols-[minmax(0,1fr)_minmax(20rem,30rem)]",
+};
 /** Na página, a janela é sempre quadrada e nunca mais alta que a tela. */
 const SQUARE = { maxWidth: "max(18rem, calc(100dvh - 16rem))" };
 
-function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean }) {
-  const { state, stop, renew, order } = useMirrorHost(userId, signingOut);
+function HostPage({ userId, isAdmin, signingOut }: { userId: string; isAdmin: boolean; signingOut: boolean }) {
+  const { state, stop, renew, order, night } = useMirrorHost(userId, signingOut);
   const { phase, stream, pictured, code, verifyCode, endReason, quality } = state;
   const commanding = useCommanding(userId, state.control === true, order);
   const [clicked, setClicked] = useState(false);
@@ -118,25 +133,48 @@ function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean 
   const live = phase === "live" && pictured;
   const stage = useRef<HTMLDivElement>(null);
   const { full, toggle } = useFullScreen(stage, showVideo);
-  useMirrorShortcuts(live && commanding.on, full, commanding.command, commanding.question?.cancel);
+  const brisa = useBrisa({
+    userId, available: state.brisaAvailable, session: state.brisa, ended: endReason, commanding, order, extend: night, video, live, delay: quality?.delay, touched: state.touched, signsOutIdle: isAdmin,
+  });
+  // O mouse e o teclado da pessoa param a Brisa: duas mãos no mesmo celular se atrapalham.
+  const { command: send } = commanding;
+  const command: Command = (...order) => { brisa.interrupt(); return send(...order); };
+  useMirrorShortcuts(live && commanding.on, full, command, commanding.question?.cancel);
   const square = full ? undefined : SQUARE;
+  const withBrisa = showVideo && state.brisaAvailable;
+  const columns = full ? (withBrisa ? COLUMNS.fullBrisa : COLUMNS.full) : withBrisa ? COLUMNS.pageBrisa : COLUMNS.page;
+  const control = <>
+    {showVideo && state.control && <MirrorControl {...commanding} command={command} write={(...text) => { brisa.interrupt(); return commanding.write(...text); }} field={state.field} zoom={zoom} setZoom={setZoom} full={full} />}
+    {showVideo && (state.control === false || (state.control === null && clicked)) && <p role="status" className="rounded-2xl border border-border bg-card p-6 text-sm">
+      {state.control === null ? VIEW_ONLY : KEY_OFF}
+    </p>}
+  </>;
 
-  return <div ref={stage} className={`grid ${full ? FULL_LAYOUT : PAGE_LAYOUT}`}>
+  return <div data-wide={withBrisa || undefined} className={`mx-auto ${withBrisa ? "max-w-7xl" : "max-w-5xl"}`}><div ref={stage} className={`grid ${full ? FULL_LAYOUT : PAGE_LAYOUT} ${columns}`}>
     {/* "Encerrar" fica acima da janela, longe dos avisos do rodapé. */}
-    <div className="mx-auto flex min-h-10 w-full flex-wrap items-center justify-between gap-3 [grid-area:barra]" style={square}>
-      <p role="status" className="rounded-full border border-border px-3 py-1 text-sm">{phase === "live" && !live ? NO_PICTURE : STATUS[phase]}</p>
-      <div className="flex flex-wrap gap-2">
-        {showVideo && toggle && <Button variant="outline" onClick={toggle}>
-          {full ? <Minimize2 className="mr-2 h-4 w-4" /> : <Maximize2 className="mr-2 h-4 w-4" />}{full ? "Sair da tela cheia" : "Tela cheia"}
-        </Button>}
-        {["connecting", "live", "reconnecting"].includes(phase) && <Button variant="destructive" onClick={stop}>Encerrar transmissão</Button>}
+    <div className="mx-auto w-full space-y-3 [grid-area:barra]" style={square}>
+      {brisa.calling && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-destructive bg-card p-4">
+        <div className="min-w-0 flex-1 basis-56">
+          <p className="font-semibold text-destructive">A Enfª Brisa está chamando você</p>
+          <p className="break-words text-sm">{brisa.calling}</p>
+        </div>
+        <Button variant="destructive" onClick={brisa.seen}>Já vi, parar o som</Button>
+      </div>}
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-3">
+        <p role="status" className="rounded-full border border-border px-3 py-1 text-sm">{phase === "live" && !live ? NO_PICTURE : STATUS[phase]}</p>
+        <div className="flex flex-wrap gap-2">
+          {showVideo && toggle && <Button variant="outline" onClick={toggle}>
+            {full ? <Minimize2 className="mr-2 h-4 w-4" /> : <Maximize2 className="mr-2 h-4 w-4" />}{full ? "Sair da tela cheia" : "Tela cheia"}
+          </Button>}
+          {["connecting", "live", "reconnecting"].includes(phase) && <Button variant="destructive" onClick={stop}>Encerrar transmissão</Button>}
+        </div>
       </div>
     </div>
     <section aria-label="Janela de espelhamento" onClick={() => setClicked(showVideo)} style={square} className={`relative mx-auto w-full overflow-hidden rounded-2xl border border-border bg-card [grid-area:janela] ${full ? "" : "aspect-square self-start"}`}>
       {showVideo ? <>
         <Zoomed zoom={zoom}>
           <PhoneVideo stream={stream} video={video} stale={!live} />
-          {live && commanding.on && <AimLayer video={video} command={commanding.command} />}
+          {live && commanding.on && <AimLayer video={video} command={command} />}
         </Zoomed>
         {live && quality && <p title="Atraso da rede e do vídeo neste computador" className="pointer-events-none absolute right-2 top-2 rounded-full bg-black/70 px-2 py-1 text-xs text-white">{quality.delay} ms · {quality.level}</p>}
         {live && commanding.on && commanding.question && <ConfirmTap key={commanding.question.question.sure} {...commanding.question} />}
@@ -159,10 +197,14 @@ function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean 
     </section>
 
     <div className={`space-y-6 [grid-area:lado] ${full ? "overflow-auto" : ""}`}>
-      {showVideo && state.control && <MirrorControl {...commanding} field={state.field} zoom={zoom} setZoom={setZoom} full={full} />}
-      {showVideo && (state.control === false || (state.control === null && clicked)) && <p role="status" className="rounded-2xl border border-border bg-card p-6 text-sm">
-        {state.control === null ? VIEW_ONLY : KEY_OFF}
-      </p>}
+      {withBrisa && state.control ? <Tabs defaultValue="brisa">
+        <TabsList className="w-full"><TabsTrigger value="brisa" className="flex-1">Enfª Brisa</TabsTrigger><TabsTrigger value="mouse" className="flex-1">Mouse e teclado</TabsTrigger></TabsList>
+        <TabsContent value="brisa" forceMount className="data-[state=inactive]:hidden"><BrisaPanel {...brisa} granted={state.brisa !== null} /></TabsContent>
+        <TabsContent value="mouse" forceMount className="data-[state=inactive]:hidden">{control}</TabsContent>
+      </Tabs> : <>
+        {withBrisa && <BrisaPanel {...brisa} granted={state.brisa !== null} />}
+        {control}
+      </>}
       {showVideo && state.assistAvailable && <MirrorAssist access={state.assist} video={() => video.current} />}
       {!full && <aside className="space-y-5 rounded-2xl border border-border bg-card p-6 text-sm">
         <h2 className="text-lg font-semibold">Como funciona</h2>
@@ -172,16 +214,16 @@ function HostPage({ userId, signingOut }: { userId: string; signingOut: boolean 
           <li>A tela aparece nesta janela. Encerre quando quiser: aqui, no aplicativo ou na notificação do celular.</li>
         </ol>
         <p className="text-muted-foreground">Bancos e outros aplicativos protegidos aparecem pretos: o Android não permite capturar essas telas. Do Android 15 em diante, telas com campo de senha também.</p>
-        <div className="flex gap-2 text-muted-foreground"><ShieldCheck className="h-5 w-5 shrink-0 text-primary" /><p>Imagem cifrada, sem som e sem gravação. {!state.control && "Esta página não toca nem digita no celular. "}{state.assistAvailable
+        <div className="flex gap-2 text-muted-foreground"><ShieldCheck className="h-5 w-5 shrink-0 text-primary" /><p>Imagem cifrada, sem som e sem gravação. {!state.control && "Esta página não toca nem digita no celular. "}{state.brisaAvailable && "A Enfª Brisa só vê a tela se a pessoa autorizar no celular e você pedir algo a ela. "}{state.assistAvailable
           ? "O Claude só recebe uma imagem se a pessoa autorizar no celular e você escolher enviar."
-          : "A plataforma não envia a imagem a nenhum agente."}</p></div>
+          : !state.brisaAvailable && "A plataforma não envia a imagem a nenhum agente."}</p></div>
         {!signingOut && <div className="space-y-3 border-t border-border pt-5">
           <h2 className="text-lg font-semibold">Tela deste computador</h2>
           <ScreenMirrorPanel userId={userId} signingOut={signingOut} />
         </div>}
       </aside>}
     </div>
-  </div>;
+  </div></div>;
 }
 
 /** Com zoom, a imagem fica maior que a janela e rola dentro dela, sem sair do ponto que estava no meio. */
@@ -291,15 +333,22 @@ export default function Espelhamento() {
   // O Android que chega pelo consultório é, quase sempre, o que se quer mostrar. Abrir a janela nele geraria outro
   // QR Code na mesma conta e cancelaria o do computador: só com um toque.
   const [asWindow, setAsWindow] = useState(() => !onAndroid());
+  const [locating, setLocating] = useState(false);
   const onPhone = scanned || !asWindow;
 
   return <main className="min-h-[100dvh] bg-background px-4 py-8 text-foreground">
-    <div className={`mx-auto space-y-6 ${onPhone ? "max-w-md" : "max-w-5xl"}`}>
-      <header className="space-y-2">
+    <div className={`group/page mx-auto space-y-6 ${onPhone ? "max-w-md" : "max-w-7xl"}`}>
+      <header className={`space-y-2 ${onPhone ? "" : "mx-auto max-w-5xl group-has-[[data-wide]]/page:max-w-7xl"}`}>
         {!scanned && <Button asChild variant="ghost" className="-ml-4"><Link to="/consultorio"><ArrowLeft className="mr-2 h-4 w-4" />Voltar ao consultório</Link></Button>}
-        <h1 className="text-2xl font-bold sm:text-3xl">{onPhone ? "Espelhamento no celular" : "Espelhamento do celular"}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold sm:text-3xl">{onPhone ? "Espelhamento no celular" : "Espelhamento do celular"}</h1>
+          {account.user && !scanned && <Button variant="outline" aria-expanded={locating} onClick={() => setLocating(value => !value)}><MapPin className="mr-2 h-4 w-4" />Localização</Button>}
+        </div>
       </header>
-      {onPhone ? <PhonePage /> : account.user && <HostPage userId={account.user.id} signingOut={account.signingOut} />}
+      {locating && account.user && <Suspense fallback={<p role="status" className="mx-auto max-w-5xl text-sm">Abrindo o mapa…</p>}>
+        <PhoneLocate key={account.user.id} close={() => setLocating(false)} />
+      </Suspense>}
+      {onPhone ? <PhonePage /> : account.user && <HostPage userId={account.user.id} isAdmin={account.isAdmin} signingOut={account.signingOut} />}
       {!scanned && !asWindow && <Button variant="ghost" className="w-full" onClick={() => setAsWindow(true)}>Ver outro celular nesta tela</Button>}
     </div>
   </main>;

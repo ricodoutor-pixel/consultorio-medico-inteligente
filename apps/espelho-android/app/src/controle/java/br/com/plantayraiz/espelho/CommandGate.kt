@@ -1,5 +1,6 @@
 package br.com.plantayraiz.espelho
 
+import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -16,6 +17,14 @@ sealed interface Command {
     data class Type(val text: String, val into: Into = Into.CURSOR) : Command
     data class Press(val key: Key) : Command
     data class Go(val place: Place) : Command
+    /** Abre o aplicativo com este nome, o que aparece embaixo do ícone. */
+    data class Open(val app: String) : Command
+    /** Não mexe em nada: pergunta o que, na tela, não pode ir na imagem para a Enfª Brisa. */
+    data object Look : Command
+    /** Toca como um despertador, para a pessoa vir ver algo urgente, ou para de tocar. */
+    data class Alarm(val on: Boolean) : Command
+    /** A pessoa foi descansar e a Enfª Brisa confere as mensagens (modo noite da página), ou voltou. */
+    data class Night(val on: Boolean) : Command
 
     /** Onde o texto entra: no cursor, depois de tudo que já está escrito ou no lugar de tudo. */
     enum class Into { CURSOR, END, ALL }
@@ -42,6 +51,8 @@ enum class Ack {
     BUTTON,
     /** O campo só aceita uma linha. */
     ONELINE,
+    /** Não há aplicativo com esse nome. */
+    NOAPP,
     /** Enviar, excluir, confirmar e afins: falta a pessoa confirmar no computador. Vai junto o que ela precisa ler. */
     ASK,
     /** O mesmo, com a confirmação reservada ao dedo dela: o celular já está perguntando. */
@@ -54,8 +65,14 @@ enum class Ack {
     OFF,
 }
 
-/** Resposta do Android a um comando. A pergunta só acompanha ASK e FINGER. */
-typealias Done = (Ack, Question?) -> Unit
+/** O que vai junto com uma resposta: a pergunta, com ASK e FINGER; o que cobrir, com DONE, depois de um Look. */
+sealed interface Detail
+data class Cover(val parts: List<Part>) : Detail
+/** Um pedaço da imagem transmitida, de 0 a 1. */
+data class Part(val x: Double, val y: Double, val width: Double, val height: Double)
+
+/** Resposta do Android a um comando. */
+typealias Done = (Ack, Detail?) -> Unit
 
 operator fun Done.invoke(ack: Ack) = invoke(ack, null)
 
@@ -92,6 +109,9 @@ class CommandGate(
 
     /** O último aviso sobre o campo selecionado. */
     private var shown = ""
+
+    /** Quando se avisou que a pessoa está com o celular na mão. */
+    private var touchedAt: Long? = null
 
     val isOpen get() = epoch != null
 
@@ -138,6 +158,13 @@ class CommandGate(
         say(message)
     }
 
+    /** A pessoa tocou na tela com o próprio dedo. Um aviso de vez em quando basta. */
+    fun touched() {
+        if (!isOpen || touchedAt?.let { now() - it < TOUCHED_MS } == true) return
+        touchedAt = now()
+        say(JSONObject().put("t", "person"))
+    }
+
     /** Uma vez por segundo. */
     fun beat() {
         if (!isOpen) return
@@ -172,14 +199,14 @@ class CommandGate(
             }
             running = item
             runningSince = now()
-            execute(item.command) { ack, question -> finished(item, ack, question) }
+            execute(item.command) { ack, detail -> finished(item, ack, detail) }
         }
     }
 
-    private fun finished(item: Item, ack: Ack, question: Question? = null) {
+    private fun finished(item: Item, ack: Ack, detail: Detail? = null) {
         if (running !== item) return
         running = null
-        answer(item.seq, ack, question)
+        answer(item.seq, ack, detail)
         next()
     }
 
@@ -200,15 +227,20 @@ class CommandGate(
             .put("geometry", geometry).put("width", video.width).put("height", video.height),
     )
 
-    private fun answer(seq: Long, ack: Ack, question: Question? = null) {
+    private fun answer(seq: Long, ack: Ack, detail: Detail? = null) {
         val message = JSONObject().put("t", "ack").put("seq", seq).put("result", ack.name.lowercase())
-        if (question != null) {
-            message.put("label", question.label).put("kind", question.kind.name.lowercase()).put("app", question.app)
-                .putOpt("title", question.title).put("chat", question.chat).putOpt("sure", question.ticket)
-                .putOpt("text", question.text?.take(MAX_SHOWN)).put("more", (question.text?.length ?: 0) > MAX_SHOWN)
+        when (detail) {
+            is Question -> message.put("label", detail.label).put("kind", detail.kind.name.lowercase()).put("app", detail.app)
+                .putOpt("title", detail.title).put("chat", detail.chat).putOpt("sure", detail.ticket)
+                .putOpt("text", detail.text?.take(MAX_SHOWN)).put("more", (detail.text?.length ?: 0) > MAX_SHOWN)
+            is Cover -> message.put("cover", JSONArray(detail.parts.map { JSONArray(listOf(it.x, it.y, it.width, it.height).map(::short)) }))
+            null -> Unit
         }
         say(message)
     }
+
+    /** Menos de um décimo de ponto da tela de diferença, e a lista inteira cabe numa mensagem. */
+    private fun short(place: Double) = Math.round(place * 10_000) / 10_000.0
 
     private fun parse(seq: Long, message: JSONObject): Item? = try {
         val command = when (message.opt("do")) {
@@ -226,6 +258,10 @@ class CommandGate(
             )
             "key" -> Command.Press(message.one("key"))
             "go" -> Command.Go(message.one("to"))
+            "open" -> Command.Open(message.label("app")?.takeIf(String::isNotBlank) ?: throw JSONException("app"))
+            "look" -> Command.Look
+            "alarm" -> Command.Alarm(message.switch())
+            "night" -> Command.Night(message.switch())
             else -> throw JSONException("do")
         }
         Item(seq, command, message.whole("tick") ?: throw JSONException("tick"), message.whole("geometry") ?: throw JSONException("geometry"))
@@ -242,6 +278,8 @@ class CommandGate(
     /** NaN e infinito também ficam de fora. */
     private fun JSONObject.unit(name: String): Double =
         (opt(name) as? Number)?.toDouble()?.takeIf { it in 0.0..1.0 } ?: throw JSONException(name)
+
+    private fun JSONObject.switch(): Boolean = opt("on") as? Boolean ?: throw JSONException("on")
 
     /** Ausente ou verdadeiro. */
     private fun JSONObject.flag(name: String): Boolean =
@@ -264,6 +302,7 @@ class CommandGate(
         const val MAX_SHOWN = 1_000
         val SWIPE_MS = 80L..1_000L
         private const val TICKS_KEPT = 6
+        private const val TOUCHED_MS = 30_000L
     }
 }
 
@@ -272,10 +311,22 @@ class CommandGate(
  * lados múltiplos de 16; a borda fina que sobra é descontada.
  */
 fun pointOnDisplay(x: Double, y: Double, video: Size, display: Size): Pair<Float, Float> {
-    val scale = minOf(video.width.toDouble() / display.width, video.height.toDouble() / display.height)
+    val scale = fit(video, display)
     fun place(at: Double, videoSide: Int, displaySide: Int): Float {
         val border = (videoSide - displaySide * scale) / 2
         return ((at * videoSide - border) / scale).coerceIn(0.0, displaySide - 1.0).toFloat()
     }
     return place(x, video.width, display.width) to place(y, video.height, display.height)
 }
+
+/** O caminho de volta: um retângulo da tela, em pixels, na imagem. Nulo se ficar fora dela. */
+fun partOfPicture(left: Int, top: Int, right: Int, bottom: Int, video: Size, display: Size): Part? {
+    val scale = fit(video, display)
+    fun place(at: Int, videoSide: Int, displaySide: Int) =
+        (((videoSide - displaySide * scale) / 2 + at.coerceIn(0, displaySide) * scale) / videoSide).coerceIn(0.0, 1.0)
+    val (x, y) = place(left, video.width, display.width) to place(top, video.height, display.height)
+    val (toX, toY) = place(right, video.width, display.width) to place(bottom, video.height, display.height)
+    return if (toX > x && toY > y) Part(x, y, toX - x, toY - y) else null
+}
+
+private fun fit(video: Size, display: Size) = minOf(video.width.toDouble() / display.width, video.height.toDouble() / display.height)

@@ -183,12 +183,12 @@ class MirrorCoreTest {
         val sent = server.sent.size
         core.onOffer("v=0 tarde demais")
         core.onCandidate(Candidate("candidate:tarde", "0", 0))
-        core.setAssist(true)
+        core.consent(Consent.BRISA, true)
         core.onConnected()
         seconds(30)
         assertEquals(polls, server.polls)
         assertEquals(sent, server.sent.size)
-        assertFalse(server.assist)
+        assertEquals(none, server.granted)
         assertEnded("phone_stopped")
     }
 
@@ -309,43 +309,64 @@ class MirrorCoreTest {
         assertTrue(peer.capturing)
     }
 
-    @Test fun `Claude comeca desligado, liga e desliga so por escolha no celular`() {
-        live()
-        assertFalse(core.state.assist)
-        core.setAssist(true)
-        seconds(1)
-        assertTrue(core.state.assist && server.assist)
-        core.setAssist(false)
-        seconds(1)
-        assertFalse(core.state.assist || server.assist)
+    private val none = emptySet<Consent>()
+
+    /** O que o celular mostra ligado e o que o servidor acredita. */
+    private fun assertAllowed(vararg to: Consent) {
+        assertEquals(to.toSet(), core.state.allowed)
+        assertEquals(to.toSet(), server.granted)
     }
 
-    @Test fun `retirar a autorizacao do Claude sem rede e repetido ate chegar ao servidor`() {
+    @Test fun `Brisa e Claude comecam desligados, e cada um so liga por escolha no celular`() {
         live()
-        core.setAssist(true)
+        assertEquals("o que o servidor oferece", setOf(Consent.BRISA, Consent.CLAUDE), core.state.pairing?.offered)
+        assertAllowed()
+        core.consent(Consent.BRISA, true)
         seconds(1)
-        server.online = false
-        core.setAssist(false)
-        seconds(3)
-        assertTrue("ainda não chegou", server.assist)
-        server.online = true
-        seconds(4)
-        assertFalse(server.assist)
-        assertFalse(core.state.assist)
+        assertAllowed(Consent.BRISA)
+        core.consent(Consent.CLAUDE, true)
+        seconds(1)
+        assertAllowed(Consent.BRISA, Consent.CLAUDE)
+        core.consent(Consent.BRISA, false)
+        seconds(1)
+        assertAllowed(Consent.CLAUDE)
     }
 
-    @Test fun `recurso do Claude desligado no servidor nao fica marcado no celular`() {
-        live()
-        server.assistAllowed = false
-        core.setAssist(true)
-        seconds(1)
-        assertFalse(core.state.assist)
-        server.assistAllowed = true
-        core.setAssist(true)
-        seconds(1)
-        assertTrue(core.state.assist)
-        server.assist = false
-        seconds(5)
-        assertFalse("acompanha o servidor", core.state.assist)
+    @Test fun `a Brisa aceita junto com a transmissao chega ao servidor quando ela comeca`() {
+        paired()
+        core.start(peer)
+        core.consent(Consent.BRISA, true)
+        seconds(2)
+        assertAllowed(Consent.BRISA)
+    }
+
+    @Test fun `retirar uma autorizacao sem rede e repetido ate chegar ao servidor`() = Consent.entries.forEach { to ->
+        val test = MirrorCoreTest()
+        test.live()
+        test.core.consent(to, true)
+        test.seconds(1)
+        test.server.online = false
+        test.core.consent(to, false)
+        test.seconds(3)
+        assertEquals("ainda não chegou", setOf(to), test.server.granted)
+        test.server.online = true
+        test.seconds(4)
+        test.assertAllowed()
+    }
+
+    @Test fun `recurso desligado no servidor nao fica marcado no celular`() = Consent.entries.forEach { to ->
+        val test = MirrorCoreTest()
+        test.live()
+        test.server.consentAllowed = false
+        test.core.consent(to, true)
+        test.seconds(1)
+        test.assertAllowed()
+        test.server.consentAllowed = true
+        test.core.consent(to, true)
+        test.seconds(1)
+        test.assertAllowed(to)
+        test.server.granted.clear()
+        test.seconds(5)
+        assertEquals("acompanha o servidor", none, test.core.state.allowed)
     }
 }

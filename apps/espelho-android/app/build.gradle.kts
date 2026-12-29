@@ -27,8 +27,8 @@ android {
         applicationId = "br.com.plantayraiz.espelho"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "2.2.0-teste.1"
+        versionCode = 6
+        versionName = "2.3.0-teste.1"
         buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
         buildConfigField("String", "SUPABASE_KEY", "\"$supabaseKey\"")
     }
@@ -50,8 +50,8 @@ android {
         create("controle") {
             dimension = "uso"
             applicationIdSuffix = ".controle"
-            versionCode = 5
-            versionName = "2.2.0-comandos"
+            versionCode = 7
+            versionName = "2.3.0-comandos"
         }
     }
 

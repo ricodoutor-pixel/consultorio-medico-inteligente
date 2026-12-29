@@ -10,8 +10,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const pg = createRequire(path.join(process.env.MIRROR_TEST_DEPS || process.cwd(), "package.json"))("pg");
 const ADMIN_URL = process.env.MIRROR_TEST_PG || "postgres://postgres@127.0.0.1:55460/postgres";
 /** Na ordem em que vão para o banco. */
-export const MIGRATION = ["20261224200000_phone_mirror", "20261227220000_phone_mirror_reconnect"]
+export const MIGRATION = ["20261224200000_phone_mirror", "20261227220000_phone_mirror_reconnect", "20261228120000_brisa_no_celular", "20261229120000_phone_locate"]
   .map(name => readFileSync(path.join(here, `../../migrations/${name}.sql`), "utf8")).join("\n");
+export const SERVICE = { service: true };
 const STUB = readFileSync(path.join(here, "supabase-stub.sql"), "utf8");
 
 export async function openTestDatabase() {
@@ -26,14 +27,15 @@ export async function openTestDatabase() {
   await admin.query("SELECT pg_advisory_unlock(7265)");
   await pool.query(MIGRATION);
 
-  /** Chama uma função como o PostgREST faria: papel e JWT só dentro da transação. */
+  /** Chama uma função como o PostgREST faria: papel e JWT só dentro da transação. SERVICE é a chave de serviço das funções. */
   async function rpc(who, fn, args = {}) {
+    const role = who === SERVICE ? "service_role" : who?.sub ? "authenticated" : "anon";
     if (!/^[a-z_]+$/.test(fn)) throw new Error("nome de função inválido");
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
-      await client.query(`SET LOCAL ROLE ${who?.sub ? "authenticated" : "anon"}`);
-      await client.query("SELECT set_config('request.jwt.claims', $1, true)", [JSON.stringify(who?.sub ? { sub: who.sub, session_id: who.login, role: "authenticated" } : { role: "anon" })]);
+      await client.query(`SET LOCAL ROLE ${role}`);
+      await client.query("SELECT set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: who?.sub, session_id: who?.login, role })]);
       const names = Object.keys(args);
       if (names.some(n => !/^p_[a-z_]+$/.test(n))) throw new Error("argumento inválido");
       const { rows } = await client.query(

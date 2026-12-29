@@ -1,6 +1,5 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
 import { ControlLine, type Order, type OrderResult, type PhoneField, type PictureSize } from "@/lib/mirror-control";
+import { rpc, rpcFailure } from "@/lib/rpc";
 
 /**
  * Computador: mostra o QR Code, espera o aplicativo Android e exibe a tela que ele transmite.
@@ -30,16 +29,23 @@ export interface MirrorState {
   control: boolean | null;
   /** O campo selecionado no celular; nulo se não há nenhum, e ausente se o celular não diz. */
   field?: PhoneField | null;
+  /** Quando a pessoa tocou no próprio celular, durante o modo noite. */
+  touched?: number;
   quality: Quality | null;
   /** O proprietário ligou a assistência do Claude no servidor. */
   assistAvailable: boolean;
   /** Preenchido só enquanto a pessoa autoriza o Claude no celular. */
   assist: AssistAccess | null;
+  /** A Enfª Brisa está aberta para esta conta. */
+  brisaAvailable: boolean;
+  /** A sessão, só enquanto a pessoa autoriza a Brisa no celular. */
+  brisa: string | null;
   endReason: string | null;
 }
 
 export const MIRROR_START: MirrorState = {
-  phase: "preparing", code: null, verifyCode: null, stream: null, pictured: false, control: null, quality: null, assistAvailable: false, assist: null, endReason: null,
+  phase: "preparing", code: null, verifyCode: null, stream: null, pictured: false, control: null, quality: null, assistAvailable: false, assist: null,
+  brisaAvailable: false, brisa: null, endReason: null,
 };
 
 export const MIRROR_APP_ID = "br.com.plantayraiz.espelho";
@@ -101,6 +107,9 @@ interface PollReply {
   signals: Signal[];
   assist_available: boolean;
   assist_url?: string;
+  /** Ausentes no servidor que ainda não tem a Brisa. */
+  brisa_available?: boolean;
+  brisa?: boolean;
   ice?: RTCIceServer[];
 }
 
@@ -109,18 +118,8 @@ export interface MirrorDeps {
   createPeer: (config: RTCConfiguration) => RTCPeerConnection;
 }
 
-const REAL: MirrorDeps = {
-  async rpc(name, args) {
-    // As funções ainda não estão em types.ts, que é gerado e não deve ser editado à mão.
-    // Um pedido feito numa rede que caiu ficaria preso, sem deixar o seguinte sair quando ela volta.
-    const { data, error } = await (supabase as unknown as SupabaseClient).rpc(name, args).abortSignal(AbortSignal.timeout(REQUEST_LIMIT_MS));
-    if (error) throw error;
-    return data;
-  },
-  createPeer: config => new RTCPeerConnection(config),
-};
+const REAL: MirrorDeps = { rpc, createPeer: config => new RTCPeerConnection(config) };
 
-const REQUEST_LIMIT_MS = 8_000;
 const PAIRING_POLL_MS = 1_000;
 const LIVE_POLL_MS = 4_000;
 /** Quanto se espera a rede voltar, sem outro QR Code. O servidor também tem o limite dele, e vale o menor. */
@@ -178,8 +177,7 @@ export class MirrorHost {
     try {
       reply = await this.deps.rpc<CreateReply>("phone_mirror_create");
     } catch (error) {
-      // PGRST202: a migração do espelhamento ainda não foi aplicada neste servidor.
-      return this.finish((error as { code?: string })?.code === "PGRST202" ? "unavailable" : "offline", false);
+      return this.finish(rpcFailure(error), false);
     }
     if (reply.error) return this.finish(reply.error, false);
     // Fechou a página enquanto o servidor respondia: o QR que ninguém verá não pode ficar valendo.
@@ -199,6 +197,16 @@ export class MirrorHost {
   /** Pede uma ação ao celular e espera a resposta dele. */
   order(order: Order, picture?: PictureSize): Promise<OrderResult> {
     return this.state.phase === "live" && this.state.pictured ? this.control.order(order, picture) : Promise.resolve("blind");
+  }
+
+  /** Modo noite: a transmissão deixa de acabar em 60 minutos e vai até 10 horas. Devolve o motivo, se não deu. */
+  async night(on: boolean): Promise<string> {
+    try {
+      const { error = "" } = await this.deps.rpc<{ error?: string }>("phone_mirror_host_night", { p_session: this.session, p_on: on });
+      return error;
+    } catch {
+      return "offline";
+    }
   }
 
   /** Encerra nos dois lados e no servidor. */
@@ -233,6 +241,8 @@ export class MirrorHost {
     if (reply.assist_available !== this.state.assistAvailable || reply.assist_url !== this.state.assist?.url) {
       this.update({ assistAvailable: reply.assist_available, assist: reply.assist_url ? { url: reply.assist_url, session: this.session! } : null });
     }
+    const [brisaAvailable, brisa] = [reply.brisa_available === true, reply.brisa === true ? this.session : null];
+    if (brisaAvailable !== this.state.brisaAvailable || brisa !== this.state.brisa) this.update({ brisaAvailable, brisa });
     if (reply.status === "paired" && this.state.phase === "waiting") this.update({ phase: "connecting", code: null });
     for (const signal of reply.signals) {
       this.cursor = Math.max(this.cursor, signal.id);
@@ -371,7 +381,7 @@ export class MirrorHost {
     this.state.stream?.getTracks().forEach(track => track.stop());
     // A oferta chegou, mas a conexão nunca abriu: não foi uma queda, foi a rede entre os dois. A página diz o que fazer.
     const endReason = reason === "connection_lost" && this.pc && !this.liveSince ? "no_route" : reason;
-    this.state = { ...this.state, phase: "ended", stream: null, pictured: false, control: null, field: undefined, quality: null, code: null, assist: null, endReason };
+    this.state = { ...this.state, phase: "ended", stream: null, pictured: false, control: null, field: undefined, quality: null, code: null, assist: null, brisa: null, endReason };
     this.onState(this.state);
     this.control.close();
     clearTimeout(this.pollTimer);

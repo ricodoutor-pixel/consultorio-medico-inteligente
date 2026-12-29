@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="servico_nome">Planta y Raiz: comandos do computador</string>
-    <string name="servico_descricao">Permite que o computador pareado toque, deslize e escreva neste celular enquanto você estiver transmitindo a tela e com a chave de comandos ligada no aplicativo. Não é uma ferramenta de acessibilidade. Para isso, o serviço lê o que está na tela naquele instante e nada guarda. O texto do campo selecionado vai para a página do computador, para você conferir o que escreve. Antes de enviar, ligar, excluir, bloquear ou confirmar, vão também o nome do botão, do aplicativo e da conversa, e a confirmação é pedida a você. Senhas e códigos nunca vão. Durante a transmissão, o serviço também mantém a tela acesa.</string>
+    <string name="servico_descricao">Permite que o computador pareado toque, deslize e escreva neste celular enquanto você estiver transmitindo a tela e com a chave de comandos ligada no aplicativo. Não é uma ferramenta de acessibilidade. Para isso, o serviço lê o que está na tela naquele instante e nada guarda. O texto do campo selecionado vai para a página do computador, para você conferir o que escreve. Antes de enviar, ligar, excluir, bloquear ou confirmar, vão também o nome do botão, do aplicativo e da conversa, e a confirmação é pedida a você. Senhas e códigos nunca vão. Quando a Enfª Brisa trabalha, o serviço confere a tela antes de cada imagem, para cobrir senhas e códigos. Durante a transmissão, também mantém a tela acesa. No modo noite, percebe que você tocou na tela, sem saber onde, para ela parar e esperar. O ícone que o Android deixa sobre a tela abre a Planta y Raiz.</string>
+    <string name="mouse_titulo">Ligue o mouse do computador</string>
+    <string name="mouse_texto">Falta uma chave do Android, que só você pode ligar. É uma vez só.\n\n1. Toque em “Abrir as configurações”.\n\n2. Entre em “Apps baixados”. Em alguns celulares, o nome é “Apps instalados” ou “Serviços instalados”.\n\n3. Toque em “Planta y Raiz: comandos do computador”, ligue a chave e confirme o aviso do Android. Se ela já estiver ligada, desligue e ligue de novo.</string>
+    <string name="mouse_aviso">Com ela, o computador que você autorizar pode tocar, escrever e abrir aplicativos neste celular, só enquanto você estiver transmitindo. Senhas e bancos ficam de fora. Sem ela, o computador só vê a tela.</string>
+    <string name="mouse_ligar">Abrir as configurações</string>
+    <string name="mouse_pular">Continuar sem o mouse</string>
     <string name="comandos_juntos">O número é igual: permitir tela e mouse</string>
-    <string name="comandos_so_tela">Só mostrar a tela</string>
     <string name="comandos_juntos_aviso">O computador vai ver tudo que aparecer nesta tela, inclusive mensagens. Quem estiver nele, você ou um agente como o Claude, também vai poder tocar, escrever e abrir aplicativos. Enviar, ligar e excluir pedem confirmação no computador. Senhas e bancos, só com o seu dedo. Feche antes o que for particular.</string>
+    <string name="comandos_brisa_aviso">Aceitando, quem estiver no computador vê tudo que aparecer nesta tela e pode tocar, escrever e abrir aplicativos. A Enfª Brisa, nossa assistente virtual, faz o mesmo quando pedirem a ela: imagens da tela vão para a inteligência artificial do Google. Enviar, publicar, ligar e excluir pedem o seu sim no computador. Senhas e bancos, só com o seu dedo. Feche antes o que for particular, como prontuário de paciente.</string>
+    <!-- No lugar do texto do aplicativo que só mostra a tela. -->
+    <string name="brisa_texto">Nossa assistente virtual ajuda quem está no computador a usar este celular. Com os comandos do computador ligados, ela toca, escreve e abre aplicativos; sem eles, só explica. Quando alguém pede algo a ela, imagens desta tela vão para o Gemini, inteligência artificial do Google. A Planta y Raiz não guarda essas imagens. O Google as guarda por tempo limitado, para detectar abuso, e não as usa para melhorar os produtos dele. Antes de cada imagem, este celular confere a tela: senhas e códigos são cobertos, e telas de banco e de configurações não saem daqui. É uma ajuda, não uma garantia: não deixe na tela prontuário de paciente nem o que for particular. Desligue quando quiser: ela para na hora.</string>
     <string name="comandos_chave">Permitir que o computador toque nesta tela</string>
     <string name="comandos_texto">Autorização separada da transmissão, só para esta sessão. Quem usar a página no computador, você ou um agente como o Claude, poderá abrir seus aplicativos, tocar, deslizar e escrever, e verá o texto do campo selecionado. Enviar, ligar, excluir e bloquear pedem confirmação na página. Senhas, códigos, pagamentos, assinaturas, bancos, configurações do Android e este aplicativo ficam bloqueados: faça você, neste celular. Desligue aqui para cancelar na hora o que ainda não foi executado.</string>
     <string name="comandos_dedo">Confirmar com o meu dedo, neste celular, antes de enviar, ligar, excluir ou bloquear. Ligue se um agente for usar o celular sozinho: na página do computador, ele também conseguiria confirmar.</string>
@@ -12,5 +19,9 @@
     <string name="confirmar_sim">Permitir</string>
     <string name="confirmar_nao">Não</string>
     <string name="comandos_ativar">Ligar ou retirar nas configurações do Android</string>
+    <string name="chamado_canal">Chamados da Enfª Brisa</string>
+    <string name="chamado_titulo">A Enfª Brisa está chamando você</string>
+    <string name="chamado_texto">Uma mensagem pode ser urgente. Toque aqui para parar o som e leia agora.</string>
     <string name="notificacao_comandos">O computador vê e pode tocar na sua tela.</string>
+    <string name="notificacao_noite">Modo noite: a Enfª Brisa confere as mensagens enquanto você descansa.</string>
 </resources>

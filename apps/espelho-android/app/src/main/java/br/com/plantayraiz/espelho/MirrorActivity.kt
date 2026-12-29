@@ -23,10 +23,15 @@ import android.widget.TextView
  */
 class MirrorActivity : Activity() {
     private val render: () -> Unit = { show() }
-    private var assistShown = false
 
     /** Toque duplo abriria dois pedidos, e recusar o segundo derrubaria a transmissão autorizada no primeiro. */
     private var asking = false
+
+    /** Ia escanear e parou para ligar o mouse: quando ele ligar, o leitor abre sozinho. */
+    private var scanning = false
+
+    /** Preferiu seguir só com a tela. */
+    private var withoutMouse = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,7 +43,6 @@ class MirrorActivity : Activity() {
             find<ViewGroup>(R.id.conteudo).addView(buttons.apply { setPadding(0, 0, 0, 0) })
         }
         find<CheckBox>(R.id.manter_acesa).setOnCheckedChangeListener { _, checked -> Mirror.keepAwake = checked }
-        find<Switch>(R.id.claude).setOnCheckedChangeListener { _, checked -> if (assistShown) Mirror.setAssist(checked) }
         if (savedInstanceState == null) readLink(intent)
     }
 
@@ -64,19 +68,40 @@ class MirrorActivity : Activity() {
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val link = intent.dataString
         intent.data = null
-        if (link == PairingLink.SCAN) scan() else PairingLink.codeFrom(link)?.let { Mirror.pendingCode = it }
+        if (link == PairingLink.SCAN) return scan()
+        val code = PairingLink.codeFrom(link) ?: return
+        scanning = false
+        Mirror.pendingCode = code
     }
 
     /** Transmitindo, a tela já mostra a transmissão: para ler outro QR Code, primeiro é preciso encerrar. */
     private fun scan() {
         if (Mirror.transmitting) return
+        scanning = Control.missing != null && !withoutMouse
+        // Também redesenha a tela, que passa a explicar como ligar o mouse.
         Mirror.pendingCode = null
-        @Suppress("DEPRECATION") startActivityForResult(Intent(this, ScanActivity::class.java), SCAN)
+        if (!scanning) @Suppress("DEPRECATION") startActivityForResult(Intent(this, ScanActivity::class.java), SCAN)
     }
 
     private fun show() {
         val state = Mirror.state
+        val missing = Control.missing.takeIf { (scanning || Mirror.pendingCode != null) && !withoutMouse && !Mirror.transmitting }
+        if (scanning && missing == null) return scan()
         when {
+            missing != null -> screen(
+                title = missing.title,
+                text = getString(missing.text),
+                warning = missing.warning,
+                primary = missing.button to { Control.turnOn(this) },
+                other = missing.skip to {
+                    withoutMouse = true
+                    show()
+                },
+                secondary = R.string.cancelar to {
+                    scanning = false
+                    Mirror.pendingCode = null
+                },
+            )
             Mirror.pendingCode != null -> screen(
                 title = R.string.conectar_titulo,
                 text = getString(if (Mirror.transmitting) R.string.conectar_substitui else R.string.conectar_texto),
@@ -92,22 +117,28 @@ class MirrorActivity : Activity() {
                     R.string.conectando_titulo, getString(R.string.conectando_texto),
                     secondary = R.string.cancelar to { Mirror.stop("permission_denied") },
                 )
-                Phase.CONFIRM -> Control.together.let { both -> screen(
-                    title = R.string.conferir_titulo,
-                    text = getString(R.string.conferir_texto, state.pairing?.owner),
-                    code = state.pairing?.verifyCode,
-                    warning = both?.warning ?: R.string.aviso_tela,
-                    primary = (both?.button ?: R.string.transmitir) to { allow(commands = both != null) },
-                    other = both?.let { it.screenOnly to { allow(commands = false) } },
-                    secondary = R.string.nao_e_este to { Mirror.stop("permission_denied") },
-                ) }
+                Phase.CONFIRM -> {
+                    val mouse = Control.together
+                    val brisa = state.pairing?.offered.orEmpty().contains(Consent.BRISA)
+                    screen(
+                        title = R.string.conferir_titulo,
+                        text = getString(R.string.conferir_texto, state.pairing?.owner),
+                        code = state.pairing?.verifyCode,
+                        warning = if (brisa) mouse?.brisaWarning ?: R.string.brisa_aviso else mouse?.warning ?: R.string.aviso_tela,
+                        // Um toque só para o pacote inteiro, que o aviso logo acima diz qual é.
+                        primary = (if (brisa) R.string.aceito_tudo else mouse?.button ?: R.string.transmitir) to { allow(everything = true) },
+                        other = if (brisa || mouse != null) R.string.so_tela to { allow(everything = false) } else null,
+                        secondary = R.string.nao_e_este to { Mirror.stop("permission_denied") },
+                    )
+                }
                 Phase.CONNECTING -> screen(
                     R.string.conectando_titulo, getString(R.string.autorizado_texto),
                     stop = true,
                 )
                 Phase.LIVE -> screen(
                     R.string.ao_vivo_titulo, getString(R.string.ao_vivo_texto, state.pairing?.owner),
-                    stop = true, assist = state.pairing?.assistAvailable == true,
+                    other = LocateActivity.label(this) to { startActivity(Intent(this, LocateActivity::class.java)) },
+                    stop = true, consents = state.pairing?.offered.orEmpty(),
                 )
                 Phase.RECONNECTING -> screen(
                     R.string.reconectando_titulo, getString(R.string.reconectando_texto),
@@ -126,12 +157,12 @@ class MirrorActivity : Activity() {
         title: Int,
         text: String,
         code: String? = null,
-        warning: Int = R.string.aviso_tela,
+        warning: Int? = null,
         primary: Pair<Int, () -> Unit>? = null,
         other: Pair<Int, () -> Unit>? = null,
         secondary: Pair<Int, () -> Unit>? = null,
         stop: Boolean = false,
-        assist: Boolean = false,
+        consents: Set<Consent> = emptySet(),
     ) {
         // Com o número na tela, o desenho dá lugar ao botão de autorizar, que precisa aparecer sem rolar.
         find<View>(R.id.icone).visibility = visibleIf(code == null)
@@ -144,17 +175,21 @@ class MirrorActivity : Activity() {
             contentDescription = code?.toList()?.joinToString(" ")
         }
         find<TextView>(R.id.aviso).run {
-            visibility = visibleIf(code != null)
-            setText(warning)
+            visibility = visibleIf(warning != null)
+            warning?.let(::setText)
         }
         find<CheckBox>(R.id.manter_acesa).run {
             visibility = visibleIf(code != null)
             isChecked = Mirror.keepAwake
         }
-        assistShown = false
-        find<View>(R.id.claude_bloco).visibility = visibleIf(assist)
-        find<Switch>(R.id.claude).showConsent(Mirror.state?.assist == true)
-        assistShown = assist
+        CONSENTS.forEach { (to, block, key) ->
+            find<View>(block).visibility = visibleIf(to in consents)
+            find<Switch>(key).run {
+                setOnCheckedChangeListener(null)
+                showConsent(Mirror.state?.allowed.orEmpty().contains(to))
+                setOnCheckedChangeListener { _, wanted -> Mirror.consent(to, wanted) }
+            }
+        }
         button(R.id.principal, primary)
         button(R.id.outro, other)
         button(R.id.encerrar, if (stop) R.string.encerrar to { Mirror.stop("phone_stopped") } else null)
@@ -192,10 +227,13 @@ class MirrorActivity : Activity() {
         else -> R.string.fim_conexao
     }
 
-    private fun allow(commands: Boolean) {
+    /** [everything]: tudo que o aviso diz, e não só mostrar a tela. */
+    private fun allow(everything: Boolean) {
         if (asking) return
         asking = true
-        if (commands) Mirror.state?.pairing?.let { Control.allow(it.session) }
+        val pairing = Mirror.state?.pairing
+        if (everything && pairing != null && Control.together != null) Control.allow(pairing.session)
+        Mirror.withBrisa = everything && pairing?.offered.orEmpty().contains(Consent.BRISA)
         askNotifications()
     }
 
@@ -256,6 +294,10 @@ class MirrorActivity : Activity() {
         private const val ASK_CAPTURE = 2
         private const val SCAN = 3
         private const val MIN_FIXED_DP = 480
+        private val CONSENTS = listOf(
+            Triple(Consent.BRISA, R.id.brisa_bloco, R.id.brisa),
+            Triple(Consent.CLAUDE, R.id.claude_bloco, R.id.claude),
+        )
 
         fun toScan(context: Context): Intent = Intent(context, MirrorActivity::class.java).setData(Uri.parse(PairingLink.SCAN))
     }

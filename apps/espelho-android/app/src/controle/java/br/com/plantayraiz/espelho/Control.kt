@@ -33,6 +33,10 @@ object Control : Remote {
 
     /** Ela saiu daqui para ligar o serviço: quando ele ligar, o aplicativo volta sozinho. */
     private var away = false
+
+    /** Modo noite da página: a pessoa descansa e a Enfª Brisa confere as mensagens. */
+    var night = false
+        private set
     private var video = Size(0, 0)
     private var display = Size(0, 0)
     private var rotation = 0
@@ -64,15 +68,31 @@ object Control : Remote {
         reader.post(read)
     }
 
+    override val missing
+        get() = if (ControlService.current != null) null
+        else Missing(R.string.mouse_titulo, R.string.mouse_texto, R.string.mouse_aviso, R.string.mouse_ligar, R.string.mouse_pular)
+
+    override fun turnOn(context: Context) {
+        away = true
+        openSettings(context)
+    }
+
+    private fun openSettings(context: Context) = context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+
     override val together
         get() = if (ControlService.current == null) null
-        else Together(R.string.comandos_juntos, R.string.comandos_juntos_aviso, R.string.comandos_so_tela)
+        else Together(R.string.comandos_juntos, R.string.comandos_juntos_aviso, R.string.comandos_brisa_aviso)
 
     override fun allow(session: String) {
         allowed = session
     }
 
-    override val notice get() = if (gate?.isOpen == true) R.string.notificacao_comandos else null
+    override val notice
+        get() = when {
+            gate?.isOpen != true -> null
+            night -> R.string.notificacao_noite
+            else -> R.string.notificacao_comandos
+        }
 
     override fun opened(session: String, say: (JSONObject) -> Unit) {
         gate = CommandGate(session, SystemClock::elapsedRealtime, { UUID.randomUUID().toString() }, say, ::execute)
@@ -111,22 +131,25 @@ object Control : Remote {
     }
 
     private fun close() {
+        night = false
         ControlService.current?.forget()
         gate?.close()
     }
 
+    /** A pessoa tocou na tela durante a noite: a página para a Enfª Brisa, que espera ela terminar. */
+    fun touched() {
+        if (night) gate?.touched()
+    }
+
     override fun render(place: ViewGroup, live: Boolean) {
+        away = false
         place.visibility = if (live && gate != null) View.VISIBLE else View.GONE
         if (place.visibility != View.VISIBLE) return
         if (place.childCount == 0) LayoutInflater.from(place.context).inflate(R.layout.comandos, place)
         val ready = ControlService.current != null
-        away = false
         // Serve para ligar o serviço e também para retirá-lo.
         place.findViewById<Button>(R.id.comandos_ativar)
-            .setOnClickListener {
-                away = !ready
-                it.context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            }
+            .setOnClickListener { if (ready) openSettings(it.context) else turnOn(it.context) }
         place.findViewById<Switch>(R.id.comandos).run {
             setOnCheckedChangeListener(null)
             isEnabled = ready
@@ -151,7 +174,7 @@ object Control : Remote {
     /** A pessoa pode retirar o serviço nas configurações a qualquer momento: a autorização acaba junto. */
     fun serviceChanged() {
         val service = ControlService.current
-        if (service == null) gate?.close()
+        if (service == null) close()
         else if (away) service.startActivity(Intent(service, MirrorActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         Mirror.changed()
     }
@@ -160,14 +183,33 @@ object Control : Remote {
         val service = ControlService.current
         // A transmissão pode ter terminado em outra thread entre a aprovação e este instante.
         if (service == null || Mirror.state?.phase != Phase.LIVE) return done(Ack.CANCELLED)
-        service.execute(command, { x, y -> pointOnDisplay(x, y, video, display) }) { ack, question ->
-            done(ack, question)
+        when (command) {
+            // Estes três não mexem na tela: a pergunta que estiver aberta continua valendo.
+            is Command.Alarm -> done(if (!command.on) Ack.DONE.also { CALL.quiet(service) } else if (CALL.ring(service)) Ack.DONE else Ack.FAILED)
+            is Command.Night -> {
+                night = command.on
+                Mirror.changed()
+                done(Ack.DONE)
+            }
+            is Command.Look -> reader.post {
+                val (ack, hidden) = service.survey()
+                val parts = hidden.mapNotNull { partOfPicture(it.left, it.top, it.right, it.bottom, video, display) }
+                main.post { done(ack, Cover(parts).takeIf { ack == Ack.DONE }) }
+            }
+            else -> act(service, command, done)
+        }
+    }
+
+    private fun act(service: ControlService, command: Command, done: Done) =
+        service.execute(command, { x, y -> pointOnDisplay(x, y, video, display) }) { ack, detail ->
+            done(ack, detail)
             // Escrever aparece na hora; um toque leva um instante para selecionar o campo.
             main.removeCallbacks(tell)
             main.postDelayed(tell, if (command is Command.Type || command is Command.Press) 0 else TOUCHED_MS)
         }
-    }
 
+    /** A Enfª Brisa chama quem cuida da conversa. */
+    private val CALL = Siren("chamado", 2, R.string.chamado_canal, R.string.chamado_titulo, R.string.chamado_texto)
     private const val FINGER = "dedo"
     private const val UNCOVER_MS = 1_500L
     private const val TOUCHED_MS = 400L

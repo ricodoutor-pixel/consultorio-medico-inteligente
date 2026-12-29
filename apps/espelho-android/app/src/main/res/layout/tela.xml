@@ -70,46 +70,39 @@
                 android:textColor="@color/texto_suave"
                 android:textSize="15sp" />
 
-            <!-- saveEnabled="false" nas chaves: o estado vem sempre da sessão. A cópia que o Android guarda para recriar a
-                 tela poderia religar uma autorização que já foi retirada. -->
             <CheckBox
                 android:id="@+id/manter_acesa"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/Chave"
                 android:layout_marginTop="12dp"
-                android:minHeight="48dp"
-                android:saveEnabled="false"
                 android:text="@string/manter_acesa"
-                android:textColor="@color/texto"
                 android:textSize="15sp" />
 
             <LinearLayout
+                android:id="@+id/brisa_bloco"
+                style="@style/Autorizacao">
+
+                <Switch
+                    android:id="@+id/brisa"
+                    style="@style/Chave"
+                    android:text="@string/brisa_chave" />
+
+                <TextView
+                    style="@style/ChaveTexto"
+                    android:text="@string/brisa_texto" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/claude_bloco"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:background="@color/cartao"
-                android:orientation="vertical"
-                android:padding="16dp">
+                style="@style/Autorizacao">
 
                 <Switch
                     android:id="@+id/claude"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:saveEnabled="false"
-                    android:text="@string/claude_chave"
-                    android:textColor="@color/texto"
-                    android:textSize="16sp" />
+                    style="@style/Chave"
+                    android:text="@string/claude_chave" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:lineSpacingExtra="3dp"
-                    android:text="@string/claude_texto"
-                    android:textColor="@color/texto_suave"
-                    android:textSize="14sp" />
+                    style="@style/ChaveTexto"
+                    android:text="@string/claude_texto" />
             </LinearLayout>
 
             <!-- Vazio no aplicativo distribuído: veja Remote.kt. -->

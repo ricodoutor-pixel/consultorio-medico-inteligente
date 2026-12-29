@@ -16,9 +16,10 @@ const TARGET = "br.com.plantayraiz.espelho.alvo";
 export const SWITCHING_MS = 1_200;
 const SHOTS = process.env.MIRROR_TEST_SHOTS;
 
-export async function openPhone({ app, apk }) {
+/** `brisa` liga a Enfª Brisa, com o Gemini de mentira (page.mjs). */
+export async function openPhone({ app, apk, brisa = false }) {
   assert.ok(apk && process.env.MIRROR_TEST_TARGET, "faltam os APKs de teste: veja o começo de android.mjs");
-  const stage = await openStage({ port: PORT, flags: process.env.MIRROR_TEST_TURN_URLS ? [LOOPBACK] : [] });
+  const stage = await openStage({ port: PORT, brisa, flags: process.env.MIRROR_TEST_TURN_URLS ? [LOOPBACK] : [] });
   const { local } = stage;
   const link = () => adb("reverse", `tcp:${PORT}`, `tcp:${PORT}`);
   // O adb só fecha a porta: a conexão que o celular já tinha aberta com o servidor precisa cair também.
@@ -92,12 +93,14 @@ export async function openPhone({ app, apk }) {
   /** Do QR Code até o pedido de captura, com os toques que a pessoa daria. */
   async function askCapture({ page, code }, { notifications = true } = {}) {
     await readCode(code);
+    // O aplicativo com comandos, sem o serviço ligado, explica antes a chave que falta. Pergunta uma vez só.
+    if ((await find(/^Continuar( sem o mouse)?$/)).text !== "Continuar") await tap("Continuar sem o mouse");
     await tap("Continuar");
     await status(page, "Celular encontrado");
     const number = await find(`${app}:id/numero`);
     assert.ok(await mirror(page).getByText(number.text, { exact: true }).isVisible(), `o número ${number.text} precisa estar também no computador`);
     assert.equal(await capturing(), false, "nada é capturado antes da autorização");
-    await tap("O número é igual: transmitir", { scroll: true });
+    await tap(/^(O número é igual: transmitir|É igual\. Sim, aceito tudo)$/, { scroll: true });
     const answer = `:id/permission_${notifications ? "allow" : "deny"}_button`;
     const asked = await find(node => node.id === "android:id/button1" || node.id.endsWith(answer));
     if (asked.id !== "android:id/button1") await shell(`input tap ${asked.x} ${asked.y}`);

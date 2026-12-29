@@ -13,7 +13,7 @@ data class Question(
     val text: String? = null,
     /** Vai ao computador e volta na resposta: liga as duas. */
     val ticket: String? = null,
-) {
+) : Detail {
     enum class Kind { SEND, CALL, CHANGE }
 }
 

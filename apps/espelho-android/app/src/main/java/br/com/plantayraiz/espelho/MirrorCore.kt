@@ -3,13 +3,14 @@ package br.com.plantayraiz.espelho
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import java.util.EnumMap
 
 enum class Phase { CLAIMING, CONFIRM, CONNECTING, LIVE, RECONNECTING, ENDED }
 
 data class MirrorState(
     val phase: Phase,
     val pairing: Pairing? = null,
-    val assist: Boolean = false,
+    val allowed: Set<Consent> = emptySet(),
     val endReason: String = "",
 )
 
@@ -66,7 +67,8 @@ class MirrorCore(
     private var cursor = 0L
     private var currentOffer = NO_OFFER
     private var tickId = 0
-    private var assistWanted: Boolean? = null
+    /** Escolhas da pessoa que o servidor ainda não confirmou. */
+    private val wanted = EnumMap<Consent, Boolean>(Consent::class.java)
     private val outbox = ArrayDeque<Pair<String, JSONObject>>()
     private val candidates = ArrayList<Candidate>()
 
@@ -96,9 +98,8 @@ class MirrorCore(
         later { newPeer.start(pairing.ice, this) }
     }
 
-    /** Consentimento separado para o Claude. O servidor confere este estado a cada imagem. */
-    fun setAssist(granted: Boolean) = later {
-        assistWanted = granted
+    fun consent(to: Consent, granted: Boolean) = later {
+        wanted[to] = granted
         scheduleTick(0)
     }
 
@@ -219,10 +220,10 @@ class MirrorCore(
     private fun tick() {
         val pairing = state.pairing ?: return
         try {
-            assistWanted?.let { wanted ->
-                val granted = server.assist(pairing, wanted).optBoolean("assist")
-                assistWanted = null
-                update { copy(assist = granted) }
+            for ((to, choice) in wanted.toMap()) {
+                val granted = server.consent(pairing, to, choice).optBoolean(to.key)
+                wanted -= to
+                update { copy(allowed = if (granted) allowed + to else allowed - to) }
             }
             drain()
             if (isOver()) return
@@ -238,8 +239,8 @@ class MirrorCore(
         if (reply.has("error")) return finish("connection_lost", tellServer = false)
         lastContact = loop.now()
         // O servidor é quem manda: se o recurso for desligado lá, a chave do aplicativo acompanha.
-        val granted = reply.optBoolean("assist")
-        if (assistWanted == null && granted != state.assist) update { copy(assist = granted) }
+        val granted = Consent.entries.filter { if (it in wanted) it in state.allowed else reply.optBoolean(it.key) }.toSet()
+        if (granted != state.allowed) update { copy(allowed = granted) }
         reply.getJSONArray("signals").objects().forEach { signal ->
             cursor = maxOf(cursor, signal.getLong("id"))
             val payload = signal.getJSONObject("payload")

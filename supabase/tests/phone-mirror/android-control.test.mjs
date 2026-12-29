@@ -1,50 +1,31 @@
 // Comandos do computador executados no Android, com a versão do aplicativo que se instala por cabo. Como preparar: android.mjs.
 //   MIRROR_TEST_CONTROL_APK=<app-controle-debug.apk> node --test android-control.test.mjs
-// O serviço é ligado por adb, no lugar dos toques da pessoa nas configurações do Android, e volta ao que era no fim.
-// Com ele ligado não se usa find(): o `uiautomator` desliga os serviços de acessibilidade enquanto lê a tela.
+// Com o serviço ligado não se usa find(): veja android-service.mjs.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { mirror, shot, status } from "./page.mjs";
 import { SWITCHING_MS, openPhone } from "./android.mjs";
+import { APP, SERVICE, TARGET, connect, displaySize, finger, inFront, inFrontOf, noteServices, waitFor, withOurs, withoutOurs } from "./android-service.mjs";
 import { find, shell, tap, turn } from "./phone.mjs";
 
-const APP = "br.com.plantayraiz.espelho.controle.debug";
-const SERVICE = `${APP}/br.com.plantayraiz.espelho.ControlService`;
-
-let phone, servicesBefore;
-const setServices = list => shell(list
-  ? `settings put secure enabled_accessibility_services '${list}'; settings put secure accessibility_enabled 1`
-  : "settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0");
-const withoutOurs = () => setServices(servicesBefore);
-const withOurs = async () => {
-  await setServices([servicesBefore, SERVICE].filter(Boolean).join(":"));
-  await until("serviço ligado", async () => /\bservices:\{[^}]*label=Planta y Raiz: comandos/.test(await shell("dumpsys accessibility")));
-};
-
+let phone;
 before(async () => {
-  servicesBefore = (await shell("settings get secure enabled_accessibility_services")).split(":").filter(name => name && name !== "null" && name !== SERVICE).join(":");
+  await noteServices();
   phone = await openPhone({ app: APP, apk: process.env.MIRROR_TEST_CONTROL_APK });
 });
 after(async () => { await withoutOurs(); await phone?.close(); });
 
-async function until(what, check) {
-  for (const limit = Date.now() + 8_000; Date.now() < limit; await sleep(150)) {
-    const value = await check();
-    if (value) return value;
-  }
-  const page = phone.stage.pages().at(-1);
-  const said = await page?.getByRole("status").allInnerTexts();
-  assert.fail(`não aconteceu: ${what}\na página diz: ${said?.join(" | ")}\nno alvo: ${(await phone.target()).map(({ hint, text }) => hint || text).join(" | ")}`);
-}
+const until = (what, check) => waitFor(what, check, async () => {
+  const said = await phone.stage.pages().at(-1)?.getByRole("status").allInnerTexts();
+  return `\na página diz: ${said?.join(" | ")}\nno alvo: ${(await phone.target()).map(({ hint, text }) => hint || text).join(" | ")}`;
+});
 
 /** O que o aplicativo-alvo mostra: "Somas: 2" vira 2. */
 const count = async label => Number((await phone.target()).find(({ text }) => text.startsWith(`${label}: `))?.text.match(/\d+/)[0]);
 const spot = label => until(`${label} na tela do alvo`, async () => (await phone.target()).find(({ hint, text }) => text === label || hint === label));
 const written = async hint => (await phone.target()).find(node => node.hint === hint)?.text;
 
-// A captura cria uma segunda tela, virtual, que também aparece na lista: a do aparelho é a 0.
-const displaySize = async () => (await shell("dumpsys window displays")).match(/mDisplayId=0\b[\s\S]*?cur=(\d+)x(\d+)/).slice(1).map(Number);
 /** Onde, na página, aparece um ponto da tela do celular. */
 async function onPage(page, { x, y }) {
   const [width, height] = await displaySize();
@@ -79,31 +60,13 @@ async function question() {
   const y = bottom - 45 * Number((await shell("wm density")).match(/\d+$/)[0]) / 160;
   return { no: { x: left + (right - left) / 4, y }, yes: { x: left + (right - left) * 3 / 4, y } };
 }
-const finger = ({ x, y }) => shell(`input tap ${Math.round(x)} ${Math.round(y)}`);
 /** O Android mantém a tela acesa porque há uma janela pedindo. */
 const heldAwake = async () => /SCREEN_BRIGHT_WAKE_LOCK\s+'WindowManager\b/.test(await shell("dumpsys power"));
 /** A barra de avisos está aberta? */
 const notificationsOpen = async () => /mCurrentFocus=.*\b(NotificationShade|StatusBar)\b/.test(await shell("dumpsys window"));
-const inFront = async () => (await shell("dumpsys activity activities")).match(/\b(?:topResumedActivity=|mResumedActivity: )ActivityRecord\{\S+ u0 ([\w.]+)\//)?.[1];
 async function openApp() {
   await shell(`am start -W -n ${APP}/br.com.plantayraiz.espelho.MirrorActivity`);
   await sleep(SWITCHING_MS);
-}
-
-/** Botão da tela do espelhamento, pelo despejo do próprio Android. Nulo quando não aparece. Só vale com a tela sem rolar. */
-async function button(id) {
-  const trail = [];
-  for (const line of (await shell(`dumpsys activity ${APP}/br.com.plantayraiz.espelho.MirrorActivity`)).split("\n")) {
-    const view = line.match(/^( *)[\w.$]+\{\w+ (.)\S* \S+ (-?\d+),(-?\d+)-(-?\d+),(-?\d+)([^}]*)\}/);
-    if (!view) continue;
-    const [left, top, right, bottom] = view.slice(3, 7).map(Number);
-    while (trail.length && trail.at(-1).depth >= view[1].length) trail.pop();
-    const { x, y, seen } = trail.at(-1) ?? { x: 0, y: 0, seen: true };
-    const here = { depth: view[1].length, x: x + left, y: y + top, seen: seen && view[2] === "V" };
-    if (new RegExp(`:id/${id}\\b`).test(view[7])) return here.seen ? { x: here.x + (right - left) / 2, y: here.y + (bottom - top) / 2, bottom: here.y + bottom - top } : null;
-    trail.push(here);
-  }
-  return null;
 }
 
 /** Transmissão no ar com as três autorizações, todas no celular: transmitir, o serviço no Android e a chave no aplicativo. */
@@ -223,7 +186,7 @@ test("dois cliques abrem um aplicativo, sem tocar no que aparece dentro dele, e 
   await twice(await spot("Somar"));
   await until("no mesmo botão, dois toques", async () => await count("Somas") === 2);
 
-  await shell("am force-stop br.com.plantayraiz.espelho.alvo");
+  await shell(`am force-stop ${TARGET}`);
   await panel.getByRole("button", { name: "Início" }).click();
   await until("tela inicial", async () => await inFront() === home);
   await sleep(SWITCHING_MS);
@@ -231,7 +194,7 @@ test("dois cliques abrem um aplicativo, sem tocar no que aparece dentro dele, e 
   await sleep(SWITCHING_MS);
   await shot(page, "controle-5-aplicativos");
   await twice(icon);
-  await until("aplicativo aberto", async () => await inFront() === "br.com.plantayraiz.espelho.alvo");
+  await until("aplicativo aberto", async () => await inFront() === TARGET);
   await sleep(1_000);
   assert.deepEqual(await Promise.all(["Somas", "Pagamentos", "Envios", "Toques no fundo"].map(count)), [0, 0, 0, 0]);
   await spot("Seguir");
@@ -534,9 +497,45 @@ test("girar mantém o ponto certo; desligar a chave, retirar o serviço ou encer
   await page.context().close();
 });
 
+// Até a 2.1, tocar no ícone desligava o serviço sem dizer nada, e o computador parava de comandar.
+test("o ícone que o Android deixa sobre a tela abre a Planta y Raiz e não desliga os comandos", async t => {
+  if (phone.api < 30) return t.skip("só do Android 11 em diante o adb consegue apertá-lo");
+  await withOurs();
+  const before = await shell("settings get secure accessibility_button_targets");
+  try {
+    await shell(`settings put secure accessibility_button_targets ${SERVICE}; input keyevent HOME`);
+    await sleep(SWITCHING_MS);
+    const home = await inFront();
+    await shell("cmd accessibility call-system-action 11"); // GLOBAL_ACTION_ACCESSIBILITY_BUTTON
+    await until("a plataforma no lugar da tela inicial", async () => await inFront() !== home);
+    await sleep(3_000);
+    await phone.phoneShot("controle-8-icone");
+    console.log(`  o ícone abriu ${await inFront()}`);
+    assert.ok((await shell("settings get secure enabled_accessibility_services")).includes(SERVICE), "o serviço continua ligado");
+  } finally {
+    await shell(before === "null" ? "settings delete secure accessibility_button_targets" : `settings put secure accessibility_button_targets '${before}'`);
+    await shell("input keyevent HOME");
+  }
+});
+
 test("com o serviço já ligado, um toque só permite tela e mouse, e vale para aquela sessão", async () => {
-  // Primeira vez, sem o serviço: o aplicativo leva às configurações do Android e volta sozinho quando a pessoa o liga.
+  // Ia escanear, e o serviço está desligado: o aplicativo explica, leva às configurações do Android e, quando a pessoa o
+  // liga, volta sozinho, já com o leitor aberto.
   await withoutOurs();
+  await shell(`am force-stop ${APP}; pm grant ${APP} android.permission.CAMERA`);
+  await shell(`am start -W -a android.intent.action.VIEW -d plantayraizespelho://escanear ${APP}`);
+  await find("Ligue o mouse do computador");
+  await phone.phoneShot("controle-ligar-mouse");
+  await tap("Abrir as configurações");
+  await until("configurações do Android na frente", async () => await inFront() !== APP);
+  await sleep(SWITCHING_MS);
+  await phone.phoneShot("controle-ligar-mouse-android");
+  await withOurs();
+  await until("o leitor de QR Code aberto", async () => (await inFrontOf())[1]?.endsWith("ScanActivity"));
+
+  // Quem segue sem ele ainda pode ligá-lo no meio da transmissão.
+  await withoutOurs();
+  await shell(`am force-stop ${APP}`);
   const first = await phone.waitingPage();
   await phone.askCapture(first);
   const start = await find("android:id/button1");
@@ -551,26 +550,9 @@ test("com o serviço já ligado, um toque só permite tela e mouse, e vale para 
   await phone.stopped();
   await first.page.context().close();
 
-  /** Do QR Code à transmissão, sem o `uiautomator`. [choice] é o botão tocado com o número na tela. */
-  async function connect(choice) {
-    const { page, code } = await phone.waitingPage();
-    await phone.readCode(code);
-    await sleep(SWITCHING_MS);
-    await finger(await until("pergunta antes de conectar", () => button("principal")));
-    await status(page, "Celular encontrado");
-    await until("as duas escolhas", () => button("outro"));
-    const chosen = await button(choice);
-    await phone.phoneShot(`controle-um-toque-${choice}`);
-    assert.ok(chosen.bottom < (await displaySize())[1], "o botão precisa aparecer sem rolar a tela");
-    await finger(chosen);
-    await until("pergunta do Android", async () => await inFront() !== APP);
-    await sleep(SWITCHING_MS);
-    await finger(start);
-    await status(page, "ao vivo");
-    return { page, panel: page.getByRole("region", { name: "Comandos no celular" }) };
-  }
-
-  const { page, panel } = await connect("principal");
+  const { page, ...computer } = await phone.waitingPage();
+  await connect(phone, { page, ...computer }, "principal", start);
+  const panel = page.getByRole("region", { name: "Comandos no celular" });
   await panel.getByRole("switch", { name: "Comandar pelo computador", checked: true }).waitFor();
   await until("a tela inicial do celular no lugar do aplicativo", async () => await inFront() !== APP);
   await phone.openTarget();
@@ -582,10 +564,11 @@ test("com o serviço já ligado, um toque só permite tela e mouse, e vale para 
   await page.context().close();
 
   // A permissão não passa para a sessão seguinte: quem escolhe só a tela fica só com ela.
-  const next = await connect("outro");
+  const next = await phone.waitingPage();
+  await connect(phone, next, "outro", start);
   await status(next.page, "ligue “Permitir que o computador toque nesta tela”");
   await sleep(2_500);
-  assert.equal(await next.panel.count(), 0);
+  assert.equal(await next.page.getByRole("region", { name: "Comandos no celular" }).count(), 0);
   assert.equal(await inFront(), APP, "sem o mouse, o aplicativo fica na tela");
   await next.page.getByRole("button", { name: "Encerrar transmissão" }).click();
   await phone.stopped();

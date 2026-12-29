@@ -32,8 +32,9 @@ class FakeServer : MirrorServer {
     var online = true
     var claimStatus = 200
     var claimError: String? = null
-    var assistAllowed = true
-    var assist = false
+    var consentAllowed = true
+    /** O que o servidor acredita que a pessoa autorizou. */
+    val granted = HashSet<Consent>()
     var endedBy: String? = null
     var polls = 0
     val sent = ArrayList<Pair<String, JSONObject>>()
@@ -53,14 +54,14 @@ class FakeServer : MirrorServer {
         if (claimStatus != 200) throw HttpError(claimStatus)
         claimError?.let { JSONObject().put("error", it) } ?: JSONObject()
             .put("session", "sessao").put("secret", "chave").put("verify_code", "4821").put("owner", "dr***@exemplo.test")
-            .put("assist_available", true)
+            .put("assist_available", true).put("brisa_available", true)
             .put("ice", JSONArray().put(JSONObject().put("urls", JSONArray().put("stun:stun.exemplo.test:3478"))))
     }
 
     override fun poll(pairing: Pairing, after: Long) = reply {
         polls++
         endedBy?.let { JSONObject().put("status", "ended").put("reason", it) } ?: JSONObject()
-            .put("status", "paired").put("assist", assist)
+            .put("status", "paired").apply { Consent.entries.forEach { put(it.key, it in granted) } }
             .put("signals", JSONArray(signals.filter { it.getLong("id") > after }))
     }
 
@@ -75,9 +76,10 @@ class FakeServer : MirrorServer {
         JSONObject().put("status", "ended")
     }
 
-    override fun assist(pairing: Pairing, granted: Boolean) = reply {
-        if (granted && !assistAllowed) JSONObject().put("error", "assist_unavailable")
-        else JSONObject().put("assist", granted).also { assist = granted }
+    override fun consent(pairing: Pairing, to: Consent, granted: Boolean) = reply {
+        if (granted && !consentAllowed) return@reply JSONObject().put("error", "${to.key}_unavailable")
+        if (granted) this.granted += to else this.granted -= to
+        JSONObject().put(to.key, granted)
     }
 
     private fun reply(block: () -> JSONObject): JSONObject {

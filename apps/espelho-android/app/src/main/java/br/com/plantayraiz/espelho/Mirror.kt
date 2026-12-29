@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit
 /** A sessão atual do aplicativo: no máximo uma, e só na memória. Tudo aqui é chamado da thread principal. */
 object Mirror {
     private val main = Handler(Looper.getMainLooper())
-    private val server by lazy { SupabaseMirrorServer(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_KEY) }
+    private val server by lazy { SupabaseMirrorServer(Supabase.official) }
     private val background = Executors.newSingleThreadExecutor()
     private val loop = object : Loop {
         private val executor = Executors.newSingleThreadScheduledExecutor()
@@ -31,6 +31,9 @@ object Mirror {
     /** A pessoa pode desmarcar. Aí a tela apaga normalmente e a transmissão termina, muitas vezes em menos de um minuto. */
     var keepAwake = true
 
+    /** Ela aceitou tudo, e não só mostrar a tela: a Enfª Brisa começa junto com a transmissão. */
+    var withBrisa = false
+
     val state: MirrorState? get() = core?.state
 
     val transmitting get() = when (state?.phase) {
@@ -44,19 +47,25 @@ object Mirror {
         stop("phone_stopped")
         val next = MirrorCore(server, loop, { background.execute(it) }) { main.post(::changed) }
         core = next
+        withBrisa = false
         pendingCode = null
         next.claim(code)
         watch(next)
     }
 
-    fun start(peer: Peer) = core?.start(peer) ?: peer.close("phone_stopped")
+    fun start(peer: Peer) {
+        val core = core ?: return peer.close("phone_stopped")
+        core.start(peer)
+        // Só agora: quem recusa a captura do Android não autorizou nada.
+        if (withBrisa) core.consent(Consent.BRISA, true)
+    }
 
     fun stop(reason: String) {
         core?.finish(reason)
     }
 
-    fun setAssist(granted: Boolean) {
-        core?.setAssist(granted)
+    fun consent(to: Consent, granted: Boolean) {
+        core?.consent(to, granted)
     }
 
     fun listen(listener: () -> Unit) {

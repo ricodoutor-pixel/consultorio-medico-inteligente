@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { handleBrisa } from "../_shared/brisa-celular.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -17,6 +18,20 @@ serve(async (req) => {
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+
+  // --- /brisa-celular: a Enfª Brisa no celular espelhado (a autorização e a cobrança ficam no módulo) ---
+  if (path.startsWith("/brisa-celular/")) {
+    return await handleBrisa(req, path.slice("/brisa-celular".length), corsHeaders, {
+      supabaseUrl,
+      publicKey: supabaseAnonKey,
+      serviceKey: supabaseServiceKey,
+      geminiKey: Deno.env.get("GOOGLE_GENERATIVE_AI_API_KEY") || Deno.env.get("GEMINI_API_KEY"),
+      mercadoPagoToken: Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN"),
+      geminiUrl: Deno.env.get("GEMINI_BASE_URL"),
+      mercadoPagoUrl: Deno.env.get("MERCADO_PAGO_BASE_URL"),
+      ptaxUrl: Deno.env.get("PTAX_BASE_URL"),
+    });
+  }
 
   // --- Auth helper ---
   async function getAuthenticatedUserId(): Promise<string | null> {

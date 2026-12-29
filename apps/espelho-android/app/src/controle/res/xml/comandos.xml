@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Declarado como o que é: não se trata de ferramenta de acessibilidade. Nenhum tipo de evento é pedido. -->
+<!-- Declarado como o que é: não se trata de ferramenta de acessibilidade. Nenhum tipo de evento é pedido.
+     flagRequestAccessibilityButton: o ícone que o Android deixa sobre a tela para o serviço abre a Planta y Raiz. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:accessibilityFeedbackType="feedbackGeneric"
-    android:accessibilityFlags="flagRetrieveInteractiveWindows|flagReportViewIds|flagInputMethodEditor"
+    android:accessibilityFlags="flagRetrieveInteractiveWindows|flagReportViewIds|flagInputMethodEditor|flagRequestAccessibilityButton"
     android:canPerformGestures="true"
     android:canRetrieveWindowContent="true"
     android:description="@string/servico_descricao"

@@ -3,35 +3,16 @@
 import { after, afterEach, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
-import { fileURLToPath } from "node:url";
-import { BRIDGE, COLORS, codeOf, mirror, openStage, picture, shot, status } from "./page.mjs";
+import { BRIDGE, COLORS, aim, codeOf, commands, mirror, near, openStage, picture, received, shot, status } from "./page.mjs";
 
 const ANDROID = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36";
 
-let stage, local, origin, open, readQr, asked;
+let stage, local, origin, open, readQr, phoneFor, live, asked;
 before(async () => {
   stage = await openStage();
-  ({ local, origin, open, readQr, asked } = stage);
+  ({ local, origin, open, readQr, phoneFor, live, asked } = stage);
 });
 after(() => stage?.close());
-
-async function phoneFor(code, server = local.url, relay = false) {
-  const phone = await stage.blank.newPage();
-  await phone.addScriptTag({ path: fileURLToPath(new URL("simulated-phone.js", import.meta.url)) });
-  const reply = await phone.evaluate(args => window.startPhone(...args), [server, code, relay]);
-  return { phone, reply };
-}
-
-async function live(options) {
-  const account = await local.account({ doctor: true });
-  const page = await open(options, account);
-  await page.goto(`${origin}/espelhamento`);
-  const code = codeOf(await readQr(page));
-  const { phone, reply } = await phoneFor(code);
-  await phone.evaluate(() => window.phone.transmit());
-  await status(page, "ao vivo");
-  return { account, page, code, phone, reply };
-}
 
 const ended = async phone => (await phone.waitForFunction(() => window.phone.ended, null, { timeout: 10_000 })).jsonValue();
 
@@ -306,16 +287,6 @@ test("imagem que para de chegar não continua como ao vivo", async () => {
   await page.context().close();
 });
 
-const commands = page => page.getByRole("region", { name: "Comandos no celular" });
-/** O que chegou ao celular, sem os dados que o porteiro dele confere (CommandGateTest). */
-const received = phone => phone.evaluate(() => window.phone.orders.map(({ t, session, epoch, seq, tick, geometry, ...order }) => order));
-const near = (got, expected) => assert.ok(Object.entries(expected).every(([name, value]) => Math.abs(got[name] - value) < 0.01), JSON.stringify(got));
-/** Onde está, na página, um ponto da imagem, de 0 a 1: em pé, a largura dela é 45% da altura da janela. */
-async function aim(page) {
-  const box = await mirror(page).boundingBox();
-  return (x, y) => [box.x + box.width / 2 + (x - 0.5) * 0.45 * box.height, box.y + box.height * y];
-}
-
 test("comandos: só com a chave ligada no celular; o clique vai para o ponto certo e a resposta dele aparece", async () => {
   const { page, phone } = await live();
   const panel = commands(page);
@@ -324,6 +295,7 @@ test("comandos: só com a chave ligada no celular; o clique vai para o ponto cer
   const at = await aim(page);
 
   await page.getByText("Esta página não toca nem digita no celular").waitFor();
+  assert.equal(await page.getByRole("region", { name: "Enfª Brisa" }).count(), 0, "desligada no servidor, a Brisa não aparece");
   const viewOnly = page.getByText("O aplicativo que está neste celular só mostra a tela");
   assert.equal(await viewOnly.count(), 0, "quem só assiste não precisa do aviso");
   await page.mouse.click(...at(0.25, 0.75));

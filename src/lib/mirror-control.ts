@@ -14,15 +14,25 @@ export type Order =
   /** Sem `into`, o texto entra no cursor; com ele, depois de tudo que já está no campo ou no lugar de tudo. */
   | { do: "type"; text: string; into?: "end" | "all" }
   | { do: "key"; key: "erase" | "word" | "clear" | "line" | "enter" }
-  | { do: "go"; to: "back" | "home" | "recents" | "notifications" | "lock" };
+  | { do: "go"; to: "back" | "home" | "recents" | "notifications" | "lock" }
+  /** Abre um aplicativo pelo nome que aparece embaixo do ícone. */
+  | { do: "open"; app: string }
+  /** Não faz nada: pergunta o que, na tela, não pode ser mostrado à Enfª Brisa. */
+  | { do: "look" }
+  /** Toca no celular como um despertador, ou para de tocar. */
+  | { do: "alarm"; on: boolean }
+  /** Modo noite: a tela fica acesa, o aviso do celular diz que ele está ligado, e o celular conta quando a pessoa o pega. */
+  | { do: "night"; on: boolean };
 
 export type OrderResult =
   // Respostas do celular.
-  | "done" | "failed" | "invalid" | "replay" | "expired" | "turned" | "sensitive" | "button" | "oneline" | "busy" | "cancelled" | "off"
+  | "done" | "failed" | "invalid" | "replay" | "expired" | "turned" | "sensitive" | "button" | "oneline" | "noapp" | "busy" | "cancelled" | "off"
   /** Enviar, ligar, excluir, confirmar e afins: falta a pessoa responder. */
   | { ask: Question }
   /** O mesmo, com a confirmação reservada ao dedo dela: o celular já está perguntando por este botão. */
   | { finger: string }
+  /** Resposta a `look`: a tela pode ser mostrada, com estas partes cobertas. */
+  | { cover: Part[] }
   /** O celular não respondeu: não dá para saber se executou. */
   | "silent"
   /** Sem imagem ao vivo nada é enviado: seria comandar às cegas. */
@@ -50,6 +60,8 @@ export interface Question {
 export interface PhoneField { hint: string; text: string; more: boolean; lines: boolean; secret: boolean }
 
 export interface PictureSize { width: number; height: number }
+/** Um pedaço da imagem, de 0 a 1. */
+export type Part = [x: number, y: number, width: number, height: number];
 type Box = { left: number; top: number } & PictureSize;
 interface Point { x: number; y: number }
 interface Moment extends Point { at: number }
@@ -154,6 +166,16 @@ export class OrderLine {
 }
 
 const words = (value: unknown) => (typeof value === "string" ? value : "");
+const isPart = (value: unknown): value is Part => Array.isArray(value) && value.length === 4 && value.every(side => typeof side === "number" && side >= 0 && side <= 1);
+
+function resultIn(message: Record<string, unknown>): OrderResult {
+  const { result, cover } = message;
+  if (result === "ask") return { ask: questionIn(message) };
+  if (result === "finger") return { finger: words(message.label) };
+  if (cover === undefined) return result as OrderResult;
+  // Sem saber ao certo o que cobrir, nada é mostrado.
+  return Array.isArray(cover) && cover.every(isPart) ? { cover } : "failed";
+}
 
 const questionIn = (message: Record<string, unknown>): Question => ({
   kind: message.kind === "send" || message.kind === "call" ? message.kind : "change",
@@ -172,6 +194,8 @@ export interface PhoneNews {
   control?: boolean;
   /** Nulo: nenhum campo selecionado. Indefinido: o celular não diz. */
   field?: PhoneField | null;
+  /** Quando a pessoa tocou no próprio celular. Ele só conta no modo noite. */
+  touched?: number;
 }
 
 /** Conversa com o porteiro do celular pelo canal cifrado da transmissão. */
@@ -187,14 +211,12 @@ export class ControlLine {
 
   hear(message: Record<string, unknown>): void {
     if (message.t === "tick") this.tick = message.n;
-    if (message.t === "ack") {
-      const { result } = message;
-      this.waiting.get(message.seq)?.(result === "ask" ? { ask: questionIn(message) } : result === "finger" ? { finger: words(message.label) } : result as OrderResult);
-    }
+    if (message.t === "ack") this.waiting.get(message.seq)?.(resultIn(message));
     if (message.t === "field" && this.grant) {
       const { on, hint, text, more, lines, secret } = message;
       this.onNews({ field: on === true ? { hint: words(hint), text: words(text), more: more === true, lines: lines === true, secret: secret !== false } : null });
     }
+    if (message.t === "person" && this.grant) this.onNews({ touched: Date.now() });
     if (message.t !== "control") return;
     // Também é o primeiro aviso de um aplicativo que aceita comandos, com a chave ainda desligada.
     if (message.on !== true) return this.close();

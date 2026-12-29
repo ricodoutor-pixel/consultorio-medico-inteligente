@@ -8,32 +8,18 @@
 
     <Switch
         android:id="@+id/comandos"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:saveEnabled="false"
-        android:text="@string/comandos_chave"
-        android:textColor="@color/texto"
-        android:textSize="16sp" />
+        style="@style/Chave"
+        android:text="@string/comandos_chave" />
 
     <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:lineSpacingExtra="3dp"
-        android:text="@string/comandos_texto"
-        android:textColor="@color/texto_suave"
-        android:textSize="14sp" />
+        style="@style/ChaveTexto"
+        android:text="@string/comandos_texto" />
 
     <CheckBox
         android:id="@+id/comandos_dedo"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        style="@style/Chave"
         android:layout_marginTop="8dp"
-        android:minHeight="48dp"
-        android:saveEnabled="false"
         android:text="@string/comandos_dedo"
-        android:textColor="@color/texto"
         android:textSize="15sp" />
 
     <Button

@@ -214,6 +214,27 @@ describe("conversa com o porteiro do celular", () => {
     expect(await tapped).toEqual({ finger: "Enviar" });
   });
 
+  it("o que cobrir na imagem para a Brisa: sem uma resposta clara, nada é mostrado", async () => {
+    authorize();
+    const look = (answer: object) => {
+      const looked = line.order({ do: "look" });
+      line.hear({ t: "ack", seq: sent.at(-1)!.seq, ...answer });
+      return looked;
+    };
+    expect(await look({ result: "done", cover: [] })).toEqual({ cover: [] });
+    expect(await look({ result: "done", cover: [[0, 0.5, 1, 0.1]] })).toEqual({ cover: [[0, 0.5, 1, 0.1]] });
+    expect(await look({ result: "sensitive" })).toBe("sensitive");
+    for (const cover of [null, "tudo", [1], [[0, 0, 1]], [[0, 0, 1, "1"]], [[0, -0.5, 1, 1]], [[0, 0, 1, 7]]]) expect(await look({ result: "done", cover }), JSON.stringify(cover)).toBe("failed");
+  });
+
+  it("o celular conta quando a pessoa o pega na mão, e só com a autorização de agora", () => {
+    line.hear({ t: "person" });
+    expect(news.at(-1)?.touched).toBeUndefined();
+    authorize();
+    line.hear({ t: "person" });
+    expect(news.at(-1)).toEqual({ touched: Date.now() });
+  });
+
   it("celular que não responde: a pessoa fica sabendo que não há confirmação, e a resposta atrasada não vale para outro", async () => {
     authorize();
     const lost = line.order(TAP, picture);
@@ -255,12 +276,12 @@ describe("conversa com o porteiro do celular", () => {
   it("fala a mesma língua do aplicativo", () => {
     const app = "apps/espelho-android/app/src/controle/java/br/com/plantayraiz/espelho/";
     const gate = readFileSync(`${app}CommandGate.kt`, "utf8");
-    for (const word of ["tap", "hold", "twice", "again", "sure", "into", "kind", "app", "title", "chat", "more", "field", "hint", "lines", "secret", "swipe", "type", "key", "go", "x", "y", "toX", "toY", "ms", "text", "to", "seq", "tick", "session", "epoch", "geometry", "control", "on", "width", "height", "ack", "result", "label", "n"]) {
+    for (const word of ["tap", "hold", "twice", "again", "sure", "into", "kind", "app", "title", "chat", "more", "field", "hint", "lines", "secret", "swipe", "type", "key", "go", "open", "look", "cover", "alarm", "night", "person", "x", "y", "toX", "toY", "ms", "text", "to", "seq", "tick", "session", "epoch", "geometry", "control", "on", "width", "height", "ack", "result", "label", "n"]) {
       expect(gate, word).toContain(`"${word}"`);
     }
     expect(gate).toContain(`MAX_TEXT = ${MAX_TYPED}`);
     const answers = gate.match(/enum class Ack \{([\s\S]*?)\n\}/)![1].match(/^ {4}[A-Z]+/gm)!.map(name => name.trim().toLowerCase());
-    expect(answers.sort()).toEqual(["ask", "busy", "button", "cancelled", "done", "expired", "failed", "finger", "invalid", "off", "oneline", "replay", "sensitive", "turned"]);
+    expect(answers.sort()).toEqual(["ask", "busy", "button", "cancelled", "done", "expired", "failed", "finger", "invalid", "noapp", "off", "oneline", "replay", "sensitive", "turned"]);
 
     // Teclas, lugares, modos de escrever e tipos de pergunta: as mesmas palavras dos dois lados.
     const page = readFileSync("src/lib/mirror-control.ts", "utf8");

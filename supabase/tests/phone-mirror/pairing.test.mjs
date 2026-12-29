@@ -149,8 +149,8 @@ test("tabelas e funções internas não são acessíveis direto pela API", async
       }
       const { rows } = await client.query(
         "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname LIKE '%phone\\_mirror%' AND has_function_privilege($1, p.oid, 'EXECUTE') ORDER BY 1", [role]);
-      const device = ["phone_mirror_claim", "phone_mirror_device_assist", "phone_mirror_device_end", "phone_mirror_device_poll", "phone_mirror_device_send"];
-      const host = ["phone_mirror_create", "phone_mirror_host_assist", "phone_mirror_host_end", "phone_mirror_host_poll", "phone_mirror_host_send"];
+      const device = ["phone_mirror_claim", "phone_mirror_device_assist", "phone_mirror_device_brisa", "phone_mirror_device_end", "phone_mirror_device_poll", "phone_mirror_device_send"];
+      const host = ["phone_mirror_create", "phone_mirror_host_assist", "phone_mirror_host_end", "phone_mirror_host_night", "phone_mirror_host_poll", "phone_mirror_host_send"];
       assert.deepEqual(rows.map(r => r.proname), (role === "anon" ? device : [...device, ...host]).sort());
     }
   } finally { client.release(); }

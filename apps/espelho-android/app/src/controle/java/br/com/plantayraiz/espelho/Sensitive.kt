@@ -24,13 +24,15 @@ fun isEcho(before: Spot?, now: Spot?) = before != null && (before.where == Sensi
 object Sensitive {
     enum class Where { APP, HOME, KEYBOARD }
 
+    /** Trechos do nome do pacote: avisos do sistema, instalação, permissões e lojas. Não se mexe daqui, mas ver não faz mal. */
+    private val SYSTEM = listOf(SYSTEM_UI, "packageinstaller", "permissioncontroller", "com.android.vending", "mipicks", "samsungapps")
+
     /**
-     * Trechos do nome do pacote: sistema, instalação, permissões, lojas, governo, senhas e autenticação; depois, bancos,
-     * carteiras, maquininhas, corretoras e criptomoedas, conferidos com os mais baixados no Brasil (27/12/2026).
+     * Nem se mexe daqui nem vira imagem: configurações, segurança, governo, senhas e autenticação; depois, bancos, carteiras,
+     * maquininhas, corretoras e criptomoedas, conferidos com os mais baixados no Brasil (27/12/2026).
      */
-    private val APPS = listOf(
-        "com.android.settings", SYSTEM_UI, "packageinstaller", "permissioncontroller", "securitycenter",
-        "com.lbe.security", "com.android.vending", "mipicks", "samsungapps", "com.google.android.gms",
+    private val PRIVATE = listOf(
+        "com.android.settings", "securitycenter", "com.lbe.security", "com.google.android.gms",
         "br.gov.", "authenticator", "authy", "bitwarden", "onepassword", "lastpass", "keepass",
         "bank", "banco", "banri", "itau", "bradesco", "santander", "caixa", "sicredi", "sicoob", "cresol", "votorantim", "mercantil",
         "bb.android", "com.nu.", "nubank", "intermedium", "br.com.inter.", "neon", "digio", "agipag", "jeitto", "midway", "bmg",
@@ -46,6 +48,22 @@ object Sensitive {
         "\\w*(bank|banco|pay|pag)|carteira|wallet|pix|conta digital|cripto\\w*|crypto\\w*|bitcoin|invest\\w*|corretora|maquininha|" +
             "autenticador|authenticator|senhas|passwords",
     )
+
+    /** Programas de prontuário e de receita, pelo pacote ou pelo nome: a pessoa pode usá-los daqui, mas a tela é de pacientes. */
+    private val RECORDS = Regex("prontuario|iclinic|feegow|amplimed|memed|ninsaude|shosp|hidoctor|doctoralia|clinicorp|receita ?digital|mevo")
+    /** O mesmo pelo título da tela, em qualquer aplicativo ou site. */
+    private val RECORD_TITLE = words("prontuarios?|ficha (do|da|de) paciente|laudos?|resultados? de exames?|evolucao (clinica|medica)|anamnese|receituario|prescricao")
+
+    /** Como se fala de um código de uso único ao mandá-lo. */
+    private val CODE_TALK = words(
+        "(codigo|senha) (de|para) (verificacao|seguranca|acesso|acessar|autenticacao|confirmacao|ativacao|login|entrar|validacao|entrega|retirada|uso unico)|" +
+            "(seu|sua|your) (codigo|code|senha|pin|token|otp)|senha (temporaria|provisoria)|token|otp|2fa|" +
+            "(verification|security|login|confirmation|access|one-time) code|nao (compartilhe|informe|divulgue|repasse)|(do not|don.t|never) share",
+    )
+    private val CODE_NEXT = Regex("\\b(codigo|code|senha|password|passcode|pin)\\b\\W{0,3}(e|is)?\\W{0,3}(g-)?\\d{3}[- ]?\\d{1,5}\\b")
+    private val CODE = Regex("(?<![\\d.,/:])\\d{4,8}(?![\\d/:]|[.,]\\d)|(?<![\\d-])\\d{3}[- ]\\d{3}(?![\\d-])")
+    private val CODE_ALONE = Regex("([a-z]-)?\\d{4,8}|\\d{3}[- ]\\d{3}|(\\d ){3,7}\\d")
+    private val SUGGESTED = Regex("\\d{5,8}")
 
     /** Nem com confirmação, nem na tela inicial: códigos de verificação e desinstalar. */
     private val NEVER = words(
@@ -79,7 +97,39 @@ object Sensitive {
 
     /** [label] é o nome do aplicativo para a pessoa, quando se sabe. */
     fun app(name: String, own: String, label: String = "") =
-        name == own || APPS.any { it in name.lowercase() } || named(label)
+        name == own || SYSTEM.any { it in name.lowercase() } || isPrivate(name, label)
+
+    private fun isPrivate(name: String, label: String) = PRIVATE.any { it in name.lowercase() } || named(label)
+
+    /** Nenhuma imagem deste aplicativo vai para a Enfª Brisa. */
+    fun hides(name: String, label: String) = isPrivate(name, label) || RECORDS.containsMatchIn(plain("$name $label"))
+
+    /** Nem da tela com este título. */
+    fun hidesScreen(title: String) = RECORD_TITLE.containsMatchIn(plain(title))
+
+    /**
+     * Quais destes textos, todos de uma janela, mostram um código de verificação: quem o lê entra na conta da pessoa. O número
+     * pode vir longe da frase que diz o que ele é; na sugestão do teclado, [typing], vem sem frase nenhuma.
+     */
+    fun codes(texts: List<String>, typing: Boolean): List<Int> {
+        val said = texts.map { plain(it).trim() }
+        if (typing) return said.indices.filter { SUGGESTED.matches(said[it]) }
+        val expected = said.any(CODE_TALK::containsMatchIn)
+        return said.indices.filter {
+            val text = said[it]
+            (expected && CODE_ALONE.matches(text)) || CODE_NEXT.containsMatchIn(text) || (CODE_TALK.containsMatchIn(text) && CODE.containsMatchIn(text))
+        }
+    }
+
+    /** Qual destes nomes é o do aplicativo pedido: o igual, o que começa assim ou o que tem isso no meio; entre vários, o mais curto. */
+    fun pick(wanted: String, names: List<String>): Int? {
+        fun key(name: String) = plain(name).filter(Char::isLetterOrDigit).replace(Regex("^wabusiness"), "whatsappbusiness")
+        val keys = names.map(::key)
+        fun find(want: String) = listOf<(String) -> Boolean>({ it == want }, { want.length > 2 && it.startsWith(want) }, { want.length > 3 && want in it })
+            .firstNotNullOfOrNull { fits -> keys.indices.filter { fits(keys[it]) }.minByOrNull { keys[it].length } }
+        // Ninguém escreve o fabricante embaixo do ícone: "Google Fotos" é "Fotos".
+        return key(wanted).takeIf(String::isNotEmpty)?.let { find(it) ?: find(it.replace(Regex("^(google|microsoft)(?=.)"), "")) }
+    }
 
     /** Banco, carteira ou guardador de senhas, pelo nome. */
     fun named(label: String) = NAMES.containsMatchIn(plain(label))

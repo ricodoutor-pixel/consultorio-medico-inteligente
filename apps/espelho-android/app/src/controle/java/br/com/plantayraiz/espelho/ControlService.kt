@@ -1,10 +1,13 @@
 package br.com.plantayraiz.espelho
 
+import android.accessibilityservice.AccessibilityButtonController
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.accessibilityservice.InputMethod
+import android.app.KeyguardManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ResolveInfo
 import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Rect
@@ -18,6 +21,7 @@ import android.text.InputType
 import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
@@ -33,8 +37,9 @@ import kotlin.math.hypot
 
 /**
  * Executa no Android os comandos que o CommandGate aprovou. Só existe na versão instalada por cabo.
- * Não acompanha o que a pessoa faz: não recebe eventos. Lê a janela no instante de conferir um comando e, com a chave de
- * comandos ligada, uma vez por segundo, o campo selecionado, que a página mostra para ela conferir o que escreve.
+ * Não acompanha o que a pessoa faz: não recebe eventos. Lê a janela no instante de conferir um comando ou uma imagem para a
+ * Enfª Brisa e, com a chave de comandos ligada, uma vez por segundo, o campo selecionado, que a página mostra para ela
+ * conferir o que escreve.
  */
 class ControlService : AccessibilityService() {
     private val main = Handler(Looper.getMainLooper())
@@ -57,15 +62,31 @@ class ControlService : AccessibilityService() {
     private var question: View? = null
     private val giveUp = Runnable { drop() }
 
-    /** Janela invisível de um ponto só. */
+    /** Janela invisível de um ponto só, e o que ela faz agora. */
     private var lamp: View? = null
-    private val followMirror: () -> Unit = { holdScreen(Mirror.transmitting && Mirror.keepAwake) }
+    private var lampFlags = 0
+    private val followMirror: () -> Unit = {
+        light(
+            when {
+                !Mirror.transmitting -> 0
+                Control.night -> KEEP_ON or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
+                Mirror.keepAwake -> KEEP_ON
+                else -> 0
+            },
+        )
+    }
+
+    /** O ícone que o Android deixa sobre a tela para este serviço. Sem isto, tocar nele só desligaria os comandos. */
+    private val icon = object : AccessibilityButtonController.AccessibilityButtonCallback() {
+        override fun onClicked(controller: AccessibilityButtonController) = startActivity(MainActivity.toPlatform(this@ControlService))
+    }
 
     /** Um ponto da tela, a janela em que está e o aplicativo dela. */
     private class Sight(val spot: Spot, val root: AccessibilityNodeInfo, val app: String)
 
     override fun onServiceConnected() {
-        if (Build.VERSION.SDK_INT >= 33) setCacheEnabled(false)
+        freshen()
+        accessibilityButtonController.registerAccessibilityButtonCallback(icon)
         current = this
         Mirror.listen(followMirror)
         Control.serviceChanged()
@@ -74,7 +95,7 @@ class ControlService : AccessibilityService() {
     override fun onUnbind(intent: Intent?): Boolean {
         current = null
         Mirror.ignore(followMirror)
-        holdScreen(false)
+        light(0)
         forget()
         Control.serviceChanged()
         return false
@@ -88,15 +109,20 @@ class ControlService : AccessibilityService() {
     /**
      * Segura a tela acesa durante a transmissão. Há celular que ignora o pedido que um aplicativo comum pode fazer
      * (MirrorService); uma janela na tela, que só este serviço pode ter sem outra permissão, ele respeita.
+     * No modo noite, a mesma janela percebe que a pessoa tocou na tela.
      */
-    private fun holdScreen(on: Boolean) {
-        if (on == (lamp != null)) return
-        if (on) {
-            val flags = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-            lamp = View(this).also { screens.addView(it, overlay(1, 1, flags)) }
-        } else {
-            lamp?.let(screens::removeView)
-            lamp = null
+    private fun light(flags: Int) {
+        if (flags == lampFlags) return
+        lampFlags = flags
+        lamp?.let(screens::removeView)
+        lamp = if (flags == 0) null else Lamp().also { screens.addView(it, overlay(1, 1, flags)) }
+    }
+
+    private inner class Lamp : View(this) {
+        /** O Android conta que houve um toque fora daqui, e não onde. Os do computador não vêm de um aparelho de verdade. */
+        override fun onTouchEvent(event: MotionEvent): Boolean {
+            if (event.action == MotionEvent.ACTION_OUTSIDE && event.deviceId > 0) Control.touched()
+            return false
         }
     }
 
@@ -122,6 +148,9 @@ class ControlService : AccessibilityService() {
         if (command !is Command.Tap) confirmation.forget()
         when (command) {
             is Command.Go -> done(go(command.place))
+            is Command.Open -> open(command.app, done)
+            // Não chegam aqui: não mexem na tela (Control.execute).
+            is Command.Look, is Command.Alarm, is Command.Night -> done(Ack.FAILED)
             is Command.Type -> done(onField { box -> box.edit { it.type(if (box.lines) command.text else command.text.replace('\n', ' '), command.into) } })
             is Command.Press -> done(press(command.key))
             is Command.Tap -> {
@@ -148,10 +177,71 @@ class ControlService : AccessibilityService() {
 
     /**
      * Sem receber eventos, a cópia que o Android guarda das janelas envelhece, e a conferência valeria para uma tela que já
-     * passou. Do Android 13 em diante ela fica desligada; antes, repetir a configuração do serviço a apaga.
+     * passou. Do Android 13 em diante dá para desligá-la; antes, repetir a configuração do serviço a apaga.
      */
     private fun freshen() {
-        if (Build.VERSION.SDK_INT < 33) setServiceInfo(serviceInfo)
+        if (Build.VERSION.SDK_INT < 33) setServiceInfo(serviceInfo) else setCacheEnabled(false)
+    }
+
+    /** O que [survey] encontrou: DONE e o que cobrir na imagem; SENSITIVE, nenhuma imagem; FAILED, não deu para conferir. */
+    data class Survey(val ack: Ack, val hidden: List<Rect> = emptyList())
+
+    /**
+     * O que, na tela de agora, não pode ir para a Enfª Brisa. Na dúvida, nada vai. É uma ajuda, não uma garantia: só se
+     * reconhece o que o aplicativo conta ao Android. Chamado fora da thread principal: um aplicativo travado demora a responder.
+     */
+    fun survey(): Survey {
+        if (getSystemService(KeyguardManager::class.java).isKeyguardLocked) return Survey(Ack.SENSITIVE)
+        freshen()
+        // Só durante esta leitura: são muitos textos, e sem a cópia do Android cada um seria uma ida ao aplicativo.
+        if (Build.VERSION.SDK_INT >= 33) setCacheEnabled(true)
+        try {
+            val hidden = ArrayList<Rect>()
+            val patience = Patience(MAX_SURVEYED, SURVEY_LIMIT_MS)
+            for (window in windows) {
+                if (window.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) continue
+                // Só a janela de um aplicativo tem de se deixar ler: há fabricante que põe outras, vazias, nas bordas da tela.
+                val root = window.root ?: if (window.type == AccessibilityWindowInfo.TYPE_APPLICATION) return Survey(Ack.FAILED) else continue
+                val app = root.packageName?.toString().orEmpty()
+                if (Sensitive.hides(app, nameOf(app))) return Survey(Ack.SENSITIVE)
+                hidden += survey(root, window.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD, patience) ?: return Survey(Ack.SENSITIVE)
+            }
+            return if (patience.over || hidden.size > MAX_HIDDEN) Survey(Ack.FAILED) else Survey(Ack.DONE, hidden)
+        } finally {
+            freshen()
+        }
+    }
+
+    /** O que cobrir nesta janela, ou nulo se ela inteira não puder ser mostrada. */
+    private fun survey(root: AccessibilityNodeInfo, keyboard: Boolean, patience: Patience): List<Rect>? {
+        val fields = ArrayList<Rect>()
+        val texts = ArrayList<Pair<String, Rect>>()
+        val head = headOf(root)
+        var record = false
+        fun read(node: AccessibilityNodeInfo) {
+            if (record || !patience.take() || !node.isVisibleToUser) return
+            val box = node.box()
+            if (node.isPassword || (node.isEditable && secret(node))) fields += box
+            listOfNotNull(node.text, node.contentDescription).forEach {
+                texts += it.toString() to box
+                record = record || (!keyboard && box.centerY() <= head && Sensitive.hidesScreen(it.toString()))
+            }
+            for (i in 0 until node.childCount) node.getChild(i)?.let(::read)
+        }
+        read(root)
+        return if (record) null else fields + Sensitive.codes(texts.map { it.first }, keyboard).map { texts[it].second }
+    }
+
+    /** Quantas partes da tela ainda se leem, e até quando. */
+    private class Patience(private var left: Int, millis: Long) {
+        private val until = SystemClock.uptimeMillis() + millis
+        var over = false
+            private set
+
+        fun take(): Boolean {
+            if (left-- <= 0 || SystemClock.uptimeMillis() > until) over = true
+            return !over
+        }
     }
 
     private fun go(place: Command.Place): Ack {
@@ -165,6 +255,38 @@ class ControlService : AccessibilityService() {
         }
         return result(performGlobalAction(action))
     }
+
+    /**
+     * Abre um aplicativo pelo nome. Só responde que abriu quando ele está na frente: há fabricante que barra, sem avisar, o que
+     * um serviço tenta abrir, e aí resta tocar no ícone.
+     */
+    private fun open(name: String, done: Done) {
+        touched = null
+        val apps = launchers()
+        val found = Sensitive.pick(name, apps.map(::labelOf))?.let(apps::get)?.activityInfo ?: return done(Ack.NOAPP)
+        if (sensitive(found.packageName)) return done(Ack.SENSITIVE)
+        try {
+            startActivity(
+                Intent(LAUNCH).setClassName(found.packageName, found.name)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),
+            )
+        } catch (_: RuntimeException) {
+            return done(Ack.FAILED)
+        }
+        val until = SystemClock.uptimeMillis() + OPENING_MS
+        fun check() {
+            freshen()
+            when {
+                rootInActiveWindow?.packageName == found.packageName -> done(Ack.DONE)
+                SystemClock.uptimeMillis() > until -> done(Ack.FAILED)
+                else -> main.postDelayed(::check, 200)
+            }
+        }
+        check()
+    }
+
+    private fun launchers(): List<ResolveInfo> = packageManager.queryIntentActivities(LAUNCH, 0)
+    private fun labelOf(app: ResolveInfo) = app.loadLabel(packageManager).toString()
 
     /** [allowed] é o nome do botão que a pessoa confirmou com o dedo. */
     private fun tap(at: Pair<Float, Float>, command: Command.Tap, done: Done, allowed: String? = null) {
@@ -399,9 +521,8 @@ class ControlService : AccessibilityService() {
 
     /** Ícone de um aplicativo em que não se mexe daqui: abri-lo também fica para a pessoa. */
     private fun opensSensitive(labels: List<String>) =
-        labels.any(Sensitive::named) || packageManager
-            .queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
-            .any { Sensitive.app(it.activityInfo.packageName, packageName) && Sensitive.isIcon(labels, it.loadLabel(packageManager).toString()) }
+        labels.any(Sensitive::named) ||
+            launchers().any { Sensitive.app(it.activityInfo.packageName, packageName) && Sensitive.isIcon(labels, labelOf(it)) }
 
     private fun sensitive(app: CharSequence?) = app.toString().let { Sensitive.app(it, packageName, nameOf(it)) }
 
@@ -451,7 +572,7 @@ class ControlService : AccessibilityService() {
 
     /** O que está escrito no alto da janela, onde os aplicativos põem o nome da conversa ou da tela. */
     private fun headings(root: AccessibilityNodeInfo): List<Heading> {
-        val limit = root.box().top + (HEAD_DP * resources.displayMetrics.density).toInt()
+        val limit = headOf(root)
         val found = ArrayList<Heading>()
         walk(root) { node ->
             val box = node.box()
@@ -465,6 +586,8 @@ class ControlService : AccessibilityService() {
         }
         return found
     }
+
+    private fun headOf(root: AccessibilityNodeInfo) = root.box().top + (HEAD_DP * resources.displayMetrics.density).toInt()
 
     /** O que está escrito no campo daquela janela, ou nulo se não houver nada. */
     private fun message(root: AccessibilityNodeInfo): String? {
@@ -507,6 +630,7 @@ class ControlService : AccessibilityService() {
         var current: ControlService? = null
             private set
 
+        private const val KEEP_ON = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         private const val TAP_MS = 60L
         private const val BETWEEN_MS = 100L
         private const val HOLD_MS = 800L
@@ -514,6 +638,13 @@ class ControlService : AccessibilityService() {
         private const val QUESTION_MS = 30_000L
         private const val LOOK_LIMIT_MS = 2_000L
         private const val MAX_NODES = 400
+        private const val MAX_SURVEYED = 2_000
+        /** Menos que o que o porteiro espera por um comando (CommandGate.RUN_LIMIT_MS). */
+        private const val SURVEY_LIMIT_MS = 2_500L
+        private const val OPENING_MS = 2_000L
+        /** Com mais do que isto a cobrir, sobraria pouco para ver. */
+        private const val MAX_HIDDEN = 40
+        private val LAUNCH = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         private const val MAX_FIELD = 20_000
         /** A barra de status e a do aplicativo, com folga. */
         private const val HEAD_DP = 100

@@ -19,11 +19,14 @@ class CommandGateTest {
     /** Pergunta que o "Android" faz antes de tocar. */
     private var asks: Question? = null
 
+    /** O que ele manda cobrir na imagem. */
+    private var cover: Cover? = null
+
     private val gate = CommandGate("sessao", { clock }, { "autorizacao-${++authorizations}" }, { said += JSONObject(it.toString()) }) { command, done ->
         executed += command
         if (slow) finish = done
         else if (asks != null && (command as? Command.Tap)?.sure != asks?.ticket) done(Ack.ASK, asks)
-        else done(Ack.DONE)
+        else done(Ack.DONE, cover)
     }.apply { turned(Size(576, 1280), 0) }
 
     /** Último aviso do celular. Antes do primeiro, nada: é como a página vê um aplicativo que não aceita comandos. */
@@ -78,6 +81,45 @@ class CommandGateTest {
         listOf("erase", "word", "clear", "line", "enter").forEachIndexed { i, key -> assertEquals("done", send(tap(i + 1) { put("do", "key").put("key", key) })) }
         listOf("back", "home", "recents", "notifications", "lock").forEachIndexed { i, to -> assertEquals("done", send(tap(i + 6) { put("do", "go").put("to", to) })) }
         assertEquals(Command.Key.entries.map(Command::Press) + Command.Place.entries.map(Command::Go), executed)
+    }
+
+    @Test fun `abrir pelo nome, conferir a tela, chamar a pessoa e modo noite`() {
+        gate.open()
+        assertEquals("done", send(tap(1) { put("do", "open").put("app", "WhatsApp Business") }))
+        assertEquals("done", send(tap(2) { put("do", "alarm").put("on", true) }))
+        assertEquals("done", send(tap(3) { put("do", "alarm").put("on", false) }))
+        assertFalse("só a conferência da tela diz o que cobrir", said.last().has("cover"))
+        cover = Cover(listOf(Part(0.1, 2.0 / 3, 0.5, 0.05)))
+        assertEquals("done", send(tap(4) { put("do", "look") }))
+        assertEquals("[[0.1,0.6667,0.5,0.05]]", said.last().getJSONArray("cover").toString())
+        cover = Cover(emptyList())
+        assertEquals("done", send(tap(5) { put("do", "look") }))
+        assertEquals("nada a cobrir também é dito", 0, said.last().getJSONArray("cover").length())
+        cover = null
+        assertEquals("done", send(tap(6) { put("do", "night").put("on", true) }))
+        assertEquals(
+            listOf(Command.Open("WhatsApp Business"), Command.Alarm(true), Command.Alarm(false), Command.Look, Command.Look, Command.Night(true)),
+            executed,
+        )
+    }
+
+    @Test fun `a lista mais comprida do que cobrir cabe na mensagem que a pagina aceita`() {
+        gate.open()
+        cover = Cover(List(40) { Part(it / 41.0, it / 43.0, 1 / 3.0, 1 / 47.0) })
+        assertEquals("done", send(tap(1) { put("do", "look") }))
+        assertTrue(said.last().toString().length < 4_096)
+    }
+
+    @Test fun `a pagina fica sabendo que a pessoa pegou o celular, uma vez a cada meio minuto`() {
+        fun told() = said.count { it.getString("t") == "person" }
+        gate.touched()
+        assertEquals("chave desligada", 0, told())
+        gate.open()
+        repeat(5) { gate.touched() }
+        assertEquals(1, told())
+        clock += 30_000
+        gate.touched()
+        assertEquals(2, told())
     }
 
     @Test fun `a pergunta leva o que a pessoa precisa ler, e so passa com a resposta dela`() {
@@ -186,6 +228,8 @@ class CommandGateTest {
             { put("do", "go").put("to", "power") }, { put("do", "go").put("to", "BACK") }, { remove("tick") }, { put("geometry", "1") },
             { put("hold", false) }, { put("hold", 1) }, { put("sure", "") }, { put("sure", true) }, { put("sure", "a".repeat(61)) },
             { put("do", "key") }, { put("do", "key").put("key", "power") }, { put("do", "key").put("key", 13) },
+            { put("do", "open") }, { put("do", "open").put("app", " ") }, { put("do", "open").put("app", 7) }, { put("do", "open").put("app", "a".repeat(61)) },
+            { put("do", "alarm") }, { put("do", "alarm").put("on", "sim") }, { put("do", "night") }, { put("do", "night").put("on", 1) },
         )
         bad.forEachIndexed { i, change -> assertEquals("caso $i", "invalid", send(tap(i + 1, change))) }
         gate.receive(tap(99) { remove("seq") })

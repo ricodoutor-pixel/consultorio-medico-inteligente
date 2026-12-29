@@ -133,7 +133,8 @@ export const WhatsAppButton = () => {
   const isPlansRoute = location.pathname === "/planos" || location.pathname === "/precos";
   const isSaudeVerdeRoute = location.pathname.startsWith("/saude-verde") || location.pathname === "/cartao-saude";
   const isTelemedWhatsappRoute = location.pathname === "/telemed-whatsapp";
-  const isConsultorioRoute = location.pathname === "/consultorio";
+  // Ferramentas do médico: no espelhamento, a Enfª Brisa tem painel próprio.
+  const isConsultorioRoute = /^\/(consultorio|espelhamento)\/?$/.test(location.pathname);
   const buttonSize = isDenseCatalogRoute ? 56 : 64;
 
   useEffect(() => {

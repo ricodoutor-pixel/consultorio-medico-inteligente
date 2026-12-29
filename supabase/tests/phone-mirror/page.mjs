@@ -5,10 +5,12 @@
 import assert from "node:assert/strict";
 import http from "node:http";
 import path from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { createRequire } from "node:module";
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { startLocalServer } from "./local-server.mjs";
+import { startProviders } from "./providers.mjs";
 
 const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../../dist");
 const deps = createRequire(path.join(process.env.MIRROR_TEST_DEPS || process.cwd(), "package.json"));
@@ -27,6 +29,21 @@ export const status = (page, text, timeout = 10_000) => page.getByRole("status")
 export const shot = (page, name) => SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : undefined;
 export const codeOf = url => url.match(/^http:\/\/127\.0\.0\.1:\d+\/espelhamento\/celular#s=([a-f0-9]{32})$/)?.[1];
 
+export const commands = page => page.getByRole("region", { name: "Comandos no celular" });
+/** O que chegou ao celular, sem os dados que o porteiro dele confere (CommandGateTest). */
+export const received = phone => phone.evaluate(() => window.phone.orders.map(({ t, session, epoch, seq, tick, geometry, ...order }) => order));
+export const near = (got, expected) => assert.ok(Object.entries(expected).every(([name, value]) => Math.abs(got[name] - value) < 0.01), JSON.stringify(got));
+/** Onde está, na página, um ponto da imagem, de 0 a 1: em pé, a largura dela é 45% da altura da janela. */
+export async function aim(page) {
+  const box = await mirror(page).boundingBox();
+  return (x, y) => [box.x + box.width / 2 + (x - 0.5) * 0.45 * box.height, box.y + box.height * y];
+}
+/** Espera uma condição que depende do servidor ou de outra página. */
+export async function until(check, what, limit = 10_000) {
+  for (const end = Date.now() + limit; Date.now() < end; await sleep(100)) if (await check()) return;
+  assert.fail(`não aconteceu a tempo: ${what}`);
+}
+
 async function serveBuild() {
   assert.ok(existsSync(path.join(dist, "index.html")), "rode antes: npx vite build");
   const site = http.createServer((request, response) => {
@@ -42,10 +59,13 @@ async function serveBuild() {
 /**
  * `port` fixa a do servidor local, que o aplicativo Android já traz gravada; `flags` são opções extras do Chrome.
  * `hiddenAddress` deixa o Chrome como o de qualquer pessoa: ele esconde do outro lado o endereço deste computador.
+ * `brisa` abre a Enfª Brisa para todas as contas, com o servidor dela de verdade e o Gemini e o Pix de mentira.
  */
-export async function openStage({ port, flags = [], hiddenAddress = false } = {}) {
+export async function openStage({ port, flags = [], hiddenAddress = false, brisa = false } = {}) {
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-  const local = await startLocalServer(port);
+  const providers = brisa ? await startProviders() : null;
+  const local = await startLocalServer(port, providers);
+  if (brisa) await local.db.pool.query("UPDATE public.brisa_credit_settings SET access = 'all'");
   const site = process.env.MIRROR_TEST_SITE ? null : await serveBuild();
   const origin = process.env.MIRROR_TEST_SITE ?? `http://127.0.0.1:${site.address().port}`;
   // Sem mDNS, as duas pontas se encontram por 127.0.0.1/rede local mesmo com a internet bloqueada: o emulador, atrás do
@@ -100,14 +120,35 @@ export async function openStage({ port, flags = [], hiddenAddress = false } = {}
     return text;
   }
 
+  /** Celular simulado (simulated-phone.js) que leu este código. */
+  async function phoneFor(code, server = local.url, relay = false) {
+    const phone = await blank.newPage();
+    await phone.addScriptTag({ path: fileURLToPath(new URL("simulated-phone.js", import.meta.url)) });
+    const reply = await phone.evaluate(args => window.startPhone(...args), [server, code, relay]);
+    return { phone, reply };
+  }
+
+  /** Um médico com a tela do celular dele já ao vivo na página. */
+  async function live(options, account) {
+    account ??= await local.account({ doctor: true });
+    const page = await open(options, account);
+    await page.goto(`${origin}/espelhamento`);
+    const code = codeOf(await readQr(page));
+    const { phone, reply } = await phoneFor(code);
+    await phone.evaluate(() => window.phone.transmit());
+    await status(page, "ao vivo");
+    return { account, page, code, phone, reply };
+  }
+
   return {
-    local, origin, blank, asked, open, readQr,
+    local, origin, blank, asked, open, readQr, phoneFor, live, providers,
     pages: () => browser.contexts().filter(context => context !== blank).flatMap(context => context.pages()),
     async close() {
       await browser.close();
       site?.closeAllConnections();
       site?.close();
       await local.close();
+      await providers?.close();
     },
   };
 }
@@ -127,20 +168,33 @@ export const route = page => page.evaluate(async () => {
 /** O Chrome não usa o próprio computador (127.0.0.1) como caminho de rede, e o TURN de teste costuma estar nele. */
 export const LOOPBACK = "--allow-loopback-in-peer-connection";
 
+const nameOf = ([r, g, b]) => Math.max(r, g, b) < 30 ? "preto" : r > 170 && g > 150 ? "amarelo" : r > g && r > b ? "vermelho" : g > b ? "verde" : "azul";
 /** Janela quadrada, vídeo inteiro dentro dela e cada cor no seu lugar. */
-export const picture = page => page.evaluate(() => {
-  const video = document.querySelector("video");
-  const box = video.parentElement.getBoundingClientRect();
-  const canvas = new OffscreenCanvas(video.videoWidth, video.videoHeight);
-  const paint = canvas.getContext("2d");
-  paint.drawImage(video, 0, 0);
-  const at = (x, y) => {
-    const [r, g, b] = paint.getImageData(Math.floor(video.videoWidth * x), Math.floor(video.videoHeight * y), 1, 1).data;
-    return Math.max(r, g, b) < 30 ? "preto" : r > 170 && g > 150 ? "amarelo" : r > g && r > b ? "vermelho" : g > b ? "verde" : "azul";
-  };
-  return {
-    square: Math.abs(box.width - box.height) < 1, fit: getComputedStyle(video).objectFit, vertical: video.videoHeight > video.videoWidth,
-    ratio: Math.round(100 * Math.max(video.videoWidth, video.videoHeight) / Math.min(video.videoWidth, video.videoHeight)),
-    colors: [at(.25, .25), at(.75, .25), at(.25, .75), at(.75, .75)],
-  };
-});
+export const picture = async page => {
+  const { colors, ...seen } = await page.evaluate(() => {
+    const video = document.querySelector("video");
+    const box = video.parentElement.getBoundingClientRect();
+    const canvas = new OffscreenCanvas(video.videoWidth, video.videoHeight);
+    const paint = canvas.getContext("2d");
+    paint.drawImage(video, 0, 0);
+    return {
+      square: Math.abs(box.width - box.height) < 1, fit: getComputedStyle(video).objectFit, vertical: video.videoHeight > video.videoWidth,
+      ratio: Math.round(100 * Math.max(video.videoWidth, video.videoHeight) / Math.min(video.videoWidth, video.videoHeight)),
+      colors: [[.25, .25], [.75, .25], [.25, .75], [.75, .75]].map(([x, y]) => [...paint.getImageData(Math.floor(video.videoWidth * x), Math.floor(video.videoHeight * y), 1, 1).data]),
+    };
+  });
+  return { ...seen, colors: colors.map(nameOf) };
+};
+/** Uma imagem que saiu da página, em base64: o tamanho e as mesmas quatro cores, ou as de outros pontos dela, de 0 a 1. */
+export const jpeg = async (blank, data, points = [[.25, .25], [.75, .25], [.25, .75], [.75, .75]]) => {
+  const page = await blank.newPage();
+  const { colors, ...seen } = await page.evaluate(async ([data, points]) => {
+    const bitmap = await createImageBitmap(await (await fetch(`data:image/jpeg;base64,${data}`)).blob());
+    const { width, height } = bitmap;
+    const paint = new OffscreenCanvas(width, height).getContext("2d");
+    paint.drawImage(bitmap, 0, 0);
+    return { width, height, colors: points.map(([x, y]) => [...paint.getImageData(Math.floor(width * x), Math.floor(height * y), 1, 1).data]) };
+  }, [data, points]);
+  await page.close();
+  return { ...seen, colors: colors.map(nameOf) };
+};

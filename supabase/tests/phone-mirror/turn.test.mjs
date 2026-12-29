@@ -5,7 +5,6 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import net from "node:net";
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { fileURLToPath } from "node:url";
 import { LOOPBACK, codeOf, onlyRelay, openStage, picture, route, status } from "./page.mjs";
 
 const SECRET = process.env.MIRROR_TEST_TURN_SECRET;
@@ -31,9 +30,7 @@ for (const transport of ["udp", "tcp"]) test(`sem caminho direto, a tela chega s
   try {
     await onlyRelay(page);
     await page.goto(`${origin}/espelhamento`);
-    const phone = await stage.blank.newPage();
-    await phone.addScriptTag({ path: fileURLToPath(new URL("simulated-phone.js", import.meta.url)) });
-    await phone.evaluate(([api, code]) => window.startPhone(api, code, true), [local.url, codeOf(await stage.readQr(page))]);
+    const { phone } = await stage.phoneFor(codeOf(await stage.readQr(page)), local.url, true);
     await phone.evaluate(() => window.phone.transmit());
     await status(page, "ao vivo");
     assert.equal((await picture(page)).ratio, 222);

@@ -3,7 +3,8 @@
 //   node local-server.mjs [porta]      e depois, no aplicativo: MIRROR_TEST_URL=http://127.0.0.1:<porta>
 import http from "node:http";
 import { pathToFileURL } from "node:url";
-import { openTestDatabase } from "./db.mjs";
+import { openTestDatabase, SERVICE } from "./db.mjs";
+import { handleBrisa } from "../../functions/_shared/brisa-celular.ts";
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -11,24 +12,26 @@ const CORS = {
   "access-control-allow-methods": "*",
 };
 
+export const SERVICE_KEY = "chave-de-servico";
 const part = value => Buffer.from(JSON.stringify(value)).toString("base64url");
 const tokenFor = who => `${part({ alg: "none", typ: "JWT" })}.${part({ sub: who.sub, session_id: who.login, role: "authenticated", aud: "authenticated", exp: Math.floor(Date.now() / 1000) + 3600 })}.teste`;
 
 function whoIs(authorization = "") {
+  if (authorization === `Bearer ${SERVICE_KEY}`) return SERVICE;
   try {
     const { sub, session_id } = JSON.parse(Buffer.from(authorization.split(".")[1], "base64url").toString());
     return sub ? { sub, login: session_id } : null;
   } catch { return null; }
 }
 
-async function readBody(request) {
+async function readText(request) {
   const chunks = [];
   for await (const chunk of request) chunks.push(chunk);
-  const text = Buffer.concat(chunks).toString();
-  return text ? JSON.parse(text) : {};
+  return Buffer.concat(chunks).toString();
 }
 
-export async function startLocalServer(port = 0) {
+/** `providers` (providers.mjs) liga a Enfª Brisa: a função de verdade, com Gemini e Mercado Pago de mentira. */
+export async function startLocalServer(port = 0, providers = null) {
   const db = await openTestDatabase();
   const users = new Map();
 
@@ -49,15 +52,16 @@ export async function startLocalServer(port = 0) {
       return [200, await db.rpc(doctor, "phone_mirror_create")];
     }
     const rpc = pathname.match(/^\/rest\/v1\/rpc\/([a-z_]+)$/)?.[1];
-    if (rpc?.startsWith("phone_mirror_")) {
+    if (/^(phone_mirror|phone_locate|brisa)_/.test(rpc)) {
       try {
-        return [200, await db.rpc(who, rpc, await readBody(request))];
+        return [200, await db.rpc(who, rpc, JSON.parse(await readText(request) || "{}"))];
       } catch (error) {
         if (error.code === "42883") return [404, { code: "PGRST202", message: error.message }];
         return [400, { code: error.code, message: error.message }];
       }
     }
     if (rpc === "has_role") return [200, false];
+    if (pathname === "/rest/v1/user_roles") return [200, (await db.pool.query("SELECT role FROM public.user_roles WHERE user_id = $1", [who?.sub])).rows];
     if (pathname === "/auth/v1/user") {
       const { rowCount } = who ? await db.pool.query("SELECT 1 FROM auth.sessions WHERE id = $1", [who.login]) : { rowCount: 0 };
       return rowCount ? [200, users.get(who.sub)] : [403, { code: 403, error_code: "session_not_found", msg: "Session not found" }];
@@ -65,6 +69,16 @@ export async function startLocalServer(port = 0) {
     if (pathname === "/auth/v1/logout") {
       if (who) await db.pool.query("DELETE FROM auth.sessions WHERE id = $1", [who.login]);
       return [204];
+    }
+    const brisa = providers && pathname.match(/^\/functions\/v1\/ai-gateway\/brisa-celular(\/.*)$/)?.[1];
+    if (brisa) {
+      const local = `http://127.0.0.1:${server.address().port}`;
+      const asked = new Request(`${local}${request.url}`, { method: "POST", headers: { authorization: request.headers.authorization ?? "" }, body: await readText(request) });
+      const answer = await handleBrisa(asked, brisa, {}, {
+        supabaseUrl: local, publicKey: "publica", serviceKey: SERVICE_KEY, geminiKey: "chave-gemini", mercadoPagoToken: "chave-pix",
+        geminiUrl: providers.url, mercadoPagoUrl: providers.url, ptaxUrl: providers.url,
+      });
+      return [answer.status, await answer.json()];
     }
     // O resto do site só precisa de respostas vazias para abrir.
     return [200, rpc || pathname.startsWith("/functions/") ? null : []];

@@ -63,5 +63,22 @@
                 android:backgroundTint="@color/marca"
                 android:textColor="@color/fundo" />
         </LinearLayout>
+
+        <LinearLayout style="@style/Cartao">
+
+            <TextView
+                style="@style/CartaoTitulo"
+                android:text="@string/localizacao" />
+
+            <TextView
+                style="@style/CartaoTexto"
+                android:text="@string/localizacao_resumo" />
+
+            <Button
+                android:id="@+id/localizar"
+                style="@style/Botao"
+                android:backgroundTint="@color/marca"
+                android:textColor="@color/fundo" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

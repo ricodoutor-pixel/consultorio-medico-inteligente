@@ -39,6 +39,21 @@ class PointAndSensitiveTest {
         }
     }
 
+    @Test fun `o que se cobre na imagem e o mesmo pedaco da tela`() {
+        for (upright in phones) for (display in listOf(upright, Size(upright.height, upright.width))) {
+            val video = videoSize(display)
+            val part = partOfPicture(100, 200, 500, 260, video, display)!!
+            listOf(part.x to part.y to (100.0 to 200.0), part.x + part.width to part.y + part.height to (500.0 to 260.0)).forEach { (at, pixel) ->
+                val (x, y) = pointOnDisplay(at.first, at.second, video, display)
+                assertEquals("$display x", pixel.first, x.toDouble(), 0.6)
+                assertEquals("$display y", pixel.second, y.toDouble(), 0.6)
+            }
+            val whole = partOfPicture(-50, -50, display.width + 50, display.height + 50, video, display)!!
+            assertTrue("$display", whole.x >= 0 && whole.y >= 0 && whole.x + whole.width < 1.000001 && whole.y + whole.height < 1.000001)
+            assertEquals("fora da tela", null, partOfPicture(display.width + 5, 0, display.width + 90, 40, video, display))
+        }
+    }
+
     @Test fun `dois cliques abrem uma vez so, e valem dois toques no que continua igual`() {
         val icon = Spot(1, Sensitive.Where.HOME, listOf("WhatsApp"), button = true)
         val button = Spot(7, Sensitive.Where.APP, listOf("Somar"), button = true)
@@ -72,6 +87,43 @@ class PointAndSensitiveTest {
         listOf("WhatsApp Business", "Display", "Calculadora", "Banca de jornal", "Pixel Art").forEach { assertFalse(it, Sensitive.app("com.exemplo", own, it)) }
         listOf("Senha", "Código recebido por SMS", "CVV", "Password").forEach { assertTrue(it, Sensitive.field(it)) }
         listOf("Campo comum", "Pesquisar", "Observação").forEach { assertFalse(it, Sensitive.field(it)) }
+    }
+
+    @Test fun `a Brisa nao recebe imagem de banco, senha, configuracoes nem prontuario`() {
+        mapOf("com.nu.production" to "Nubank", "com.android.settings" to "Configurações", "com.google.android.gms" to "Google Play Services",
+            "br.gov.meugovbr" to "gov.br", "com.x8bit.bitwarden" to "Bitwarden", "com.exemplo.a" to "Will Bank", "com.exemplo.b" to "iClinic",
+            "br.com.memed.app" to "Memed", "com.exemplo.c" to "Meu Prontuário").forEach { (app, label) -> assertTrue(label, Sensitive.hides(app, label)) }
+        mapOf("com.whatsapp.w4b" to "WhatsApp Business", "com.instagram.android" to "Instagram", "com.kwai.video" to "Kwai",
+            "com.google.android.gm" to "Gmail", Sensitive.SYSTEM_UI to "Interface do sistema", "com.android.vending" to "Google Play Store",
+            "com.google.android.permissioncontroller" to "Controlador de permissões", "com.google.android.inputmethod.latin" to "Gboard",
+            "br.com.plantayraiz.espelho" to "Planta y Raiz").forEach { (app, label) -> assertFalse(label, Sensitive.hides(app, label)) }
+        listOf("Prontuário de Maria", "Ficha do paciente", "Laudo - ressonância.pdf", "Resultado de exames").forEach { assertTrue(it, Sensitive.hidesScreen(it)) }
+        listOf("Conversas", "Maria", "Caixa de entrada", "Nova publicação").forEach { assertFalse(it, Sensitive.hidesScreen(it)) }
+    }
+
+    @Test fun `codigo de verificacao e coberto, e o resto da tela continua a vista`() {
+        fun covered(vararg texts: String) = Sensitive.codes(texts.toList(), typing = false).map(texts::get)
+        listOf("Seu código de verificação é 482913. Não passe a ninguém", "482-913 é o seu código do WhatsApp", "G-482913 é seu código de verificação do Google.",
+            "Nubank: seu token é 4829", "Código: 482913", "Sua senha é 4829", "Use 482913 para entrar. Não compartilhe", "Your code is 482 913",
+            "482913 is your Microsoft security code", "PIN 4829")
+            .forEach { assertEquals(it, listOf(it), covered("Maria", it, "Bom dia, doutor")) }
+        assertEquals("o número longe da frase", listOf("482913"), covered("Seu código de verificação", "Olá!", "482913", "Vale por 10 minutos"))
+        assertEquals(listOf("4 8 2 9 1 3"), covered("Digite o código de acesso", "4 8 2 9 1 3"))
+        listOf("Consulta dia 12/01/2027 às 14:30, R$ 1.500,00", "Meu telefone é 11 99999-8888", "Código de Ética Médica, 2019", "Resolução 2336/2023",
+            "Digite o código de verificação", "CEP 01310-100", "12345", "3 mensagens não lidas", "Código de rastreio BR123456789BR")
+            .forEach { assertEquals(it, emptyList<String>(), covered("Maria", it)) }
+        fun suggested(vararg texts: String) = Sensitive.codes(texts.toList(), typing = true).map(texts::get)
+        assertEquals("a sugestão do teclado", listOf("482913"), suggested("q", "1", "482913", "Enviar"))
+    }
+
+    @Test fun `aplicativo aberto pelo nome que a pessoa conhece`() {
+        val names = listOf("WhatsApp", "WA Business", "Instagram", "YouTube Music", "YouTube", "Fotos", "TikTok", "Gmail", "X", "Google", "Xbox", "Câmera", "Facebook", "Kwai Lite", "Outlook")
+        fun picked(wanted: String) = Sensitive.pick(wanted, names)?.let(names::get)
+        mapOf("whatsapp" to "WhatsApp", "WhatsApp Business" to "WA Business", "youtube" to "YouTube", "Google Fotos" to "Fotos", "Tik Tok" to "TikTok",
+            "insta" to "Instagram", "x" to "X", "google" to "Google", "camera" to "Câmera", "Kwai" to "Kwai Lite", "Microsoft Outlook" to "Outlook", "book" to "Facebook")
+            .forEach { (wanted, name) -> assertEquals(wanted, name, picked(wanted)) }
+        listOf("Telegram", "ab", "ube", "", "!!!", "Google Agenda").forEach { assertEquals(it, null, picked(it)) }
+        assertEquals("só há o Business", 0, Sensitive.pick("WhatsApp", listOf("WhatsApp Business")))
     }
 
     @Test fun `dinheiro, contrato e ato medico, so com o dedo`() {

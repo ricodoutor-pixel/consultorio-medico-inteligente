@@ -942,7 +942,7 @@ async function notifyAdminBlockViaBrisa(reason) {
   async function processBrevoCrmList() {
     if (!crmKey) return;
     const offsetField = isUniversal ? 'brevoAllContactsOffset' : 'brevoListOffset';
-    const maxCrmScanPerRun = Math.max(200, Number(options.maxCrmScanPerRun || 500));
+    const maxCrmScanPerRun = Math.max(500, Number(options.maxCrmScanPerRun || 5000));
     let scanned = 0;
     while (
       processedInThisRun < maxPerRun &&
@@ -982,6 +982,7 @@ async function notifyAdminBlockViaBrisa(reason) {
   return {
     processed: processedInThisRun,
     providerBlocked,
+    hasMoreCrm: Boolean(crmKey && !brevoPageBuffer.exhausted && !providerBlocked && state.dailyBrevoCount < dailyLimit),
     dailyBrevoCount: state.dailyBrevoCount,
     brevoListOffset: state.brevoListOffset,
     brevoAllContactsOffset: state.brevoAllContactsOffset || 0,
@@ -1036,6 +1037,9 @@ export async function startPipelineDaemon() {
       }
       if (result.processed > 0) {
         await sleep(getNextSendDelayMs());
+      } else if (result.hasMoreCrm) {
+        log(`🔎 Avançando cursor no CRM Brevo (offset=${result.brevoListOffset}) em busca do próximo contato não enviado...`);
+        await sleep(5000);
       } else {
         log('ℹ️ Nenhum e-mail elegível agora (aguardando cadência de 48h ou novos leads). Nova checagem em 15 min...');
         await sleep(15 * 60 * 1000);

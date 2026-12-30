@@ -515,11 +515,16 @@ test("girar mantém o ponto certo; desligar a chave, retirar o serviço ou encer
   await page.context().close();
 });
 
-/** Onde está o ícone flutuante que o Android deixa sobre a tela para o serviço de acessibilidade. */
-const floatingIcon = async () => {
-  const at = (await shell("dumpsys window windows")).match(/\bFloatingMenu\}:[\s\S]*?touchable region=SkRegion\(\((\d+),(\d+),(\d+),(\d+)\)/)?.slice(1).map(Number);
-  return at && { x: (at[0] + at[2]) / 2, y: (at[1] + at[3]) / 2 };
-};
+/** Toca no ícone flutuante que o Android deixa sobre a tela para o serviço de acessibilidade, depois de ele parar no lugar. */
+async function pressIcon(where) {
+  let last;
+  await finger(await until(`o ícone sobre ${where}`, async () => {
+    const at = (await shell("dumpsys window windows")).match(/\bFloatingMenu\}:[\s\S]*?touchable region=SkRegion\(\((\d+),(\d+),(\d+),(\d+)\)/)?.slice(1).map(Number);
+    const still = at && String(at) === String(last);
+    last = at;
+    return still && { x: (at[0] + at[2]) / 2, y: (at[1] + at[3]) / 2 };
+  }));
+}
 
 // Até a 2.1, tocar no ícone desligava o serviço sem dizer nada, e o computador parava de comandar.
 test("o ícone que o Android deixa sobre a tela abre a Planta y Raiz e não desliga os comandos", async t => {
@@ -533,15 +538,16 @@ test("o ícone que o Android deixa sobre a tela abre a Planta y Raiz e não desl
     await shell(`settings put secure accessibility_button_mode 1; settings put secure accessibility_button_targets ${SERVICE}; input keyevent HOME`);
     await sleep(SWITCHING_MS);
     const home = await inFront();
-    await finger(await until("o ícone sobre a tela", floatingIcon));
-    await until("a plataforma no lugar da tela inicial", async () => await inFront() !== home);
-    await sleep(3_000);
+    await pressIcon("a tela inicial");
+    // Primeiro vem a tela do aplicativo e, logo depois, o navegador com a plataforma.
+    await until("a plataforma no lugar da tela inicial", async () => ![undefined, home, APP].includes(await inFront()));
+    await sleep(SWITCHING_MS);
     await phone.phoneShot("controle-8-icone");
     console.log(`  o ícone abriu ${await inFront()}`);
     assert.ok((await shell("settings get secure enabled_accessibility_services")).includes(SERVICE), "o serviço continua ligado");
 
     const offered = async () => /Toque aqui para abrir a Planta y Raiz/.test(await shell("dumpsys notification --noredact"));
-    await finger(await until("o ícone sobre a plataforma", floatingIcon));
+    await pressIcon("a plataforma");
     await sleep(4_000);
     assert.equal(await offered(), false, "com a plataforma já na frente, não há o que avisar");
 
@@ -550,7 +556,7 @@ test("o ícone que o Android deixa sobre a tela abre a Planta y Raiz e não desl
     const [, task] = (await shell("dumpsys activity activities")).match(/Task\{\S+ #(\d+)\b[^\n]*espelho\.alvo\b/);
     await shell(`am task lock ${task}`);
     await sleep(SWITCHING_MS);
-    await finger(await until("o ícone sobre o alvo", floatingIcon));
+    await pressIcon("o alvo");
     await until("o aviso no lugar da tela barrada", offered);
     assert.equal(await inFront(), TARGET, "a tela não abriu sozinha");
     await shell("am task lock stop; cmd statusbar expand-notifications");

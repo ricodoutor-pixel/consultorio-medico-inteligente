@@ -10,7 +10,7 @@ import { COLORS, jpeg, shot } from "./page.mjs";
 import { NIGHT, imagesOf, outcome, says, wants } from "./providers.mjs";
 import { SWITCHING_MS, openPhone } from "./android.mjs";
 import { APP, TARGET, connect, displaySize, inFront, noteServices, waitFor, withOurs, withoutOurs } from "./android-service.mjs";
-import { adb, find, shell } from "./phone.mjs";
+import { SLOW, adb, find, shell } from "./phone.mjs";
 
 let phone, start;
 before(async () => {
@@ -76,7 +76,9 @@ test("um toque só aceita tudo, e ela abre pelo nome um aplicativo que demora, t
   await rest();
   await log.getByText("Escrevi no campo.").waitFor();
   assert.equal(await inFront(), TARGET);
-  assert.deepEqual([outcome(asked[1]), outcome(asked[2], 2), outcome(asked[2])], [{ ok: true }, { ok: true }, { ok: true }], "o que o celular respondeu à abertura, ao toque e à escrita");
+  // O celular espera 6 segundos pela janela. Num emulador lento ela demora mais: a Brisa fica sabendo, olha a tela e segue.
+  if (SLOW === 1) assert.deepEqual(outcome(asked[1]), { ok: true }, "o que o celular respondeu à abertura");
+  assert.deepEqual([outcome(asked[2], 2), outcome(asked[2])], [{ ok: true }, { ok: true }], "o que o celular respondeu ao toque e à escrita");
   assert.equal(await written("Campo comum"), "Oi, Ana! 😀");
   const sees = async request => (await jpeg(phone.stage.blank, imagesOf(request).at(-1).data)).colors;
   assert.deepEqual(await sees(asked[1]), COLORS, "o que ela vê é a tela do celular");

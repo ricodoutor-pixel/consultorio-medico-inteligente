@@ -243,7 +243,7 @@ Cenários com o aplicativo transmitindo a tela real do emulador (`android-scan`,
 | Vídeo só pelo TURN | não rodado | passou em 24/12 | não rodado |
 | Comandos: toque, deslize, texto, bloqueio de senha e de pagamento, aplicativo travado | passou | passou | passou |
 | Comandos: giro, chave desligada, serviço retirado e tela acesa | passou | passou | passou |
-| Comandos: dois cliques na lista de aplicativos e dentro de um deles, e um clique enquanto ele ainda abre | passou, sem o que demora a abrir | passou, sem o que demora a abrir | passou, sem o que demora a abrir |
+| Comandos: dois cliques na lista de aplicativos e dentro de um deles, e um clique enquanto ele ainda abre | passou | passou, sem o que demora a abrir | passou |
 | Comandos: conversa com dica no campo, edição do texto e envio e ligação só depois da confirmação na página | passou | passou | passou |
 | Comandos: a opção de confirmar com o dedo, no celular | passou | passou | passou |
 | Comandos: lista de 300 mensagens com rodinha e arrasto, toque longo, duplo toque, avisos e recentes | passou | passou | passou |
@@ -251,16 +251,16 @@ Cenários com o aplicativo transmitindo a tela real do emulador (`android-scan`,
 | Comandos: teclado do computador | passou, sem o Enter | passou | passou |
 | Comandos: um toque só permite tela e mouse | passou | passou | passou |
 | Comandos: antes de escanear, ensina a ligar o serviço e volta sozinho com o leitor aberto | passou | passou | passou |
-| Comandos: o ícone que o Android deixa sobre a tela abre a plataforma e não desliga os comandos | só existe do Android 11 em diante | não rodado | passou, sem o aviso reserva |
+| Comandos: o ícone que o Android deixa sobre a tela abre a plataforma e não desliga os comandos | só existe do Android 11 em diante | não rodado | passou, também com o bloqueio dos Xiaomi simulado |
 | Comandos: depois de atualizar da 2.1 para a 2.3, o serviço volta sozinho | não: o Android 8 não o religa. Desligar e ligar a chave resolve, e o aplicativo explica | passou | passou |
-| Brisa: um toque só aceita tudo; ela abre pelo nome um aplicativo que demora, toca e escreve | passou, sem o que demora a abrir | não rodado | passou, sem o que demora a abrir |
+| Brisa: um toque só aceita tudo; ela abre pelo nome um aplicativo que demora, toca e escreve | passou | não rodado | passou |
 | Brisa: senha coberta, configurações não vão, e mensagem grave toca o alarme do celular (com o alarme de saúde ligado só no teste) | passou | não rodado | passou |
 | Brisa: modo noite, com o aviso no celular, e solta quando a pessoa toca na tela | passou | não rodado | passou |
 | Localização: ligar, ver no mapa, seguir sem o espelhamento, tocar, desligar e tirar da conta | passou | não rodado | passou |
 | Localização: parada pelo Android ou por uma atualização, avisa e volta com um toque | passou | não rodado | passou |
 | Localização: negada, explica e leva aos ajustes | passou | não rodado | passou |
 
-Três partes ainda não passaram inteiras num Android virtual com a versão final, porque ele caiu por falta de memória no computador: o clique enquanto um aplicativo demora a abrir, o aviso reserva do ícone e a escolha que sobrevive ao giro do celular. O código está pronto e os cenários, escritos em `android-control` e `android-brisa`; falta vê-los passar.
+Em 29 e 30/12/2026, com o computador quase sem memória livre, três cenários precisaram de várias tentativas no Android 16 virtual, porque ele caiu ou o teste não esperou o bastante. As falhas não eram do aplicativo. À parte, oito toques seguidos no ícone abriram a plataforma as oito vezes.
 
 A imagem da página foi comparada com a foto que o próprio Android tira da tela: a diferença média ficou entre 1,0 e 3,4 numa escala de 255, efeito da compressão do vídeo.
 

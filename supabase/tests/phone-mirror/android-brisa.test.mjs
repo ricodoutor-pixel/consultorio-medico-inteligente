@@ -2,12 +2,12 @@
 // Como preparar: android.mjs.
 //   MIRROR_TEST_CONTROL_APK=<app-controle-debug.apk> node --test android-brisa.test.mjs
 // Com o serviço ligado não se usa find(): veja android-service.mjs.
-import { after, before, test } from "node:test";
+import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { SERVICE } from "./db.mjs";
 import { COLORS, jpeg, shot } from "./page.mjs";
-import { NIGHT, imagesOf, says, wants } from "./providers.mjs";
+import { NIGHT, imagesOf, outcome, says, wants } from "./providers.mjs";
 import { SWITCHING_MS, openPhone } from "./android.mjs";
 import { APP, TARGET, connect, displaySize, inFront, noteServices, waitFor, withOurs, withoutOurs } from "./android-service.mjs";
 import { adb, find, shell } from "./phone.mjs";
@@ -25,6 +25,7 @@ before(async () => {
   await phone.stopped();
   await page.context().close();
 });
+afterEach(t => phone?.tidy(t));
 after(async () => { await withoutOurs(); await phone?.close(); });
 
 /** Médico com crédito, serviço ligado e um toque só no celular. */
@@ -62,23 +63,30 @@ async function place({ x, y }, scale = 1) {
 }
 const notices = () => shell("dumpsys notification --noredact");
 
-test("um toque só aceita tudo, e ela abre o aplicativo pelo nome, toca e escreve", async () => {
+test("um toque só aceita tudo, e ela abre pelo nome um aplicativo que demora, toca e escreve", async () => {
   await phone.openTarget();
   const [x, y] = (await place(await spot("Campo comum"), 1_000)).map(Math.round);
   await shell(`am force-stop ${TARGET}`);
   const { page, ask, rest, log, finish } = await begin();
   await waitFor("a tela inicial no lugar do aplicativo", async () => await inFront() !== APP);
   const asked = await ask("Escreva oi",
-    wants(["open_app", { app_name: "alvo de teste", intent: "Abrindo o alvo" }]),
+    wants(["open_app", { app_name: "alvo lento", intent: "Abrindo o alvo" }]),
     wants(["click", { x, y, intent: "Tocando no campo" }], ["type", { text: "Oi, Ana! 😀", intent: "Escrevendo" }]),
     says("Escrevi no campo."));
   await rest();
   await log.getByText("Escrevi no campo.").waitFor();
   assert.equal(await inFront(), TARGET);
+  assert.deepEqual([outcome(asked[1]), outcome(asked[2], 2), outcome(asked[2])], [{ ok: true }, { ok: true }, { ok: true }], "o que o celular respondeu à abertura, ao toque e à escrita");
   assert.equal(await written("Campo comum"), "Oi, Ana! 😀");
-  const { colors } = await jpeg(phone.stage.blank, imagesOf(asked[1]).at(-1).data);
-  assert.deepEqual(colors, COLORS, "o que ela vê é a tela do celular");
+  const sees = async request => (await jpeg(phone.stage.blank, imagesOf(request).at(-1).data)).colors;
+  assert.deepEqual(await sees(asked[1]), COLORS, "o que ela vê é a tela do celular");
   await shot(page, "brisa-android-1-escreveu");
+
+  // Até o aplicativo mostrar a janela dele, não há o que conferir: a imagem espera.
+  await shell(`am force-stop ${TARGET}; am start -n ${TARGET}/.SlowActivity --ei demora 3000`);
+  const early = await ask("O que é isto?", says("Um formulário."));
+  await rest();
+  assert.deepEqual(await sees(early[0]), COLORS, "a imagem que saiu durante a abertura");
   await finish();
 });
 

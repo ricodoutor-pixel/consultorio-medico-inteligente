@@ -7,13 +7,13 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
-import { COLORS, LOOPBACK, codeOf, mirror, openStage, picture, status } from "./page.mjs";
+import { COLORS, LOOPBACK, codeOf, mirror, openStage, picture, status, tell } from "./page.mjs";
 import { SLOW, adb, find, keepSettings, photograph, shell, tap, turn } from "./phone.mjs";
 
 const PORT = 8787;
 const TARGET = "br.com.plantayraiz.espelho.alvo";
 /** Durante a animação de troca de aplicativo, o Android descarta os toques: ainda não há janela para recebê-los. */
-export const SWITCHING_MS = 1_200;
+export const SWITCHING_MS = 1_200 * SLOW;
 const SHOTS = process.env.MIRROR_TEST_SHOTS;
 
 /** `brisa` liga a Enfª Brisa, com o Gemini de mentira (page.mjs). */
@@ -71,7 +71,7 @@ export async function openPhone({ app, apk, brisa = false }) {
     assert.fail(`a tela com campo de senha apareceu no computador: ${colors}`);
   }
   /** O mesmo que tocar no endereço do QR Code com o aplicativo já instalado. O Android 8 não diz que abriu quando a tela já existia. */
-  const readCode = code => shell(`timeout 6 am start -W -a android.intent.action.VIEW -d 'plantayraizespelho://parear?s=${code}' ${app}; true`);
+  const readCode = code => shell(`timeout ${6 * SLOW} am start -W -a android.intent.action.VIEW -d 'plantayraizespelho://parear?s=${code}' ${app}; true`);
   const capturing = async () => /TYPE_SCREEN_CAPTURE/.test(await shell("dumpsys media_projection"));
   const inForeground = async () => /isForeground=true/.test(await shell(`dumpsys activity services ${app}`));
   const phoneShot = async name => { if (SHOTS) writeFileSync(path.join(SHOTS, `${name}.png`), await photograph()); };
@@ -80,6 +80,15 @@ export async function openPhone({ app, apk, brisa = false }) {
     for (let i = 0; i < 20 && (await capturing() || await inForeground()); i++) await sleep(250);
     assert.equal(await capturing(), false, "o Android não pode ter captura ativa");
     assert.equal(await inForeground(), false, "o serviço precisa ter saído do primeiro plano");
+  }
+
+  /** Para depois de cada cenário: o que falhou conta o que a página dizia e não deixa nada aberto no caminho do seguinte. */
+  async function tidy(t) {
+    if (t.passed) return;
+    await tell(stage.pages(), t.name);
+    await Promise.all(stage.pages().map(page => page.context().close().catch(() => {})));
+    await shell(`am force-stop ${app}; cmd statusbar collapse; input keyevent BACK; input keyevent HOME`);
+    await sleep(SWITCHING_MS);
   }
 
   async function waitingPage(prepare = async () => {}) {
@@ -152,10 +161,10 @@ export async function openPhone({ app, apk, brisa = false }) {
   const lastReason = async ({ account }) => (await local.db.pool.query("SELECT end_reason FROM public.phone_mirror_sessions WHERE owner_id = $1 ORDER BY created_at DESC LIMIT 1", [account.who.sub])).rows[0].end_reason;
 
   /** Textos do aplicativo-alvo e onde estão na tela. */
-  const target = async () => [...(await shell(`dumpsys activity ${TARGET}/.TargetActivity`)).matchAll(/alvo\|(.*)\|(.*)\|(\d+)\|(\d+)/g)]
+  const target = async () => [...(await shell(`dumpsys activity ${TARGET}`)).matchAll(/alvo\|(.*)\|(.*)\|(\d+)\|(\d+)/g)]
     .map(([, hint, text, x, y]) => ({ hint, text, x: Number(x), y: Number(y) }));
 
   return {
-    api, stage, local, link, unlink, openTarget, hidesPassword, readCode, capturing, inForeground, phoneShot, stopped, waitingPage, askCapture, live, showsThePhone, showsTarget, lastReason, target, close,
+    api, stage, local, link, unlink, openTarget, hidesPassword, readCode, capturing, inForeground, phoneShot, stopped, waitingPage, askCapture, live, showsThePhone, showsTarget, lastReason, target, tidy, close,
   };
 }

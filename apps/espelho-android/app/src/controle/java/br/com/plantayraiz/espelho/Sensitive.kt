@@ -22,7 +22,8 @@ fun isEcho(before: Spot?, now: Spot?) = before != null && (before.where == Sensi
  * É uma lista, não uma garantia: um aplicativo pode desenhar um botão sem dizer ao Android o que ele faz.
  */
 object Sensitive {
-    enum class Where { APP, HOME, KEYBOARD }
+    /** OFF: em nada desta janela se mexe daqui. */
+    enum class Where { APP, HOME, KEYBOARD, OFF }
 
     /** Trechos do nome do pacote: avisos do sistema, instalação, permissões e lojas. Não se mexe daqui, mas ver não faz mal. */
     private val SYSTEM = listOf(SYSTEM_UI, "packageinstaller", "permissioncontroller", "com.android.vending", "mipicks", "samsungapps")

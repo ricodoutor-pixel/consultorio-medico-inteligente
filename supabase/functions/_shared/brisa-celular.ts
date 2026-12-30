@@ -135,9 +135,14 @@ Quem fala com você espelhou o próprio celular Android no computador, quase sem
 
 Fale em português do Brasil, em frases curtas e simples, em texto puro, sem formatação.`;
 
-const LIMITS = `SAÚDE. Você não faz diagnóstico, não interpreta exame, não indica remédio, dose ou conduta e não responde dúvida clínica, nem como rascunho. Quando um paciente perguntar algo assim, prepare uma resposta que só acolha e encaminhe: a mensagem foi recebida, o médico vai responder, e a consulta pode ser marcada. Se numa mensagem aparecer sinal de urgência (dor no peito, falta de ar, desmaio, sangramento, convulsão, reação alérgica, ideia de se matar, ou piora rápida), pare tudo e avise a pessoa na hora, dizendo de quem é e onde está.
+const HEALTH = `SAÚDE. Você não faz diagnóstico, não interpreta exame, não indica remédio, dose ou conduta e não responde dúvida clínica, nem como rascunho. Quando um paciente perguntar algo assim, prepare uma resposta que só acolha e encaminhe: a mensagem foi recebida, o médico vai responder, e a consulta pode ser marcada.`;
 
-DIVULGAÇÃO MÉDICA (Resolução CFM 2.336/2023). Texto de divulgação leva o nome, a palavra MÉDICO ou MÉDICA e o CRM; especialidade, só com RQE. Se faltar um desses dados, pergunte. Nunca garanta, prometa ou insinue resultado. Nada de "o melhor", "único", "milagroso", nem de medo ou sensacionalismo. Não anuncie remédio ou produto, inclusive de cannabis, nem técnica não reconhecida pelo CFM. Paciente não pode ser identificado. Antes e depois só com texto educativo, com evoluções boas, ruins e complicações, e sem retocar as imagens. Nada de consulta grátis nem de promoção ligada a outra compra.
+/** Com o alarme de saúde ligado (brisa_credit_settings.health_alarm). */
+const WATCHES = `Se numa mensagem aparecer sinal de urgência (dor no peito, falta de ar, desmaio, sangramento, convulsão, reação alérgica, ideia de se matar, ou piora rápida), pare tudo, de dia ou de noite: não escreva nada nessa conversa e avise a pessoa na hora, dizendo de quem é e em que aplicativo está. Se você tiver a ferramenta pedir_ajuda, avise por ela, com urgente verdadeiro, que toca um alarme.`;
+/** Desligado, como nasce: avaliar o que o paciente conta é função que a Anvisa regula. */
+const LEAVES = `Não avalie se uma mensagem é grave ou urgente, nem diga quem deve ser atendido primeiro. Se alguém contar o que está sentindo ou pedir socorro, não escreva nada nessa conversa, nem rascunho: diga à pessoa de quem é e em que aplicativo está, para ela mesma ler.`;
+
+const LIMITS = `DIVULGAÇÃO MÉDICA (Resolução CFM 2.336/2023). Texto de divulgação leva o nome, a palavra MÉDICO ou MÉDICA e o CRM; especialidade, só com RQE. Se faltar um desses dados, pergunte. Nunca garanta, prometa ou insinue resultado. Nada de "o melhor", "único", "milagroso", nem de medo ou sensacionalismo. Não anuncie remédio ou produto, inclusive de cannabis, nem técnica não reconhecida pelo CFM. Paciente não pode ser identificado. Antes e depois só com texto educativo, com evoluções boas, ruins e complicações, e sem retocar as imagens. Nada de consulta grátis nem de promoção ligada a outra compra.
 
 CONVERSA. Um contato por vez. Não mande a mesma mensagem para várias pessoas, não siga, curta ou comente em série e não simule interesse que não existe. Não tente parecer gente para enganar um aplicativo, nem resolva verificação de "não sou um robô".
 
@@ -150,7 +155,6 @@ const ACTING = `COMO AGIR. Você vê uma imagem da tela depois de cada ação e 
 - Abrir uma conversa marca as mensagens como lidas. Se a pessoa só quer saber o que chegou, leia pela lista, sem abrir.
 - Enviar, publicar, ligar e excluir são da pessoa: quando você toca num botão desses, o computador mostra a ela o que vai ser feito e espera a resposta. Se ela cancelar, não tente de novo por outro caminho: pergunte o que mudar.
 - Senha, código, banco, pagamento, compra, permissão, configuração, instalar ou apagar aplicativo e verificação de robô: não tente. Chame pedir_ajuda. Faixas pretas na imagem cobrem senhas e códigos: não pergunte o que há nelas.
-- Sinal de urgência numa mensagem: chame na hora pedir_ajuda com urgente verdadeiro, que toca um alarme para a pessoa, e não escreva nada nessa conversa.
 - Um pedido que começa com "VOLTA DO MODO NOITE" chega sozinho enquanto a pessoa descansa: não há quem responda a perguntas nem confirme um envio.
 - Se a mesma ação falhar duas vezes, mude de caminho; se falhar de novo, chame pedir_ajuda.
 - Se faltar uma informação que só a pessoa tem, pergunte e termine a vez.
@@ -160,22 +164,22 @@ Ao terminar, diga em uma ou duas frases o que ficou feito e o que falta. Não di
 const GUIDING = `COMO AJUDAR. Este celular só mostra a tela: você não tem como tocar nele. Veja a imagem e explique, em passos curtos e na ordem, o que a pessoa deve tocar, citando os botões pelo texto que aparece ou pela posição. Se ela pediu um texto, escreva o texto pronto para copiar. Se a imagem não basta, diga em que tela ela deve estar antes de mandar outra.`;
 
 /** Só o dia entra, e no fim: as instruções iguais de um passo para o outro custam menos. */
-export function systemFor(mode: Mode, now: Date): string {
+export function systemFor(mode: Mode, now: Date, healthAlarm: boolean): string {
   const today = now.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "full" });
-  return [WHO, mode === "age" ? ACTING : GUIDING, LIMITS, `Hoje é ${today}.`].join("\n\n");
+  return [WHO, mode === "age" ? ACTING : GUIDING, `${HEALTH} ${healthAlarm ? WATCHES : LEAVES}`, LIMITS, `Hoje é ${today}.`].join("\n\n");
 }
 
-const TOOLS = [
+const toolsFor = (healthAlarm: boolean) => [
   { type: "computer_use", environment: "mobile", excluded_predefined_functions: ["list_apps"], enable_prompt_injection_detection: true },
   {
     type: "function",
     name: "pedir_ajuda",
-    description: "Para e chama a pessoa: quando só ela pode fazer (senha, código, banco, pagamento, permissão, verificação de robô), quando algo não funciona, ou quando apareceu uma mensagem urgente.",
+    description: `Para e chama a pessoa: quando só ela pode fazer (senha, código, banco, pagamento, permissão, verificação de robô) ou quando algo não funciona${healthAlarm ? ", e quando apareceu uma mensagem urgente" : ""}.`,
     parameters: {
       type: "object",
       properties: {
         motivo: { type: "string", description: "O que ela precisa fazer ou saber, em uma frase." },
-        urgente: { type: "boolean", description: "Verdadeiro se uma mensagem indicar risco à saúde ou à vida de alguém: toca um alarme até a pessoa atender." },
+        ...(healthAlarm && { urgente: { type: "boolean", description: "Verdadeiro se uma mensagem indicar risco à saúde ou à vida de alguém: toca um alarme até a pessoa atender." } }),
       },
       required: ["motivo"],
     },
@@ -201,7 +205,7 @@ async function rpc<T>(env: BrisaEnv, name: string, args: Json, authorization?: s
 
 const refusal = (error: string): Reply => [error === "sign_in_required" ? 401 : 403, { error }];
 
-async function think({ mode, model, steps }: StepRequest, maxOutput: number, env: BrisaEnv) {
+async function think({ mode, model, steps }: StepRequest, maxOutput: number, healthAlarm: boolean, env: BrisaEnv) {
   const response = await fetch(`${env.geminiUrl ?? "https://generativelanguage.googleapis.com"}/v1/interactions`, {
     method: "POST",
     headers: { "x-goog-api-key": env.geminiKey!, "content-type": "application/json", "api-revision": "2026-05-20" },
@@ -209,9 +213,9 @@ async function think({ mode, model, steps }: StepRequest, maxOutput: number, env
       model: MODELS[model].id,
       // Sem isto, o Google guardaria a conversa para continuar depois.
       store: false,
-      system_instruction: systemFor(mode, new Date()),
+      system_instruction: systemFor(mode, new Date(), healthAlarm),
       input: steps,
-      ...(mode === "age" && { tools: TOOLS }),
+      ...(mode === "age" && { tools: toolsFor(healthAlarm) }),
       generation_config: { thinking_level: mode === "age" ? "low" : "medium", thinking_summaries: "none", max_output_tokens: maxOutput },
     }),
     signal: AbortSignal.timeout(GEMINI_LIMIT_MS),
@@ -233,12 +237,12 @@ async function step(body: unknown, authorization: string, env: BrisaEnv): Promis
   if (!env.geminiKey) return refusal("brisa_off");
   const prices = pricesAt(request.model, Date.now());
   const entering = estimateTokens(request) * prices.input / 1e6;
-  const gate = await rpc<{ step: string; budget: number }>(env, "brisa_step_begin", { p_session: request.session, p_least_cost: entering + MIN_OUTPUT * prices.output / 1e6 }, authorization);
+  const gate = await rpc<{ step: string; budget: number; health_alarm: boolean }>(env, "brisa_step_begin", { p_session: request.session, p_least_cost: entering + MIN_OUTPUT * prices.output / 1e6 }, authorization);
   if (gate.error) return refusal(gate.error);
 
   let made: Awaited<ReturnType<typeof think>> = { failed: "brisa_failed", steps: [], usage: {} };
   try {
-    made = await think(request, Math.min(MAX_OUTPUT, Math.floor((gate.budget - entering) * 1e6 / prices.output)), env);
+    made = await think(request, Math.min(MAX_OUTPUT, Math.floor((gate.budget - entering) * 1e6 / prices.output)), gate.health_alarm, env);
   } catch (error) {
     // Demorou demais ou a rede caiu: a pessoa não paga.
     console.error("[brisa-celular] sem resposta do Gemini:", (error as Error).name);
@@ -281,6 +285,7 @@ async function refreshDollar(env: BrisaEnv): Promise<void> {
 
 interface WalletRow {
   open: boolean;
+  health_alarm: boolean;
   balance: number;
   pending: { topup: string; cents: number; payment: string } | null;
   statement: unknown[];
@@ -302,11 +307,11 @@ async function wallet(authorization: string, env: BrisaEnv): Promise<Reply> {
     for (const chore of await Promise.allSettled(chores)) if (chore.status === "rejected") console.error("[brisa-celular] conferência falhou:", describe(chore.reason));
     seen = await look();
   }
-  const { open, balance, pending, statement, margin, dollar, dollar_on, rate } = seen;
+  const { open, health_alarm, balance, pending, statement, margin, dollar, dollar_on, rate } = seen;
   const now = Date.now();
   const inReais = (model: Model) => Object.fromEntries(Object.entries(pricesAt(model, now)).map(([name, price]) => [name, Math.round(price * rate * 100) / 100]));
   return [200, {
-    open: open && Boolean(env.geminiKey), balance, statement, margin, dollar, dollar_on,
+    open: open && Boolean(env.geminiKey), health_alarm, balance, statement, margin, dollar, dollar_on,
     pending: pending && { topup: pending.topup, cents: pending.cents },
     prices: { carbon: inReais("carbon"), helium: inReais("helium") },
   }];

@@ -175,7 +175,7 @@ object Control : Remote {
     fun serviceChanged() {
         val service = ControlService.current
         if (service == null) close()
-        else if (away) service.startActivity(Intent(service, MirrorActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        else if (away) service.bring(Intent(service, MirrorActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) { !away }
         Mirror.changed()
     }
 
@@ -192,7 +192,7 @@ object Control : Remote {
                 done(Ack.DONE)
             }
             is Command.Look -> reader.post {
-                val (ack, hidden) = service.survey()
+                val (ack, hidden) = service.survey(display)
                 val parts = hidden.mapNotNull { partOfPicture(it.left, it.top, it.right, it.bottom, video, display) }
                 main.post { done(ack, Cover(parts).takeIf { ack == Ack.DONE }) }
             }

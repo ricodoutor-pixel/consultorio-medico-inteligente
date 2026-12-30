@@ -40,6 +40,7 @@ import kotlin.math.abs
 class TargetActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        if (intent.component?.shortClassName == ".SlowActivity") SystemClock.sleep(intent.getIntExtra("demora", 2_000).toLong())
         setContentView(if (asked("conversa")) chat() else quadrants())
     }
 

@@ -4,7 +4,7 @@ import { after, afterEach, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { SERVICE } from "./db.mjs";
-import { COLORS, aim, commands, jpeg, mirror, near, openStage, received, shot, status, until } from "./page.mjs";
+import { AT_ONCE, COLORS, aim, commands, confirm, jpeg, mirror, near, openStage, received, shot, status, until } from "./page.mjs";
 import { NIGHT, imagesOf, outcome, says, wants } from "./providers.mjs";
 
 let stage, local, providers;
@@ -43,7 +43,7 @@ async function start({ acts = true, granted = true, cents = 1_000, admin = false
   };
 }
 
-describe("Enfª Brisa no navegador", { concurrency: 2 }, () => {
+describe("Enfª Brisa no navegador", AT_ONCE, () => {
 
 afterEach(async t => {
   if (t.passed) return;
@@ -99,7 +99,7 @@ test("enviar é da pessoa: a pergunta fica sobre a imagem, a Brisa espera e rece
   await shot(page, "23-brisa-pergunta");
   await sleep(1_000);
   assert.deepEqual([asked.length, (await orders()).length], [1, 1], "ela não responde pela pessoa nem continua sozinha");
-  await question.getByRole("button", { name: "Enviar", exact: true }).click();
+  await confirm(question.getByRole("button", { name: "Enviar", exact: true }));
   await rest();
   const [tap, sure] = await orders();
   assert.equal(tap.sure, undefined);
@@ -167,11 +167,17 @@ test("tela de senha ou de banco não vira imagem, e a pessoa resolve no celular"
   await rest();
   assert.deepEqual((await jpeg(stage.blank, imagesOf(asked[1])[0].data)).colors, ["preto", ...COLORS.slice(1)]);
 
+  // Até um aplicativo lento abrir, o celular não tem o que conferir: a imagem espera, em vez de a tela passar por protegida.
+  await phone.evaluate(() => { window.phone.sight = "failed"; setTimeout(() => { window.phone.sight = "done"; }, 3_500); });
+  const slow = await ask("E agora?", says("Abriu."));
+  await rest();
+  assert.deepEqual([imagesOf(slow[0]).length, /protegida/.test(JSON.stringify(slow[0].input.at(-1)))], [2, false]);
+
   // Mensagem de paciente com sinal de urgência: aviso forte, e ela espera.
   await ask("Veja o que chegou", wants(["pedir_ajuda", { motivo: "Ana, no WhatsApp Business, diz que está com dor no peito.", urgente: true }]));
   const alert = panel.getByRole("alert");
   await alert.getByText("dor no peito").waitFor();
-  assert.match(await alert.innerText(), /Atenção: pode ser urgente/);
+  assert.match(await alert.innerText(), /Atenção: veja agora/);
   const calling = page.getByRole("alert").filter({ hasText: "está chamando você" });
   await calling.getByText("dor no peito").waitFor();
   assert.equal(await phone.evaluate(() => window.phone.alarm), true, "o celular também toca");
@@ -327,4 +333,21 @@ test("em tela cheia a conversa fica ao lado da imagem, e tudo cabe em telas meno
   await page.context().close();
 });
 
+});
+
+// É assim que ela nasce. Fora do grupo, porque a chave é uma só para todas as contas.
+test("sem o alarme de saúde, ela avisa que não avalia gravidade, e uma recusa do Gemini não toca nada", async () => {
+  await local.db.pool.query("UPDATE public.brisa_credit_settings SET health_alarm = false");
+  const { page, phone, panel, ask } = await start();
+  const night = panel.getByRole("group", { name: "Modo noite" });
+  await night.getByRole("button", { name: "Cuidar enquanto descanso" }).click();
+  await night.getByText("não avalia se uma mensagem é grave e não acorda você por isso").waitFor();
+  assert.equal(await night.getByText("parecer grave").count(), 0);
+  await shot(page, "32-brisa-sem-alarme");
+  await ask("Veja o que chegou", [200, { status: "failed", steps: [], usage: {} }]);
+  await panel.getByText("se recusou a continuar a partir desta tela").waitFor();
+  assert.equal(await page.getByText("está chamando você").count(), 0);
+  assert.equal(await phone.evaluate(() => window.phone.alarm), false);
+  assert.deepEqual(page.errors, []);
+  await page.context().close();
 });

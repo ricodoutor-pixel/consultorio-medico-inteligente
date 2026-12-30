@@ -288,6 +288,16 @@ class CommandGateTest {
         assertEquals("done", send(tap(2)))
     }
 
+    @Test fun `um aplicativo pode demorar mais para abrir, sem travar a fila para sempre`() {
+        slow = true
+        gate.open()
+        gate.receive(tap(1) { put("do", "open").put("app", "WhatsApp") })
+        repeat(6) { second() }
+        assertEquals(emptyList<String>(), acks(1))
+        repeat(2) { second() }
+        assertEquals(listOf("failed"), acks(1))
+    }
+
     @Test fun `girar com comandos na fila descarta os mirados`() {
         slow = true
         gate.open()

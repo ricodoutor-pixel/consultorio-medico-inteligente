@@ -25,7 +25,11 @@ CREATE TABLE IF NOT EXISTS public.brisa_credit_settings (
   -- Imposto que vier por cima na fatura do Google. Zero enquanto a fatura mostrar o preço com tudo incluído.
   tax numeric(5, 4) NOT NULL DEFAULT 0 CHECK (tax BETWEEN 0 AND 1),
   -- Tarifa do Mercado Pago sobre o Pix da recarga.
-  pix_fee numeric(5, 4) NOT NULL DEFAULT 0.0099 CHECK (pix_fee BETWEEN 0 AND 0.2)
+  pix_fee numeric(5, 4) NOT NULL DEFAULT 0.0099 CHECK (pix_fee BETWEEN 0 AND 0.2),
+  -- Se a Brisa avalia que uma mensagem é grave e toca o alarme. Desligado, ela não avalia: só diz de quem é a mensagem.
+  -- Para a Anvisa, avisar de emergência de saúde pode ser função de dispositivo médico (RDC 657/2022 e 751/2022): ligar é
+  -- decisão do proprietário, depois de consultar a agência.
+  health_alarm boolean NOT NULL DEFAULT false
 );
 INSERT INTO public.brisa_credit_settings (dollar, dollar_on) VALUES (5.6779, '2026-12-24') ON CONFLICT DO NOTHING;
 
@@ -241,7 +245,8 @@ $$;
 -- ───────────────────────────── Computador (autenticado) ─────────────────────────────
 
 -- Porta única de cada passo da Brisa: celular pareado, autorização ainda ligada nele e saldo para o mínimo do passo.
--- Devolve quanto este passo pode custar, em dólar. A conta fica ocupada até brisa_step_end, ou por 3 minutos.
+-- Devolve quanto este passo pode custar, em dólar, e se o alarme de saúde está ligado. A conta fica ocupada até
+-- brisa_step_end, ou por 3 minutos.
 CREATE OR REPLACE FUNCTION public.brisa_step_begin(p_session uuid, p_least_cost numeric)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -267,7 +272,8 @@ BEGIN
     RETURN jsonb_build_object('error', 'no_credit', 'balance', a.balance);
   END IF;
   UPDATE public.brisa_credit_accounts SET step_id = v_step, step_until = now() + interval '3 minutes' WHERE user_id = s.owner_id;
-  RETURN jsonb_build_object('step', v_step, 'budget', round(a.balance / (v_rate * 1000000), 6));
+  RETURN jsonb_build_object('step', v_step, 'budget', round(a.balance / (v_rate * 1000000), 6),
+    'health_alarm', (SELECT c.health_alarm FROM public.brisa_credit_settings c));
 END;
 $$;
 
@@ -311,6 +317,7 @@ BEGIN
   SELECT * INTO c FROM public.brisa_credit_settings;
   RETURN jsonb_build_object(
     'open', public._brisa_open_for(v_user),
+    'health_alarm', c.health_alarm,
     'balance', coalesce((SELECT a.balance FROM public.brisa_credit_accounts a WHERE a.user_id = v_user), 0),
     'rate', round(public._brisa_rate(), 6),
     'margin', c.margin,

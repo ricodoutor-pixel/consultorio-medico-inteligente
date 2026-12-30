@@ -12,8 +12,8 @@ export const wants = (...actions) => reply("requires_action", actions.map(([name
 /** Como começa o pedido de cada volta do modo noite. */
 export const NIGHT = "VOLTA DO MODO NOITE";
 export const imagesOf = body => body.input.flatMap(step => step.content ?? step.result ?? []).filter(item => item.type === "image");
-/** A última resposta do celular que foi ao Gemini. */
-export const outcome = body => JSON.parse(body.input.at(-1).result[0].text);
+/** Uma resposta do celular que foi ao Gemini: a última, ou a que vem `back` lugares contando do fim. */
+export const outcome = (body, back = 1) => JSON.parse(body.input.at(-back).result[0].text);
 
 export async function startProviders(port = 0) {
   const scripts = new Map();

@@ -38,6 +38,17 @@ test("nasce desligada: o celular nem oferece, e nada é aceito", async () => {
   assert.deepEqual(await db.rpc(who, "brisa_topup_open", { p_cents: 2000 }), { error: "brisa_off" });
 });
 
+test("o alarme de saúde nasce desligado; ligado, vale no passo seguinte", async () => {
+  const { who, session } = await mirrored();
+  await give(who, 1000);
+  for (const on of [false, true]) {
+    if (on) await db.pool.query("UPDATE public.brisa_credit_settings SET health_alarm = true");
+    const { step, health_alarm } = await begin(who, session);
+    await end(step, 0);
+    assert.deepEqual([health_alarm, (await wallet(who)).health_alarm], [on, on]);
+  }
+});
+
 test("em teste, só o administrador vê", async () => {
   await open("admins");
   assert.equal((await mirrored({ granted: false })).phone.brisa_available, false);

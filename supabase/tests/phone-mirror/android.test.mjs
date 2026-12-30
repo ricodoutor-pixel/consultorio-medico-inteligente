@@ -2,7 +2,7 @@
 //   MIRROR_TEST_APK=<app-espelho-debug.apk> node --test android.test.mjs
 // O cenário do TURN só roda com MIRROR_TEST_TURN_SECRET e MIRROR_TEST_TURN_URLS (vírgula entre os endereços; cada lado
 // usa os que alcança). Num emulador com o coturn dentro dele: turn:127.0.0.1:3478?transport=tcp,turn:10.0.2.15:3478
-import { after, before, test } from "node:test";
+import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { BRIDGE, mirror, onlyRelay, route, shot, status } from "./page.mjs";
@@ -16,6 +16,7 @@ before(async () => {
   phone = await openPhone({ app: APP, apk: process.env.MIRROR_TEST_APK });
   ({ local } = phone);
 });
+afterEach(t => phone?.tidy(t));
 after(() => phone?.close());
 
 test("QR Code → autorização do Android → tela real na janela quadrada → girar → encerrar pela notificação", async () => {

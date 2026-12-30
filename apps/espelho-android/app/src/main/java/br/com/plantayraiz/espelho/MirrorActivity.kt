@@ -43,7 +43,16 @@ class MirrorActivity : Activity() {
             find<ViewGroup>(R.id.conteudo).addView(buttons.apply { setPadding(0, 0, 0, 0) })
         }
         find<CheckBox>(R.id.manter_acesa).setOnCheckedChangeListener { _, checked -> Mirror.keepAwake = checked }
-        if (savedInstanceState == null) readLink(intent)
+        if (savedInstanceState == null) return readLink(intent)
+        scanning = savedInstanceState.getBoolean(SCANNING)
+        withoutMouse = savedInstanceState.getBoolean(WITHOUT_MOUSE)
+    }
+
+    /** Girar o celular refaz a tela. Sem isto, a pergunta do mouse voltaria, e o leitor não abriria sozinho. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(SCANNING, scanning)
+        outState.putBoolean(WITHOUT_MOUSE, withoutMouse)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -293,6 +302,8 @@ class MirrorActivity : Activity() {
         private const val ASK_NOTIFICATIONS = 1
         private const val ASK_CAPTURE = 2
         private const val SCAN = 3
+        private const val SCANNING = "escaneando"
+        private const val WITHOUT_MOUSE = "sem_mouse"
         private const val MIN_FIXED_DP = 480
         private val CONSENTS = listOf(
             Triple(Consent.BRISA, R.id.brisa_bloco, R.id.brisa),

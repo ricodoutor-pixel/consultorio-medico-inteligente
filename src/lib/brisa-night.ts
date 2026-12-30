@@ -1,8 +1,9 @@
 import type { Waiting } from "@/lib/brisa-agent";
 
 /**
- * Modo noite: a pessoa descansa e a Enfª Brisa confere as mensagens. Ela deixa as respostas escritas, sem enviar, e toca o
- * alarme se algo parecer grave. Só trabalha quando a imagem do celular muda: tela parada não gasta nada.
+ * Modo noite: a pessoa descansa e a Enfª Brisa confere as mensagens. Ela deixa as respostas escritas, sem enviar. O que fazer
+ * diante de uma mensagem grave está nas instruções do servidor. Só trabalha quando a imagem do celular muda: tela parada não
+ * gasta nada.
  */
 export interface NightState {
   on: boolean;
@@ -32,7 +33,6 @@ const LOST_MS = 5 * 60_000;
 const ROUND = `VOLTA DO MODO NOITE. A pessoa está descansando e não vai responder agora.
 Confira o que chegou desde a última volta no WhatsApp Business e no WhatsApp, e abra a barra de avisos para ver os outros aplicativos de mensagem. Se não chegou nada, não abra nada.
 Em cada conversa particular com mensagem nova: abra, leia, deixe a resposta escrita no campo, sem tocar em enviar, e volte para a lista. Não abra grupos. Não envie, não publique, não ligue e não apague nada.
-Se uma mensagem indicar risco à saúde ou à vida de alguém, chame na hora pedir_ajuda com urgente verdadeiro, dizendo de quem é e em que aplicativo, e não escreva nada nessa conversa.
 Termine com a lista de conversas do WhatsApp Business na tela. No fim, diga em uma linha por conversa o que deixou pronto e o que precisa da pessoa.`;
 
 /** Quem encerrou a transmissão estava acordado: não há por que chamar. */

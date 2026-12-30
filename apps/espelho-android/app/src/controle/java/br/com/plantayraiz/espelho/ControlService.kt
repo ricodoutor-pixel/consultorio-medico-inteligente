@@ -4,7 +4,12 @@ import android.accessibilityservice.AccessibilityButtonController
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.accessibilityservice.InputMethod
+import android.app.ActivityManager
 import android.app.KeyguardManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
@@ -12,11 +17,13 @@ import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.Region
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.Settings
 import android.text.InputType
 import android.view.ContextThemeWrapper
 import android.view.Gravity
@@ -52,8 +59,8 @@ class ControlService : AccessibilityService() {
     /** O que o último toque acertou. */
     private var touched: Spot? = null
 
-    /** Segundo clique à espera do efeito do primeiro. */
-    private var second: Runnable? = null
+    /** O que ainda espera o efeito do toque anterior: um segundo clique ou um texto. */
+    private var pending: Runnable? = null
 
     /** Pergunta que a página está mostrando, à espera da pessoa no computador. */
     private val confirmation = Confirmation { UUID.randomUUID().toString() }
@@ -81,8 +88,16 @@ class ControlService : AccessibilityService() {
 
     /** O ícone que o Android deixa sobre a tela para este serviço. Sem isto, tocar nele só desligaria os comandos. */
     private val icon = object : AccessibilityButtonController.AccessibilityButtonCallback() {
-        override fun onClicked(controller: AccessibilityButtonController) = startActivity(MainActivity.toPlatform(this@ControlService))
+        override fun onClicked(controller: AccessibilityButtonController) {
+            freshen()
+            val before = rootInActiveWindow?.windowId
+            // Com a plataforma já na frente, nada muda, e está certo.
+            bring(MainActivity.toPlatform(this@ControlService)) { rootInActiveWindow.let { it?.windowId != before || it?.packageName == onTop } }
+        }
     }
+
+    /** O aplicativo da última tela que este abriu: com a plataforma aberta, o navegador dela. */
+    private val onTop get() = getSystemService(ActivityManager::class.java).appTasks.firstOrNull()?.taskInfo?.topActivity?.packageName
 
     /** Um ponto da tela, a janela em que está e o aplicativo dela. */
     private class Sight(val spot: Spot, val root: AccessibilityNodeInfo, val app: String)
@@ -102,6 +117,43 @@ class ControlService : AccessibilityService() {
         forget()
         Control.serviceChanged()
         return false
+    }
+
+    /**
+     * Traz uma tela deste aplicativo para a frente. O Android aceita isso de um serviço como este, mas há fabricante, como a
+     * Xiaomi, que barra sem dizer nada até a pessoa permitir. Se a tela não vier, fica um aviso: tocar nele sempre abre.
+     */
+    fun bring(screen: Intent, came: () -> Boolean) {
+        startActivity(screen)
+        val until = SystemClock.uptimeMillis() + ARRIVES_MS
+        fun check() {
+            freshen()
+            if (came()) return
+            if (SystemClock.uptimeMillis() > until) offer(screen) else main.postDelayed(::check, 200)
+        }
+        check()
+    }
+
+    private fun offer(screen: Intent) {
+        fun door(intent: Intent) = PendingIntent.getActivity(this, OFFER, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val settings = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+        getSystemService(NotificationManager::class.java).run {
+            createNotificationChannel(NotificationChannel("abrir", getString(R.string.abrir_canal), NotificationManager.IMPORTANCE_HIGH))
+            notify(
+                OFFER,
+                Notification.Builder(this@ControlService, "abrir")
+                    .setSmallIcon(R.drawable.ic_espelho)
+                    .setContentTitle(getString(R.string.abrir_titulo))
+                    .setContentText(getString(R.string.abrir_texto))
+                    .setStyle(Notification.BigTextStyle())
+                    .setColor(getColor(R.color.marca))
+                    .setContentIntent(door(screen))
+                    .addAction(Notification.Action.Builder(null, getString(R.string.localizacao_ajustes), door(settings)).build())
+                    .setAutoCancel(true)
+                    .setTimeoutAfter(OFFER_MS)
+                    .build(),
+            )
+        }
     }
 
     /** Troca a tela deste aplicativo pela inicial. Se a pessoa já abriu outra coisa, não mexe. */
@@ -157,13 +209,15 @@ class ControlService : AccessibilityService() {
             is Command.Open -> open(command.app, done)
             // Não chegam aqui: não mexem na tela (Control.execute).
             is Command.Look, is Command.Alarm, is Command.Night -> done(Ack.FAILED)
-            is Command.Type -> done(onField { box -> box.edit { it.type(if (box.lines) command.text else command.text.replace('\n', ' '), command.into) } })
-            is Command.Press -> done(press(command.key))
+            is Command.Type -> onceSelected(done) {
+                onField { box -> box.edit { it.type(if (box.lines) command.text else command.text.replace('\n', ' '), command.into) } }
+            }
+            is Command.Press -> onceSelected(done) { press(command.key) }
             is Command.Tap -> {
                 val act = Runnable { tap(place(command.x, command.y), command, done) }
                 // Uma conversa leva um instante para abrir: só depois dele se sabe se o segundo clique ainda cai na mesma
                 // coisa. Onde não há o que apertar, como numa foto ou num mapa, dois toques seguidos são um gesto só.
-                if (command.again && touched?.button == true) main.postDelayed(act.also { second = it }, SETTLE_MS) else act.run()
+                if (command.again && touched?.button == true) main.postDelayed(act.also { pending = it }, SETTLE_MS) else act.run()
             }
             is Command.Swipe -> {
                 val from = place(command.fromX, command.fromY)
@@ -196,16 +250,18 @@ class ControlService : AccessibilityService() {
      * O que, na tela de agora, não pode ir para a Enfª Brisa. Na dúvida, nada vai. É uma ajuda, não uma garantia: só se
      * reconhece o que o aplicativo conta ao Android. Chamado fora da thread principal: um aplicativo travado demora a responder.
      */
-    fun survey(): Survey {
+    fun survey(display: Size): Survey {
         if (getSystemService(KeyguardManager::class.java).isKeyguardLocked) return Survey(Ack.SENSITIVE)
         freshen()
+        val all = windows.filter { it.type != AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }
+        // Enquanto um aplicativo abre, a janela dele ainda não existe, e só há as barras do sistema para conferir.
+        if (all.none { it.covers(display.width / 2, display.height / 2) }) return Survey(Ack.FAILED)
         // Só durante esta leitura: são muitos textos, e sem a cópia do Android cada um seria uma ida ao aplicativo.
         if (Build.VERSION.SDK_INT >= 33) setCacheEnabled(true)
         try {
             val hidden = ArrayList<Rect>()
             val patience = Patience(MAX_SURVEYED, SURVEY_LIMIT_MS)
-            for (window in windows) {
-                if (window.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) continue
+            for (window in all) {
                 // Só a janela de um aplicativo tem de se deixar ler: há fabricante que põe outras, vazias, nas bordas da tela.
                 val root = window.root ?: if (window.type == AccessibilityWindowInfo.TYPE_APPLICATION) return Survey(Ack.FAILED) else continue
                 val app = root.packageName?.toString().orEmpty()
@@ -359,8 +415,8 @@ class ControlService : AccessibilityService() {
     }
 
     private fun drop() {
-        second?.let(main::removeCallbacks)
-        second = null
+        pending?.let(main::removeCallbacks)
+        pending = null
         main.removeCallbacks(giveUp)
         question?.let(screens::removeView)
         question = null
@@ -384,6 +440,29 @@ class ControlService : AccessibilityService() {
 
     /** O campo que a pessoa (ou um toque anterior) deixou selecionado. */
     private fun focused() = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.refresh() }
+
+    /**
+     * Quem comanda toca no campo e já escreve, e o aplicativo leva um instante para selecioná-lo: antes disso, o texto não teria
+     * onde entrar ou iria para o campo de antes.
+     */
+    private fun onceSelected(done: Done, act: () -> Ack) {
+        val since = SystemClock.uptimeMillis()
+        val attempt = object : Runnable {
+            override fun run() {
+                // Entre o pedido e este instante, a transmissão pode ter terminado.
+                if (Mirror.state?.phase != Phase.LIVE) return done(Ack.CANCELLED)
+                if (SystemClock.uptimeMillis() - ours >= SETTLE_MS) {
+                    freshen()
+                    if (focused() != null) return done(act())
+                    // Conferido depois de procurar: um aplicativo travado já gastou a espera.
+                    if (SystemClock.uptimeMillis() - since > SELECT_MS) return done(Ack.FAILED)
+                }
+                pending = this
+                main.postDelayed(this, 100)
+            }
+        }
+        attempt.run()
+    }
 
     private fun onField(action: (Box) -> Ack): Ack {
         val field = focused() ?: return Ack.FAILED
@@ -497,7 +576,7 @@ class ControlService : AccessibilityService() {
     private fun submitInSight() =
         rootInActiveWindow?.let { root -> texts(root) { true }.any(Sensitive::submits) } ?: true
 
-    /** O que está naquele ponto. Nulo se não der para ler a janela ou se for de um aplicativo em que não se mexe daqui. */
+    /** O que está naquele ponto. Nulo enquanto não há janela para ler: um aplicativo está abrindo ou travou. */
     private fun look(at: Pair<Float, Float>): Sight? {
         val x = at.first.toInt()
         val y = at.second.toInt()
@@ -505,7 +584,9 @@ class ControlService : AccessibilityService() {
         val root = window.root ?: return null
         val app = root.packageName?.toString() ?: return null
         // Do sistema, só os avisos da barra de notificações: nem os controles dela, nem as perguntas do Android.
-        if (if (app == Sensitive.SYSTEM_UI) !inNotification(root, x, y) else sensitive(app)) return null
+        if (if (app == Sensitive.SYSTEM_UI) !inNotification(root, x, y) else sensitive(app)) {
+            return Sight(Spot(window.id, Sensitive.Where.OFF, emptyList(), false), root, app)
+        }
         val where = when {
             window.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD -> Sensitive.Where.KEYBOARD
             app == home -> Sensitive.Where.HOME
@@ -517,12 +598,12 @@ class ControlService : AccessibilityService() {
 
     /** Por que não mexer ali, ou nulo. Na dúvida, não. [since]: quando se começou a olhar. */
     private fun refusal(sight: Sight?, since: Long, tapping: Boolean, hold: Boolean = false): Refusal? {
-        // Um aplicativo travado demora a dizer o que mostra, ou nem diz: o que a pessoa via quando clicou pode já ter mudado.
+        // Um aplicativo que abre ou travou demora a dizer o que mostra, ou nem diz: o que a pessoa via quando clicou pode já ter mudado.
         fun late() = SystemClock.uptimeMillis() - since > LOOK_LIMIT_MS
-        if (late()) return Refusal(Ack.EXPIRED)
+        if (sight == null || late()) return Refusal(Ack.EXPIRED)
         val never = Refusal(Ack.SENSITIVE)
         // Com um campo de senha selecionado, nem o teclado pode ser tocado daqui.
-        if (sight == null || focused()?.let(::secret) == true) return never
+        if (sight.spot.where == Sensitive.Where.OFF || focused()?.let(::secret) == true) return never
         if (late()) return Refusal(Ack.EXPIRED)
         val spot = sight.spot
         if (!tapping) return never.takeIf { Sensitive.slider(spot.labels) }
@@ -647,13 +728,19 @@ class ControlService : AccessibilityService() {
         private const val BETWEEN_MS = 100L
         private const val HOLD_MS = 800L
         private const val SETTLE_MS = 400L
+        private const val SELECT_MS = 1_000L
         private const val QUESTION_MS = 30_000L
         private const val LOOK_LIMIT_MS = 2_000L
         private const val MAX_NODES = 400
         private const val MAX_SURVEYED = 2_000
         /** Menos que o que o porteiro espera por um comando (CommandGate.RUN_LIMIT_MS). */
         private const val SURVEY_LIMIT_MS = 2_500L
-        private const val OPENING_MS = 2_000L
+        /** Num celular simples, um aplicativo pesado leva segundos. Também menos que o porteiro (CommandGate.OPEN_LIMIT_MS). */
+        private const val OPENING_MS = 6_000L
+        private const val ARRIVES_MS = 2_500L
+        /** O número do aviso, que nenhum outro deste aplicativo usa. */
+        private const val OFFER = 7
+        private const val OFFER_MS = 2 * 60_000L
         /** Com mais do que isto a cobrir, sobraria pouco para ver. */
         private const val MAX_HIDDEN = 40
         private val LAUNCH = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)

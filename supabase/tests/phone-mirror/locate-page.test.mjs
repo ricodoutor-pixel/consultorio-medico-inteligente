@@ -3,7 +3,7 @@
 //   Como rodar: page.mjs. Quem pode ver o quê está em locate.test.mjs.
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { openStage, shot, until } from "./page.mjs";
+import { AT_ONCE, openStage, shot, until } from "./page.mjs";
 
 let stage, local;
 before(async () => {
@@ -34,7 +34,7 @@ async function open(account, options) {
 }
 const age = (account, minutes, column = "seen_at") => local.db.pool.query(`UPDATE public.phone_trackers SET ${column} = now() - make_interval(mins => $2) WHERE owner_id = $1`, [account.who.sub, minutes]);
 
-describe("localização no navegador", { concurrency: 2 }, () => {
+describe("localização no navegador", AT_ONCE, () => {
 
 test("sem celular ligado ensina a ligar, e ele aparece sozinho quando a pessoa liga", async () => {
   const account = await local.account({ doctor: true });

@@ -133,8 +133,8 @@ describe("a Brisa trabalhando", () => {
     expect(s.asked[1].filter(step => step.type === "user_input")).toHaveLength(1);
   });
 
-  it("se o Gemini se cala diante da tela, pode ser coisa grave: também toca o alarme", async () => {
-    const s = stage([{ error: "Recusou", code: "refused" }, { error: "Cheio", code: "brisa_busy" }]);
+  it("uma falha só toca o alarme se vier marcada como urgente", async () => {
+    const s = stage([{ error: "Recusou", code: "refused", urgent: true }, { error: "Cheio", code: "brisa_busy" }]);
     s.agent.ask("Veja o que chegou");
     await s.waits("error");
     expect(s.state().waiting).toMatchObject({ urgent: true, code: "refused" });

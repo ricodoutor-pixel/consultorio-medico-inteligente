@@ -3,7 +3,7 @@
     <string name="servico_nome">Planta y Raiz: comandos do computador</string>
     <string name="servico_descricao">Permite que o computador pareado toque, deslize e escreva neste celular enquanto você estiver transmitindo a tela e com a chave de comandos ligada no aplicativo. Não é uma ferramenta de acessibilidade. Para isso, o serviço lê o que está na tela naquele instante e nada guarda. O texto do campo selecionado vai para a página do computador, para você conferir o que escreve. Antes de enviar, ligar, excluir, bloquear ou confirmar, vão também o nome do botão, do aplicativo e da conversa, e a confirmação é pedida a você. Senhas e códigos nunca vão. Quando a Enfª Brisa trabalha, o serviço confere a tela antes de cada imagem, para cobrir senhas e códigos. Durante a transmissão, também mantém a tela acesa. No modo noite, percebe que você tocou na tela, sem saber onde, para ela parar e esperar. O ícone que o Android deixa sobre a tela abre a Planta y Raiz.</string>
     <string name="mouse_titulo">Ligue o mouse do computador</string>
-    <string name="mouse_texto">Falta uma chave do Android, que só você pode ligar. É uma vez só.\n\n1. Toque em “Abrir as configurações”.\n\n2. Entre em “Apps baixados”. Em alguns celulares, o nome é “Apps instalados” ou “Serviços instalados”.\n\n3. Toque em “Planta y Raiz: comandos do computador”, ligue a chave e confirme o aviso do Android. Se ela já estiver ligada, desligue e ligue de novo.</string>
+    <string name="mouse_texto">Falta uma chave do Android, que só você pode ligar. É uma vez só.\n\n1. Toque em “Abrir as configurações”.\n\n2. Entre em “Apps baixados”. Em alguns celulares, o nome é “Apps instalados” ou “Serviços instalados”.\n\n3. Toque em “Planta y Raiz: comandos do computador”, ligue a chave e confirme o aviso do Android. Se ela já estiver ligada, desligue e ligue de novo.\n\n4. Se este aplicativo não voltar sozinho, abra a Planta y Raiz de novo.</string>
     <string name="mouse_aviso">Com ela, o computador que você autorizar pode tocar, escrever e abrir aplicativos neste celular, só enquanto você estiver transmitindo. Senhas e bancos ficam de fora. Sem ela, o computador só vê a tela.</string>
     <string name="mouse_ligar">Abrir as configurações</string>
     <string name="mouse_pular">Continuar sem o mouse</string>
@@ -19,9 +19,12 @@
     <string name="confirmar_sim">Permitir</string>
     <string name="confirmar_nao">Não</string>
     <string name="comandos_ativar">Ligar ou retirar nas configurações do Android</string>
+    <string name="abrir_canal">Abrir o aplicativo</string>
+    <string name="abrir_titulo">Toque aqui para abrir a Planta y Raiz</string>
+    <string name="abrir_texto">Este celular não deixou o aplicativo abrir sozinho. Para deixar, toque em “Abrir os ajustes do aplicativo”, depois em “Outras permissões”, e permita abrir janelas em segundo plano.</string>
     <string name="chamado_canal">Chamados da Enfª Brisa</string>
     <string name="chamado_titulo">A Enfª Brisa está chamando você</string>
-    <string name="chamado_texto">Uma mensagem pode ser urgente. Toque aqui para parar o som e leia agora.</string>
+    <string name="chamado_texto">Toque aqui para parar o som e veja agora o que ela encontrou, no computador ou neste celular.</string>
     <string name="notificacao_comandos">O computador vê e pode tocar na sua tela.</string>
     <string name="notificacao_noite">Modo noite: a Enfª Brisa confere as mensagens enquanto você descansa.</string>
 </resources>

@@ -27,7 +27,13 @@ export const COLORS = ["vermelho", "verde", "azul", "amarelo"];
 export const mirror = page => page.getByRole("region", { name: "Janela de espelhamento" });
 /** Quanto esperar por cada coisa: veja phone.mjs. */
 const SLOW = Number(process.env.MIRROR_TEST_SLOW ?? 1);
+/** Quantos cenários ao mesmo tempo: num computador sem folga, um. */
+export const AT_ONCE = { concurrency: SLOW > 1 ? 1 : 2 };
 export const status = (page, text, timeout = 10_000) => page.getByRole("status").filter({ hasText: text }).waitFor({ timeout: timeout * SLOW });
+/** Numa falha, conta o que cada página aberta disse, e quando. */
+export async function tell(pages, name) {
+  for (const page of pages) console.log(`  ${name}:\n${(await page.evaluate(() => window.trail.slice(-25)).catch(() => ["página fechada"])).map(line => `    ${line}`).join("\n")}`);
+}
 export const shot = (page, name) => SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : undefined;
 export const codeOf = url => url.match(/^http:\/\/127\.0\.0\.1:\d+\/espelhamento\/celular#s=([a-f0-9]{32})$/)?.[1];
 
@@ -39,6 +45,14 @@ export const near = (got, expected) => assert.ok(Object.entries(expected).every(
 export async function aim(page) {
   const box = await mirror(page).boundingBox();
   return (x, y) => [box.x + box.width / 2 + (x - 0.5) * 0.45 * box.height, box.y + box.height * y];
+}
+/**
+ * O clique da pessoa que confirma. A pergunta só o aceita depois de um instante; antes disso, o Playwright insistiria
+ * rolando a página, o que o mouse de uma pessoa não faz, e o clique seguinte cairia fora da imagem.
+ */
+export async function confirm(button) {
+  await button.and(button.page().locator(":enabled")).waitFor();
+  await button.click();
 }
 /** Espera uma condição que depende do servidor ou de outra página. */
 export async function until(check, what, limit = 10_000) {
@@ -61,13 +75,14 @@ async function serveBuild() {
 /**
  * `port` fixa a do servidor local, que o aplicativo Android já traz gravada; `flags` são opções extras do Chrome.
  * `hiddenAddress` deixa o Chrome como o de qualquer pessoa: ele esconde do outro lado o endereço deste computador.
- * `brisa` abre a Enfª Brisa para todas as contas, com o servidor dela de verdade e o Gemini e o Pix de mentira.
+ * `brisa` abre a Enfª Brisa para todas as contas, com o alarme de saúde, o servidor dela de verdade e o Gemini e o Pix de
+ * mentira.
  */
 export async function openStage({ port, flags = [], hiddenAddress = false, brisa = false } = {}) {
   if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   const providers = brisa ? await startProviders() : null;
   const local = await startLocalServer(port, providers);
-  if (brisa) await local.db.pool.query("UPDATE public.brisa_credit_settings SET access = 'all'");
+  if (brisa) await local.db.pool.query("UPDATE public.brisa_credit_settings SET access = 'all', health_alarm = true");
   const site = process.env.MIRROR_TEST_SITE ? null : await serveBuild();
   const origin = process.env.MIRROR_TEST_SITE ?? `http://127.0.0.1:${site.address().port}`;
   // Sem mDNS, as duas pontas se encontram por 127.0.0.1/rede local mesmo com a internet bloqueada: o emulador, atrás do
@@ -95,6 +110,16 @@ export async function openStage({ port, flags = [], hiddenAddress = false, brisa
     await context.routeWebSocket(/^wss:/, socket => socket.close());
     if (account) await context.addInitScript(([key, value]) => localStorage.setItem(key, value), ["sb-wodtrijccrliolbsvtyk-auth-token", JSON.stringify(account.session)]);
     context.setDefaultTimeout(15_000 * SLOW);
+    // Cada aviso da página, com a hora: numa falha, diz se a imagem parou ou se o clique se perdeu.
+    await context.addInitScript(() => {
+      const trail = window.trail = [];
+      let last = "";
+      new MutationObserver(() => {
+        const now = [...document.querySelectorAll("[role=status]")].map(element => element.textContent).join(" | ");
+        if (now !== last) trail.push(`${(performance.now() / 1_000).toFixed(1)} s: ${last = now}`);
+      }).observe(document, { childList: true, characterData: true, subtree: true });
+      document.addEventListener("pointerdown", event => trail.push(`${(event.timeStamp / 1_000).toFixed(1)} s: clique em ${event.target.dataset.testid ?? event.target.textContent.slice(0, 30)}`), true);
+    });
     const page = await context.newPage();
     page.errors = [];
     page.on("pageerror", error => page.errors.push(String(error)));

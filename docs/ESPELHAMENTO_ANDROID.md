@@ -77,9 +77,10 @@ A Brisa conversa num painel da página e trabalha no celular espelhado: a pessoa
 - **Destino das imagens:** o Gemini, do Google, na conta paga da Planta y Raiz, passando pela rota `/ai-gateway/brisa-celular`. A cada passo vai a conversa com as últimas imagens da tela. A função não grava imagem, pedido nem resposta: só modelo, tokens e custo. O Google [guarda por tempo limitado para detectar abuso](https://ai.google.dev/gemini-api/terms) e, na conta paga, não usa para melhorar os produtos dele.
 - **Antes de cada imagem o celular confere a tela.** Campos de senha e códigos são pintados de preto na página, antes de a imagem sair do computador. Telas de banco, carteira, configurações, governo, cofres de senha e prontuário não viram imagem. Se não der para conferir, nada vai. É uma ajuda, não uma garantia: só se reconhece o que o aplicativo conta ao Android.
 - **O que ela não faz sozinha:** enviar, publicar, ligar, excluir e bloquear abrem a mesma pergunta do mouse, e só a pessoa responde. Ela não dá diagnóstico, conduta nem receita, e segue as regras de publicidade do CFM (Resolução 2.336/2023) nas instruções.
-- **Consumo pré-pago:** crédito por Pix. O preço é o custo do Google em dólar × cotação do Banco Central × (1 + imposto) × 1,10 ÷ (1 − 0,99% do Pix). Os 10% são ganho antes dos impostos da empresa: confirmar com a contabilidade. Falha do Gemini não é cobrada.
-- **Urgência:** se uma conversa parecer grave, ela para, não responde ao paciente e toca o alarme no computador e no celular, no volume do despertador. O som só para quando a pessoa clica. Pode deixar passar e pode se enganar: não substitui o 192 nem o 188.
-- **Modo noite:** a pessoa escolhe quanto gastar e vai descansar. A Brisa trabalha quando a imagem do celular muda, e ao menos uma vez por hora: abre as conversas novas, deixa as respostas escritas sem enviar e chama se algo for grave. As conversas abertas aparecem como lidas. O celular fica na tomada, com a tela acesa, e o computador, ligado. Se a pessoa toca na tela do celular, a Brisa solta na hora e espera cinco minutos sem toques. **Conta de administrador não começa o modo noite:** ela sai sozinha depois de 30 minutos sem uso (`src/lib/account-session.ts`), e a sessão cairia junto. A página avisa e pede uma conta de médico.
+- **Consumo pré-pago:** crédito por Pix. O preço é o custo do Google em dólar × cotação do Banco Central × (1 + imposto) × 1,10 ÷ (1 − 0,99% do Pix). Os 10% são ganho antes dos impostos da empresa: confirmar com a contabilidade. Se o Gemini não responde, nada é cobrado; uma resposta que ele corta no meio custa o que ele usou.
+- **Mensagem de quem está passando mal:** ela não responde, nem como rascunho, e diz de quem é, para a pessoa ler. Ela não avalia se é grave, e a página avisa isso antes do modo noite.
+- **Alarme de saúde (pronto e desligado):** com ele, a Brisa avalia se uma conversa parece grave e toca o alarme no computador e no celular, no volume do despertador, até a pessoa clicar. Pode deixar passar e pode se enganar: não substitui o 192 nem o 188. **Antes de ligar, consultar a Anvisa:** o [guia de 24/12/2026](https://www.gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/produtos-para-a-saude/manuais/p-r-software.pdf) trata como dispositivo médico o programa que interpreta sintomas ou gera alerta clínico, também em aplicativos de conversa (itens 2.8 e 3.10), e põe informação sobre emergência na classe IV, com registro (Regra 11 da RDC 751/2022). Mostrar o resultado só ao médico não muda isso (item 3.20). Para ligar: `UPDATE public.brisa_credit_settings SET health_alarm = true`.
+- **Modo noite:** a pessoa escolhe quanto gastar e vai descansar. A Brisa trabalha quando a imagem do celular muda, e ao menos uma vez por hora: abre as conversas novas e deixa as respostas escritas, sem enviar. As conversas abertas aparecem como lidas. O celular fica na tomada, com a tela acesa, e o computador, ligado. Se a pessoa toca na tela do celular, a Brisa solta na hora e espera cinco minutos sem toques. **Conta de administrador não começa o modo noite:** ela sai sozinha depois de 30 minutos sem uso (`src/lib/account-session.ts`), e a sessão cairia junto. A página avisa e pede uma conta de médico.
 - **Para ligar:** `UPDATE public.brisa_credit_settings SET access = 'admins'`, e depois `'all'`. Nasce `'off'`, e aplicar a migração não liga nada nem cobra ninguém. Para desligar, volte a `'off'`.
 - **Falta provar com o Gemini de verdade:** o uso das ferramentas de tela sem guardar a conversa no Google, os nomes de teclas que ele manda e o custo real de uma tarefa.
 
@@ -123,11 +124,12 @@ Para oferecê-la aos médicos sem cabo, o caminho é a Google Play. Conferido em
 Como funciona:
 
 - Comandos possíveis: toque, toque longo, duplo toque, deslize, escrever, apagar a última letra ou palavra, limpar o campo, quebrar a linha, Enter, Voltar, Início, Recentes, Notificações, Bloquear tela e abrir um aplicativo pelo nome. Mais três que não mexem na tela: conferir o que cobrir na imagem, tocar o alarme e avisar do modo noite. Não há shell nem outro tipo.
-- **O ícone que o Android deixa sobre a tela** para serviços de acessibilidade abre a Planta y Raiz. Até a `2.1.0-comandos`, tocar nele desligava os comandos sem avisar.
-- **O serviço pode se desligar sozinho:** o Android o retira quando o aplicativo é parado à força, o que alguns fabricantes fazem ao limpar os aplicativos recentes. Ao escanear, o aplicativo percebe e mostra “Ligue o mouse do computador”, com o botão das configurações.
+- **O ícone que o Android deixa sobre a tela** para serviços de acessibilidade abre a Planta y Raiz. Até a `2.1.0-comandos`, tocar nele desligava os comandos sem avisar. Os celulares Xiaomi barram o que um serviço abre até a pessoa permitir janelas em segundo plano: se a tela não vier, aparece um aviso, tocar nele abre, e o botão dele leva aos ajustes.
+- **O serviço pode se desligar sozinho:** o Android o retira quando o aplicativo é parado à força, o que alguns fabricantes fazem ao limpar os aplicativos recentes. Ao escanear, o aplicativo percebe e mostra “Ligue o mouse do computador”, com o botão das configurações. Depois de uma atualização, o serviço voltou sozinho: em até 4 segundos no Android 14 e em até 13 no Android 16. No Android 8 não volta, nem com a `2.1.0-comandos` por cima dela mesma: é desse Android.
 - Cada comando leva sessão, autorização, número de sequência, validade de 3 segundos e orientação da tela. O celular responde a cada um, e a página mostra a resposta.
 - Repetido, atrasado, malformado ou mirado antes de a tela girar é recusado. Retirar a autorização cancela a fila.
 - Um aplicativo travado não segura os comandos: Início e Voltar saem na hora, e o toque que ele deixaria esperando mais de 2 segundos é descartado.
+- **Enquanto um aplicativo abre**, o Android fica alguns segundos sem janela para conferir. O toque desse intervalo é descartado, a página diz “demorou demais”, e a pessoa clica de novo. A Brisa espera até 6 segundos pela janela antes de olhar.
 - **“Faça no celular”:** senhas, códigos de verificação, pagamentos, assinaturas, atos médicos, bancos e carteiras, lojas, desinstalação, permissões e configurações do Android e o próprio aplicativo ficam bloqueados. Com um botão de pagar ou de enviar na tela, a tecla Enter também não passa, porque poderia acioná-lo.
 - **Confirmação:** o botão que envia, liga, exclui, bloqueia ou sai de um grupo não é tocado no primeiro clique. O celular manda à página o que está na tela, e ela pergunta “Enviar esta mensagem para Maria?”, com o aplicativo, o contato e o texto. Cada resposta vale para um toque. Se o texto, o contato ou o botão mudar nesse meio-tempo, o celular não toca e pergunta de novo.
 - **Registro:** cada pergunta fica anotada só naquele navegador: hora, aplicativo e “enviado” ou “cancelado”. A mensagem e o contato nunca são guardados.
@@ -167,7 +169,7 @@ Por decisão do proprietário em 27/12/2026, um agente pode trabalhar no celular
 2. Reimplantar a função `ai-gateway`, que ganha a rota da Brisa. Antes, comparar a versão no ar com a do repositório.
 3. Publicar o site com o APK 6, pela `main`. A página nova ainda entende a `2.1.0-comandos`, e o aplicativo da versão 2 continua transmitindo.
 4. Instalar a `2.3.0-comandos` no celular do proprietário, por Wi-Fi.
-5. Ligar a Brisa só para administradores, com pouco crédito, e fazer a primeira prova com o Gemini de verdade. Depois, para todos.
+5. Ligar a Brisa só para administradores, com pouco crédito, e fazer a primeira prova com o Gemini de verdade. Depois, para todos. O alarme de saúde fica desligado até a consulta à Anvisa.
 
 Para testar no celular antes de publicar, o passo 4 vem primeiro, com a página nova servida só no computador: `dist/` em `localhost`, trocando em `Espelhamento-*.js` o endereço do QR Code pelo oficial, o único que o aplicativo aceita. O login e o banco são os de sempre. Até a migração, o Wi-Fi só pode cair por 30 segundos. Com a página que está no ar hoje, a `2.3.0-comandos` abre aplicativos, rola e escreve, mas as perguntas de confirmação não são aceitas.
 
@@ -208,24 +210,26 @@ Desde 30/09/2026 o Google exige, no Brasil, [desenvolvedor verificado](https://d
 
 Tudo roda fora da produção: as funções SQL de verdade num PostgreSQL local, a página compilada no Chrome e o aplicativo num emulador ou aparelho ligado por cabo. O preparo está no começo de cada arquivo de `supabase/tests/phone-mirror`.
 
-Resultados de 27/12/2026 com a versão 2.2, menos onde está dito. Nenhum deles usou a extensão do Claude; os da página dão cliques e teclas pelo mesmo mecanismo do Chrome que ela usa.
+Resultados de 29/12/2026 com a versão 2.3, menos onde está dito. Nenhum deles usou o Gemini, o Mercado Pago nem a extensão do Claude: as respostas dos dois primeiros são simuladas, e os testes da página dão cliques e teclas pelo mesmo mecanismo do Chrome que a extensão usa.
 
 | Grupo | Onde | Resultado |
 |---|---|---|
 | Servidor: pareamento, sinalização e consentimento | `pairing`, `signaling`, `assist` | 24 de 24 |
-| Ponte do Claude, com a API simulada | `bridge` | 4 de 4 |
-| Página no Chrome, com celular simulado | `browser` | 20 de 20 |
+| Servidor: Brisa e localização | `brisa`, `locate` | 32 de 32 |
+| Pontes do Gemini e do Claude, com as respostas simuladas | `brisa-bridge`, `bridge` | 17 de 17 |
+| Página no Chrome, com celular simulado | `browser`, `brisa-page`, `locate-page` | 38 de 38 |
+| A mesma página com o banco oficial como está hoje, sem as migrações novas | `browser`, com `MIRROR_TEST_MIGRATIONS=1` | 20 de 20 |
 | TURN de verdade (coturn 4.19.2) | `turn` | 4 de 4 contra a VPS, antes da 2.2, que não mexe nele |
-| Regras da página | `src/lib/*mirror*.test.ts` | 64 de 64 |
-| Regras do aplicativo, nas duas versões | `apps/espelho-android/app/src/test*` | 108 de 108 |
+| Regras da página | `src/lib`: `*mirror*`, `*brisa*`, `phone-locate`, `android-app` | 104 de 104 |
+| Regras do aplicativo, nas duas versões | `apps/espelho-android/app/src/test*` | 156 de 156 |
 
-Cenários com o aplicativo transmitindo a tela real do emulador (`android-scan`, `android` e `android-control`). Nos do leitor, a câmera do emulador filma o QR Code num cartaz de uma sala virtual:
+Cenários com o aplicativo transmitindo a tela real do emulador (`android-scan`, `android`, `android-control`, `android-brisa` e `android-locate`). Nos do leitor, a câmera do emulador filma o QR Code num cartaz de uma sala virtual. Nos da localização, a posição é de mentira:
 
-| Cenário | Android 8 | Android 14, só com versões anteriores | Android 16 |
+| Cenário | Android 8, com a 2.3 | Android 14, só os comandos com a 2.3 | Android 16, com a 2.3 |
 |---|---|---|---|
-| Abrir o aplicativo, escanear, conferir o número e ver a tela real, sem ela apagar | passou | passou | passou |
-| Negar a câmera, ver a explicação e permitir depois | passou | passou | passou |
-| Abrir o endereço do QR com a plataforma aberta, sem fechá-la | passou | passou | passou |
+| Abrir o aplicativo, escanear, conferir o número e ver a tela real, sem ela apagar | passou | passou | passou, com a 2.2 |
+| Negar a câmera, ver a explicação e permitir depois | passou | passou | passou, com a 2.2 |
+| Abrir o endereço do QR com a plataforma aberta, sem fechá-la | passou | passou | passou, com a 2.2 |
 | QR, autorização, tela real, giro, “Encerrar” na notificação e QR antigo recusado | passou | passou | passou |
 | Recusar na janela do Android | passou | passou | passou |
 | Encerrar no computador; trocar de computador | passou | passou | passou |
@@ -237,21 +241,32 @@ Cenários com o aplicativo transmitindo a tela real do emulador (`android-scan`,
 | Negar as notificações | não se aplica | passou | passou |
 | Tela com campo de senha fica preta | não se aplica | não se aplica | passou |
 | Vídeo só pelo TURN | não rodado | passou em 24/12 | não rodado |
-| Comandos: toque, deslize, texto, bloqueio de senha e de pagamento, aplicativo travado | passou | passou, sem o travado | passou |
-| Comandos: giro, chave desligada, serviço retirado e tela acesa | passou | passou, sem a tela acesa | passou |
-| Comandos: dois cliques na lista de aplicativos e dentro de um deles | passou | não rodado | passou |
-| Comandos: conversa com dica no campo, edição do texto e envio e ligação só depois da confirmação na página | passou | não rodado | passou |
-| Comandos: a opção de confirmar com o dedo, no celular | passou | não rodado | passou |
-| Comandos: lista de 300 mensagens com rodinha e arrasto, toque longo, duplo toque, avisos e recentes | passou | não rodado | passou |
-| Comandos: bloquear a tela, com “Tela do celular bloqueada” na página | não existe antes do Android 9: a página avisa | não rodado | passou |
-| Comandos: teclado do computador | passou, sem o Enter | não rodado | passou |
-| Comandos: um toque só permite tela e mouse | passou | não rodado | passou |
+| Comandos: toque, deslize, texto, bloqueio de senha e de pagamento, aplicativo travado | passou | passou | passou |
+| Comandos: giro, chave desligada, serviço retirado e tela acesa | passou | passou | passou |
+| Comandos: dois cliques na lista de aplicativos e dentro de um deles, e um clique enquanto ele ainda abre | passou, sem o que demora a abrir | passou, sem o que demora a abrir | passou, sem o que demora a abrir |
+| Comandos: conversa com dica no campo, edição do texto e envio e ligação só depois da confirmação na página | passou | passou | passou |
+| Comandos: a opção de confirmar com o dedo, no celular | passou | passou | passou |
+| Comandos: lista de 300 mensagens com rodinha e arrasto, toque longo, duplo toque, avisos e recentes | passou | passou | passou |
+| Comandos: bloquear a tela, com “Tela do celular bloqueada” na página | não existe antes do Android 9: a página avisa | passou | passou |
+| Comandos: teclado do computador | passou, sem o Enter | passou | passou |
+| Comandos: um toque só permite tela e mouse | passou | passou | passou |
+| Comandos: antes de escanear, ensina a ligar o serviço e volta sozinho com o leitor aberto | passou | passou | passou |
+| Comandos: o ícone que o Android deixa sobre a tela abre a plataforma e não desliga os comandos | só existe do Android 11 em diante | não rodado | passou, sem o aviso reserva |
+| Comandos: depois de atualizar da 2.1 para a 2.3, o serviço volta sozinho | não: o Android 8 não o religa. Desligar e ligar a chave resolve, e o aplicativo explica | passou | passou |
+| Brisa: um toque só aceita tudo; ela abre pelo nome um aplicativo que demora, toca e escreve | passou, sem o que demora a abrir | não rodado | passou, sem o que demora a abrir |
+| Brisa: senha coberta, configurações não vão, e mensagem grave toca o alarme do celular (com o alarme de saúde ligado só no teste) | passou | não rodado | passou |
+| Brisa: modo noite, com o aviso no celular, e solta quando a pessoa toca na tela | passou | não rodado | passou |
+| Localização: ligar, ver no mapa, seguir sem o espelhamento, tocar, desligar e tirar da conta | passou | não rodado | passou |
+| Localização: parada pelo Android ou por uma atualização, avisa e volta com um toque | passou | não rodado | passou |
+| Localização: negada, explica e leva aos ajustes | passou | não rodado | passou |
 
-A imagem da página foi comparada com a foto que o próprio Android tira da tela: a diferença média ficou entre 1,0 e 2,9 numa escala de 255, efeito da compressão do vídeo.
+Três partes ainda não passaram inteiras num Android virtual com a versão final, porque ele caiu por falta de memória no computador: o clique enquanto um aplicativo demora a abrir, o aviso reserva do ícone e a escolha que sobrevive ao giro do celular. O código está pronto e os cenários, escritos em `android-control` e `android-brisa`; falta vê-los passar.
+
+A imagem da página foi comparada com a foto que o próprio Android tira da tela: a diferença média ficou entre 1,0 e 3,4 numa escala de 255, efeito da compressão do vídeo.
 
 Os testes acharam um defeito, já corrigido: com um aplicativo travado na frente, os comandos esperavam até 5 segundos e eram descartados. Agora “Início” sai em menos de meio segundo.
 
-Na primeira das três rodadas completas da página, o cenário de enviar mensagem passou do tempo, com o computador ocupado; nas outras e em todas as repetições, passou. A causa não foi provada. Se voltar, o teste agora mostra o que a página dizia.
+Desde a 2.2, o cenário de enviar mensagem falhava às vezes na rodada completa da página. A causa foi provada em 29/12/2026 e não está na página: o Playwright, ao clicar em “Enviar” antes de o botão liberar, rola a página, o que o mouse de uma pessoa não faz, e o clique seguinte caía fora da janela. O teste agora espera o botão, e a rodada completa passou inteira. Num computador sem memória livre, um clique que demora mais de 3 segundos para chegar é descartado, como deve, e o cenário falha: em 29/12/2026, seis cenários da página falharam assim numa rodada e passaram repetidos, um por vez. Numa falha, o teste mostra cada aviso da página e cada clique, com a hora.
 
 Fotos sem dados pessoais, na ordem do uso: [QR na janela](evidencias-espelhamento/1-qr-na-janela.webp), [entrada do aplicativo](evidencias-espelhamento/2-entrada-do-aplicativo.webp), [leitor recusando um QR de outro assunto](evidencias-espelhamento/3-leitor-de-qr-code.webp), [número no celular](evidencias-espelhamento/4-numero-no-celular.webp), [autorização do Android](evidencias-espelhamento/5-autorizacao-do-android.webp), [tela em pé](evidencias-espelhamento/6-tela-real-em-pe.webp), [tela deitada](evidencias-espelhamento/7-tela-real-deitada.webp), [“Encerrar” na notificação](evidencias-espelhamento/8-encerrar-na-notificacao.webp) e [pergunta antes de enviar uma mensagem pelo computador](evidencias-espelhamento/9-comandos-pelo-computador.webp).
 

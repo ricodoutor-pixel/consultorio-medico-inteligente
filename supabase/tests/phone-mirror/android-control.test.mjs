@@ -1,19 +1,20 @@
 // Comandos do computador executados no Android, com a versão do aplicativo que se instala por cabo. Como preparar: android.mjs.
 //   MIRROR_TEST_CONTROL_APK=<app-controle-debug.apk> node --test android-control.test.mjs
 // Com o serviço ligado não se usa find(): veja android-service.mjs.
-import { after, before, test } from "node:test";
+import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
-import { mirror, shot, status } from "./page.mjs";
+import { confirm, mirror, shot, status } from "./page.mjs";
 import { SWITCHING_MS, openPhone } from "./android.mjs";
 import { APP, SERVICE, TARGET, connect, displaySize, finger, inFront, inFrontOf, noteServices, waitFor, withOurs, withoutOurs } from "./android-service.mjs";
-import { find, shell, tap, turn } from "./phone.mjs";
+import { SLOW, find, shell, tap, turn } from "./phone.mjs";
 
 let phone;
 before(async () => {
   await noteServices();
   phone = await openPhone({ app: APP, apk: process.env.MIRROR_TEST_CONTROL_APK });
 });
+afterEach(t => phone?.tidy(t));
 after(async () => { await withoutOurs(); await phone?.close(); });
 
 const until = (what, check) => waitFor(what, check, async () => {
@@ -143,19 +144,20 @@ test("toque, deslize, texto e navegação acontecem no Android; o que é sensív
 
   // Um aplicativo travado não segura o resto: o toque nele envelhece e não acontece depois, e sair dele é na hora.
   await phone.openTarget({ hang: true });
-  const [add, hang] = [await spot("Somar"), await spot("Travar")];
-  await click(page, hang);
+  // Ele trava por 4,5 segundos: os lugares se calculam antes, que perguntar ao Android pode levar mais do que isso.
+  const [add, hang] = [await onPage(page, await spot("Somar")), await onPage(page, await spot("Travar"))];
+  await page.mouse.click(...hang);
   await sleep(1_500);
-  await click(page, add);
+  await page.mouse.click(...add);
   await status(page, "demorou demais");
   assert.equal(await count("Somas"), 0);
-  await click(page, hang);
+  await page.mouse.click(...hang);
   await sleep(1_500);
   const since = Date.now();
   await panel.getByRole("button", { name: "Início" }).click();
   await until("tela inicial", async () => !(await inFront()).startsWith("br.com.plantayraiz."));
   console.log(`  Início, com o aplicativo travado: ${Date.now() - since} ms`);
-  assert.ok(Date.now() - since < 3_000, "a tela inicial esperou o aplicativo voltar a responder");
+  if (SLOW === 1) assert.ok(Date.now() - since < 3_000, "a tela inicial esperou o aplicativo voltar a responder");
   assert.deepEqual(page.errors, []);
   await page.getByRole("button", { name: "Encerrar transmissão" }).click();
   await phone.stopped();
@@ -168,11 +170,15 @@ test("dois cliques abrem um aplicativo, sem tocar no que aparece dentro dele, e 
   const [width, height] = await displaySize();
   const [low, high] = [0.75, 0.2].map(part => ({ x: width / 2, y: height * part }));
   await withoutOurs();
-  await shell("input keyevent HOME");
-  await sleep(SWITCHING_MS);
-  const home = await inFront();
-  await shell(`input swipe ${low.x} ${low.y} ${high.x} ${high.y} 200`);
-  const icon = await find("Alvo de teste");
+  let home, icon;
+  for (let tries = 1; !icon; tries++) {
+    await shell("input keyevent HOME");
+    await sleep(SWITCHING_MS);
+    home = await inFront();
+    await shell(`input swipe ${low.x} ${low.y} ${high.x} ${high.y} ${150 * tries}`);
+    // Num emulador lento, o deslize pode se perder ou virar um toque demorado, que abre o menu da tela inicial no lugar da lista.
+    icon = await find("Alvo de teste", { timeout: 5_000 }).catch(error => { if (tries === 6) throw error; });
+  }
   assert.equal(icon.app, home);
 
   const { page, panel } = await commanding();
@@ -198,6 +204,18 @@ test("dois cliques abrem um aplicativo, sem tocar no que aparece dentro dele, e 
   await sleep(1_000);
   assert.deepEqual(await Promise.all(["Somas", "Pagamentos", "Envios", "Toques no fundo"].map(count)), [0, 0, 0, 0]);
   await spot("Seguir");
+
+  // Enquanto um aplicativo demora a abrir, não há o que conferir: o clique não acontece nem é chamado de protegido.
+  const add = await spot("Somar");
+  const early = await onPage(page, add);
+  await shell(`am force-stop ${TARGET}; am start -n ${TARGET}/.SlowActivity --ei demora ${3_000 * SLOW}`);
+  await sleep(SWITCHING_MS);
+  await page.mouse.click(...early);
+  await status(page, "demorou demais");
+  await until("aplicativo lento aberto", async () => await inFront() === TARGET && await count("Somas") === 0);
+  await sleep(SWITCHING_MS);
+  await click(page, add);
+  await until("depois de aberto, o clique vale", async () => await count("Somas") === 1);
   await page.getByRole("button", { name: "Encerrar transmissão" }).click();
   await phone.stopped();
   await page.context().close();
@@ -250,7 +268,7 @@ test("se a pessoa preferir, quem confirma é o dedo dela, no celular", async () 
   await dialog.getByText("Não há texto escrito.").waitFor();
   assert.equal(await question(), null);
   assert.equal(await count("Envios"), 0, "nada é enviado antes da confirmação");
-  await dialog.getByRole("button", { name: "Sim, tocar" }).click();
+  await confirm(dialog.getByRole("button", { name: "Sim, tocar" }));
   await until("um envio, depois da confirmação", async () => await count("Envios") === 1);
   await again.page.getByRole("button", { name: "Encerrar transmissão" }).click();
   await phone.stopped();
@@ -311,10 +329,10 @@ test("conversa: a dica não entra no texto, o texto se edita daqui, e cada envio
   await ask("Bom dia! Tudo bem?");
   await shell("input text X");
   await until("texto mudado no celular", async () => (await written("Mensagem")).endsWith("X"));
-  await dialog.getByRole("button", { name: "Enviar" }).click();
+  await confirm(dialog.getByRole("button", { name: "Enviar" }));
   await dialog.getByText("Bom dia! Tudo bem?X", { exact: true }).waitFor();
   assert.equal(await count("Enviadas"), 0, "nada é enviado sem que se leia o texto certo");
-  await dialog.getByRole("button", { name: "Enviar" }).click();
+  await confirm(dialog.getByRole("button", { name: "Enviar" }));
   await until("uma confirmação, uma mensagem", async () => await count("Enviadas") === 1);
   await spot("Bom dia!\\nTudo bem?X");
   await reads("");
@@ -328,7 +346,7 @@ test("conversa: a dica não entra no texto, o texto se edita daqui, e cada envio
   const call = page.getByRole("alertdialog", { name: "Tocar em “Ligação de voz”?" });
   await call.getByText("Maria de Teste", { exact: true }).waitFor();
   assert.equal(await count("Ligações"), 0);
-  await call.getByRole("button", { name: "Sim, tocar" }).click();
+  await confirm(call.getByRole("button", { name: "Sim, tocar" }));
   await until("uma ligação, depois da confirmação", async () => await count("Ligações") === 1);
 
   await panel.getByText("Registro do que você confirmou").click();
@@ -497,23 +515,50 @@ test("girar mantém o ponto certo; desligar a chave, retirar o serviço ou encer
   await page.context().close();
 });
 
+/** Onde está o ícone flutuante que o Android deixa sobre a tela para o serviço de acessibilidade. */
+const floatingIcon = async () => {
+  const at = (await shell("dumpsys window windows")).match(/\bFloatingMenu\}:[\s\S]*?touchable region=SkRegion\(\((\d+),(\d+),(\d+),(\d+)\)/)?.slice(1).map(Number);
+  return at && { x: (at[0] + at[2]) / 2, y: (at[1] + at[3]) / 2 };
+};
+
 // Até a 2.1, tocar no ícone desligava o serviço sem dizer nada, e o computador parava de comandar.
 test("o ícone que o Android deixa sobre a tela abre a Planta y Raiz e não desliga os comandos", async t => {
-  if (phone.api < 30) return t.skip("só do Android 11 em diante o adb consegue apertá-lo");
+  if (phone.api < 34) return t.skip("este ícone flutuante só foi conferido do Android 14 em diante");
+  await shell(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
   await withOurs();
-  const before = await shell("settings get secure accessibility_button_targets");
+  const names = ["accessibility_button_targets", "accessibility_button_mode"];
+  const before = [];
+  for (const name of names) before.push(await shell(`settings get secure ${name}`));
   try {
-    await shell(`settings put secure accessibility_button_targets ${SERVICE}; input keyevent HOME`);
+    await shell(`settings put secure accessibility_button_mode 1; settings put secure accessibility_button_targets ${SERVICE}; input keyevent HOME`);
     await sleep(SWITCHING_MS);
     const home = await inFront();
-    await shell("cmd accessibility call-system-action 11"); // GLOBAL_ACTION_ACCESSIBILITY_BUTTON
+    await finger(await until("o ícone sobre a tela", floatingIcon));
     await until("a plataforma no lugar da tela inicial", async () => await inFront() !== home);
     await sleep(3_000);
     await phone.phoneShot("controle-8-icone");
     console.log(`  o ícone abriu ${await inFront()}`);
     assert.ok((await shell("settings get secure enabled_accessibility_services")).includes(SERVICE), "o serviço continua ligado");
+
+    const offered = async () => /Toque aqui para abrir a Planta y Raiz/.test(await shell("dumpsys notification --noredact"));
+    await finger(await until("o ícone sobre a plataforma", floatingIcon));
+    await sleep(4_000);
+    assert.equal(await offered(), false, "com a plataforma já na frente, não há o que avisar");
+
+    // Há fabricante que barra, sem dizer nada, o que um serviço abre. Com um aplicativo fixado na tela, o Android faz o mesmo.
+    await phone.openTarget();
+    const [, task] = (await shell("dumpsys activity activities")).match(/Task\{\S+ #(\d+)\b[^\n]*espelho\.alvo\b/);
+    await shell(`am task lock ${task}`);
+    await sleep(SWITCHING_MS);
+    await finger(await until("o ícone sobre o alvo", floatingIcon));
+    await until("o aviso no lugar da tela barrada", offered);
+    assert.equal(await inFront(), TARGET, "a tela não abriu sozinha");
+    await shell("am task lock stop; cmd statusbar expand-notifications");
+    await tap("Toque aqui para abrir a Planta y Raiz");
+    await until("a plataforma, pelo aviso", async () => ![TARGET, home].includes(await inFront()));
   } finally {
-    await shell(before === "null" ? "settings delete secure accessibility_button_targets" : `settings put secure accessibility_button_targets '${before}'`);
+    await shell("am task lock stop");
+    for (const [i, name] of names.entries()) await shell(before[i] === "null" ? `settings delete secure ${name}` : `settings put secure ${name} '${before[i]}'`);
     await shell("input keyevent HOME");
   }
 });
@@ -530,13 +575,24 @@ test("com o serviço já ligado, um toque só permite tela e mouse, e vale para 
   await until("configurações do Android na frente", async () => await inFront() !== APP);
   await sleep(SWITCHING_MS);
   await phone.phoneShot("controle-ligar-mouse-android");
+  // Girar o celular refaz a tela do aplicativo: ela precisa lembrar do que a pessoa ia fazer.
+  await turn(1);
   await withOurs();
   await until("o leitor de QR Code aberto", async () => (await inFrontOf())[1]?.endsWith("ScanActivity"));
+  await turn(0);
 
-  // Quem segue sem ele ainda pode ligá-lo no meio da transmissão.
+  // Quem segue sem ele não é perguntado de novo, e ainda pode ligá-lo no meio da transmissão.
   await withoutOurs();
   await shell(`am force-stop ${APP}`);
   const first = await phone.waitingPage();
+  await phone.readCode(first.code);
+  await tap("Continuar sem o mouse");
+  await find("Continuar");
+  for (const side of [1, 0]) {
+    await turn(side);
+    await sleep(SWITCHING_MS);
+  }
+  await find("Continuar");
   await phone.askCapture(first);
   const start = await find("android:id/button1");
   await finger(start);

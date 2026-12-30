@@ -12,7 +12,7 @@ import { PIX_RECEIVER_NOTICE } from "../../../supabase/functions/_shared/payment
 /** Sugestões: preenchem a caixa, e a pessoa completa e envia. */
 const IDEAS = {
   age: [
-    ["Ver o que chegou", "Sem abrir as conversas, veja o que chegou hoje no WhatsApp Business e me diga o que parece urgente."],
+    ["Ver o que chegou", "Sem abrir as conversas, veja o que chegou hoje no WhatsApp Business e me diga quem está esperando resposta."],
     ["Responder mensagens", "Abra a primeira conversa não lida do WhatsApp Business, leia e escreva uma resposta. Eu confirmo antes de enviar."],
     ["Deixar respostas prontas", "Abra as conversas não lidas do WhatsApp Business, uma por vez. Em cada uma, deixe a resposta escrita no campo e volte sem enviar. No fim, diga quais ficaram prontas e quais precisam de mim."],
     ["Organizar e-mails", "Abra o Gmail e me diga quais e-mails de hoje pedem resposta. Separe os que parecem propaganda, para eu decidir quais apagar."],
@@ -90,7 +90,7 @@ export function BrisaPanel({ granted, lines, busy, waiting, mode, model, setMode
         </div>}
 
       {waiting && <div role={waiting.urgent ? "alert" : "status"} className={`space-y-3 rounded-xl border p-3 ${waiting.urgent ? "border-destructive bg-destructive/10" : "border-primary"}`}>
-        {waiting.urgent && <p className="font-semibold">Atenção: pode ser urgente</p>}
+        {waiting.urgent && <p className="font-semibold">Atenção: veja agora</p>}
         <p className="whitespace-pre-wrap break-words">{waiting.text}</p>
         {waiting.kind !== "confirm" && <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={resume}>{waiting.kind === "allow" ? "Pode fazer" : waiting.kind === "error" ? "Tentar de novo" : "Continuar"}</Button>
@@ -110,7 +110,7 @@ export function BrisaPanel({ granted, lines, busy, waiting, mode, model, setMode
           {busy && !waiting && <span role="status" className="text-muted-foreground">Trabalhando…</span>}
         </div>
       </form>
-      {mode === "age" && <Night night={night} startNight={startNight} stopNight={stopNight} broke={broke} />}
+      {mode === "age" && <Night night={night} startNight={startNight} stopNight={stopNight} broke={broke} healthAlarm={wallet?.health_alarm === true} />}
       <p className="text-muted-foreground">Enquanto trabalha, ela manda imagens da tela ao Gemini, do Google. Nada fica guardado na Planta y Raiz. Ela não dá diagnóstico nem orientação médica, e pode errar: confira.</p>
     </>}
 
@@ -128,7 +128,7 @@ function Said({ line }: { line: Line }) {
 }
 
 /** A pessoa descansa, e a Brisa confere as mensagens. */
-function Night({ night, startNight, stopNight, broke }: Pick<Props, "night" | "startNight" | "stopNight"> & { broke: boolean }) {
+function Night({ night, startNight, stopNight, broke, healthAlarm }: Pick<Props, "night" | "startNight" | "stopNight"> & { broke: boolean; healthAlarm: boolean }) {
   const [open, setOpen] = useState(false);
   const [budget, setBudget] = useState(NIGHT_BUDGETS[0]);
   const [wake, setWake] = useState(true);
@@ -149,11 +149,13 @@ function Night({ night, startNight, stopNight, broke }: Pick<Props, "night" | "s
     {open && <>
       <ul className="list-disc space-y-1 pl-5 text-muted-foreground [&>li]:text-sm">
         <li>Quando chega mensagem no WhatsApp, ela abre, deixa a resposta escrita e não envia. Você confere e envia depois.</li>
-        <li>Se uma mensagem parecer grave, toca o alarme aqui e no celular.</li>
+        <li>{healthAlarm ? "Se uma mensagem parecer grave, toca o alarme aqui e no celular." : "Se alguém contar o que está sentindo, ela não responde: deixa o nome para você ler."}</li>
         <li>As conversas que ela abre ficam marcadas como lidas.</li>
         <li>Deixe o celular no carregador e este computador ligado. Vai até 10 horas.</li>
       </ul>
-      <p className="font-medium">Ela pode não perceber uma emergência. O alarme não substitui o 192 (SAMU) nem o 188 (CVV).</p>
+      <p className="font-medium">{healthAlarm
+        ? "Ela pode não perceber uma emergência. O alarme não substitui o 192 (SAMU) nem o 188 (CVV)."
+        : "Ela não avalia se uma mensagem é grave e não acorda você por isso. Combine com seus pacientes: em emergência, 192 (SAMU); em crise emocional, 188 (CVV)."}</p>
       <div className="space-y-2">
         <p id="brisa-night-budget">Gastar nesta noite até</p>
         <ToggleGroup type="single" variant="outline" className="justify-start" aria-labelledby="brisa-night-budget" value={String(budget)} onValueChange={value => { if (value) setBudget(Number(value)); }}>
@@ -162,7 +164,7 @@ function Night({ night, startNight, stopNight, broke }: Pick<Props, "night" | "s
       </div>
       <label className="flex items-start gap-2">
         <input type="checkbox" checked={wake} onChange={event => setWake(event.target.checked)} className="mt-1 h-4 w-4 accent-primary" />
-        Tocar o alarme também se ela parar de funcionar
+        {healthAlarm ? "Tocar o alarme também se ela parar de funcionar" : "Tocar o alarme se ela parar de funcionar"}
       </label>
       <Button onClick={() => void start()} disabled={broke}>Começar o modo noite</Button>
       {notice && <p role="alert" className="font-medium text-destructive">{notice}</p>}

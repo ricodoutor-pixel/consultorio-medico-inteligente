@@ -18,7 +18,7 @@ const ERROR_TEXT: Record<string, string> = {
   step_running: "A Brisa está trabalhando em outra janela desta conta.",
   brisa_busy: "A IA do Google está cheia agora. Espere um minuto e tente de novo.",
   brisa_cut: "A resposta ficou comprida demais e foi cortada. Tente de novo ou peça uma parte por vez.",
-  refused: "A IA do Google se recusou a continuar a partir desta tela. Confira se há nela alguma mensagem grave.",
+  refused: "A IA do Google se recusou a continuar a partir desta tela. Veja você mesmo o que há nela.",
   invalid_request: "Este pedido não coube. Comece uma conversa nova.",
   offline: "Não consegui falar com o servidor. Confira a internet deste computador.",
   unavailable: "O modo noite ainda não foi ativado no servidor.",
@@ -37,6 +37,8 @@ const OPENS_MS = 1_500;
 const USUAL_DELAY_MS = 300;
 const MAX_DELAY_MS = 3_000;
 const SETTLES_MS = 4_000;
+/** Num celular lento, um aplicativo leva segundos para abrir, e até lá o celular não tem o que conferir. */
+const READABLE_MS = 6_000;
 const RETURNS_MS = 120_000;
 const WAIT_TURN_MS = 2_500;
 const PIX_CHECK_MS = 4_000;
@@ -78,8 +80,9 @@ export function useBrisa(options: Options) {
   const [pix, setPix] = useState<Pix | null>(null);
   /** Com os comandos ligados, ela age; sem eles, vê e explica. */
   const mode: "age" | "orienta" = options.commanding.on ? "age" : "orienta";
-  const latest = useRef({ ...options, mode, model, busy: state.busy });
-  useEffect(() => { latest.current = { ...options, mode, model, busy: state.busy }; });
+  const current = { ...options, mode, model, busy: state.busy, healthAlarm: wallet?.health_alarm === true };
+  const latest = useRef(current);
+  useEffect(() => { latest.current = current; });
 
   const [{ agent, watch, alarm }] = useState(() => {
     const tell = (order: Parameters<SendOrder>[0]) => { if (latest.current.mode === "age") void latest.current.order(order); };
@@ -103,15 +106,14 @@ export function useBrisa(options: Options) {
 
     /** O celular confere a tela de agora e diz o que cobrir. Sem uma resposta clara, nenhuma imagem sai daqui. */
     const survey = async (): Promise<Part[] | "sensitive" | "gone"> => {
-      let result: Awaited<ReturnType<SendOrder>> = "blind";
-      for (let attempt = 0; attempt < 3; attempt++) {
-        result = await latest.current.order({ do: "look" });
+      for (const until = Date.now() + READABLE_MS; ; await pause(500)) {
+        const result = await latest.current.order({ do: "look" });
         if (typeof result !== "string") return "cover" in result ? result.cover : "gone";
         if (result === "sensitive") return "sensitive";
-        await pause(500);
+        if (result === "off" || result === "cancelled") return "gone";
+        // O celular respondeu que não consegue ler a tela: para a Brisa, é como se fosse protegida.
+        if (Date.now() > until) return result === "failed" && latest.current.live ? "sensitive" : "gone";
       }
-      // O celular respondeu que não consegue ler a tela: para a Brisa, é como se fosse protegida.
-      return result === "failed" && latest.current.live ? "sensitive" : "gone";
     };
 
     let opened = false;
@@ -130,7 +132,11 @@ export function useBrisa(options: Options) {
         const { error, charged = 0, balance, steps } = reply;
         if (typeof balance === "number") setWallet(now => now && { ...now, balance });
         watch.paid(charged);
-        if (error) return { error: brisaError(error), code: error, charged };
+        if (error) {
+          // O Gemini se cala diante de certos assuntos, e um deles é alguém falando em se matar.
+          const urgent = error === "refused" && latest.current.healthAlarm;
+          return { error: brisaError(error), code: error, charged, ...(urgent && { urgent }) };
+        }
         watch.worked();
         return { steps, charged };
       },

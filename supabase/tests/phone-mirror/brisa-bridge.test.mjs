@@ -50,7 +50,7 @@ beforeEach(async () => {
   fake.asked.length = 0;
   fake.answer = () => says("Pronto.");
   fake.dollar = null;
-  await local.db.pool.query("UPDATE public.brisa_credit_settings SET access = 'all', dollar = 5, dollar_on = current_date - 3, dollar_checked_at = now()");
+  await local.db.pool.query("UPDATE public.brisa_credit_settings SET access = 'all', dollar = 5, dollar_on = current_date - 3, dollar_checked_at = now(), health_alarm = false");
 });
 
 async function call(route, token, body) {
@@ -108,6 +108,21 @@ test("um passo: vai só a tela e a conversa, volta a ação, e sai do saldo o cu
   assert.deepEqual(fake.asked[1].body.input.slice(1, 3), first.steps);
   assert.equal(fake.asked[1].body.model, "gemini-helium");
   assert.ok(second.charged < first.charged / 2);
+});
+
+test("ela só avalia se uma mensagem é grave com o alarme de saúde ligado", async () => {
+  const mirror = await ready();
+  for (const on of [false, true]) {
+    await local.db.pool.query("UPDATE public.brisa_credit_settings SET health_alarm = $1", [on]);
+    assert.equal((await call("/saldo", mirror.token, {})).health_alarm, on);
+    for (const mode of ["age", "orienta"]) {
+      await mirror.step([ask("Veja o que chegou")], { mode });
+      const { system_instruction, tools = [] } = fake.asked.at(-1).body;
+      assert.match(system_instruction, /não responde dúvida clínica/);
+      assert.deepEqual([/sinal de urgência/, /Não avalie se uma mensagem é grave/].map(said => said.test(system_instruction)), [on, !on]);
+      assert.equal(/urgente/.test(JSON.stringify(tools)), on && mode === "age");
+    }
+  }
 });
 
 test("no celular que só mostra a tela, ela orienta sem ferramentas", async () => {

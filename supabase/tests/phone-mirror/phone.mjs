@@ -29,13 +29,15 @@ export async function nodes() {
 /** Espera um texto, um id ou uma condição aparecer; com `scroll`, procura também mais abaixo. */
 export async function find(what, { timeout = 15_000, scroll = false } = {}) {
   const match = typeof what === "function" ? what : what instanceof RegExp ? node => what.test(node.text) : node => node.text === what || node.id === what;
-  const limit = Date.now() + timeout * SLOW;
-  let seen = [];
-  while (Date.now() < limit) {
-    const since = Date.now();
+  const start = Date.now();
+  let seen = [], moving = false;
+  // Enquanto a tela rola, vale continuar procurando: num emulador lento, cada leitura pode levar muitos segundos.
+  while (Date.now() - start < timeout * SLOW * (moving ? 2 : 1)) {
+    const since = Date.now(), before = JSON.stringify(seen);
     seen = await nodes();
     const node = seen.find(match);
     if (node) return node;
+    moving = scroll && JSON.stringify(seen) !== before;
     if (scroll && seen.length) await shell("input swipe 300 900 300 500 150");
     // O despejo da tela ocupa o processador do aparelho: um atrás do outro, um emulador lento trava.
     await sleep(Math.max(250, Date.now() - since));

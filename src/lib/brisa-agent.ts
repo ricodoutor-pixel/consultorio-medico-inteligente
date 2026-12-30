@@ -9,7 +9,7 @@ import type { Order, OrderResult, PictureSize } from "@/lib/mirror-control";
 export type Step = { type: string } & Record<string, unknown>;
 interface Call extends Step { id: string; name: string; arguments?: Record<string, unknown> }
 
-export type Thought = { steps: Step[]; charged: number } | { error: string; code?: string; charged?: number };
+export type Thought = { steps: Step[]; charged: number } | { error: string; code?: string; urgent?: true; charged?: number };
 /** O que ela vê agora: a imagem, ou por que não há imagem. */
 export type Sight = { image: string; size: PictureSize } | { hidden: "sensitive" | "gone" };
 
@@ -257,9 +257,8 @@ export class BrisaAgent {
         if (over()) return;
         spent += thought.charged ?? 0;
         if ("error" in thought) {
-          // O Gemini se cala diante de certos assuntos, e um deles é alguém falando em se matar.
-          const urgent = thought.code === "refused";
-          if (await this.wait({ kind: "error", text: thought.error, code: thought.code, ...(urgent && { urgent }) }) === null || over()) return;
+          const { error, code, urgent } = thought;
+          if (await this.wait({ kind: "error", text: error, code, ...(urgent && { urgent }) }) === null || over()) return;
           continue;
         }
         this.history.push(...thought.steps);

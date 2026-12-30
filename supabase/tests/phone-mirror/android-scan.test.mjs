@@ -2,7 +2,7 @@
 //   MIRROR_TEST_APK=<app-espelho-debug.apk> ANDROID_HOME=<sdk> node --test android-scan.test.mjs
 // Só em emulador, ligado com "-camera-back virtualscene": o QR Code fica num cartaz da sala virtual, e a câmera anda até
 // ele. Num aparelho físico é a pessoa que aponta a câmera.
-import { after, before, test } from "node:test";
+import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
@@ -58,6 +58,7 @@ before(async () => {
   await emulator("automation", "play", path.join(process.env.ANDROID_HOME, "emulator/resources/macros/Walk_to_image_room").replaceAll("\\", "/"));
   await forgetOldPoster();
 });
+afterEach(t => phone?.tidy(t));
 after(async () => {
   await adb("emu", "virtualscene-image", "wall").catch(() => {});
   rmSync(posters, { recursive: true, force: true });

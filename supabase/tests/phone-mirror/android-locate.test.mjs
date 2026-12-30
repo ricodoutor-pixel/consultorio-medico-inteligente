@@ -1,7 +1,7 @@
 // A localização no aplicativo de verdade: ligar com a tela espelhada, ver no mapa da página, continuar depois do
 // espelhamento, tocar e desligar. Só para o emulador: a posição é de mentira, dada pelo aplicativo-alvo. Como preparar: android.mjs.
 //   MIRROR_TEST_APK=<app-espelho-debug.apk> node --test android-locate.test.mjs
-import { after, before, test } from "node:test";
+import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { shot, status } from "./page.mjs";
@@ -21,6 +21,7 @@ before(async () => {
   // Como um GPS, que não para de dizer onde está.
   repeating = setInterval(() => place && shell(`am broadcast --include-stopped-packages -n ${TARGET}/.PlaceReceiver --es lat ${place[0]} --es lon ${place[1]}`).catch(() => {}), 3_000);
 });
+afterEach(t => phone?.tidy(t));
 after(() => {
   clearInterval(repeating);
   return phone?.close();

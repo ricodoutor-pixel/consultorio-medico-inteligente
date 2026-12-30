@@ -8,6 +8,8 @@ export interface Price { input: number; cached: number; output: number }
 
 export interface Wallet {
   open: boolean;
+  /** Ela avalia se uma mensagem é grave e toca o alarme. Quem liga é o proprietário, no banco. */
+  health_alarm: boolean;
   /** Em milionésimos de real. */
   balance: number;
   /** Pix gerado e ainda não pago. */

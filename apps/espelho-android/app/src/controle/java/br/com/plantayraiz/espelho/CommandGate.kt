@@ -171,7 +171,7 @@ class CommandGate(
         count()
         say(JSONObject().put("t", "tick").put("n", tick))
         // O Android nem sempre avisa que um gesto terminou; a fila não pode parar por isso.
-        running?.let { if (now() - runningSince > RUN_LIMIT_MS) finished(it, Ack.FAILED) }
+        running?.let { if (now() - runningSince > if (it.command is Command.Open) OPEN_LIMIT_MS else RUN_LIMIT_MS) finished(it, Ack.FAILED) }
     }
 
     fun receive(message: JSONObject) {
@@ -296,6 +296,8 @@ class CommandGate(
     companion object {
         const val VALID_MS = 3_000L
         const val RUN_LIMIT_MS = 3_000L
+        /** Menos do que a página espera por uma resposta (mirror-control.ts, ANSWER_LIMIT_MS). */
+        const val OPEN_LIMIT_MS = 7_000L
         const val MAX_WAITING = 4
         const val MAX_TEXT = 500
         /** Do texto de um campo, o que cabe num aviso à página. */

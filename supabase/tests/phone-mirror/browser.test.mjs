@@ -3,7 +3,8 @@
 import { after, afterEach, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
-import { BRIDGE, COLORS, aim, codeOf, commands, mirror, near, openStage, picture, received, shot, status } from "./page.mjs";
+import { AT_ONCE, BRIDGE, COLORS, aim, codeOf, commands, confirm, mirror, near, openStage, picture, received, shot, status, tell } from "./page.mjs";
+import { ANDROID_APP } from "../../../src/lib/android-app.ts";
 
 const ANDROID = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36";
 
@@ -16,13 +17,9 @@ after(() => stage?.close());
 
 const ended = async phone => (await phone.waitForFunction(() => window.phone.ended, null, { timeout: 10_000 })).jsonValue();
 
-describe("espelhamento no navegador", { concurrency: 2 }, () => {
+describe("espelhamento no navegador", AT_ONCE, () => {
 
-/** Numa falha, conta o que as páginas abertas diziam. */
-afterEach(async t => {
-  if (t.passed) return;
-  for (const page of stage.pages()) console.log(`  ${t.name}: ${(await page.getByRole("status").allInnerTexts().catch(() => ["página fechada"])).join(" | ")}`);
-});
+afterEach(t => t.passed ? undefined : tell(stage.pages(), t.name));
 
 test("celular que some sem avisar: a imagem não fica parada como se estivesse ao vivo", async () => {
   const { page, phone, account } = await live();
@@ -210,7 +207,7 @@ test("no Android, instalar é baixar o aplicativo completo, em qualquer página"
   await phone.locator("#instalar-app").getByRole("button", { name: "Instalar App Planta y Raiz" }).click();
   await phone.waitForURL(url => url.pathname === "/download" && url.searchParams.get("instalar") === "1");
   const app = phone.getByRole("link", { name: "Baixar para Android" });
-  assert.deepEqual([await app.getAttribute("href"), await app.getAttribute("download")], ["/app/planta-y-raiz.apk", "planta-y-raiz-v4.apk"]);
+  assert.deepEqual([await app.getAttribute("href"), await app.getAttribute("download")], [ANDROID_APP.url, ANDROID_APP.file]);
   await shot(phone, "celular-instalar-plataforma");
   await phone.goto(`${origin}/download`);
   assert.equal(await phone.locator('a[href*="play.google.com"]').count(), 0, "não há aplicativo na Google Play");
@@ -407,12 +404,13 @@ test("celular como extensão do computador: segurar, rolar, escrever e usar em t
   assert.deepEqual((await orders()).map(order => order.do), ["tap"]);
 
   // Desligar aqui descarta as letras que ainda esperavam a vez.
-  await phone.evaluate(() => { window.phone.orders.length = 0; window.phone.slow = 1_000; });
+  await phone.evaluate(() => { window.phone.orders.length = 0; window.phone.held = []; });
   await page.keyboard.type("abc");
   await commands(page).getByRole("switch").click();
-  await sleep(1_800);
+  await phone.evaluate(() => window.phone.free());
+  await sleep(800);
   assert.deepEqual(await orders(), [{ do: "type", text: "a" }]);
-  await phone.evaluate(() => { window.phone.slow = 0; window.phone.orders.length = 0; });
+  await phone.evaluate(() => { window.phone.orders.length = 0; });
   await commands(page).getByRole("switch").click();
 
   /** Um botão por cima da janela cobriria um pedaço da tela do celular, e o clique ali seria dele. */
@@ -559,7 +557,7 @@ test("enviar mensagem: só depois do clique da pessoa, na janela que mostra o ap
   await heading.waitFor();
   await sleep(300);
   const before = (await received(phone)).length;
-  await yes.click();
+  await confirm(yes);
   await status(page, "o celular tocou em “Enviar”");
   assert.equal(await question.count(), 0);
   const sent = (await only(before + 1)).at(-1);
@@ -572,7 +570,7 @@ test("enviar mensagem: só depois do clique da pessoa, na janela que mostra o ap
   await page.mouse.click(...at(0.8, 0.8));
   await heading.waitFor();
   await phone.evaluate(() => { window.phone.asks = { ...window.phone.asks, text: "Outro texto" }; window.phone.ticket++; });
-  await yes.click();
+  await confirm(yes);
   await question.getByText("Outro texto").waitFor();
   await page.waitForFunction(button => !button.disabled, await yes.elementHandle());
   await page.keyboard.press("Enter");
@@ -596,7 +594,7 @@ test("enviar mensagem: só depois do clique da pessoa, na janela que mostra o ap
     await start({ asks });
     await page.mouse.click(...at(0.8, 0.8));
     await question.getByRole("heading", { name }).waitFor();
-    await question.getByRole("button", { name: button, exact: true }).click();
+    await confirm(question.getByRole("button", { name: button, exact: true }));
     await question.waitFor({ state: "detached" });
     await only(2);
   }

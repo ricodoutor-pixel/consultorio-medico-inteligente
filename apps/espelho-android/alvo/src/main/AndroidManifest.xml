@@ -14,6 +14,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- O mesmo aplicativo, num celular lento: a tela leva alguns segundos para aparecer. -->
+        <activity-alias
+            android:name=".SlowActivity"
+            android:exported="true"
+            android:label="Alvo lento"
+            android:targetActivity=".TargetActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
         <receiver android:name=".PlaceReceiver" android:exported="true" tools:ignore="ExportedReceiver" />
     </application>
 </manifest>

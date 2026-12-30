@@ -172,6 +172,7 @@ module.exports = {
         BREVO_DAILY_LIMIT: '300',
         BREVO_CADENCE_MS: '60000',
         BREVO_OUTREACH_HOURS: '24x7',
+        BREVO_UNIVERSAL_INVITE_MODE: 'false',
         BREVO_PRIORITIZE_CRM_LIST: 'true',
         BREVO_ALLOW_CRM_PROSPECTING: 'true'
       }

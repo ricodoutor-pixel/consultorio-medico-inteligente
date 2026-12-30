@@ -1,3 +1,4 @@
+import { checkoutOrientationTriage } from "../_shared/orientation-triage.ts";
 import { decidePixReuse, fetchMpPayment, pixExpirationIso, PIX_MAX_REUSE_AGE_MS } from "../_shared/pix-reuse.ts";
 import { checkoutClinicBooking } from "../_shared/clinic-booking.ts";
 import { recordWhatsAppOptins } from "../_shared/checkout-recovery.ts";
@@ -484,8 +485,13 @@ Deno.serve(async (req) => {
       };
     }
 
-    // Pagamento primeiro: pedido persistido antes da chamada MP; triagem após webhook.
+    // Triagem grátis recebida somente ao criar o pedido; sala ainda exige confirmação real.
     const isOrientacaoOrder = type === "sku" && isOrientacaoSku(sku);
+    let orientationTriage: Record<string, string> = {};
+    if (isOrientacaoOrder) {
+      try { orientationTriage = checkoutOrientationTriage(triage); }
+      catch (error) { return json({ error: (error as Error).message }, 400, req); }
+    }
     // Autorização marcada pelo próprio paciente no pagamento: ajuda se o Pix não concluir e lembretes da consulta.
     if (requestBody.whatsapp_optin === true && (isOrientacaoOrder || typeof appointmentId === "string")) {
       try {
@@ -516,6 +522,12 @@ Deno.serve(async (req) => {
         }
       }
       if (reusable && pendingOrder?.qr_code) {
+        if (Object.keys(orientationTriage).length) {
+          const { data: saved, error: saveError } = await supabase.from("orientacao_tecnica_orders")
+            .update({ triagem: orientationTriage, ai_analysis: JSON.stringify(orientationTriage), triage_completed_at: new Date().toISOString() })
+            .eq("id", pendingOrder.id).eq("user_id", userId).eq("status", "pending").select("id");
+          if (saveError || !saved?.length) return json({ error: "triage_save_failed" }, 409, req);
+        }
         console.info("[mp-checkout] pix_reused", { payment_id: pendingOrder.mp_payment_id });
         return json({
           success: true, reused: true, payment_method: "pix",
@@ -555,7 +567,8 @@ Deno.serve(async (req) => {
         status: "pending",
         currency: "BRL",
         topic: "Orientação Técnica",
-        triagem: {},
+        triagem: orientationTriage,
+        ...(Object.keys(orientationTriage).length ? { ai_analysis: JSON.stringify(orientationTriage), triage_completed_at: nowIso } : {}),
         attribution,
         flow_status: "aguardando_pagamento",
         created_at: nowIso,

@@ -23,7 +23,7 @@ import {
   isOwnAutomatedText,
   patientRoutingReply,
 } from '../supabase/functions/_shared/brisa-response-policy.mjs';
-import { T } from '../supabase/functions/_shared/brisa-templates.mjs';
+import { T, doctorWelcome } from '../supabase/functions/_shared/brisa-templates.mjs';
 import {
   hasConfirmedCrm,
   isCompanyOrNonDoctorContact,
@@ -2439,6 +2439,8 @@ async function loop() {
 
               // Detecta se houve envio de convite frio no histórico deste contato (para jamais oferecer OT de paciente)
               let hasColdOutreachInHistory = Boolean(findInvitedDoctor(canonical));
+              let hasShortTelemedQuestionInHistory = false;
+              let alreadySentFullDoctorInvite = false;
 
               // 🛡️ DETECÇÃO DE INTERVENÇÃO HUMANA / ASSUMIU HUMANO:
               // Toda mensagem enviada manualmente pela equipe (fromMe sem ser automação/convite/relatório)
@@ -2448,6 +2450,13 @@ async function loop() {
                   const text = (msg.message?.conversation || msg.message?.extendedTextMessage?.text || '').trim();
                   if (!text) continue;
 
+                  if (/voc[eê]\s+j[aá]\s+atende\s+(?:por|via)\s+telemedicina/i.test(text)) {
+                    hasColdOutreachInHistory = true;
+                    hasShortTelemedQuestionInHistory = true;
+                  }
+                  if (/cadastro-profissional/i.test(text)) {
+                    alreadySentFullDoctorInvite = true;
+                  }
                   if (/marketing médico|cadastro-profissional|consultório virtual com vídeo|prescritores?\s+s[oó]cios?|convite/i.test(text)) {
                     hasColdOutreachInHistory = true;
                   }
@@ -2808,10 +2817,32 @@ async function loop() {
                 addMessageToMemory(recipient, 'user', combinedText, audience.role);
                 if (canonical !== recipient) addMessageToMemory(canonical, 'user', combinedText, audience.role);
 
-                let reply = await askBrisaGemini(combinedText, audience.name || cleanSenderName, audience, recipient, {
-                  hasPendingPaymentContext,
-                  isColdContact,
-                });
+                // 🎯 FUNIL EM 2 PASSOS (29/12/2026): após a pergunta curta "você já atende por telemedicina?",
+                // silencia respostas longas com cara de robô/secretária de consultório; quando um humano responder,
+                // envia 1 única vez o convite completo oficial com link (/cadastro-profissional).
+                let reply = '';
+                if (hasShortTelemedQuestionInHistory && !alreadySentFullDoctorInvite) {
+                  const normReply = combinedText.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                  const looksLikeClinicBot =
+                    combinedText.length > 260 &&
+                    /\b(horario|endereco|convenio|agendamento|consultorio|secretaria|clinica|digite|opcao|bem[- ]?vindo|central)\b/.test(normReply);
+                  if (looksLikeClinicBot) {
+                    log(`🤖 [ROBÔ CONSULTÓRIO SILENCIADO] Resposta automática longa detectada de ${canonical} após pergunta de telemedicina. Nenhum convite enviado.`);
+                    continue;
+                  }
+                  const intro = /\b(sim|ja atendo|atendo sim|atendo)\b/.test(normReply) && !/\bnao\b/.test(normReply)
+                    ? 'Que ótimo! '
+                    : /\b(nao|ainda nao|nunca)\b/.test(normReply)
+                      ? 'Entendi! '
+                      : '';
+                  reply = `${intro}${doctorWelcome('')}`;
+                  log(`📩 [FUNIL 2 PASSOS] Resposta humana detectada para ${canonical} — enviando convite completo com link.`);
+                } else {
+                  reply = await askBrisaGemini(combinedText, audience.name || cleanSenderName, audience, recipient, {
+                    hasPendingPaymentContext,
+                    isColdContact,
+                  });
+                }
                 if (!reply) {
                   log(`ℹ️ Nenhuma resposta gerada para ${canonical}.`);
                   continue;

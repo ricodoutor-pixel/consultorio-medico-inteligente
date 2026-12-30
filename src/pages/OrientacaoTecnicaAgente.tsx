@@ -1,3 +1,4 @@
+import { readLocalTriage, saveLocalTriage, localTriagePhase } from "@/lib/orientation-local-triage";
 import { OrientationRating } from "@/components/OrientationRating";
 import { canGenerateOrientationReport, shouldFollowOrientationMessages } from "../../supabase/functions/_shared/orientation-completion";
 import BrisaPhoto from "@/assets/brisa-enfermeira.webp";
@@ -14,7 +15,7 @@ import { PaymentConfirmedNotice } from "@/components/payments/PaymentConfirmedNo
 import { orientationPaymentConfirmed } from "@/lib/payment-confirmation";
 import { trackPurchaseOnce } from "@/lib/analytics";
 // 🌿 Orientação Técnica com a Enfª Brisa, assistente virtual (supervisão técnica: Dra. Suelen Naves Rodrigues)
-// Pagamento R$30 → confirmação do webhook → triagem persistida → sala protegida.
+// Triagem grátis local → pedido com respostas → pagamento R$30 → sala protegida.
 // Nunca liberamos a sala por botão "Já paguei" nem por retorno do checkout.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useNavigate, useSearchParams, useParams, Link } from "react-router-dom";
@@ -39,7 +40,6 @@ import {
 } from "lucide-react";
 
 const REF_STORAGE_KEY = "pyr_ot_external_reference";
-const TRIAGE_STORAGE_KEY = "pyr_ot_triage";
 const ATTACH_BUCKET = "ot-attachments";
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
@@ -164,8 +164,12 @@ export default function OrientacaoTecnicaAgente() {
   }, []);
 
   const [phase, setPhase] = useState<Phase>("loading");
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [step, setStep] = useState(() => {
+    const missing = invalidTriageFields(readLocalTriage());
+    const index = QUESTIONS.findIndex(item => missing.includes(item.id) || (item.id === "queixa" && missing.includes("tempo")));
+    return index < 0 ? QUESTIONS.length - 1 : index;
+  });
+  const [answers, setAnswers] = useState<Record<string, string>>(readLocalTriage);
   const [draft, setDraft] = useState("");
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
@@ -261,7 +265,6 @@ export default function OrientacaoTecnicaAgente() {
 
   useEffect(() => {
     localStorage.removeItem(REF_STORAGE_KEY);
-    sessionStorage.removeItem(TRIAGE_STORAGE_KEY);
   }, []);
 
   // ── Sessão do usuário ──────────────────────────────────────────────────
@@ -335,9 +338,9 @@ export default function OrientacaoTecnicaAgente() {
     if (d.order) {
       orderRefRef.current = d.order.external_reference;
       setOrderRef(d.order.external_reference);
-      if (d.order.triagem) {
-        setAnswers(d.order.triagem);
-        const t = d.order.triagem;
+      if (st === "triage" || (d.order.triagem && Object.keys(d.order.triagem).length)) {
+        const t = d.order.triagem || {};
+        setAnswers(t);
         const missing = QUESTIONS.findIndex((item) =>
           item.optional ? false
             : item.id === "queixa" ? !(t.queixa?.trim() && t.tempo?.trim())
@@ -355,14 +358,14 @@ export default function OrientacaoTecnicaAgente() {
     if (LIVE_STATES.includes(st) || st === "expired" || st === "completed") setPhase("room");
     else if (st === "triage") setPhase(hasEmergency(d.order?.triagem || {}) ? "emergency" : "triage");
     else if (st === "awaiting_payment") setPhase("awaiting");
-    else setPhase("intro");
+    else setPhase(localTriagePhase(readLocalTriage()));
     return st;
   }, [callFn, applyStatus]);
 
   useEffect(() => {
     if (authed === null) return;
-    // Link de pagamento (/pagar/orientacao-tecnica) abre direto na tela de pagamento.
-    const firstPhase: Phase = searchParams.get("etapa") === "pagamento" ? "checkout" : "intro";
+    // Mesmo links de pagamento exigem a triagem grátis antes de criar um novo pedido.
+    const firstPhase: Phase = localTriagePhase(readLocalTriage());
     if (!authed) { setPhase(firstPhase); return; }
     // Conta criada agora no checkout expresso: o próprio formulário segue para o Pix.
     if (expressStartingRef.current) return;
@@ -513,19 +516,20 @@ export default function OrientacaoTecnicaAgente() {
 
   const saveAnswer = async (value: string) => {
     if (savingAnswer) return;
-    if (!orderRef) {
-      // Sem pedido pago vinculado, a resposta não tem onde ser gravada: explica em vez de falhar em silêncio.
-      toast({
-        title: "Pagamento ainda não vinculado",
-        description: "Conclua o pagamento de R$ 30 para gravarmos suas respostas e liberarmos a orientação.",
-        variant: "destructive",
-      });
-      setPhase("checkout");
-      return;
-    }
     const fields = invalidTriageFields({ [q.id]: value }, false);
     if (fields.length) {
       toast({ title: "Revise sua resposta", description: "Escreva pelo menos 3 caracteres para a queixa.", variant: "destructive" });
+      return;
+    }
+    if (!orientationPaymentConfirmed(otState)) {
+      const next = { ...answers, [q.id]: value };
+      try { saveLocalTriage(next); }
+      catch { toast({ title: "Não foi possível guardar a triagem neste navegador", variant: "destructive" }); return; }
+      setAnswers(next);
+      setDraft("");
+      if (hasEmergency(next)) setPhase("emergency");
+      else if (step < QUESTIONS.length - 1) setStep(step + 1);
+      else setPhase(localTriagePhase(next));
       return;
     }
     setSavingAnswer(true);
@@ -571,9 +575,14 @@ export default function OrientacaoTecnicaAgente() {
       toast({ title: "Selecione o tempo", description: "Escolha há quanto tempo você sente isso.", variant: "destructive" });
       return;
     }
-    if (!orderRef) {
-      toast({ title: "Pagamento ainda não vinculado", description: "Conclua o pagamento de R$ 30 para gravarmos suas respostas.", variant: "destructive" });
-      setPhase("checkout");
+    if (!orientationPaymentConfirmed(otState)) {
+      const next = { ...answers, queixa, tempo };
+      try { saveLocalTriage(next); }
+      catch { toast({ title: "Não foi possível guardar a triagem neste navegador", variant: "destructive" }); return; }
+      setAnswers(next);
+      setDraft("");
+      setComboTempo("");
+      setStep(step + 1);
       return;
     }
     setSavingAnswer(true);
@@ -592,6 +601,10 @@ export default function OrientacaoTecnicaAgente() {
 
   // Pergunta opcional (expectativa): pular sem gravar.
   const skipOptional = async () => {
+    if (!orientationPaymentConfirmed(otState)) {
+      setPhase(localTriagePhase(answers));
+      return;
+    }
     if (step < QUESTIONS.length - 1) { setStep(step + 1); return; }
     try {
       const st = await fetchStatus();
@@ -618,6 +631,8 @@ export default function OrientacaoTecnicaAgente() {
   };
 
   const generateCheckout = async (method: "pix" | "card") => {
+    if (hasEmergency(answers)) { setPhase("emergency"); return; }
+    if (invalidTriageFields(answers).length) { startTriage(); return; }
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
       // Sem conta: o checkout expresso aparece nesta mesma tela, sem ir para entrar ou cadastrar.
@@ -629,7 +644,7 @@ export default function OrientacaoTecnicaAgente() {
     try {
       const requestedSku = searchParams.get("sku") || "orientacao_tecnica";
       const { data, error } = await supabase.functions.invoke("mp-checkout", { body: {
-        sku: requestedSku, payment_method: method, whatsapp_optin: whatsappOptin,
+        sku: requestedSku, payment_method: method, whatsapp_optin: whatsappOptin, triage: answers,
         attribution: readAttribution(window.location.search),
         ...(readAttribution(window.location.search).indicacao ? { refCode: readAttribution(window.location.search).indicacao } : {}),
         returnUrl: `${window.location.origin}/orientacao-tecnica?paid=1`,
@@ -1045,13 +1060,13 @@ export default function OrientacaoTecnicaAgente() {
                   </div>
 
                   <p className="text-xs text-muted-foreground">
-                    Como funciona: <strong className="text-foreground">1.</strong> pagamento seguro de R$ 30 pelo Mercado Pago →{" "}
-                    <strong className="text-foreground">2.</strong> triagem com a Enfª Brisa (5 perguntas), após confirmação →{" "}
-                    <strong className="text-foreground">3.</strong> sala com a Enfª Brisa, após concluir a triagem.
+                    Como funciona: <strong className="text-foreground">1.</strong> triagem com a Enfª Brisa (5 perguntas, grátis) →{" "}
+                    <strong className="text-foreground">2.</strong> pagamento seguro de R$ 30 pelo Mercado Pago →{" "}
+                    <strong className="text-foreground">3.</strong> sala com a Enfª Brisa, após confirmação do pagamento.
                   </p>
 
-                  <Button onClick={() => setPhase("checkout")} className="w-full h-14 rounded-2xl font-black text-base">
-                    Continuar para pagamento <ChevronRight size={18} className="ml-1" />
+                  <Button onClick={startTriage} className="w-full h-14 rounded-2xl font-black text-base">
+                    Começar triagem grátis <ChevronRight size={18} className="ml-1" />
                   </Button>
                   {authed === false && (
                     <p className="text-[11px] text-muted-foreground text-center">
@@ -1074,7 +1089,7 @@ export default function OrientacaoTecnicaAgente() {
               <AlertTriangle className="text-destructive" size={40} />
               <h2 className="text-2xl font-bold text-destructive">Você não está sozinho(a) — procure ajuda agora</h2>
               <p>Pelo que você relatou, o mais seguro é atendimento presencial imediato: ligue <strong>SAMU 192</strong> ou vá ao pronto-socorro mais próximo. Se estiver passando por uma crise emocional, o <strong>CVV 188</strong> atende 24h, de graça.</p>
-              <p className="text-sm text-muted-foreground">Seu pagamento continua válido e guardado — quando estiver em segurança, você pode voltar e corrigir sua resposta sem pagar de novo.</p>
+              {orientationPaymentConfirmed(otState) && <p className="text-sm text-muted-foreground">Seu pagamento continua válido e guardado — quando estiver em segurança, você pode voltar e corrigir sua resposta sem pagar de novo.</p>}
               <Button variant="outline" onClick={() => { setStep(0); setPhase("triage"); }}>Voltar e corrigir minha resposta</Button>
             </div>
           )}
@@ -1296,7 +1311,7 @@ export default function OrientacaoTecnicaAgente() {
                     )}
 
                     <p className="text-[11px] text-muted-foreground mt-4 flex items-center gap-1 justify-center">
-                      <ShieldCheck size={12} className="text-primary" /> Pix ou cartão. A triagem abre após a confirmação do pagamento.
+                      <ShieldCheck size={12} className="text-primary" /> Pix ou cartão. A sala abre após a confirmação do pagamento.
                     </p>
                   </CardContent>
                 </Card>
@@ -1322,7 +1337,7 @@ export default function OrientacaoTecnicaAgente() {
                     </p>
 
                     <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                      Abra o aplicativo do seu banco, escolha <strong>Pix &gt; Ler QR Code</strong> ou use a opção <strong>Pix Copia e Cola</strong>. Não é necessário sair desta página: a triagem abre automaticamente após a confirmação!
+                      Abra o aplicativo do seu banco, escolha <strong>Pix &gt; Ler QR Code</strong> ou use a opção <strong>Pix Copia e Cola</strong>. Não é necessário sair desta página: a sala abre automaticamente após a confirmação!
                     </p>
 
                     {/* Imagem QR Code */}
@@ -1388,7 +1403,7 @@ export default function OrientacaoTecnicaAgente() {
                     <Loader2 className="animate-spin text-primary mx-auto" size={32} />
                     <h2 className="font-display font-black text-foreground text-lg">Aguardando a confirmação do pagamento</h2>
                     <p className="text-sm text-muted-foreground">
-                      Assim que o Mercado Pago confirmar, sua triagem com a Enfª Brisa é liberada aqui
+                      Assim que o Mercado Pago confirmar, sua sala com a Enfª Brisa é liberada aqui
                       automaticamente. Pix costuma levar poucos segundos. Pode manter esta página aberta.
                     </p>
                     {authed === false && (

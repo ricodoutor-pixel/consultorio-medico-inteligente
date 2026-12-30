@@ -38,3 +38,13 @@ export function invalidTriageFields(triage: Record<string, unknown>, complete = 
 export function canEnterOrientation(order: { status?: string; flow_status?: string }, triage: Record<string, unknown>) {
   return ["approved", "completed", "dispatched"].includes(order.status ?? "") && invalidTriageFields(triage).length === 0 && !hasEmergency(triage);
 }
+
+/** Optional for legacy checkout callers; supplied pre-payment triage must be complete and safe. */
+export function checkoutOrientationTriage(value: unknown): Record<string, string> {
+  if (value === undefined) return {};
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("triage_invalid");
+  const source = value as Record<string, unknown>;
+  if (hasEmergency(source)) throw new Error("triage_emergency");
+  if (invalidTriageFields(source).length) throw new Error("triage_invalid");
+  return Object.fromEntries(TRIAGE_KEYS.filter(key => typeof source[key] === "string").map(key => [key, source[key] as string]));
+}

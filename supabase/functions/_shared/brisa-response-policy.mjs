@@ -116,6 +116,14 @@ const AUTO_REPLY_AND_URA_PATTERNS = [
   /\bpara agendamentos?,? (envie|mande|digite|clique|acesse|ligue)\b/,
   /\busa um servico seguro da meta\b/,
   /\beste canal e exclusivo\b/,
+  // Auditoria 29/12/2026: robôs/secretárias automáticas de consultórios médicos
+  /\bestamos em atendimento\b/,
+  /\bretornamos em horario comercial\b/,
+  /\bde segunda a sexta\b.*\b\d{1,2}\s*[h:]/,
+  /\bconsultorio d[oa] dra?\.?\b/,
+  /\bpara marcar (sua )?consulta\b/,
+  /\bnao atendemos (por |via )?(whatsapp|mensagem)\b/,
+  /\bfale com (a )?nossa (secretaria|recepcao|central)\b/,
 ];
 
 /** Pausa mínima entre respostas automáticas ao mesmo contato (anti-laço entre robôs). */
@@ -476,6 +484,7 @@ export function isOptOutReply(text = '') {
 export function isOwnAutomatedText(text = '') {
   const raw = String(text || '');
   return /responda\s+\*?SAIR/i.test(raw) ||
+    /voc[eê]\s+j[aá]\s+atende\s+(?:por|via)\s+telemedicina/i.test(raw) ||
     /Enf[ªa]\.?\s+Brisa/i.test(raw) ||
     /assistente virtual/i.test(raw) ||
     /Equipe T[eé]cnica e M[eé]dica\s+[—-]\s+Planta y Ra[ií]z/i.test(raw) ||

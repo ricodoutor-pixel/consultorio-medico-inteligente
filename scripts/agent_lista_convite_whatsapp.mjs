@@ -131,21 +131,53 @@ async function sendText(number, text) {
   if (!res.ok) throw new Error(`Evolution HTTP ${res.status}`);
 }
 
+async function alreadyProcessedKeys(cfg, excludeLeadId) {
+  const keys = new Set();
+  const rows = await db(
+    cfg,
+    `leads?select=id,whatsapp,metadata&source=eq.${encodeURIComponent(LIST_SOURCE)}&limit=5000`,
+  );
+  for (const r of rows || []) {
+    if (r.id === excludeLeadId) continue;
+    const status = String(r.metadata?.convite_whatsapp || '');
+    if (status && !PENDING.includes(status)) {
+      const k = phoneKey(r.whatsapp);
+      if (k) keys.add(k);
+    }
+  }
+  return keys;
+}
+
+const SHORT_QUESTION_TEXT =
+  'Olá! Desculpa o incômodo, mas você já atende por telemedicina? Sim ou não?\nSe não quiser receber, responda SAIR.';
+
+function resolveMessageText(lead) {
+  if (process.env.LISTA_CONVITE_SHORT_QUESTION === 'true') return SHORT_QUESTION_TEXT;
+  const custom = String(lead?.metadata?.mensagem_custom || '').trim();
+  if (!custom) return INVITE_TEXT;
+  return /\bSAIR\b/i.test(custom) ? custom : `${custom}\nSe não quiser receber, responda SAIR.`;
+}
+
 /** Um passo: devolve 'enviado' (espera 15 min), 'pulado' (tenta o próximo já), 'espera' ou 'fim'. */
 async function step(cfg) {
   if (fs.existsSync(PAUSE_FILE)) return 'espera';
   if (!isInviteWindow()) return 'espera';
-  const leads = await db(cfg, `leads?select=id,whatsapp,metadata&source=eq.${encodeURIComponent(LIST_SOURCE)}&order=created_at.asc,id.asc&limit=500`);
+  const leads = await db(
+    cfg,
+    `leads?select=id,name,whatsapp,metadata&source=eq.${encodeURIComponent(LIST_SOURCE)}&metadata->>convite_whatsapp=in.(aguardando_confirmacao,pendente)&order=created_at.asc,id.asc&limit=500`,
+  );
   const lead = (leads || []).find((l) => PENDING.includes(String(l.metadata?.convite_whatsapp || '')));
   if (!lead) return 'fim';
   const number = String(lead.whatsapp || '').replace(/\D/g, '');
-  const blocked = await blockedKeys(cfg);
+  const [blocked, processed] = await Promise.all([blockedKeys(cfg), alreadyProcessedKeys(cfg, lead.id)]);
   if (!phoneKey(number)) { await markLead(cfg, lead, 'numero_invalido'); return 'pulado'; }
   if (blocked.has(phoneKey(number))) { await markLead(cfg, lead, 'bloqueado_saida'); log(`⛔ ${mask(number)} pediu para sair — não enviado`); return 'pulado'; }
+  if (processed.has(phoneKey(number))) { await markLead(cfg, lead, 'duplicado_ja_enviado'); log(`↷ ${mask(number)} já processado antes — não repetido`); return 'pulado'; }
   const jid = await whatsappJid(number);
   if (!jid) { await markLead(cfg, lead, 'sem_whatsapp'); log(`↷ ${mask(number)} não tem WhatsApp`); return 'pulado'; }
-  const guard = preSendGuard(normalizeJid(jid).normalizedJid || jid, INVITE_TEXT, {
-    isOutreach: true, outreachHours: OUTREACH_HOURS, contact: { phone: number }, crmConfirmed: false,
+  const textToSend = resolveMessageText(lead);
+  const guard = preSendGuard(normalizeJid(jid).normalizedJid || jid, textToSend, {
+    isOutreach: true, outreachHours: OUTREACH_HOURS, contact: { name: lead.name || '', phone: number }, crmConfirmed: false,
   });
   if (!guard.canSend) {
     log(`🛡️ ${mask(number)} barrado: ${guard.reason}`);
@@ -153,7 +185,7 @@ async function step(cfg) {
     await markLead(cfg, lead, 'barrado', { motivo: guard.reason });
     return 'pulado';
   }
-  await sendText(number, INVITE_TEXT);
+  await sendText(number, textToSend);
   await markLead(cfg, lead, 'enviado');
   log(`✅ convite enviado para ${mask(number)}`);
   return 'enviado';

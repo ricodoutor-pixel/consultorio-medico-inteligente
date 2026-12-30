@@ -5,8 +5,6 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Leaf, Users, Star, ArrowRight, TrendingUp, UserPlus, Download, Quote, Network } from "lucide-react";
 import { motion } from "framer-motion";
-import { lazy, Suspense } from "react";
-const CannabisMarketChart = lazy(() => import("@/components/CannabisMarketChart"));
 import { Link, useLocation } from "react-router-dom";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { LocalMapSection } from "@/components/LocalMapSection";
@@ -27,7 +25,6 @@ import { ProtocolCalculator } from "@/components/ProtocolCalculator";
 import { EbookGate } from "@/components/EbookGate";
 import DrEdilsonPhoto from "@/assets/dr-edilson-bezerra.jpg";
 import { EdilsonOnNotice } from "@/components/EdilsonOnNotice";
-import { RecoverableRender } from "@/lib/runtime-recovery";
 import { DoctorsOnlineWidget } from "@/components/DoctorsOnlineWidget";
 import { HomeFAQ } from "@/components/HomeFAQ";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -576,13 +573,6 @@ const Index = () => {
 
       {/* Instalação do App PWA - Dr. Verdinho na tela inicial */}
       <PWAInstallSection />
-
-      {/* Mercado Cannabis Medicinal - Projeção Interativa */}
-      <RecoverableRender sourceRef="home-cannabis-market-chart">
-        <Suspense fallback={<div className="py-20 text-center text-muted-foreground text-sm">Carregando dados do mercado...</div>}>
-          <CannabisMarketChart />
-        </Suspense>
-      </RecoverableRender>
 
       <LocalMapSection />
 

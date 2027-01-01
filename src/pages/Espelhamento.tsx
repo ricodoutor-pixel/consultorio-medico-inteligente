@@ -50,7 +50,7 @@ const END_TEXT: Record<string, string> = {
   time_limit: "A transmissão chegou ao limite de tempo: 60 minutos, ou 10 horas no modo noite.",
   replaced: "O espelhamento desta conta foi aberto em outra janela.",
   signed_out: "A conta foi desconectada.",
-  not_allowed: "O espelhamento é para médicos e administradores. Esta conta não tem acesso.",
+  not_allowed: "O espelhamento é para médicos, clínicas parceiras e administradores. Esta conta não tem acesso.",
   sign_in_required: "Entre de novo na sua conta para abrir o espelhamento.",
   too_many_sessions: "Foram gerados muitos QR Codes em pouco tempo. Tente de novo em uma hora.",
   unavailable: "O espelhamento ainda não foi ativado no servidor.",
@@ -323,6 +323,36 @@ function PhonePage() {
       {notInstalled ? open : install}
     </div>
   </section>;
+}
+
+/**
+ * Versão embutida do espelhamento (com botão "Localização" e painel da Enfª Brisa com voz),
+ * reutilizada no painel das clínicas parceiras (/clinica/painel).
+ */
+export function EspelhamentoEmbedded() {
+  const account = useAccount();
+  const [locating, setLocating] = useState(false);
+  if (!account.user) return null;
+  return <div className="space-y-5">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 className="text-xl font-bold text-foreground">Espelhamento do celular</h2>
+        <p className="text-sm text-muted-foreground">Conecte o celular Android da clínica pelo QR Code para espelhar a tela, usar a assistente por voz e acompanhar a localização.</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="outline" aria-expanded={locating} onClick={() => setLocating(value => !value)}>
+          <MapPin className="mr-2 h-4 w-4" />Localização
+        </Button>
+        <Button variant="outline" asChild>
+          <Link to="/espelhamento">Abrir em tela dedicada</Link>
+        </Button>
+      </div>
+    </div>
+    {locating && <Suspense fallback={<p role="status" className="text-sm">Abrindo o mapa…</p>}>
+      <PhoneLocate key={account.user.id} close={() => setLocating(false)} />
+    </Suspense>}
+    <HostPage userId={account.user.id} isAdmin={account.isAdmin} signingOut={account.signingOut} />
+  </div>;
 }
 
 // O QR Code leva só um código de uso único: nenhuma credencial da conta e nenhum dado pessoal.

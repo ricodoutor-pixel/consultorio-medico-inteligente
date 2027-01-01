@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CarFront, ChevronLeft, ChevronRight, Clock, ExternalLink, HeartPulse, Lock, LockOpen, MapPinCheck, Sparkles, Stethoscope, Users } from "lucide-react";
+import { CarFront, ChevronLeft, ChevronRight, Clock, ExternalLink, HeartPulse, Lock, LockOpen, MapPinCheck, Smartphone, Sparkles, Stethoscope, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Navbar } from "@/components/Navbar";
@@ -29,7 +29,13 @@ import { addDays, mondayOf, todaySP } from "@/lib/clinic-report";
 import { resolveClinicAgentName } from "@/lib/clinic-agent-name";
 import { formatKm, formatMinutes } from "@/lib/clinic-route";
 import { formatBRL } from "@/lib/pricing";
+import { lazyWithRecovery } from "@/lib/runtime-recovery";
 import { cn } from "@/lib/utils";
+
+const EspelhamentoEmbedded = lazyWithRecovery(
+  () => import("@/pages/Espelhamento").then((m) => ({ default: m.EspelhamentoEmbedded })),
+  { sourceRef: "/clinica/painel#espelhamento" },
+);
 
 const db = supabase as any;
 const TZ = "America/Sao_Paulo";
@@ -245,6 +251,7 @@ function Dashboard({ clinic, userEmail }: { clinic: Clinic; userEmail?: string |
           <TabsTrigger value="numeros">Números</TabsTrigger>
           <TabsTrigger value="financeiro">Financeiro</TabsTrigger>
           <TabsTrigger value="assistente">WhatsApp</TabsTrigger>
+          <TabsTrigger value="espelhamento" className="gap-1.5"><Smartphone size={14} /> Espelhamento</TabsTrigger>
         </TabsList>
 
         <TabsContent value="hoje">
@@ -296,6 +303,11 @@ function Dashboard({ clinic, userEmail }: { clinic: Clinic; userEmail?: string |
         <TabsContent value="numeros"><ClinicInsightsPanel clinicId={clinic.id} /></TabsContent>
         <TabsContent value="financeiro" className="space-y-6"><ClinicWithdrawPanel clinicId={clinic.id} /><ClinicFinance clinicId={clinic.id} clinicSlug={clinic.slug} /></TabsContent>
         <TabsContent value="assistente"><ClinicAgentPanel clinicId={clinic.id} /></TabsContent>
+        <TabsContent value="espelhamento">
+          <Suspense fallback={<p role="status" className="py-8 text-sm text-muted-foreground">Carregando espelhamento…</p>}>
+            <EspelhamentoEmbedded />
+          </Suspense>
+        </TabsContent>
       </Tabs>
       <ClinicBrisa clinicId={clinic.id} clinicName={clinic.name} agentName={agentQ.data?.agent_name} />
     </>

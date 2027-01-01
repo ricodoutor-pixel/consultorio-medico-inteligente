@@ -525,6 +525,48 @@ export function buildUniversalPlatformInviteEmail(contact = {}) {
   return { allowed: true, crmConfirmed, salutation, subject, htmlContent, textContent };
 }
 
+/**
+ * Filtro adicional para leads frios da Lista #6 da Brevo (sem CRM confirmado):
+ * exige nome plausível de pessoa física (pelo menos 2 palavras alfabéticas) e descarta
+ * marcas de 1 palavra (ex.: "Bloomy"), siglas/nomes curtos de clínicas (ex.: "PRO URO")
+ * e razões sociais disfarçadas. Contatos com CRM confirmado passam normalmente.
+ */
+export function isPlausibleIndividualPersonName(doc = {}) {
+  const crmConfirmed = Boolean(doc.crmConfirmed) || hasConfirmedCrm(
+    doc.crm || '',
+    doc.uf || doc.state || doc.crm_state || '',
+    doc.council_type || doc.councilType || '',
+  );
+  if (crmConfirmed) return { ok: true, reason: 'confirmed_crm' };
+
+  const clean = stripDoctorHonorific(String(doc.name || '')).replace(/\s+/g, ' ').trim();
+  if (!clean) return { ok: false, reason: 'empty_name_unconfirmed_crm' };
+
+  const tokens = clean.split(' ').filter(Boolean);
+  const alphaTokens = tokens.filter((t) => /^[A-Za-zÀ-ÖØ-öø-ÿ]{2,}$/.test(t));
+  if (alphaTokens.length < 2) {
+    return { ok: false, reason: `single_word_or_brand:${clean.slice(0, 32)}` };
+  }
+  // Nomes curtíssimos estilo "PRO URO", "VR MED", "JM LAB"
+  const meaningfulTokens = alphaTokens.filter((t) => !/^(da|de|do|das|dos|e)$/i.test(t));
+  if (meaningfulTokens.length < 2) {
+    return { ok: false, reason: `insufficient_person_tokens:${clean.slice(0, 32)}` };
+  }
+  const allShort = meaningfulTokens.every((t) => t.length <= 3);
+  if (allShort) {
+    return { ok: false, reason: `short_acronym_name:${clean.slice(0, 32)}` };
+  }
+  // Prefixos típicos de clínicas/marcas (ex.: "PRO URO", "BIO VIDA", "MED MAIS")
+  if (/^(pro|bio|med|max|top|vip|uni|neo|plus|life|well|care|corp|tech|lab|farma|pharma)\b/i.test(clean)) {
+    return { ok: false, reason: `brand_prefix_name:${clean.slice(0, 32)}` };
+  }
+  // Sufixos empresariais/nacionais (ex.: "JOHN DEERE BRASIL", "X DO BRASIL")
+  if (/\bbrasil\b$/i.test(clean)) {
+    return { ok: false, reason: `corporate_brasil_suffix:${clean.slice(0, 32)}` };
+  }
+  return { ok: true, reason: 'ok' };
+}
+
 // ─── Envio Exclusivo via Brevo API Verificada (300/dia) ───
 async function sendTransactionalEmail(toEmail, toName, subject, htmlContent, textContent, now = new Date()) {
   refreshDailyQuotaIfNeeded(now);
@@ -794,6 +836,16 @@ export async function runMultiPipelineBatch(maxPerRun = 1, options = {}) {
         log(`🚫 [BLOQUEIO PJ/NÃO-MÉDICO] Descartando "${doc.name || '(sem nome)'}" -> ${pjCheck.reason}`);
         entry.completed = true;
         entry.skippedReason = `pj_blocked:${pjCheck.reason}`;
+        state.pipelineProgress[email] = entry;
+        state.metrics.skippedPjOrNonDoctor = (state.metrics.skippedPjOrNonDoctor || 0) + 1;
+        saveState();
+        return 'skip';
+      }
+      const personCheck = isPlausibleIndividualPersonName(doc);
+      if (!personCheck.ok) {
+        log(`🚫 [BLOQUEIO MARCA/SIGLA] Descartando "${doc.name || '(sem nome)'}" -> ${personCheck.reason}`);
+        entry.completed = true;
+        entry.skippedReason = `pj_blocked:${personCheck.reason}`;
         state.pipelineProgress[email] = entry;
         state.metrics.skippedPjOrNonDoctor = (state.metrics.skippedPjOrNonDoctor || 0) + 1;
         saveState();

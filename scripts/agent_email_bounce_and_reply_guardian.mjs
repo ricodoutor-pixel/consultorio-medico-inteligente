@@ -31,7 +31,16 @@ const LOG_FILE = path.join(__dirname, 'email_bounce_guardian.log');
 const STATE_FILE = path.join(__dirname, 'email_bounce_guardian_state.json');
 
 const BREVO_KEY = process.env.BREVO_API_KEY || '';
+const BREVO_SEND_KEY = process.env.BREVO_SEND_API_KEY || '';
+const BREVO_CRM_KEY = process.env.BREVO_CRM_API_KEY || '';
 const BREVO_BASE = 'https://api.brevo.com/v3';
+
+function getDistinctBrevoKeys() {
+  return [...new Set([BREVO_SEND_KEY, BREVO_API_KEY_FALLBACK(), BREVO_CRM_KEY].filter(Boolean))];
+}
+function BREVO_API_KEY_FALLBACK() {
+  return BREVO_KEY;
+}
 
 function log(msg) {
   const line = `[${new Date().toISOString()}] [BOUNCE-GUARDIAN] ${msg}`;
@@ -85,37 +94,40 @@ async function syncPriorityRepliedDoctors() {
 }
 
 async function harvestBrevoBouncesAndClean() {
-  if (!BREVO_KEY) {
-    log('⚠️ BREVO_API_KEY não configurada; pulando varredura de eventos Brevo API.');
+  const keys = getDistinctBrevoKeys();
+  if (!keys.length) {
+    log('⚠️ Nenhuma chave Brevo configurada; pulando varredura de eventos Brevo API.');
     return 0;
   }
 
   let newlyBlacklisted = 0;
-  const eventTypes = ['hardBounces', 'blocked', 'invalid'];
+  const eventTypes = ['hardBounces', 'blocked', 'invalid', 'unsubscribed', 'spam'];
 
-  for (const evType of eventTypes) {
-    try {
-      const res = await fetch(`${BREVO_BASE}/smtp/statistics/events?event=${evType}&limit=100`, {
-        headers: {
-          'api-key': BREVO_KEY,
-          accept: 'application/json'
-        }
-      });
-      if (!res.ok) continue;
-      const data = await res.json().catch(() => ({}));
-      const events = Array.isArray(data.events) ? data.events : [];
+  for (const apiKey of keys) {
+    for (const evType of eventTypes) {
+      try {
+        const res = await fetch(`${BREVO_BASE}/smtp/statistics/events?event=${evType}&limit=100`, {
+          headers: {
+            'api-key': apiKey,
+            accept: 'application/json'
+          }
+        });
+        if (!res.ok) continue;
+        const data = await res.json().catch(() => ({}));
+        const events = Array.isArray(data.events) ? data.events : [];
 
-      for (const ev of events) {
-        const email = String(ev.email || '').trim().toLowerCase();
-        if (!email) continue;
-        const currentSet = loadBouncedBlacklist();
-        if (!currentSet.has(email)) {
-          addEmailToBouncedBlacklist(email, `brevo_${evType}: ${ev.reason || ''}`.slice(0, 100));
-          newlyBlacklisted++;
+        for (const ev of events) {
+          const email = String(ev.email || '').trim().toLowerCase();
+          if (!email) continue;
+          const currentSet = loadBouncedBlacklist();
+          if (!currentSet.has(email)) {
+            addEmailToBouncedBlacklist(email, `brevo_${evType}: ${ev.reason || ''}`.slice(0, 100));
+            newlyBlacklisted++;
+          }
         }
+      } catch (e) {
+        log(`⚠️ Erro ao consultar eventos ${evType} no Brevo: ${e.message}`);
       }
-    } catch (e) {
-      log(`⚠️ Erro ao consultar eventos ${evType} no Brevo: ${e.message}`);
     }
   }
 

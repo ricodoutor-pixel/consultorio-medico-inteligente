@@ -232,7 +232,9 @@ const PJ_LEGAL_ENTITY_NAME_PATTERNS = [
   /\b(advocacia|advogados?\s+associados|escritorio\s+de\s+advocacia)\b/i,
   /\b(agencia|marketing|publicidade|propaganda|midia|digital|estetica|salao\s+de\s+beleza|estetica\s+e\s+beleza|clinica\s+de\s+beleza|espaco\s+beleza|instituto\s+de\s+beleza|studio\s+de\s+beleza|salao|barbearia|academia|otica|optica)\b/i,
   /\b(associacao|cooperativa|sindicato|fundacao|igreja|escola|colegio|faculdade|universidade)\b/i,
-  /\b(supermercado|mercado|restaurante|padaria|loja|oficina|transportadora|logistica|distribuidora|industria|comercial)\b/i,
+  /\b(supermercado|mercado|restaurante|padaria|loja|oficina|transportadora|logistica|distribuidora|industria|industrial|comercial|quimica|petroquimica|metalurgica|siderurgica|mineracao|alimentos|bebidas|maquinas|tratores|equipamentos|automacao|telecom|energia|textil|plasticos|embalagens)\b/i,
+  /\b(john\s+deere|deere|nortec)\b/i,
+  /\bs\s+s\b/i,
   /^(?:dr\(a\)\.?|dra?\.?)?\s*(?:simples\s+|santa\s+)?(cannabis|canabis|canabidiol|cbd|hemp|saude\s+verde)\b/i,
   /\b(clinicannabis|clinicann|cannaid|labs)\b/i,
 ];
@@ -248,7 +250,9 @@ const CLINIC_OR_FACILITY_NAME_PATTERNS = [
   /\b(instituto|hospital|maternidade|pronto\s+socorro|ambulatorio|sanatorio)\b/i,
   /\b(consultorio|cons\.)\b/i,
   /^cons\.?\s+/i,
-  /\b(laboratorio|diagnosticos?|vacinas?)\b/i,
+  /\b(laboratorio|diagnosticos?|analises\s+clinicas|vacinas?)\b/i,
+  /\b(terapia\s+multidisciplinar|terapias\s+integradas|atendimento\s+multidisciplinar)\b/i,
+  /\b(ortopedia|traumatologia|cardiologia|ginecologica|urologia|pediatricos?|homeopatica)\b/i,
   /\b(espaco\s+(saude|vida|bem|terapeutico|medico|clinico|odonto|psico)|nucleo\s+(medico|de\s+saude|clinico|integrado)|grupo\s+(medico|de\s+saude|hospitalar)|rede\s+(de\s+clinicas|medica|d'or|dor))\b/i,
   /\b(recepcao|secretaria|agendamento|atendimento|central\s+de|faturamento|financeiro|administrativo|suporte|ouvidoria|sac)\b/i,
 ];
@@ -257,7 +261,7 @@ const CLINIC_OR_FACILITY_NAME_PATTERNS = [
  * Non-medical professions and non-CRM councils: blocked across name, company, email, specialty, and bio.
  */
 const NON_DOCTOR_PROFESSION_PATTERNS = [
-  /\b(odontologia|odontologic[oa]|odonto|dentista|cirurgiao[- ]?dentista|ortodontia|implantodontia|endodontia|periodontia|protese\s+dentaria|oral\s*face|sorriso|smile)\b/i,
+  /\b(odontologia|odontologic[oa]|odonto[a-z]*|dentista|cirurgiao[- ]?dentista|ortodontia|implantodontia|endodontia|periodontia|protese\s+dentaria|oral\s*face|sorriso|smile)\b/i,
   /\b(psicologia|psicolog[oa]s?|neuropsicologia|terapeuta)\b/i,
   /\b(veterinari[oa]s?|medicina\s+veterinaria|pet\s*shop)\b/i,
   /\b(fisioterapia|fisioterapeutas?|quiropraxia|osteopatia|pilates)\b/i,
@@ -271,8 +275,14 @@ const NON_DOCTOR_PROFESSION_PATTERNS = [
 ];
 
 const BUSINESS_EMAIL_DOMAIN_PATTERNS = [
-  /(contabil|contabilidade|assessoria|imobiliaria|imoveis|financeira|odonto|dentista|psicolog|vet|fisioterap|nutri|farmacia|drogaria|advocacia|clinica|centromedico|instituto|hospital|beneficios|plansa)/i,
+  /(contabil|contabilidade|assessoria|imobiliaria|imoveis|financeira|odonto|dentista|psicolog|vet|fisioterap|nutri|farmacia|drogaria|advocacia|clinica|centromedico|instituto|hospital|beneficios|plansa|quimica|deere|lab\b|labs\b|barralab)/i,
 ];
+
+const ROLE_EMAIL_LOCAL_PART_PATTERN =
+  /^(?:fiscal|contabil|contabilidade|financeiro|faturamento|comercial|vendas|compras|rh|dp|sac|suporte|atendimento|recepcao|secretaria|contato|adm|admin|administrativo|diretoria|gerencia|marketing|imprensa|juridico|ouvidoria|info|ti|noreply|no[-_.]?reply|escritorio|agendamento|clinica|consultorio|odonto|dentista|laboratorio|farmacia|drogaria|hospital|recrutamento|cobranca|tesouraria|nf|nfe|notas?)(?:[._+-].*)?$/i;
+
+const NON_DOCTOR_EMAIL_LOCAL_PART_PATTERN =
+  /(?:odonto|dentista|fisio|psicolog|nutricion|fonoaud|contabil|assessoria|imobiliaria|farmacia|drogaria)/i;
 
 const CORPORATE_NAME_STRUCTURE_PATTERNS = [
   // Names starting with digits / alphanumeric company codes (e.g., "3 P Psicologia", "2M Contabilidade")
@@ -362,10 +372,16 @@ export function isCompanyOrNonDoctorContact(contact = {}) {
     }
   }
 
-  // 5. Business/non-doctor email domain check (skip generic webmail domains)
+  // 5. Business/non-doctor email domain & corporate role-address check
   if (emailNorm.includes('@')) {
-    const [, domain = ''] = emailNorm.split('@');
+    const [localPart = '', domain = ''] = emailNorm.split('@');
     const isGenericWebmail = /^(gmail|hotmail|outlook|live|yahoo|icloud|uol|bol|terra|ig|globo|me|proton|protonmail)\./i.test(domain);
+    if (ROLE_EMAIL_LOCAL_PART_PATTERN.test(localPart)) {
+      return { blocked: true, reason: `corporate_role_email:${localPart}` };
+    }
+    if (NON_DOCTOR_EMAIL_LOCAL_PART_PATTERN.test(localPart)) {
+      return { blocked: true, reason: `non_doctor_email_local:${localPart.slice(0, 24)}` };
+    }
     if (!isGenericWebmail && BUSINESS_EMAIL_DOMAIN_PATTERNS.some((re) => re.test(domain))) {
       return { blocked: true, reason: `business_email_domain:${domain}` };
     }

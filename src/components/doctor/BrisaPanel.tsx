@@ -1,17 +1,38 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Mic, MicOff, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import brisaPhoto from "@/assets/brisa-enfermeira.webp";
 import type { useBrisa } from "@/hooks/useBrisa";
 import type { Line } from "@/lib/brisa-agent";
+import { primeHumanVoice, speakHuman, stopHumanVoice } from "@/lib/brisa-human-voice";
 import { NIGHT_BUDGETS } from "@/lib/brisa-night";
 import { reais, TOPUPS, type Model, type Wallet } from "@/lib/brisa-wallet";
 import { PIX_RECEIVER_NOTICE } from "../../../supabase/functions/_shared/payment-catalog";
 
+type SpeechRecognitionCtor = new () => {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((event: { results: ArrayLike<{ isFinal?: boolean; 0: { transcript?: string } }> }) => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+
+function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as { SpeechRecognition?: SpeechRecognitionCtor; webkitSpeechRecognition?: SpeechRecognitionCtor };
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+}
+
 /** Sugestões: preenchem a caixa, e a pessoa completa e envia. */
 const IDEAS = {
   age: [
+    ["Analisar tela", "Olhe a tela atual do meu celular e me diga se há alguma pendência, alerta ou algo fora do comum."],
     ["Ver o que chegou", "Sem abrir as conversas, veja o que chegou hoje no WhatsApp Business e me diga quem está esperando resposta."],
     ["Responder mensagens", "Abra a primeira conversa não lida do WhatsApp Business, leia e escreva uma resposta. Eu confirmo antes de enviar."],
     ["Deixar respostas prontas", "Abra as conversas não lidas do WhatsApp Business, uma por vez. Em cada uma, deixe a resposta escrita no campo e volte sem enviar. No fim, diga quais ficaram prontas e quais precisam de mim."],
@@ -20,6 +41,7 @@ const IDEAS = {
     ["Publicar vídeo", "Abra o TikTok e prepare a publicação do último vídeo da galeria, com uma legenda sobre: "],
   ],
   orienta: [
+    ["Analisar tela", "Olhe a tela atual do meu celular e me diga se há alguma pendência, alerta ou algo fora do comum."],
     ["O que faço nesta tela?", "O que eu faço nesta tela para "],
     ["Escrever uma resposta", "Escreva uma resposta para a última mensagem desta conversa."],
     ["Escrever uma legenda", "Escreva a legenda de uma postagem educativa sobre: "],
@@ -39,14 +61,128 @@ interface Props extends ReturnType<typeof useBrisa> {
 export function BrisaPanel({ granted, lines, busy, waiting, mode, model, setModel, wallet, pix, closePix, topUp, ask, resume, refuse, stop, clear, night, startNight, stopNight }: Props) {
   const [text, setText] = useState("");
   const [paying, setPaying] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(true);
+  const [speaking, setSpeaking] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [micNote, setMicNote] = useState("");
   const end = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
+  const lastSpokenRef = useRef(lines.length);
+  const recRef = useRef<InstanceType<SpeechRecognitionCtor> | null>(null);
+  const finalTranscriptRef = useRef("");
+  const hasSpeechRec = getSpeechRecognitionCtor() !== null;
   useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [lines, waiting]);
   const broke = wallet !== null && wallet.balance === 0;
+
+  useEffect(() => () => {
+    stopHumanVoice();
+    try { recRef.current?.abort(); } catch { /* noop */ }
+  }, []);
+
+  // Fala automaticamente cada nova resposta da Enfª Brisa quando a voz está ligada.
+  useEffect(() => {
+    if (lines.length < lastSpokenRef.current) {
+      lastSpokenRef.current = lines.length;
+      return;
+    }
+    if (lines.length === lastSpokenRef.current) return;
+    const newlyAdded = lines.slice(lastSpokenRef.current);
+    lastSpokenRef.current = lines.length;
+    if (!voiceOn) return;
+    const lastBrisa = [...newlyAdded].reverse().find(l => l.from === "brisa");
+    if (!lastBrisa?.text.trim()) return;
+    speakHuman(lastBrisa.text, {
+      agent: "brisa",
+      onStart: () => setSpeaking(true),
+      onEnd: () => setSpeaking(false),
+      onError: () => setSpeaking(false),
+    });
+  }, [lines, voiceOn]);
+
+  const toggleVoice = () => {
+    if (voiceOn) {
+      stopHumanVoice();
+      setSpeaking(false);
+      setVoiceOn(false);
+    } else {
+      primeHumanVoice();
+      setVoiceOn(true);
+    }
+  };
+
+  const replayLine = (content: string) => {
+    primeHumanVoice();
+    speakHuman(content, {
+      agent: "brisa",
+      onStart: () => setSpeaking(true),
+      onEnd: () => setSpeaking(false),
+      onError: () => setSpeaking(false),
+    });
+  };
+
+  const toggleMic = () => {
+    if (listening) {
+      try { recRef.current?.stop(); } catch { /* noop */ }
+      setListening(false);
+      return;
+    }
+    const Ctor = getSpeechRecognitionCtor();
+    if (!Ctor) {
+      setMicNote("Seu navegador não suporta ditado por voz. Use Chrome ou Edge.");
+      return;
+    }
+    primeHumanVoice();
+    stopHumanVoice();
+    setSpeaking(false);
+    setMicNote("");
+    finalTranscriptRef.current = "";
+    try {
+      const rec = new Ctor();
+      rec.lang = "pt-BR";
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.onresult = (event) => {
+        let combined = "";
+        let finalOnly = "";
+        for (let i = 0; i < event.results.length; i++) {
+          const piece = event.results[i]?.[0]?.transcript ?? "";
+          combined += piece;
+          if (event.results[i]?.isFinal) finalOnly += piece;
+        }
+        const cleaned = combined.trim();
+        if (cleaned) setText(cleaned);
+        if (finalOnly.trim()) finalTranscriptRef.current = finalOnly.trim();
+      };
+      rec.onerror = (event) => {
+        if (event.error === "not-allowed") {
+          setMicNote("Permita o acesso ao microfone no navegador para falar com a Brisa.");
+        } else if (event.error !== "no-speech" && event.error !== "aborted") {
+          setMicNote("Não consegui ouvir agora. Tente novamente ou digite o pedido.");
+        }
+        setListening(false);
+      };
+      rec.onend = () => {
+        setListening(false);
+        const spoken = finalTranscriptRef.current.trim();
+        finalTranscriptRef.current = "";
+        if (spoken && !broke) {
+          ask(spoken.slice(0, MAX_ASK));
+          setText("");
+        }
+      };
+      recRef.current = rec;
+      rec.start();
+      setListening(true);
+    } catch {
+      setMicNote("Não foi possível iniciar o microfone neste aparelho.");
+      setListening(false);
+    }
+  };
 
   const send = (event?: FormEvent) => {
     event?.preventDefault();
     if (!text.trim()) return;
+    if (voiceOn) primeHumanVoice();
     ask(text.trim());
     setText("");
   };
@@ -65,8 +201,12 @@ export function BrisaPanel({ granted, lines, busy, waiting, mode, model, setMode
       <img src={brisaPhoto} alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover object-top" />
       <div className="min-w-0 flex-1">
         <h2 className="text-lg font-semibold leading-tight">Enfª Brisa</h2>
-        <p className="text-muted-foreground">Assistente virtual</p>
+        <p className="text-muted-foreground">Assistente virtual · voz e tela</p>
       </div>
+      <Button type="button" variant="outline" size="sm" onClick={toggleVoice} aria-pressed={voiceOn} title={voiceOn ? "Desligar resposta por voz" : "Ligar resposta por voz"}>
+        {voiceOn ? <Volume2 className="mr-1.5 h-4 w-4 text-primary" /> : <VolumeX className="mr-1.5 h-4 w-4 text-muted-foreground" />}
+        {voiceOn ? "Voz ligada" : "Voz desligada"}
+      </Button>
       {wallet && <Button variant="outline" onClick={() => setPaying(value => !value)} aria-expanded={paying || pix !== null}>
         Saldo {reais(wallet.balance)}
       </Button>}
@@ -77,7 +217,7 @@ export function BrisaPanel({ granted, lines, busy, waiting, mode, model, setMode
     {!granted ? <p>Para ela ver a tela e ajudar, ligue no celular “Usar a Enfª Brisa”, no aplicativo Planta y Raiz.</p> : <>
       {lines.length > 0
         ? <div role="log" aria-label="Conversa com a Brisa" className="max-h-[max(16rem,45dvh)] space-y-3 overflow-auto rounded-xl border border-border bg-background p-3">
-          {lines.map((line, i) => <Said key={i} line={line} />)}
+          {lines.map((line, i) => <Said key={i} line={line} onReplay={line.from === "brisa" ? () => replayLine(line.text) : undefined} />)}
           <div ref={end} />
         </div>
         : <div className="space-y-3">
@@ -105,10 +245,17 @@ export function BrisaPanel({ granted, lines, busy, waiting, mode, model, setMode
           placeholder={waiting?.kind === "help" ? "Responda para ela, ou clique em Continuar" : "O que você precisa?"} />
         <div className="flex flex-wrap items-center gap-2">
           <Button type="submit" disabled={!text.trim() || broke}>Pedir à Brisa</Button>
-          {busy && <Button type="button" variant="destructive" onClick={stop}>Parar</Button>}
-          {!busy && lines.length > 0 && <Button type="button" variant="outline" onClick={clear}>Nova conversa</Button>}
-          {busy && !waiting && <span role="status" className="text-muted-foreground">Trabalhando…</span>}
+          {hasSpeechRec && <Button type="button" variant={listening ? "destructive" : "outline"} onClick={toggleMic} disabled={broke}>
+            {listening ? <MicOff className="mr-1.5 h-4 w-4" /> : <Mic className="mr-1.5 h-4 w-4" />}
+            {listening ? "Parar mic" : "Falar"}
+          </Button>}
+          {speaking && <Button type="button" variant="outline" size="sm" onClick={() => { stopHumanVoice(); setSpeaking(false); }}>Parar voz</Button>}
+          {busy && <Button type="button" variant="destructive" onClick={() => { stopHumanVoice(); setSpeaking(false); stop(); }}>Parar</Button>}
+          {!busy && lines.length > 0 && <Button type="button" variant="outline" onClick={() => { stopHumanVoice(); setSpeaking(false); clear(); }}>Nova conversa</Button>}
+          {listening && <span role="status" className="text-primary font-medium">Ouvindo…</span>}
+          {busy && !waiting && !listening && <span role="status" className="text-muted-foreground">Trabalhando…</span>}
         </div>
+        {micNote && <p role="status" className="text-xs text-muted-foreground">{micNote}</p>}
       </form>
       {mode === "age" && <Night night={night} startNight={startNight} stopNight={stopNight} broke={broke} healthAlarm={wallet?.health_alarm === true} />}
       <p className="text-muted-foreground">Enquanto trabalha, ela manda imagens da tela ao Gemini, do Google. Nada fica guardado na Planta y Raiz. Ela não dá diagnóstico nem orientação médica, e pode errar: confira.</p>
@@ -118,13 +265,18 @@ export function BrisaPanel({ granted, lines, busy, waiting, mode, model, setMode
   </section>;
 }
 
-function Said({ line }: { line: Line }) {
+function Said({ line, onReplay }: { line: Line; onReplay?: () => void }) {
   if (line.from === "action") return <p className="border-l-2 border-primary/40 pl-3 text-muted-foreground">{line.text}</p>;
   if (line.from === "notice") return <p className={line.urgent ? "font-semibold text-destructive" : "text-muted-foreground"}>{line.text}</p>;
   const mine = line.from === "person";
-  return <p className={`w-fit max-w-[90%] whitespace-pre-wrap break-words rounded-xl px-3 py-2 ${mine ? "ml-auto bg-primary text-primary-foreground" : "border border-border bg-card"}`}>
-    <span className="sr-only">{mine ? "Você: " : "Brisa: "}</span>{line.text}
-  </p>;
+  return <div className={`w-fit max-w-[90%] rounded-xl px-3 py-2 ${mine ? "ml-auto bg-primary text-primary-foreground" : "border border-border bg-card"}`}>
+    <p className="whitespace-pre-wrap break-words">
+      <span className="sr-only">{mine ? "Você: " : "Brisa: "}</span>{line.text}
+    </p>
+    {!mine && onReplay && <button type="button" onClick={onReplay} className="mt-1.5 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+      <Volume2 className="h-3.5 w-3.5" /> Ouvir
+    </button>}
+  </div>;
 }
 
 /** A pessoa descansa, e a Brisa confere as mensagens. */
